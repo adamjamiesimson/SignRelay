@@ -9,6 +9,8 @@ const STORAGE = [
   { name: "signrelay.history.v1", where: "Local storage", what: "Up to eight saved transcripts: the words, the recognised labels, match scores, times and language. Saved when you choose Save & clear or change language with words on screen.", kept: "Until you clear local data; older sessions drop off after eight" },
   { name: "signrelay.settings.v1", where: "Local storage", what: "Speech and display settings: Speak each word, volume, rate and whether landmarks are drawn.", kept: "Until you clear local data" },
   { name: "signrelay.onboarding.v1", where: "Local storage", what: "Whether you finished or skipped the workspace tour, and when.", kept: "Until you clear local data" },
+  { name: "signrelay.home-motion.v1", where: "Session storage", what: "Whether you paused homepage animations.", kept: "For this tab session" },
+  { name: "signrelay.home-intro.v1", where: "Session storage", what: "Whether the homepage introduction has played in this tab.", kept: "For this tab session" },
   { name: "signrelay.analytics-consent.v1", where: "Local storage", what: "Your analytics choice and when you made it. Written only when optional analytics is offered.", kept: "180 days, then you are asked again" },
   { name: "_ga, _ga_<id>", where: "Cookies (Google)", what: "Google Analytics identifiers. Set only after you choose Allow.", kept: "Up to 180 days; removed when you turn analytics off" },
 ];
