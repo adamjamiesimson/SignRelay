@@ -8,11 +8,16 @@ assert(executable && origin, "Supply the Chromium executable and SignRelay origi
 const browser = await startChrome(executable, { dismissOnboarding: true, extraArgs: ["--enable-unsafe-swiftshader"] });
 const { evaluate, send } = browser;
 async function until(condition, description) {
+  let cause;
   for (let i = 0; i < 120; i++) {
-    if (await evaluate(condition)) return;
+    try {
+      if (await evaluate(condition)) return;
+    } catch (error) {
+      cause = error;
+    }
     await delay(100);
   }
-  throw new Error(description);
+  throw new Error(description, { cause });
 }
 const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
 const scroll = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({behavior:"instant", block:"center"})`);
@@ -37,7 +42,7 @@ try {
     };
   ` });
   await send("Page.navigate", { url: origin });
-  await until("document.querySelector('.cine-hand').dataset.graphics === 'ready'", "The particle scene did not initialize");
+  await until("document.querySelector('.cine-hand')?.dataset.graphics === 'ready'", "The particle scene did not initialize");
   assert.equal(await evaluate("sessionStorage.getItem('signrelay.home-intro.v1')"), "seen");
 
   await evaluate(`window.testGL = document.querySelector(".cine-hand-canvas").getContext("webgl").getExtension("WEBGL_lose_context");
@@ -46,6 +51,14 @@ try {
   await delay(350);
   await evaluate("window.testGL.restoreContext()");
   await until("document.querySelector('.cine-hand').dataset.graphics === 'ready'", "Context restoration did not rebuild the scene");
+
+  await evaluate(`(() => {
+    const track = document.querySelector(".cine-product-steps").getBoundingClientRect();
+    window.scrollTo({ top: scrollY + track.top + track.height * .78 - innerHeight * .6, behavior: "instant" });
+  })()`);
+  await until("document.querySelector('.cine-device-screen').dataset.stage === '3'", "Scrolling did not advance the device sequence");
+  await click(".cine-product-steps li:last-child button");
+  await until("document.querySelector('.cine-device-screen').dataset.stage === '4'", "The device stage button did not update the preview");
 
   await scroll("#sign-demo");
   await until("!!document.querySelector('.cine-reveal-canvas')", "Tracking reveal did not load near the viewport");
@@ -65,6 +78,14 @@ try {
   await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
   await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
   await until("document.querySelector('.cine-carousel-controls p').textContent.includes('British Sign Language')", "Carousel keyboard navigation did not select the next workspace");
+  const drag = await evaluate(`(() => {
+    const box = document.querySelector(".cine-carousel-viewport").getBoundingClientRect();
+    return { x: Math.round(box.left + box.width * .63), y: Math.round(box.top + box.height * .5) };
+  })()`);
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", ...drag, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: drag.x - 170, y: drag.y, button: "left", buttons: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: drag.x - 170, y: drag.y, button: "left", clickCount: 1 });
+  await until("!document.querySelector('.cine-carousel-controls p').textContent.includes('British Sign Language')", "Carousel drag did not rotate the cylinder");
   await click(".cine-language-switch button:nth-child(2)");
   await until("document.querySelector('.cine-carousel-controls p').textContent.includes('Signer-taught')", "Signer-taught group absent");
   assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
@@ -87,6 +108,8 @@ try {
   await delay(220);
   assert.ok(await evaluate("window.particleFrames - " + frames + " < 4"), "Homepage draw loop continued in the workspace");
 
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, mobile: true, deviceScaleFactor: 1 });
+  await send("Emulation.setTouchEmulationEnabled", { enabled: true });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await send("Page.navigate", { url: new URL("/?static-home-check", origin).href });
   await until("!!document.querySelector('.cine-home')", "Reduced-motion homepage absent");
@@ -96,7 +119,29 @@ try {
   assert.equal(await evaluate("document.querySelector('.cine-home').hasAttribute('data-introduction')"), false);
   await click(".cine-reveal figcaption button");
   await until("document.querySelector('#tracking-plate').dataset.tracking === 'true'", "Static landmark control did not work");
-  console.log("Cinematic browser smoke passed: WebGL restore, fluid reveal, keyboard, reduced motion and workspace cleanup.");
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+      return type.startsWith("webgl") ? null : get.call(this, type, ...args);
+    };
+  ` });
+  await send("Page.navigate", { url: new URL("/?no-webgl-check", origin).href });
+  await until("!!document.querySelector('.cine-hand-canvas')", "WebGL fallback did not request a canvas");
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.cine-hand-poster')).opacity"), "1");
+  assert.equal(await evaluate("document.querySelector('.cine-home').hasAttribute('data-introduction')"), false);
+  await scroll(".cine-carousel-viewport");
+  const touch = await evaluate(`(() => {
+    const box = document.querySelector(".cine-carousel-viewport").getBoundingClientRect();
+    return { x: Math.round(box.left + box.width * .75), y: Math.round(box.top + box.height * .5) };
+  })()`);
+  await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [touch] });
+  await send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: touch.x - 120, y: touch.y }] });
+  await send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: touch.x - 168, y: touch.y }] });
+  await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await until("!document.querySelector('.cine-carousel-controls p').textContent.includes('American Sign Language')", "Mobile touch did not rotate the cylinder");
+  assert.ok(await evaluate("document.documentElement.scrollWidth <= innerWidth"));
+  console.log("Cinematic browser smoke passed: WebGL restore and fallback, fluid, device stages, drag, touch, keyboard and workspace cleanup.");
 } finally {
   await browser.close().catch(error => { if (process.platform !== "win32" || error.code !== "EBUSY") throw error; });
 }

@@ -88,6 +88,14 @@ jobs:
       - name: Lint application source
         run: npm run lint
 
+      - name: Verify cinematic homepage interaction and graphics cleanup
+        run: |
+          node scripts/serve-export.mjs --host 127.0.0.1 --port 18615 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:18615/ > /dev/null
+          node tests/cinematic-browser-smoke.mjs "$(command -v google-chrome)" http://127.0.0.1:18615/
+
       - name: Verify workspace switching, storage failures and delayed camera grants
         run: node tests/workspace-browser-smoke.mjs "$(command -v google-chrome)"
 
