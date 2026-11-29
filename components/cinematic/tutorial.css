@@ -281,3 +281,9 @@ html:has(.tutorial-shell)::view-transition-new(root) { animation-duration: .30s;
   .tutorial-actions .cine-primary { padding-inline: 11px; font-size: .85rem; }
   .tour-personal .selected-word-card { grid-template-columns: minmax(0, 1fr) auto; }
 }
+
+@media (max-width: 380px) {
+  .tutorial-copy h1 { font-size: 2.3rem; }
+  .tutorial-stage { margin-top: 14px; }
+  .tour-product .cine-device-perspective { min-height: 156px; }
+}

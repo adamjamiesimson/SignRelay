@@ -123,15 +123,21 @@ try {
   await until("document.querySelector('.tour-note strong').textContent === 'British Sign Language'");
   assert.equal(await evaluate("localStorage.getItem('signrelay.language.v1')"), "bsl");
   await next(3);
-  await until(exists(".cine-reveal-canvas"));
-  await delay(540);
+  await until(`(() => {
+    const canvas = document.querySelector(".cine-reveal-canvas");
+    const overlay = document.querySelector(".cine-reveal-overlay");
+    return canvas?.width > 300 && overlay?.complete && overlay.naturalWidth > 0;
+  })()`, "Tracking reveal assets did not initialize");
+  await delay(450);
   const reveal = await point(".cine-reveal-canvas", 0.37, 0.48);
   assert.ok(await evaluate(`document.elementFromPoint(${reveal.x}, ${reveal.y})?.matches(".cine-reveal-canvas")`), "Tracking pointer target is obscured");
-  for (let offset = 0; offset < 120; offset += 20) {
-    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: reveal.x + offset, y: reveal.y });
-    await delay(35);
+  const fluidActive = "document.querySelector('.cine-reveal-canvas')?.dataset.fluid === 'active'";
+  for (let i = 0; i < 35 && !(await evaluate(fluidActive)); i++) {
+    const x = reveal.x + (i % 10) * 10;
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y: reveal.y });
+    await delay(75);
   }
-  await until("document.querySelector('.cine-reveal-canvas')?.dataset.fluid === 'active'", "Pointer did not activate the fluid reveal");
+  await until(fluidActive, "Pointer did not activate the fluid reveal");
   await click(".cine-reveal figcaption button");
   await until("document.querySelector('#tracking-plate').dataset.tracking === 'true' && !document.querySelector('.cine-reveal-canvas')");
   await next(4);
@@ -198,6 +204,12 @@ try {
       assert.equal(await evaluate("document.documentElement.scrollWidth <= innerWidth"), true, `${width}×${height}, chapter ${chapter} overflows`);
       assert.equal(await evaluate("document.querySelectorAll('.tutorial-scene').length"), 1);
       assert.equal(await evaluate("document.querySelector('[aria-current=step]')?.getAttribute('aria-label')?.includes('Chapter " + chapter + " of 6')"), true);
+      if (width <= 390 && (chapter === 2 || chapter === 4)) {
+        const control = chapter === 2 ? ".tour-language summary" : ".tour-demo-toolbar button";
+        await evaluate("document.fonts.ready.then(() => true)");
+        assert.ok(await evaluate(`document.querySelector(${JSON.stringify(control)}).getBoundingClientRect().bottom <= document.querySelector(".tutorial-actions").getBoundingClientRect().top`),
+          `The chapter ${chapter} practice control falls below the footer at ${width}×${height}`);
+      }
     }
   }
   await metrics(390, 844, true);
