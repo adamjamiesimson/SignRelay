@@ -144,7 +144,8 @@ html:has(.tutorial-shell)::view-transition-new(root) { animation-duration: .30s;
   --cylinder-radius: clamp(126px, 24vw, 275px);
   --tile-width: clamp(128px, 22vw, 195px);
 }
-.tour-language .cine-picker { margin-top: 10px; border-bottom: 0; padding-inline: 8px; }
+.tour-language .cine-picker { margin-top: 8px; border-bottom: 0; padding: 0 8px; }
+.tour-language .cine-picker summary { margin-bottom: 0; }
 .tour-note { text-align: center; max-width: 65ch; margin: 7px auto 0; font-size: .92rem; }
 .tour-note strong { color: var(--cine-ink); font-weight: 650; }
 .tour-tracking { width: min(100%, 644px); margin-inline: auto; }
@@ -274,7 +275,9 @@ html:has(.tutorial-shell)::view-transition-new(root) { animation-duration: .30s;
   .tour-pipeline { gap: 0 3px; }
   .tour-pipeline button { padding-inline: 5px; font-size: .78rem; }
   .tour-language .cine-language-showcase { margin-bottom: 0; }
+  .tour-language .cine-carousel-viewport { min-height: clamp(162px, 21vh, 220px); }
   .tour-language .cine-carousel-controls { margin-top: 0; }
+  .tour-product .cine-device-perspective { min-height: clamp(156px, 23vh, 214px); }
   .tutorial-actions .cine-primary { padding-inline: 11px; font-size: .85rem; }
   .tour-personal .selected-word-card { grid-template-columns: minmax(0, 1fr) auto; }
 }

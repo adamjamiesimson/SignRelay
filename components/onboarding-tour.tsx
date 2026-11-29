@@ -109,11 +109,11 @@ export function OnboardingTour({ selected, onSelect, onClose, message }: Props) 
             </div>}
             {chapter === 1 && <div className="tour-language">
               <LanguageCylinder active={motion.active} selected={selected} onSelect={onSelect} />
-              <p className="tour-note">Selected workspace <strong>{language.language}</strong>. Automatic recognition is experimental. Other workspaces use examples you teach.</p>
               <details className="cine-picker">
                 <summary>Search all languages</summary>
                 <LanguagePicker selected={selected} onSelect={onSelect} />
               </details>
+              <p className="tour-note">Selected workspace <strong>{language.language}</strong>. Automatic recognition is experimental. Other workspaces use examples you teach.</p>
             </div>}
             {chapter === 2 && <div className="tour-tracking">
               <TrackingReveal active={motion.active} />

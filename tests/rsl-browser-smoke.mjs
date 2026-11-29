@@ -60,6 +60,8 @@ try {
     return await evaluate("Array.from(document.querySelectorAll('.language-row [role=radio]')).some(b => b.textContent.includes('Russian Sign Language') && b.getAttribute('aria-checked') === 'true')");
   }, "Russian language choice did not hydrate");
   await click("Start signing");
+  await until(() => evaluate("!!document.querySelector('.tutorial-shell')"), "First-time tour missing");
+  await click("Skip tour");
   await until(() => evaluate("!!document.querySelector('#rsl-title')"), "RSL workspace missing");
   assert.equal(requests.filter(request => request.url.endsWith("model.onnx")).length, 0, "Weights should not load before start");
   await mkdir("outputs", { recursive: true });
