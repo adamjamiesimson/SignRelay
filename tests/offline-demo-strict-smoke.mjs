@@ -93,6 +93,7 @@ try {
   assert.equal(await evaluate("window.isSecureContext"), true, "Loopback must be a secure context for camera access");
   const visited = ["/"];
   await click("Start signing");
+  await click("Start camera");
   await until(active, "ASL vision did not start offline");
   // Long enough for one full 5 s throughput window after the first readout tick.
   await pause(6500);
@@ -107,6 +108,7 @@ try {
     await browser.send("Page.reload", { ignoreCache: true });
     await until(hydrated, "Welcome screen did not hydrate after reload");
     await click("Start signing");
+    await click("Start camera");
     await until(active, "ASL vision did not restart offline after uncached reload");
     const restarted = pageRequests.slice(requestsBefore);
     assert.ok(restarted.some(url => url.includes("/vision/models/hand_landmarker.task")), "Reload did not request a fresh local hand model");

@@ -84,7 +84,7 @@ function createProgram(gl: WebGLRenderingContext) {
   }
 }
 
-export function mountParticles(canvas: HTMLCanvasElement, scene: HTMLElement, hero: HTMLElement) {
+export function mountParticles(canvas: HTMLCanvasElement, scene: HTMLElement, hero: HTMLElement, manual = false) {
   const maximum = particleCeiling(navigator, matchMedia("(pointer: coarse)").matches);
   if (!maximum) return;
   const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, stencil: false,
@@ -166,8 +166,10 @@ export function mountParticles(canvas: HTMLCanvasElement, scene: HTMLElement, he
       } else if (avgFrame < 18.1 && quality === 1) count = Math.min(maximum, Math.round(count * 1.45));
       measured = 0;
     }
-    const bounds = hero.getBoundingClientRect();
-    const progress = clamp((-bounds.top + bounds.height * 0.08) / (bounds.height * 0.62));
+    const bounds = manual ? null : hero.getBoundingClientRect();
+    const progress = bounds
+      ? clamp((-bounds.top + bounds.height * 0.08) / (bounds.height * 0.62))
+      : Number(scene.dataset.landmarkView === "true");
     const target = progress * progress * (3 - 2 * progress);
     morph = mix(morph, target, Math.min(1, dt * 8));
     for (let index = 2; index < impulses.length; index += 4) impulses[index] = Math.min(10, impulses[index] + dt);
@@ -213,7 +215,8 @@ export function mountParticles(canvas: HTMLCanvasElement, scene: HTMLElement, he
     delete scene.dataset.graphics;
   }
   function disturb(event: PointerEvent) {
-    if (event.pointerType === "touch" || !ready || morph > 0.96) return;
+    if (event.pointerType === "touch" && (!manual || (event.type === "pointermove" && !event.buttons))) return;
+    if (!ready || morph > 0.96) return;
     const now = event.timeStamp;
     if (now - prevTime < 44) return;
     const box = canvas.getBoundingClientRect();
@@ -228,6 +231,7 @@ export function mountParticles(canvas: HTMLCanvasElement, scene: HTMLElement, he
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", recover);
   scene.addEventListener("pointermove", disturb, { passive: true });
+  if (manual) scene.addEventListener("pointerdown", disturb, { passive: true });
   resize?.observe(canvas);
   width = canvas.clientWidth;
   height = canvas.clientHeight;
@@ -238,6 +242,7 @@ export function mountParticles(canvas: HTMLCanvasElement, scene: HTMLElement, he
     canvas.removeEventListener("webglcontextlost", lost);
     canvas.removeEventListener("webglcontextrestored", recover);
     scene.removeEventListener("pointermove", disturb);
+    scene.removeEventListener("pointerdown", disturb);
     if (resources) {
       gl.deleteBuffer(resources.buffer);
       gl.deleteProgram(resources.program);

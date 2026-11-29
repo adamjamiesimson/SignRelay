@@ -16,9 +16,11 @@ import {
   DEFAULT_SETTINGS,
   clearLocalSignRelayData,
   loadHistory,
+  loadPreferredLanguage,
   loadSettings,
   onboardingState,
   saveOnboarding,
+  savePreferredLanguage,
   type OnboardingStatus,
   saveSession,
   saveSettings,
@@ -67,7 +69,7 @@ import { SiteFooter, SiteHeader } from "./site-chrome";
 import { Landing } from "./landing";
 import { OnboardingTour } from "./onboarding-tour";
 
-type Step = "welcome" | "workspace";
+type Step = "welcome" | "onboarding" | "workspace";
 type CameraState = "idle" | "requesting" | "loading" | "active" | "denied" | "error";
 type RecognitionState = "listening" | "processing" | "uncertain";
 type CalibrationState = "idle" | "countdown" | "recording" | "saving" | "saved" | "error";
@@ -115,7 +117,6 @@ export function TranslatorExperience() {
   const [calibrationState, setCalibrationState] = useState<CalibrationState>("idle");
   const [calibrationMessage, setCalibrationMessage] = useState("Type a word or short phrase, then record the complete sign one to three times.");
   const [countdown, setCountdown] = useState(3);
-  const [tourOpen, setTourOpen] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const cameraButtonRef = useRef<HTMLButtonElement>(null);
@@ -214,6 +215,8 @@ export function TranslatorExperience() {
       settingsRef.current = storedSettings;
       setSettings(storedSettings);
       setHistory(loadHistory());
+      const language = loadPreferredLanguage();
+      if (language && isLanguageAvailable(language)) setSelected(language);
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -287,6 +290,7 @@ export function TranslatorExperience() {
     resetRecognition();
     captureGenerationRef.current++;
     setSelected(language);
+    savePreferredLanguage(language);
     const personalSign = createCustomVocabularyEntry("Personal sign")!;
     setCalibrationWord(personalSign);
     setCustomWordInput("");
@@ -732,27 +736,30 @@ export function TranslatorExperience() {
     };
   }, [resetRecognition, stopCamera]);
 
-  const enterWorkspace = ({ startCamera, tour = false, language = selected }: { startCamera: boolean; tour?: boolean; language?: LanguageId }) => {
+  const enterWorkspace = () => {
     if (!entriesRef.current.length) sessionStartedRef.current = Date.now();
-    const generation = ++cameraGenerationRef.current;
     setStep("workspace");
-    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    // RSL and Bangla use their own clip-capture components and cameras.
-    if (language === "rsl" || language === "bdsl") return;
-    // A first visit opens the tour instead; nothing starts the camera behind it.
-    if (tour || onboardingState() === "due") { setTourOpen(true); return; }
-    if (!startCamera) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
     window.setTimeout(() => {
-      if (generation === cameraGenerationRef.current) void requestCameraForLanguage(language);
+      const firstAction = document.querySelector<HTMLElement>("#main button[data-camera-start]")
+        ?? document.querySelector<HTMLElement>("#main button[data-tour-entry]");
+      firstAction?.focus({ preventScroll: true });
     }, 0);
   };
-  const beginTranslation = () => enterWorkspace({ startCamera: true });
+
+  const openTour = () => {
+    if (step === "workspace") stopCamera();
+    setStep("onboarding");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const beginTranslation = () => {
+    if (onboardingState() === "due") openTour();
+    else enterWorkspace();
+  };
 
   const closeTour = (status: OnboardingStatus) => {
-    saveOnboarding(status);
-    setTourOpen(false);
-    // The control that opened the tour may be gone; continue where signing starts.
-    window.setTimeout(() => cameraButtonRef.current?.focus(), 0);
+    if (status === "completed" || onboardingState() !== "completed") saveOnboarding(status);
+    enterWorkspace();
   };
 
   // Links into the translator: /#translator, /#tour (from "Take a tour") and
@@ -766,22 +773,12 @@ export function TranslatorExperience() {
       if (!requested && hash !== "#translator" && hash !== "#tour") return;
       url.searchParams.delete("lang");
       window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
-      let language: LanguageId = isLanguageId(requested) && isLanguageAvailable(requested) ? requested : selected;
-      // The tour points at the live workspace, which RSL and Bangla do not use.
-      if (hash === "#tour" && (language === "rsl" || language === "bdsl")) language = "asl";
-      if (language !== selected) {
-        if (step === "workspace") changeWorkspaceLanguage(language);
-        else if (!selectLanguage(language)) return;
-        if (step === "workspace") {
-          if (hash === "#tour") setTourOpen(true);
-          return;
-        }
+      if (isLanguageId(requested) && isLanguageAvailable(requested) && requested !== selected) {
+        if (step === "workspace" && hash !== "#tour") changeWorkspaceLanguage(requested);
+        else if (!selectLanguage(requested)) return;
       }
-      if (step === "workspace") {
-        if (hash === "#tour") setTourOpen(true);
-        return;
-      }
-      enterWorkspace({ startCamera: false, tour: hash === "#tour", language });
+      if (hash === "#tour") openTour();
+      else if (step !== "workspace") enterWorkspace();
     };
   });
   useEffect(() => {
@@ -887,7 +884,6 @@ export function TranslatorExperience() {
 
   const returnHome = () => {
     stopCamera();
-    setTourOpen(false);
     setStep("welcome");
   };
 
@@ -975,6 +971,10 @@ export function TranslatorExperience() {
     }
   };
 
+  if (step === "onboarding") {
+    return <OnboardingTour selected={selected} onSelect={selectLanguage} onClose={closeTour} message={storageMessage} />;
+  }
+
   if (step === "workspace" && (selected === "rsl" || (selected === "bdsl" && MODEL_ADAPTERS.bdsl.status === "experimental"))) {
     return (
       <div className="app-shell">
@@ -982,6 +982,7 @@ export function TranslatorExperience() {
         <main className="workspace-page clip-workspace" id="main">
           <div className="special-workspace-language-bar">
             <WorkspaceLanguageSwitcher selected={selected} onChange={changeWorkspaceLanguage} />
+            <button type="button" data-tour-entry className="button ghost small" onClick={openTour}>Take a tour</button>
           </div>
           {selected === "rsl" ? <RslRecognizer onBack={returnHome} /> : <BdslRecognizer onBack={returnHome} />}
         </main>
@@ -1014,7 +1015,7 @@ export function TranslatorExperience() {
             </div>
             <div className="workspace-topbar-actions">
               <WorkspaceLanguageSwitcher selected={selected} onChange={changeWorkspaceLanguage} />
-              <button type="button" className="button ghost small" onClick={() => setTourOpen(true)}>
+              <button type="button" className="button ghost small" onClick={openTour}>
                 <CircleHelp aria-hidden="true" size={16} />Take a tour
               </button>
             </div>
@@ -1064,7 +1065,7 @@ export function TranslatorExperience() {
               </div>
 
               <div className="camera-session-actions">
-                <button type="button" ref={cameraButtonRef} className={`button ${cameraState === "active" || cameraBusy ? "secondary" : "primary"}`}
+                <button type="button" data-camera-start ref={cameraButtonRef} className={`button ${cameraState === "active" || cameraBusy ? "secondary" : "primary"}`}
                   onClick={cameraState === "active" || cameraBusy ? stopCamera : () => void requestCamera()}>
                   {cameraState === "active" ? "Pause camera" : cameraBusy ? "Cancel" : "Start camera"}
                 </button>
@@ -1339,7 +1340,6 @@ export function TranslatorExperience() {
           </div>
         </main>
         <SiteFooter />
-        <OnboardingTour open={tourOpen} onClose={closeTour} />
       </div>
     );
   }
@@ -1353,6 +1353,7 @@ export function TranslatorExperience() {
           selected={selected}
           onSelect={selectLanguage}
           onStart={beginTranslation}
+          onTour={openTour}
         />
       </main>
       <SiteFooter />

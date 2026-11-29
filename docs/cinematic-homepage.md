@@ -1,17 +1,17 @@
-# Cinematic homepage
+# Cinematic homepage and onboarding
 
-The homepage lives in `components/landing.tsx` and `components/cinematic/`. It renders its content, controls, image poster and accessible language picker as part of the Next.js static export. It uses the existing welcome and workspace callbacks. The language cylinder uses the same language registry and build-profile availability checks as the workspace. Experimental recognition and signer-taught workspaces are labelled separately.
+The homepage in `components/landing.tsx` offers Start signing, Take the tour and a quick language picker. The full-screen tutorial in `components/onboarding-tour.tsx` hosts one active chapter at a time. The language cylinder and searchable picker use the workspace language registry and availability checks. The reviewed candidate, transcript and personal-sign controls in the tutorial use disposable practice state.
 
 ## Rendering and motion
 
 | Experience | Implementation |
 | --- | --- |
-| Opening | A brief CSS polygon wipe and line play once per tab session. The wipe is transparent to pointer events. |
-| Particle hand | A lazy WebGL point renderer uses a deterministic 3D hand surface, MediaPipe landmark order and a shared particle buffer. Pointer impulses apply damped displacement in the shader. On scroll, particles move toward the 21 joints and their connecting bones. |
-| Device sequence | Native scroll position drives a CSS-perspective device with stacked physical surfaces. Every pipeline stage is also a keyboard-operable button with a text description. |
+| Opening | A brief CSS polygon wipe and line accompany tutorial entry. Named view transitions carry the heading and stage between chapters and the skip control stays available. |
+| Particle hand | A lazy WebGL point renderer uses a deterministic 3D hand surface, MediaPipe landmark order and a shared particle buffer. Pointer and touch impulses apply damped displacement. Show 21 landmarks morphs the tutorial hand into the joint model. |
+| Device sequence | The practice pipeline rotates a CSS-perspective device with stacked physical surfaces. Its controls take a fixed candidate through review, transcript editing, copying and speech. |
 | Tracking reveal | A low-resolution Canvas 2D solver advects velocity and dye, applies viscosity and pressure projection, and uses dye opacity to composite two aligned WebP layers. The Show landmarks button works independently of the solver. |
 | Language cylinder | CSS perspective positions DOM cards around a cylinder. Native scroll adds a small tilt. A damped rotation responds to drag, touch and keyboard. The selected language remains available in the existing search interface. |
-| Feature cards | A damped spring responds to scroll velocity. It pinches the card surface while the content and hit targets stay fixed. |
+| Personal-sign recorder | A damped spring pinches the practice recorder skin when the user advances through recording steps. The controls and their hit areas stay fixed. |
 
 The particle budget starts below the device ceiling and adjusts to frame timing. Capable desktop devices can reach 150,000 points. Coarse pointers are capped at 20,000. Constrained devices and unavailable WebGL receive the WebP poster. The canvas backing resolution also scales down when frame times rise. Context loss switches to the poster while the renderer waits for restoration.
 
@@ -30,7 +30,7 @@ Photorealistic editorial portrait asset for a dark, premium sign-language recogn
 
 </details>
 
-The illustrative assets are independent of recognition. Camera frames, saved transcripts and speech use the existing workspace and privacy paths. The two additional session-storage keys record homepage motion preference and whether the introduction has played.
+The tutorial transfers the chosen language to the workspace and keeps the camera off. Start signing opens the tutorial for first visits and opens the workspace for returning visitors. The workspace help control replays the tutorial. Clearing local data removes the saved language and tutorial status. The motion preference lasts for the tab session.
 
 ## Verification
 

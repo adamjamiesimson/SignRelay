@@ -70,6 +70,7 @@ export async function openRehearsal(executable, { extraInit = "" } = {}) {
     },
     async start() {
       await harness.click("Start signing");
+      await harness.click("Start camera");
       await until(harness.active, "Camera did not start");
       await until(() => evaluate("!!window.__signrelayRehearsal"), "Rehearsal hook missing");
     },

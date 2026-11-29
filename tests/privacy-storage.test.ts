@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clearLocalSignRelayData, DEFAULT_SETTINGS, loadHistory, loadSettings, saveSession, saveSettings } from "../lib/browser-storage";
+import { clearLocalSignRelayData, DEFAULT_SETTINGS, loadHistory, loadPreferredLanguage, loadSettings, savePreferredLanguage, saveSession, saveSettings } from "../lib/browser-storage";
 import { CONSENT_KEY, CONSENT_MAX_AGE, readConsent, startAnalytics } from "../lib/analytics-consent";
 import { createCustomVocabularyEntry } from "../lib/model-adapters";
 import { validCalibrationTemplate } from "../lib/calibration-storage";
@@ -38,9 +38,17 @@ describe("untrusted and unavailable browser storage", () => {
     });
     vi.stubGlobal("localStorage", { removeItem });
     expect(clearLocalSignRelayData()).toBe(false);
-    expect(removeItem.mock.calls).toEqual([["signrelay.settings.v1"], ["signrelay.history.v1"], ["signrelay.onboarding.v1"]]);
+    expect(removeItem.mock.calls).toEqual([["signrelay.settings.v1"], ["signrelay.history.v1"], ["signrelay.onboarding.v1"], ["signrelay.language.v1"]]);
     removeItem.mockImplementation(() => {});
     expect(clearLocalSignRelayData()).toBe(true);
+  });
+  it("persists a supported workspace and ignores invalid saved languages", () => {
+    storage({ "signrelay.language.v1": "bsl" });
+    expect(loadPreferredLanguage()).toBe("bsl");
+    savePreferredLanguage("asl");
+    expect(localStorage.setItem).toHaveBeenCalledWith("signrelay.language.v1", "asl");
+    storage({ "signrelay.language.v1": "made-up" });
+    expect(loadPreferredLanguage()).toBeNull();
   });
   it("rejects oversized labels and invalid landmark sequences", () => {
     expect(createCustomVocabularyEntry("a".repeat(49))).toBeNull();

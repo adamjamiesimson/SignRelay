@@ -4,7 +4,6 @@ const reducedMotion = "(prefers-reduced-motion: reduce)";
 const motionKey = "signrelay.home-motion.v1";
 const motionEvent = "signrelay:home-motion";
 let memoryPaused = false;
-let introductionPlayed = false;
 
 function subscribe(callback: () => void) {
   const media = matchMedia(reducedMotion);
@@ -15,7 +14,6 @@ function subscribe(callback: () => void) {
     window.removeEventListener(motionEvent, callback);
   };
 }
-
 function isPaused() {
   try { return sessionStorage.getItem(motionKey) === "paused"; } catch { return memoryPaused; }
 }
@@ -38,17 +36,6 @@ export function useHomeMotion() {
       window.dispatchEvent(new Event(motionEvent));
     },
   };
-}
-
-export function playIntroduction() {
-  if (introductionPlayed || window.location.hash || window.scrollY > 20) return false;
-  introductionPlayed = true;
-  const key = "signrelay.home-intro.v1";
-  try {
-    if (sessionStorage.getItem(key)) return false;
-    sessionStorage.setItem(key, "seen");
-  } catch {}
-  return true;
 }
 
 export function useNearViewport(ref: RefObject<HTMLElement | null>, enabled: boolean) {
@@ -110,23 +97,4 @@ export function visibleFrames(element: Element, draw: (time: number, dt: number)
       document.removeEventListener("visibilitychange", sync);
     },
   };
-}
-
-export function useScrollScene(
-  ref: RefObject<HTMLElement | null>,
-  active: boolean,
-  draw: (element: HTMLElement, dt: number) => boolean,
-) {
-  useEffect(() => {
-    const element = ref.current;
-    if (!active || !element) return;
-    const scene = visibleFrames(element, (_time, dt) => draw(element, dt));
-    window.addEventListener("scroll", scene.wake, { passive: true });
-    window.addEventListener("resize", scene.wake);
-    return () => {
-      scene.dispose();
-      window.removeEventListener("scroll", scene.wake);
-      window.removeEventListener("resize", scene.wake);
-    };
-  }, [active, draw, ref]);
 }

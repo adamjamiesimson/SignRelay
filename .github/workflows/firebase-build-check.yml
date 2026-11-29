@@ -88,7 +88,7 @@ jobs:
       - name: Lint application source
         run: npm run lint
 
-      - name: Verify cinematic homepage interaction and graphics cleanup
+      - name: Verify cinematic onboarding interactions and graphics cleanup
         run: |
           node scripts/serve-export.mjs --host 127.0.0.1 --port 18615 &
           server_pid=$!

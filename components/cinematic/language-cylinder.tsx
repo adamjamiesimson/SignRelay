@@ -9,6 +9,12 @@ const experimental = LANGUAGE_LIST.filter(language => language.status === "exper
 const personal = LANGUAGE_LIST.filter(language => language.status !== "experimental");
 const wrap = (index: number, length: number) => ((index % length) + length) % length;
 
+function position(language: LanguageId) {
+  const index = experimental.findIndex(item => item.id === language);
+  return index >= 0 ? { isExperimental: true, index } :
+    { isExperimental: false, index: Math.max(0, personal.findIndex(item => item.id === language)) };
+}
+
 function status(language: ModelAdapter) {
   if (language.status === "experimental") return "Experimental recognition";
   if (language.status === "preparing") return "Signer-taught · Model in development";
@@ -20,16 +26,31 @@ export function LanguageCylinder({ active, selected, onSelect }: {
   selected: LanguageId;
   onSelect: (language: LanguageId) => unknown;
 }) {
-  const [isExperimental, setExperimental] = useState(true);
-  const [index, setIndex] = useState(0);
+  const [selection, setSelection] = useState(selected);
+  const [isExperimental, setExperimental] = useState(() => position(selected).isExperimental);
+  const [index, setIndex] = useState(() => position(selected).index);
   const [dragging, setDragging] = useState(false);
   const languages = isExperimental ? experimental : personal;
   const current = languages[wrap(index, languages.length)];
   const rotor = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const frame = useRef<ReturnType<typeof visibleFrames> | null>(null);
-  const movement = useRef({ current: 0, target: 0, skew: 0, scroll: -1 });
+  const movement = useRef({ current: index, target: index, skew: 0 });
   const drag = useRef<{ id: number; x: number; previous: number; time: number; speed: number } | null>(null);
+
+  if (selected !== selection) {
+    const next = position(selected);
+    setSelection(selected);
+    if (current.id !== selected) {
+      setExperimental(next.isExperimental);
+      setIndex(next.index);
+    }
+  }
+
+  useEffect(() => {
+    movement.current.target = index;
+    frame.current?.wake();
+  }, [index]);
 
   useEffect(() => {
     const element = scene.current, surface = rotor.current;
@@ -123,7 +144,7 @@ export function LanguageCylinder({ active, selected, onSelect }: {
             {offsets.map(offset => {
               const language = languages[wrap(index + offset, languages.length)];
               return (
-                <div key={language.id} className="cine-language-tile" data-front={offset === 0}
+                <div key={index + offset} className="cine-language-tile" data-front={offset === 0}
                   style={{ "--angle": `${offset * 43}deg`, "--depth": Math.abs(offset) } as CSSProperties}>
                   <span>{language.shortName}</span>
                   <strong>{language.language}</strong>

@@ -1,120 +1,143 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { ArrowLeft, ArrowRight, LockKeyhole, Pause, Play } from "lucide-react";
+import { flushSync } from "react-dom";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { OnboardingStatus } from "@/lib/browser-storage";
+import { MODEL_ADAPTERS, type LanguageId } from "@/lib/model-adapters";
+import { FeatureGallery } from "./cinematic/feature-gallery";
+import { LanguageCylinder } from "./cinematic/language-cylinder";
+import { useHomeMotion } from "./cinematic/motion";
+import { ParticleHand } from "./cinematic/particle-hand";
+import { ProductStory } from "./cinematic/product-story";
+import { TrackingReveal } from "./cinematic/tracking-reveal";
+import { LanguagePicker } from "./language-picker";
+import "./cinematic/tutorial.css";
 
-type Step = { target: string; title: string; body: string };
+const chapters = [
+  { short: "Welcome", title: "Meet SignRelay.", body: "Turn supported signs into words you can read, edit and speak.", action: "Choose your language" },
+  { short: "Language", title: "Choose your language.", body: "Turn the cylinder, then select a workspace. You can switch languages later.", action: "Explore hand tracking" },
+  { short: "Tracking", title: "See what SignRelay sees.", body: "Camera frames become landmarks. Reveal the tracked joints and motion path in this example.", action: "Try the translation demo" },
+  { short: "Translation", title: "From movement to meaning.", body: "Try the controls on a fixed example before turning on your camera.", action: "Explore personal signs" },
+  { short: "Personal signs", title: "Make it yours.", body: "Rehearse teaching a sign in a practice version of the workspace.", action: "Review privacy" },
+  { short: "Ready", title: "You’re ready.", body: "Your camera stays off until you choose Start camera in the workspace.", action: "Open translator" },
+] as const;
 
-/** Four short steps over the real workspace. Nothing here starts the camera. */
-export const TOUR_STEPS: Step[] = [
-  { target: "language", title: "Choose your language",
-    body: "Switch sign language here at any time. Seven have experimental automatic recognition; the others recognise only signs you teach." },
-  { target: "camera", title: "Start signing",
-    body: "Turn the camera on when you are ready; your browser asks for permission first. Video is analysed on this device and never uploaded." },
-  { target: "transcript", title: "Your words, your way",
-    body: "Only confirmed words appear here. Edit or remove any word, copy the text, or have it spoken aloud by your device." },
-  { target: "teach", title: "Teach SignRelay",
-    body: "Record your own signs to add words. They are saved only in this browser; Clear local data, under Privacy & data, removes them along with transcripts, settings and this tour." },
-];
+type Props = {
+  selected: LanguageId;
+  onSelect: (language: LanguageId) => unknown;
+  onClose: (status: OnboardingStatus) => void;
+  message: string;
+};
 
-type Rect = { top: number; left: number; width: number; height: number };
+export function OnboardingTour({ selected, onSelect, onClose, message }: Props) {
+  const [chapter, setChapter] = useState(0);
+  const [opening, setOpening] = useState(true);
+  const [landmarks, setLandmarks] = useState(false);
+  const [backwards, setBackwards] = useState(false);
+  const motion = useHomeMotion();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const stage = useRef<HTMLElement>(null);
+  const pendingTransition = useRef<ViewTransition | null>(null);
+  const detail = chapters[chapter];
+  const language = MODEL_ADAPTERS[selected];
 
-export function OnboardingTour({ open, onClose }: { open: boolean; onClose: (status: OnboardingStatus) => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const [index, setIndex] = useState(0);
-  const [rect, setRect] = useState<Rect | null>(null);
-  const step = TOUR_STEPS[index];
-  const last = index === TOUR_STEPS.length - 1;
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "");
-    } else if (!open && dialog.open) dialog.close();
-  }, [open]);
-
-  const measure = useCallback(() => {
-    const target = document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`);
-    const box = target?.getBoundingClientRect();
-    setRect(box && box.width ? { top: box.top, left: box.left, width: box.width, height: box.height } : null);
-  }, [step.target]);
-
-  // Bring the highlighted control into view, then follow it while the page
-  // scrolls or resizes. The heading takes focus so each step is announced.
   useLayoutEffect(() => {
-    if (!open) return;
-    const target = document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-    headingRef.current?.focus();
-    let frame = 0;
-    const update = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
-    update();
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
-    const settle = window.setTimeout(update, reduce ? 0 : 450);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.clearTimeout(settle);
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
-    };
-  }, [open, step.target, measure]);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    heading.current?.focus({ preventScroll: true });
+  }, [chapter]);
+  useLayoutEffect(() => () => { pendingTransition.current?.skipTransition(); }, []);
 
-  const go = (next: number) => setIndex(Math.max(0, Math.min(TOUR_STEPS.length - 1, next)));
-  // Start from the first step next time the tour opens.
-  const close = (status: OnboardingStatus) => { setIndex(0); setRect(null); onClose(status); };
-  const pad = 8;
-  const spotlight = rect && { top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 };
+  function go(next: number) {
+    if (next < 0 || next >= chapters.length || next === chapter) return;
+    pendingTransition.current?.skipTransition();
+    const change = () => { setBackwards(next < chapter); setOpening(false); setChapter(next); };
+    if (motion.active && typeof document.startViewTransition === "function") {
+      pendingTransition.current = document.startViewTransition(() => {
+        flushSync(change);
+      });
+      return;
+    }
+    change();
+  }
 
   return (
-    <dialog ref={dialogRef} className="tour" aria-labelledby="tour-title" aria-describedby="tour-body"
-      onCancel={event => { event.preventDefault(); close("dismissed"); }}
+    <div className="cine-home tutorial-shell" data-motion={motion.active ? "on" : "off"} data-chapter={chapter + 1}
+      data-introduction={opening && motion.active ? "playing" : undefined}
       onKeyDown={event => {
-        if (event.key === "ArrowRight" && !last) { event.preventDefault(); go(index + 1); }
-        if (event.key === "ArrowLeft" && index) { event.preventDefault(); go(index - 1); }
+        if (event.defaultPrevented || event.target !== heading.current) return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          go(chapter + (event.key === "ArrowRight" ? 1 : -1));
+        }
       }}>
-      {open && <>
-        <div className={`tour-spotlight${spotlight ? "" : " none"}`} aria-hidden="true" style={spotlight ?? undefined} />
-        <div className="tour-card" style={spotlight ? tourCardPosition(spotlight) : undefined}>
-          <div className="tour-card-head">
-            <span className="tour-count">Step {index + 1} of {TOUR_STEPS.length}</span>
-          </div>
-          <h2 id="tour-title" ref={headingRef} tabIndex={-1}>{step.title}</h2>
-          <p id="tour-body">{step.body}</p>
-          <div className="tour-progress" aria-hidden="true">
-            {TOUR_STEPS.map((item, i) => <i key={item.target} className={i === index ? "current" : i < index ? "done" : ""} />)}
-          </div>
-          <div className="tour-actions">
-            {!last && <button type="button" className="button ghost small" onClick={() => close("dismissed")}>Skip tour</button>}
-            <span className="tour-actions-end">
-              {index > 0 && <button type="button" className="button secondary small" onClick={() => go(index - 1)}>Back</button>}
-              {last
-                ? <button type="button" className="button primary small" onClick={() => close("completed")}>Finish</button>
-                : <button type="button" className="button primary small" onClick={() => go(index + 1)}>Next</button>}
-            </span>
-          </div>
+      <div className="cine-introduction" aria-hidden="true"
+        onAnimationEnd={event => { if (event.animationName === "cine-path-line") setOpening(false); }} />
+      <header className="tutorial-header">
+        <div className="tutorial-brand"><Image src="/signrelay-mark.webp" width={29} height={29} alt="" unoptimized /><span>SignRelay</span></div>
+        <div className="tutorial-header-actions">
+          {motion.allowed && <button type="button" className="button ghost small" onClick={motion.toggle} aria-pressed={motion.paused}>
+            {motion.paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+            <span>{motion.paused ? "Resume motion" : "Pause motion"}</span>
+          </button>}
+          <button type="button" className="button ghost small" onClick={() => onClose("dismissed")}>Skip tour</button>
         </div>
-      </>}
-    </dialog>
-  );
-}
+      </header>
 
-/** Beside the highlight when there is room, otherwise below or above it,
- * always fully on screen. Phones use a bottom sheet instead (CSS). */
-function tourCardPosition(spot: Rect): React.CSSProperties {
-  const width = 360, height = 320, gap = 16, margin = 16;
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const top = (value: number) => Math.max(margin, Math.min(value, vh - height - margin));
-  let place: { left: number; top: number };
-  if (spot.left + spot.width + gap + width + margin <= vw) place = { left: spot.left + spot.width + gap, top: top(spot.top) };
-  else if (spot.left - gap - width >= margin) place = { left: spot.left - gap - width, top: top(spot.top) };
-  else {
-    const left = Math.max(margin, Math.min(spot.left, vw - width - margin));
-    const below = spot.top + spot.height + gap, above = spot.top - gap - height;
-    place = { left, top: below + height + margin <= vh ? below : above >= margin ? above : top(vh) };
-  }
-  return { "--tour-left": `${place.left}px`, "--tour-top": `${place.top}px` } as React.CSSProperties;
+      <nav className="tutorial-progress" aria-label="Tutorial chapters">
+        <ol>{chapters.map(({ short, title }, index) => <li key={short}>
+          <button type="button" onClick={() => go(index)} aria-current={index === chapter ? "step" : undefined}
+            aria-label={`Chapter ${index + 1} of ${chapters.length}. ${title}`}>
+            <i aria-hidden="true" /><span>{short}</span>
+          </button>
+        </li>)}</ol>
+      </nav>
+
+      <main id="main" className="tutorial-main">
+        <div className="tutorial-copy">
+          <p className="tutorial-count">Chapter {chapter + 1} of {chapters.length}</p>
+          <h1 id="tutorial-title" ref={heading} tabIndex={-1}>{detail.title}</h1>
+          <p id="tutorial-description">{detail.body}</p>
+        </div>
+        {message && <p role="alert" className="notice error">{message}</p>}
+        <section className="tutorial-stage" ref={stage} aria-labelledby="tutorial-title" aria-describedby="tutorial-description">
+          <div className="tutorial-scene" key={chapter} data-direction={backwards ? "back" : "forward"}>
+            {chapter === 0 && <div className="tour-meet">
+              <ParticleHand active={motion.active} hero={stage} landmarks={landmarks} />
+              <button type="button" className="cine-quiet" aria-pressed={landmarks} onClick={() => setLandmarks(value => !value)}>Show 21 landmarks</button>
+            </div>}
+            {chapter === 1 && <div className="tour-language">
+              <LanguageCylinder active={motion.active} selected={selected} onSelect={onSelect} />
+              <p className="tour-note">Selected workspace <strong>{language.language}</strong>. Automatic recognition is experimental. Other workspaces use examples you teach.</p>
+              <details className="cine-picker">
+                <summary>Search all languages</summary>
+                <LanguagePicker selected={selected} onSelect={onSelect} />
+              </details>
+            </div>}
+            {chapter === 2 && <div className="tour-tracking">
+              <TrackingReveal active={motion.active} />
+              <ul className="tour-positioning"><li>Face the camera in even light.</li><li>Keep both hands and your upper body in frame through the whole sign.</li></ul>
+            </div>}
+            {chapter === 3 && <div>
+              <ProductStory active={motion.active} />
+              {(selected === "rsl" || selected === "bdsl") && <p className="tour-note">Your clip workspace captures one complete sign at a time and displays suggestions for you to review.</p>}
+            </div>}
+            {chapter === 4 && <FeatureGallery active={motion.active} selected={selected} />}
+            {chapter === 5 && <div className="tour-finale">
+              <div className="cine-privacy-icon" aria-hidden="true"><LockKeyhole size={46} strokeWidth={1} /></div>
+              <strong>{language.language}</strong>
+              <p>Recognition runs in your browser. Camera frames stay in device memory. Personal examples and saved transcripts stay in this browser. Some speech voices use online services.</p>
+            </div>}
+          </div>
+        </section>
+      </main>
+      <footer className="tutorial-actions">
+        <button type="button" className="button ghost" onClick={() => go(chapter - 1)} disabled={chapter === 0}><ArrowLeft size={17} aria-hidden="true" />Back</button>
+        <button type="button" className="cine-primary" onClick={() => chapter === chapters.length - 1 ? onClose("completed") : go(chapter + 1)}>
+          {detail.action}<ArrowRight size={18} aria-hidden="true" />
+        </button>
+      </footer>
+    </div>
+  );
 }

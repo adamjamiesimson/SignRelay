@@ -1,96 +1,114 @@
 import Image from "next/image";
-import Link from "next/link";
-import { AudioLines, Camera, Check, ScanLine, Type } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
-import { clamp, mix, useScrollScene } from "./motion";
+import { AudioLines, Camera, Check, Copy, Pencil, ScanLine, Trash2, Volume2 } from "lucide-react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { HeroPreview } from "../hero-preview";
 
 const stages = [
-  { title: "Camera capture", body: "With your permission, your browser reads frames from your camera.", icon: Camera },
-  { title: "Landmark tracking", body: "Live workspaces track hands, face and upper body to follow the movement of a sign.", icon: ScanLine },
-  { title: "Sign recognition", body: "The selected workspace looks for a supported or signer-taught sign. Uncertain matches can be withheld.", icon: Check },
-  { title: "Editable text", body: "Review, edit and copy confirmed words in your transcript.", icon: Type },
-  { title: "Text to speech", body: "Read the transcript aloud through your browser’s speech controls.", icon: AudioLines },
-];
+  { title: "Camera", action: "Track the example", note: "In the workspace, choose Start camera and allow access before you sign." },
+  { title: "Tracking", action: "Check the movement", note: "In live workspaces, hand, face and upper-body landmarks trace the movement." },
+  { title: "Recognition", action: "Review a candidate", note: "A supported or signer-taught movement can produce a candidate. SignRelay may abstain when uncertain." },
+  { title: "Transcript", action: "Add to transcript", note: "When review is required, check the candidate before adding it. This practice result is fixed." },
+  { title: "Speech", action: "", note: "Edit, remove, copy or speak the resulting transcript." },
+] as const;
+
+const pulse = [9, 14, 20, 30, 21, 13, 24, 36, 25, 15, 20, 30, 19, 12, 8];
 
 export function ProductStory({ active }: { active: boolean }) {
   const [stage, setStage] = useState(0);
-  const root = useRef<HTMLElement>(null);
-  const steps = useRef<HTMLOListElement>(null);
-  const animation = useRef({ progress: 0, current: 0, scrollY: -1 });
-  const draw = useCallback((element: HTMLElement, dt: number) => {
-    const track = steps.current?.getBoundingClientRect();
-    if (!track) return false;
-    const state = animation.current;
-    if (state.scrollY !== window.scrollY) {
-      state.scrollY = window.scrollY;
-      const progress = clamp((window.innerHeight * 0.60 - track.top) / track.height);
-      state.progress = progress * (stages.length - 1);
-      setStage(Math.round(state.progress));
+  const [text, setText] = useState("");
+  const [edit, setEdit] = useState<string | null>(null);
+  const [status, setStatus] = useState("");
+  const [showIllustration, setIllustration] = useState(false);
+  const detail = stages[stage];
+  const style = {
+    "--device-yaw": `${Math.cos(stage * Math.PI * 0.69) * -23}deg`,
+    "--device-pitch": `${7 + Math.sin(stage * 1.22) * 7}deg`,
+    "--device-roll": `${Math.sin(stage * 0.91) * 3 - 4}deg`,
+  } as CSSProperties;
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+
+  function advance() {
+    if (stage === 3) setText("Hello.");
+    setStage(stage + 1);
+    setStatus("");
+  }
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("Example copied.");
+    } catch { setStatus("Select the example text to copy it."); }
+  }
+  function speak() {
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") {
+      setStatus("Speech is unavailable in this browser.");
+      return;
     }
-    state.current = mix(state.current, state.progress, 1 - Math.exp(-dt * 8));
-    const position = state.current;
-    element.style.setProperty("--device-yaw", `${Math.cos(position * Math.PI * 0.69) * -23}deg`);
-    element.style.setProperty("--device-pitch", `${7 + Math.sin(position * 1.22) * 7}deg`);
-    element.style.setProperty("--device-roll", `${Math.sin(position * 0.91) * 3 - 4}deg`);
-    return Math.abs(state.progress - state.current) > 0.008;
-  }, []);
-  useScrollScene(root, active, draw);
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en";
+    utterance.onstart = () => setStatus("Speaking the example.");
+    utterance.onend = () => setStatus("Example spoken.");
+    utterance.onerror = () => setStatus("This browser could not play speech.");
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  }
 
   return (
-    <section className="cine-product cine-wrap" id="how-it-works" aria-labelledby="cine-product-title" ref={root}>
-      <div className="cine-section-lead">
-        <p className="cine-kicker">How it works</p>
-        <h2 id="cine-product-title">From movement<br />to meaning.</h2>
-      </div>
-      <div className="cine-product-layout">
-        <figure className="cine-product-plate">
-          <div className="cine-device-perspective">
-            <div className="cine-device" aria-hidden="true">
-              <div className="cine-device-back" />
-              <div className="cine-device-rim" />
-              <div className="cine-device-face">
-                <div className="cine-device-toolbar"><i /><i /><i /><span>SignRelay</span></div>
-                <div className="cine-device-screen" data-stage={stage}>
-                  <div className="cine-device-capture">
-                    <Image src="/art/signing-study.webp" width={1152} height={768} alt="" unoptimized />
-                    <Image className="cine-device-overlay" src="/art/signing-landmarks.webp" width={1152} height={768} alt="" unoptimized />
-                    <span className="cine-device-corners" />
-                  </div>
-                  <div className="cine-device-decode">
-                    <ScanLine size={34} strokeWidth={1.2} />
-                    <span>Checking sequence</span>
-                    <i /><i /><i />
-                  </div>
-                  <div className="cine-device-transcript">
-                    <span>Example transcript</span>
-                    <strong>Hello.</strong>
-                    <div className="cine-waveform">{[9, 14, 20, 30, 21, 13, 24, 36, 25, 15, 20, 30, 19, 12, 8].map((height, i) => (
-                      <i key={i} style={{ height }} />
-                    ))}<AudioLines size={19} /></div>
-                  </div>
+    <div className="tour-product" style={style}>
+      <ol className="tour-pipeline" aria-label="Example translation stages">
+        {stages.map(({ title }, i) => <li key={title}>
+          <button type="button" aria-current={i === stage ? "step" : undefined} onClick={() => {
+            setStage(i); setEdit(null); setStatus("");
+          }}>{title}</button>
+        </li>)}
+      </ol>
+      <figure className="cine-product-plate">
+        <div className="cine-device-perspective">
+          <div className="cine-device" aria-hidden="true">
+            <div className="cine-device-back" /><div className="cine-device-rim" />
+            <div className="cine-device-face">
+              <div className="cine-device-toolbar"><i /><i /><i /><span>SignRelay</span></div>
+              <div className="cine-device-screen" data-stage={stage}>
+                <div className="cine-device-capture">
+                  <Image src="/art/signing-study.webp" width={1152} height={768} alt="" unoptimized />
+                  <Image className="cine-device-overlay" src="/art/signing-landmarks.webp" width={1152} height={768} alt="" unoptimized />
+                  <span className="cine-device-corners" />
+                </div>
+                <div className="cine-device-decode"><ScanLine size={34} strokeWidth={1.2} /><span>Checking sequence</span><i /><i /><i /></div>
+                <div className="cine-device-transcript">
+                  <span>{stage === 3 ? "Example candidate" : "Example transcript"}</span>
+                  <strong>{stage === 3 ? "Hello." : text || "—"}</strong>
+                  <div className="cine-waveform">{pulse.map((height, i) => <i key={i} style={{ height }} />)}<AudioLines size={19} /></div>
                 </div>
               </div>
             </div>
           </div>
-          <figcaption><span>Pipeline illustration</span><span aria-hidden="true">{stages[stage].title}</span></figcaption>
-        </figure>
-        <ol className="cine-product-steps" ref={steps}>
-          {stages.map(({ title, body, icon: Icon }, index) => (
-            <li key={title} data-current={stage === index}>
-              <button type="button" aria-current={stage === index ? "step" : undefined} onClick={() => {
-                animation.current.current = animation.current.progress = index;
-                animation.current.scrollY = window.scrollY;
-                setStage(index);
-              }}>
-                <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
-                <span>{title}</span>
-              </button>
-              <p>{body}</p>
-            </li>
-          ))}
-        </ol>
+        </div>
+        <figcaption><span>Illustrated ASL workspace</span><span>{detail.title}</span></figcaption>
+      </figure>
+      <div className="tour-demo-toolbar">
+        <span className="sr-only" aria-live="polite">{stage === 3 ? "Example candidate: Hello." : stage === 4 && text ? `Example transcript: ${text}` : ""}</span>
+        <p>{detail.note}</p>
+        {stage < 4 && <button className="cine-primary" type="button" onClick={advance}>
+          {stage === 0 ? <Camera aria-hidden="true" size={17}/> : <Check aria-hidden="true" size={17} />} {detail.action}
+        </button>}
+        {stage === 4 && (edit !== null
+          ? <form onSubmit={event => { event.preventDefault(); setText(edit.trim()); setEdit(null); setStatus("Example updated."); }}>
+            <label>Example text <input value={edit} onChange={event => setEdit(event.target.value)} maxLength={80} /></label>
+            <button type="submit" className="button secondary">Save edit</button>
+          </form>
+          : <div className="tour-demo-actions">
+            <button type="button" className="button secondary" onClick={() => setEdit(text)} disabled={!text}><Pencil size={16} aria-hidden="true" />Edit</button>
+            <button type="button" className="button secondary" onClick={() => { setText(""); setStatus("Word removed."); }} disabled={!text}><Trash2 size={16} aria-hidden="true" />Remove</button>
+            <button type="button" className="button secondary" onClick={() => void copy()} disabled={!text}><Copy size={16} aria-hidden="true" />Copy</button>
+            <button type="button" className="button secondary" onClick={speak} disabled={!text}><Volume2 size={16} aria-hidden="true" />Speak</button>
+            {!text && <button type="button" className="cine-quiet" onClick={() => { setStage(3); setStatus(""); }}>Review the example</button>}
+          </div>)}
+        <p role="status" className="tour-demo-status">{status}</p>
       </div>
-      <Link className="cine-quiet" href="/how-it-works">Read how SignRelay works</Link>
-    </section>
+      <details className="tour-extra" onToggle={event => setIllustration(event.currentTarget.open)}>
+        <summary>Watch a longer transcript illustration</summary>
+        {showIllustration && <HeroPreview motionAllowed={active} />}
+      </details>
+    </div>
   );
 }
