@@ -1,75 +1,59 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { LockKeyhole, Pause, Play } from "lucide-react";
+import { useRef } from "react";
 import { MODEL_ADAPTERS, type LanguageId } from "@/lib/model-adapters";
-import { HeroPreview } from "./hero-preview";
+import { useHomeMotion } from "./cinematic/motion";
+import { ParticleHand } from "./cinematic/particle-hand";
 import { LanguagePicker } from "./language-picker";
+import "./cinematic/home.css";
 
 type Props = {
   selected: LanguageId;
   onSelect: (language: LanguageId) => unknown;
   onStart: () => void;
+  onTour: () => void;
 };
 
-const STEPS = [
-  { title: "Choose a language", body: "Use an experimental model or teach your own signs." },
-  { title: "Sign to your camera", body: "Video stays on your device." },
-  { title: "Use your transcript", body: "Edit, copy or speak the recognized words." },
-];
+export function Landing({ selected, onSelect, onStart, onTour }: Props) {
+  const motion = useHomeMotion();
+  const hero = useRef<HTMLElement>(null);
 
-export function Landing({ selected, onSelect, onStart }: Props) {
-  const language = MODEL_ADAPTERS[selected];
   return (
-    <div className="landing">
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <h1 id="hero-title" aria-label="Every sign deserves to be understood."><em>Every sign</em><br />deserves to be<br /><em>understood.</em></h1>
-          <div className="hero-actions">
-            <button type="button" className="button primary large" onClick={onStart}>Start signing</button>
-            <a className="hero-secondary-link" href="#how-it-works">How it works <ArrowRight aria-hidden="true" size={14} /></a>
+    <div className="cine-home" data-motion={motion.active ? "on" : "off"}>
+      <section className="cine-hero hero cine-wrap" aria-labelledby="hero-title" ref={hero}>
+        <div className="cine-hero-copy">
+          <p className="cine-kicker">Sign language recognition</p>
+          <h1 id="hero-title">Communication <br className="cine-desktop-break" /><em>without barriers.</em></h1>
+          <p>SignRelay turns supported signs into words you can read, edit and speak. It runs in your browser.</p>
+          <div className="hero-actions cine-hero-actions">
+            <button type="button" className="cine-primary" onClick={onStart}>Start signing</button>
+            <button type="button" className="cine-quiet" onClick={onTour}>Take the tour</button>
           </div>
         </div>
-        <Image className="hero-sculpture" src="/art/chrome-ribbon.webp" width={1774} height={887} alt="" aria-hidden="true" priority unoptimized />
-      </section>
-
-      <section className="sign-demo" id="sign-demo" aria-labelledby="sign-demo-title">
-        <div className="sign-demo-copy">
-          <h2 id="sign-demo-title">From sign<br />to sentence.</h2>
-          <p className="lead">Choose a language. Try supported signs. Read or speak the words.</p>
-          <button type="button" className="text-action" onClick={onStart}>Try SignRelay <ArrowRight aria-hidden="true" size={16} /></button>
+        <ParticleHand active={motion.active} hero={hero} />
+        <div className="cine-hero-bottom">
+          <Link href="/how-it-works">How it works</Link>
+          <span className="cine-local"><LockKeyhole aria-hidden="true" size={15} /> On-device by design</span>
+          {motion.allowed && <button type="button" className="cine-motion" onClick={motion.toggle}
+            aria-label="Pause homepage motion" aria-pressed={motion.paused}>
+            {motion.paused ? <Play aria-hidden="true" size={14} /> : <Pause aria-hidden="true" size={14} />}
+            <span>{motion.paused ? "Resume motion" : "Pause motion"}</span>
+          </button>}
         </div>
-        <HeroPreview />
       </section>
 
-      <section className="section" id="how-it-works" aria-labelledby="steps-title">
-        <div className="section-heading">
-          <h2 id="steps-title">How it works</h2>
-        </div>
-        <ol className="steps">
-          {STEPS.map(({ title, body }) => (
-            <li className="step" key={title}>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="section" id="languages" aria-labelledby="languages-title">
-        <div className="section-heading">
-          <div>
-            <h2 id="languages-title">Choose your language</h2>
+      <section className="cine-wrap cine-home-languages" id="languages" aria-label="Choose a sign language">
+        <details className="cine-picker">
+          <summary>Choose a sign language <span>{MODEL_ADAPTERS[selected].shortName} selected</span></summary>
+          <LanguagePicker selected={selected} onSelect={onSelect} />
+          <div className="language-continue">
+            <button type="button" className="cine-primary" onClick={onStart}>Open {MODEL_ADAPTERS[selected].shortName} workspace</button>
+            <Link className="cine-quiet" href="/languages">Compare workspaces</Link>
           </div>
-          <Link className="text-link" href="/languages">Compare languages <ArrowRight aria-hidden="true" size={16} /></Link>
-        </div>
-        <LanguagePicker selected={selected} onSelect={onSelect} />
-        <div className="language-continue">
-          <button type="button" className="button primary" onClick={onStart}>Open {language.shortName} workspace <ArrowRight aria-hidden="true" size={16} /></button>
-        </div>
+        </details>
       </section>
-
     </div>
   );
 }

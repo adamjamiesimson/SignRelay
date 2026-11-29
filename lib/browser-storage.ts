@@ -25,6 +25,18 @@ export type SpeechSettings = {
 
 const SETTINGS_KEY = "signrelay.settings.v1";
 const HISTORY_KEY = "signrelay.history.v1";
+const LANGUAGE_KEY = "signrelay.language.v1";
+
+export function loadPreferredLanguage(): LanguageId | null {
+  try {
+    const stored = localStorage.getItem(LANGUAGE_KEY);
+    return isLanguageId(stored) ? stored : null;
+  } catch { return null; }
+}
+
+export function savePreferredLanguage(language: LanguageId) {
+  try { localStorage.setItem(LANGUAGE_KEY, language); } catch { /* Device storage may be unavailable. */ }
+}
 
 export const DEFAULT_SETTINGS: SpeechSettings = {
   autoSpeak: false,
@@ -92,7 +104,7 @@ function validSession(value: unknown): value is TranscriptSession {
 
 export function clearLocalSignRelayData() {
   let cleared = true;
-  for (const key of [SETTINGS_KEY, HISTORY_KEY, ONBOARDING_KEY]) {
+  for (const key of [SETTINGS_KEY, HISTORY_KEY, ONBOARDING_KEY, LANGUAGE_KEY]) {
     try { localStorage.removeItem(key); } catch { cleared = false; }
   }
   return cleared;

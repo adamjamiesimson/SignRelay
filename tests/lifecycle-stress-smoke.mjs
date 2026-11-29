@@ -69,8 +69,9 @@ try {
 
   await browser.send("Page.navigate", { url: `${origin}/?perf` });
   await until(() => evaluate("Object.keys(document.querySelector('[role=radio]') ?? {}).some(k=>k.startsWith('__reactFiber'))"), "Welcome screen did not hydrate");
-  const cameraRequestedAt = Date.now();
   await click("Start signing");
+  const cameraRequestedAt = Date.now();
+  await click("Start camera");
   await until(active, "Camera did not start");
   report.camera_startup_ms = Date.now() - cameraRequestedAt;
   assert.equal(await aliveTracking(), 1, "ASL must start exactly one V3.1 tracking worker");
@@ -194,6 +195,7 @@ try {
     assert.equal(await aliveTracking(), 0, "Leaving the workspace did not terminate the tracking worker");
     assert.equal(await alivePose(), 0, "Leaving the workspace did not terminate the pose helper");
     await click("Start signing");
+    await click("Start camera");
     await until(active, "Workspace did not restart");
   }
   assert.equal(await aliveRecognition(), 1);

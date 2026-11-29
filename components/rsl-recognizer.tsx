@@ -147,7 +147,7 @@ export function RslRecognizer({ onBack }: { onBack: () => void }) {
     <video ref={video} autoPlay playsInline muted aria-label="Unmirrored camera preview; frame your face, torso and hands" style={{ width: "100%", maxWidth: 640, aspectRatio: "4 / 3", background: "#111", borderRadius: 16 }} />
     <p role="status" aria-live="polite">{message}</p>
     <div className="rsl-actions">
-      {(state === "idle" || state === "error") && <button className="button primary" onClick={start}>Start camera &amp; load model</button>}
+      {(state === "idle" || state === "error") && <button className="button primary" data-camera-start onClick={start}>Start camera &amp; load model</button>}
       {state === "ready" && <button className="button primary" onClick={recognize}>Recognize one sign</button>}
       {state !== "idle" && state !== "error" && <button className="button secondary" onClick={stop}>Stop / cancel</button>}
     </div>

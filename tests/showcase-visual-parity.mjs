@@ -91,6 +91,7 @@ async function capture(checkout, label) {
               await browser.evaluate("document.querySelector('.hero-actions button')?.click()");
               return false;
             }, "Start translating did not open the ASL workspace");
+            await browser.evaluate("document.querySelector('button[data-camera-start]')?.click()");
             await waitFor(() => browser.evaluate(
               "document.querySelector('.camera-placeholder h3')?.textContent === 'Allow camera access'",
             ), "Workspace did not reach the camera permission prompt");

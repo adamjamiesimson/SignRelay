@@ -23,12 +23,12 @@ const TRAIL = 22;
  * demo words and one "No confident match", with no figures attached, and is labelled as
  * an illustration. Frames are drawn by writing SVG attributes directly, so
  * React re-renders only when the caption changes (about three times a sign). */
-export function HeroPreview() {
+export function HeroPreview({ motionAllowed = true }: { motionAllowed?: boolean }) {
   const [view, setView] = useState<{ index: number; phase: Phase }>({ index: STILL_FRAME.index, phase: STILL_FRAME.phase });
   const [reduced, setReduced] = useState(false);
   // null follows the motion preference; a press of the button overrides it.
   const [choice, setChoice] = useState<"play" | "pause" | null>(null);
-  const playing = choice ? choice === "play" : !reduced;
+  const playing = motionAllowed && (choice ? choice === "play" : !reduced);
   const rootRef = useRef<HTMLElement>(null);
   const hands = useRef<Record<"dominant" | "support", HandRefs>>({
     dominant: { group: null, palm: null, halo: null, bones: null, joints: null, tips: null },
@@ -125,10 +125,10 @@ export function HeroPreview() {
       </figcaption>
       <div className="hero-stage">
         <span className="hero-label">Illustration · Not live</span>
-        <button type="button" className="hero-motion-toggle" onClick={() => setChoice(playing ? "pause" : "play")}
+        {motionAllowed && <button type="button" className="hero-motion-toggle" onClick={() => setChoice(playing ? "pause" : "play")}
           aria-label={playing ? "Pause animation" : "Play animation"} aria-pressed={!playing}>
           {playing ? <Pause aria-hidden="true" size={14} /> : <Play aria-hidden="true" size={14} />}
-        </button>
+        </button>}
         <svg className="hero-hands" viewBox="0 0 400 300" aria-hidden="true" focusable="false">
           {[0, 1, 2].map(i => <path key={i} className={`hero-trail t${i}`} ref={node => { trailRefs.current[i] = node; }} />)}
           <circle className="hero-pulse" ref={pulseRef} r="22" opacity="0" />
