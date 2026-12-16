@@ -67,7 +67,10 @@ export function evaluateAudit({ full, production, exceptions, today }) {
 
 function npmAudit(args) {
   try {
-    return JSON.parse(execFileSync("npm", ["audit", "--json", ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));
+    const npm = process.platform === "win32" && process.env.npm_execpath;
+    const command = npm ? [process.execPath, npm] : ["npm"];
+    return JSON.parse(execFileSync(command[0], [...command.slice(1), "audit", "--json", ...args],
+      { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));
   } catch (error) {
     // npm exits 1 when it finds advisories but still prints the JSON report.
     if (typeof error.stdout === "string" && error.stdout.trim().startsWith("{")) return JSON.parse(error.stdout);
