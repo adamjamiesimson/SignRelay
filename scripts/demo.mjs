@@ -48,7 +48,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [command, ...rest] = process.argv.slice(2);
   const run = (cmd, args) => { const result = spawnSync(cmd, args, { stdio: "inherit" }); if (result.status !== 0) process.exit(result.status ?? 1); };
   if (command === "prepare") {
-    run("npm", ["run", "build:asl-demo"]);
+    run(process.execPath, ["scripts/build-profile.mjs", "asl-demo"]);
     console.log("\nDemo export prepared. Next: npm run demo:serve (works with networking turned off).");
   } else if (command === "serve") {
     const problems = demoExportProblems();
