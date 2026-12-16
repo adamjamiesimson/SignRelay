@@ -50,8 +50,14 @@ export type AslV31Diagnostics = {
   segmentsCompleted: number;
   segmentsCapped: number;
   segmentsTooFewHands: number;
-  /** Completed segments replaced by a newer one or too old by the time the model was free. */
+  /** Completed segments discarded on expiry, overload or evidence reset. */
   segmentsSkipped: number;
+  queueDepth: number;
+  queuePeak: number;
+  queueExpired: number;
+  queueOverflow: number;
+  trackingResets: number;
+  lastObservedHands: number | null;
   model: "not-started" | "loading" | "ready" | "failed";
   modelError: string;
   inferences: number;
@@ -66,7 +72,8 @@ export type AslV31Diagnostics = {
 
 export function emptyAslV31Diagnostics(): AslV31Diagnostics {
   return { observations: 0, handFrames: 0, shoulderFrames: 0, segmentsOpened: 0, segmentsCompleted: 0, segmentsCapped: 0,
-    segmentsTooFewHands: 0, segmentsSkipped: 0, model: "not-started", modelError: "", inferences: 0, inferenceFailures: 0,
+    segmentsTooFewHands: 0, segmentsSkipped: 0, queueDepth: 0, queuePeak: 0, queueExpired: 0, queueOverflow: 0,
+    trackingResets: 0, lastObservedHands: null, model: "not-started", modelError: "", inferences: 0, inferenceFailures: 0,
     lastInferenceMs: null, decisions: { accepted: 0, uncertain: 0, unknown: 0, "too-few-hands": 0 },
     suggestionsPosted: 0, suggestionsStale: 0, lastDecision: null };
 }
@@ -103,10 +110,11 @@ export function formatAslV31Diagnostics(d: AslV31Diagnostics, ui: AslV31UiCounts
   const lastLine = last
     ? `Last decision ${(last.ageMs / 1000).toFixed(0)} s ago: ${last.status}${last.reason ? ` — ${last.reason}` : ""}. `
       + `Top: ${last.top3.map(item => `${item.label} ${item.p.toFixed(2)}`).join(", ")}`
+      + (d.lastObservedHands == null ? "" : ` · hand frames ${d.lastObservedHands} observed, ${last.handFrames} resampled`)
     : "No model decision yet.";
   return [
-    `Tracking ${trackedFrames} frames (${delegate ?? "?"}) · to recognizer ${d.observations} · hands ${d.handFrames} · shoulders ${d.shoulderFrames}`,
-    `Signs started ${d.segmentsOpened} · completed ${d.segmentsCompleted} · capped at 4 s ${d.segmentsCapped} · too short ${d.segmentsTooFewHands} · skipped ${d.segmentsSkipped}`,
+    `Tracking ${trackedFrames} frames (${delegate ?? "?"}) · to recognizer ${d.observations} · hands ${d.handFrames} · shoulders ${d.shoulderFrames} · timing resets ${d.trackingResets}`,
+    `Signs started ${d.segmentsOpened} · completed ${d.segmentsCompleted} · capped at 4 s ${d.segmentsCapped} · too short ${d.segmentsTooFewHands} · skipped ${d.segmentsSkipped} · queued ${d.queueDepth} (peak ${d.queuePeak}, expired ${d.queueExpired}, overflow ${d.queueOverflow})`,
     `Model ${d.model}${d.modelError ? ` (${d.modelError})` : ""} · runs ${d.inferences}${d.lastInferenceMs === null ? "" : ` (${d.lastInferenceMs.toFixed(0)} ms)`} · failures ${d.inferenceFailures}`,
     `Strict: accepted ${d.decisions.accepted} · uncertain ${d.decisions.uncertain} · unknown ${d.decisions.unknown} · too few hands ${d.decisions["too-few-hands"]}`,
     `Suggestions sent ${d.suggestionsPosted} · stale ${d.suggestionsStale} · received ${ui.received} · shown ${ui.shown} · added ${ui.added} · spoken ${ui.spoken}`,

@@ -15301,6 +15301,7 @@ var AslV31Segmenter = class {
     this.waitingForRestSince = null;
     /** Session counters for developer diagnostics; reset() keeps them, resetStats() clears them. */
     this.stats = { opened: 0, completed: 0, capped: 0, tooFewHands: 0 };
+    this.options = options;
     this.restAware = options.restAware ?? true;
   }
   resetStats() {
@@ -15342,8 +15343,13 @@ var AslV31Segmenter = class {
     if (!this.active) return { reason: anyHand ? "idle" : "hands" };
     if (signing) this.active.lastHand = timestamp;
     const { start, lastHand } = this.active;
-    const ended = !signing && timestamp - lastHand > HAND_GAP_MS;
-    const reachedLimit = timestamp - start > MAX_SEGMENT_MS;
+    let gap = this.options.closeMs ?? HAND_GAP_MS;
+    if (this.options.adaptive && !signing && timestamp - lastHand > 350) {
+      const rest = this.samples.filter((s) => s.t > lastHand);
+      if (rest.length >= 3 && stableRest(rest.slice(-3))) gap = 350;
+    }
+    const ended = !signing && timestamp - lastHand > gap;
+    const reachedLimit = timestamp - start > (this.options.capMs ?? MAX_SEGMENT_MS);
     if (!ended && !reachedLimit) return { reason: "moving" };
     this.active = null;
     if (!ended) {
@@ -15353,14 +15359,31 @@ var AslV31Segmenter = class {
     const end = Math.min(timestamp, lastHand + MARGIN_MS);
     const segment = this.samples.filter((sample) => sample.t >= start - MARGIN_MS && sample.t <= end);
     this.samples = this.samples.filter((sample) => sample.t > lastHand);
-    if (segment.filter((sample) => hasHand(sample.f)).length < MIN_OBSERVED_HAND_FRAMES) {
+    const observedHands = segment.filter((sample) => hasHand(sample.f)).length;
+    if (observedHands < MIN_OBSERVED_HAND_FRAMES) {
       this.stats.tooFewHands++;
       return { reason: "hands" };
     }
     this.stats.completed++;
-    return { reason: "ready", clip: resampleTo15Hz(segment) };
+    return {
+      reason: "ready",
+      clip: resampleTo15Hz(segment),
+      observedHands,
+      observed: this.options.includeObservations ? segment.map((s) => s.f) : void 0
+    };
   }
 };
+function stableRest(samples) {
+  if (samples.every((s) => !hasHand(s.f))) return true;
+  for (const point3 of [0, 4, 8, 12, 16, 20, 21, 25, 29, 33, 37, 41]) {
+    const i = point3 * 3;
+    if (samples.every((s) => !Number.isFinite(s.f[i]))) continue;
+    const speed = (a, b) => Math.hypot(b.f[i] - a.f[i], b.f[i + 1] - a.f[i + 1]) * 1e3 / (b.t - a.t);
+    const v1 = speed(samples[0], samples[1]), v2 = speed(samples[1], samples[2]);
+    if (!(Math.max(v1, v2) < 0.18 && Math.abs(v2 - v1) < 0.08)) return false;
+  }
+  return true;
+}
 
 // engine-v3/web/decision.mjs
 function softmax5(z, T = 1) {
@@ -15432,6 +15455,12 @@ function emptyAslV31Diagnostics() {
     segmentsCapped: 0,
     segmentsTooFewHands: 0,
     segmentsSkipped: 0,
+    queueDepth: 0,
+    queuePeak: 0,
+    queueExpired: 0,
+    queueOverflow: 0,
+    trackingResets: 0,
+    lastObservedHands: null,
     model: "not-started",
     modelError: "",
     inferences: 0,
@@ -15558,7 +15587,8 @@ var activeLanguage = "asl";
 var useAslV31 = false;
 var v3Segmenter = new AslV31Segmenter();
 var v3ModelReady = false;
-var queuedV3;
+var V3_QUEUE_LIMIT = 5;
+var queuedV3 = [];
 var diagnosticsEnabled = false;
 var diagnostics = emptyAslV31Diagnostics();
 var lastDecisionAt = 0;
@@ -15624,7 +15654,7 @@ function invalidatePrediction() {
 }
 function resetEvidence() {
   v3Segmenter.reset();
-  queuedV3 = void 0;
+  clearV3Queue();
   invalidatePersonal();
   frames.length = 0;
   receivedFrames = 0;
@@ -15642,6 +15672,7 @@ function resetEvidence() {
   candidateSource = void 0;
 }
 function resetSession() {
+  queuedV3.length = 0;
   diagnostics = { ...emptyAslV31Diagnostics(), model: v3ModelReady ? "ready" : "not-started" };
   v3Segmenter.resetStats();
   for (const request of pending.values()) request.controller.abort();
@@ -15652,29 +15683,41 @@ function resetSession() {
   retryAfter = 0;
   personalProblem = false;
 }
+function clearV3Queue() {
+  diagnostics.segmentsSkipped += queuedV3.length;
+  queuedV3.length = 0;
+}
+function expireV3(now) {
+  const wall = performance.now();
+  while (queuedV3.length && (now - queuedV3[0].closedAt > MAX_PREDICTION_AGE_MS || wall - queuedV3[0].receivedAt > MAX_PREDICTION_AGE_MS)) {
+    queuedV3.shift();
+    diagnostics.segmentsSkipped++;
+    diagnostics.queueExpired++;
+  }
+}
 function submitV3(now) {
   if (pending.has("asl") || now < retryAfter) return;
-  if (queuedV3 && (now - queuedV3.closedAt > MAX_PREDICTION_AGE_MS || performance.now() - queuedV3.receivedAt > MAX_PREDICTION_AGE_MS)) {
-    queuedV3 = void 0;
-    diagnostics.segmentsSkipped++;
-  }
-  const segment = v3ModelReady ? queuedV3 : void 0;
+  expireV3(now);
+  const segment = v3ModelReady ? queuedV3.shift() : void 0;
   if (v3ModelReady && !segment) return;
-  if (segment) queuedV3 = void 0;
   const request = { started: now, phase: segment ? "inference" : "loading", controller: new AbortController() };
   pending.set("asl", request);
   const generation = modelGeneration;
   const startedAt = performance.now();
   if (!segment) diagnostics.model = "loading";
   const task = segment ? recognizeAslV31(segment.clip, { signal: request.controller.signal, onDecision: (decision) => {
+    if (generation !== modelGeneration || request.controller.signal.aborted) return;
     diagnostics.inferences++;
+    diagnostics.lastObservedHands = segment.observedHands ?? null;
     diagnostics.lastInferenceMs = performance.now() - startedAt;
     diagnostics.decisions[decision.status]++;
     diagnostics.lastDecision = { ...decision, ageMs: 0 };
     lastDecisionAt = performance.now();
   } }) : warmAslV31Model().then(() => {
+    if (pending.get("asl") !== request) return;
     v3ModelReady = true;
     diagnostics.model = "ready";
+    diagnostics.modelError = "";
   });
   task.then((prediction2) => {
     if (generation !== modelGeneration || request.controller.signal.aborted) return;
@@ -15704,7 +15747,10 @@ function submitV3(now) {
     modelProblem = true;
     retryAfter = (frames.at(-1)?.timestamp ?? now) + 5e3;
   }).finally(() => {
-    if (pending.get("asl") === request) pending.delete("asl");
+    if (pending.get("asl") !== request) return;
+    pending.delete("asl");
+    const latest = frames.at(-1);
+    if (useAslV31 && latest && queuedV3.length) submitV3(latest.timestamp);
   });
 }
 function diagnosticsSnapshot() {
@@ -15715,6 +15761,7 @@ function diagnosticsSnapshot() {
     segmentsCompleted: completed,
     segmentsCapped: capped,
     segmentsTooFewHands: tooFewHands,
+    queueDepth: queuedV3.length,
     decisions: { ...diagnostics.decisions },
     lastDecision: diagnostics.lastDecision && { ...diagnostics.lastDecision, ageMs: performance.now() - lastDecisionAt }
   };
@@ -15738,7 +15785,10 @@ self.onmessage = async (event) => {
   if (previousFrame) {
     const gap = now - previousFrame.timestamp;
     if (gap < 0) resetSession();
-    else if (gap === 0 || gap > trackingGapLimit([...frames.slice(-12), event.data.frame])) resetEvidence();
+    else if (gap === 0 || gap > trackingGapLimit([...frames.slice(-12), event.data.frame])) {
+      if (useAslV31) diagnostics.trackingResets++;
+      resetEvidence();
+    }
   }
   for (const [language, request] of pending) {
     const deadline = request.phase === "loading" ? MODEL_LOAD_TIMEOUT_MS : NORMAL_INFERENCE_TIMEOUT_MS;
@@ -15791,8 +15841,20 @@ self.onmessage = async (event) => {
   const departureEnd = observed?.completion === "departure" && !startsInConfirmedTail ? observed.sequence.at(-1)?.timestamp : void 0;
   if (v3Motion) {
     if (v3Motion.clip) {
-      if (queuedV3) diagnostics.segmentsSkipped++;
-      queuedV3 = { clip: v3Motion.clip, closedAt: now, receivedAt: performance.now(), session: event.data.session };
+      expireV3(now);
+      if (queuedV3.length >= V3_QUEUE_LIMIT) {
+        queuedV3.shift();
+        diagnostics.segmentsSkipped++;
+        diagnostics.queueOverflow++;
+      }
+      queuedV3.push({
+        clip: v3Motion.clip,
+        observedHands: v3Motion.observedHands,
+        closedAt: now,
+        receivedAt: performance.now(),
+        session: event.data.session
+      });
+      diagnostics.queuePeak = Math.max(diagnostics.queuePeak, queuedV3.length);
     }
     submitV3(now);
   } else if (!motion.ready || starterAnalysis?.ambiguousOpenPalm) invalidatePrediction();
@@ -15900,7 +15962,7 @@ self.onmessage = async (event) => {
     handReturnedAfterConfirmation = false;
     if (useAslV31) {
       v3Segmenter.suppressCurrentSegment();
-      queuedV3 = void 0;
+      clearV3Queue();
     }
     if (activeLanguage === "asl" && !candidateIsModel) {
       blockedStarter = result.label;
