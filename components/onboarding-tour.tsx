@@ -17,10 +17,10 @@ import "./cinematic/tutorial.css";
 
 const chapters = [
   { short: "Welcome", title: "Meet SignRelay.", body: "Turn supported signs into words you can read, edit and speak.", action: "Choose your language" },
-  { short: "Language", title: "Choose your language.", body: "Turn the cylinder, then select a workspace. You can switch languages later.", action: "Explore hand tracking" },
-  { short: "Tracking", title: "See what SignRelay sees.", body: "Camera frames become landmarks. Reveal the tracked joints and motion path in this example.", action: "Try the translation demo" },
+  { short: "Language", title: "Choose your language.", body: "Swipe to choose a language or search by name.", action: "Explore hand tracking" },
+  { short: "Tracking", title: "See what SignRelay sees.", body: "Slide across the image to see how SignRelay tracks movement.", action: "Try the translation demo" },
   { short: "Translation", title: "From movement to meaning.", body: "Try the controls on a fixed example before turning on your camera.", action: "Explore personal signs" },
-  { short: "Personal signs", title: "Make it yours.", body: "Rehearse teaching a sign in a practice version of the workspace.", action: "Review privacy" },
+  { short: "Personal signs", title: "Make it yours.", body: "Practice adding a personal sign without saving it.", action: "Review privacy" },
   { short: "Ready", title: "You’re ready.", body: "Your camera stays off until you choose Start camera in the workspace.", action: "Open translator" },
 ] as const;
 
@@ -96,7 +96,6 @@ export function OnboardingTour({ selected, onSelect, onClose, message }: Props) 
 
       <main id="main" className="tutorial-main">
         <div className="tutorial-copy">
-          <p className="tutorial-count">Chapter {chapter + 1} of {chapters.length}</p>
           <h1 id="tutorial-title" ref={heading} tabIndex={-1}>{detail.title}</h1>
           <p id="tutorial-description">{detail.body}</p>
         </div>
