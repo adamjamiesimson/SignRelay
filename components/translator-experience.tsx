@@ -752,17 +752,13 @@ export function TranslatorExperience() {
     setStep("onboarding");
     window.scrollTo({ top: 0, behavior: "instant" });
   };
-  const beginTranslation = () => {
-    if (onboardingState() === "due") openTour();
-    else enterWorkspace();
-  };
 
   const closeTour = (status: OnboardingStatus) => {
     if (status === "completed" || onboardingState() !== "completed") saveOnboarding(status);
     enterWorkspace();
   };
 
-  // Links into the translator: /#translator, /#tour (from "Take a tour") and
+  // Links into the translator: /#translator, /#tour (from "Try an example") and
   // ?lang=<id> (from the languages page). The URL is tidied afterwards so a
   // repeated click fires again; other parameters such as ?perf are kept.
   useEffect(() => {
@@ -972,7 +968,7 @@ export function TranslatorExperience() {
   };
 
   if (step === "onboarding") {
-    return <OnboardingTour selected={selected} onSelect={selectLanguage} onClose={closeTour} message={storageMessage} />;
+    return <OnboardingTour selected={selected} onClose={closeTour} message={storageMessage} />;
   }
 
   if (step === "workspace" && (selected === "rsl" || (selected === "bdsl" && MODEL_ADAPTERS.bdsl.status === "experimental"))) {
@@ -982,7 +978,7 @@ export function TranslatorExperience() {
         <main className="workspace-page clip-workspace" id="main">
           <div className="special-workspace-language-bar">
             <WorkspaceLanguageSwitcher selected={selected} onChange={changeWorkspaceLanguage} />
-            <button type="button" data-tour-entry className="button ghost small" onClick={openTour}>Take a tour</button>
+            <button type="button" data-tour-entry className="button ghost small" onClick={openTour}>Try an example</button>
           </div>
           {selected === "rsl" ? <RslRecognizer onBack={returnHome} /> : <BdslRecognizer onBack={returnHome} />}
         </main>
@@ -1001,13 +997,12 @@ export function TranslatorExperience() {
     return (
       <div className="app-shell">
         <SiteHeader />
-        <main className="workspace-page" id="main" data-asl-engine={selected === "asl" ? (useAslV3 ? "v3.1" : "engine-1") : undefined}>
+        <main className="workspace-page live-workspace" data-camera={cameraState} data-empty={!entries.length} id="main" data-asl-engine={selected === "asl" ? (useAslV3 ? "v3.1" : "engine-1") : undefined}>
           <div className="workspace-topbar">
             <button type="button" className="back-link" onClick={returnHome}>
               <ArrowLeft aria-hidden="true" size={16} />Change language
             </button>
-            <div className="workspace-title">
-              <span className="language-code">{model.shortName}</span>
+            <div className="workspace-title sr-only">
               <div>
                 <h1>Live sign recognition</h1>
                 <p>{model.language}</p>
@@ -1016,7 +1011,7 @@ export function TranslatorExperience() {
             <div className="workspace-topbar-actions">
               <WorkspaceLanguageSwitcher selected={selected} onChange={changeWorkspaceLanguage} />
               <button type="button" className="button ghost small" onClick={openTour}>
-                <CircleHelp aria-hidden="true" size={16} />Take a tour
+                <CircleHelp aria-hidden="true" size={16} />Try an example
               </button>
             </div>
           </div>
@@ -1047,16 +1042,12 @@ export function TranslatorExperience() {
                     <span className="camera-placeholder-icon" aria-hidden="true">
                       {cameraState === "denied" || cameraState === "error" ? <CameraOff size={22} /> : <Camera size={22} />}
                     </span>
-                    <h3>{cameraState === "loading" ? "Preparing hand tracking" : cameraState === "requesting" ? "Allow camera access" : cameraState === "idle" ? "Camera is off" : "Camera unavailable"}</h3>
-                    <p>{cameraState === "idle" ? "Video stays on this device." : cameraMessage}</p>
-                    {(cameraState === "denied" || cameraState === "error") && (
-                      <button type="button" className="button secondary small" onClick={() => void requestCamera()}>
-                        Retry camera
-                      </button>
-                    )}
+                    <h3>{cameraState === "loading" ? "Preparing hand tracking" : cameraState === "requesting" ? "Allow camera access" : cameraState === "idle" ? "Ready to sign?" : "Camera unavailable"}</h3>
+                    <p>{cameraState === "idle" ? "Keep both hands in view. Your video stays on this device." : cameraMessage}</p>
+
                   </div>
                 )}
-                                {calibrationState !== "idle" && calibrationState !== "saved" && calibrationState !== "error" && (
+                {calibrationState !== "idle" && calibrationState !== "saved" && calibrationState !== "error" && (
                   <div className={`calibration-capture ${calibrationState}`} role="status" aria-live="assertive">
                     <span>{calibrationState === "countdown" ? countdown : calibrationState === "recording" ? "REC" : "···"}</span>
                     <strong>{calibrationState === "countdown" ? `Get ready: ${calibrationWord.text}` : calibrationState === "recording" ? `Sign ${calibrationWord.text}` : "Saving example"}</strong>
@@ -1125,7 +1116,7 @@ export function TranslatorExperience() {
               <div className="transcript-body" aria-label="Confirmed words">
                 {!entries.length ? (
                   <div className="transcript-empty">
-                    <h3>Confirmed words appear here</h3>
+                    <h3>Your words will appear here</h3>
                     <button type="button" className="text-action" onClick={openVocabulary}><BookPlus aria-hidden="true" size={16} />Teach a sign</button>
                   </div>
                 ) : (
@@ -1171,7 +1162,7 @@ export function TranslatorExperience() {
                 </div>
               </div>
 
-              <div className="transcript-actions">
+              <div className="transcript-actions" data-history={history.length > 0 || showHistory}>
                 <button type="button" className="button ghost small" disabled={!entries.length} onClick={() => void copyTranscript()}>
                   <Copy aria-hidden="true" size={16} />Copy
                 </button>
@@ -1352,7 +1343,7 @@ export function TranslatorExperience() {
         <Landing
           selected={selected}
           onSelect={selectLanguage}
-          onStart={beginTranslation}
+          onStart={enterWorkspace}
           onTour={openTour}
         />
       </main>

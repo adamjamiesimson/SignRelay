@@ -25,20 +25,14 @@ export function Landing({ selected, onSelect, onStart, onTour }: Props) {
       <section className="cine-hero hero cine-wrap" aria-labelledby="hero-title" ref={hero}>
         <div className="cine-hero-copy">
           <h1 id="hero-title">Your signs,<br /><em>in words.</em></h1>
-          <p>Turn individual signs into text you can edit, share or read aloud.</p>
+          <p>Sign one word at a time. Check the text, then play it aloud.</p>
           <div className="hero-actions cine-hero-actions">
             <button type="button" className="cine-primary" onClick={onStart}>Start signing <ArrowUpRight size={18} aria-hidden="true" /></button>
-            <button type="button" className="cine-quiet" onClick={onTour}><CirclePlay size={20} strokeWidth={1.5} aria-hidden="true" /> Take the tour</button>
+            <button type="button" className="cine-quiet" onClick={onTour}><CirclePlay size={20} strokeWidth={1.5} aria-hidden="true" /> Try an example</button>
           </div>
           <small className="cine-local"><LockKeyhole aria-hidden="true" size={14} /> Camera footage stays on your device.</small>
         </div>
         <div className="sign-study">
-          <svg className="sign-trace" viewBox="0 0 700 700" fill="none" aria-hidden="true">
-            {Array.from({ length: 13 }, (_, i) => (
-              <path key={i} stroke="currentColor" strokeWidth=".8" opacity={0.42 - i * 0.024}
-                pathLength="1" d={`M -65 ${455 + i * 8} C 130 ${630 - i * 7}, 235 ${590 - i * 16}, 375 358 S 608 ${103 + i * 15}, 765 ${203 - i * 8}`} />
-            ))}
-          </svg>
           <ParticleHand active={motion.active} hero={hero} />
           {motion.allowed && <button type="button" className="cine-motion" onClick={motion.toggle}
             title={motion.paused ? "Resume motion" : "Pause motion"} aria-label="Pause homepage motion" aria-pressed={motion.paused}>

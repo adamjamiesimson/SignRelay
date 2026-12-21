@@ -1,37 +1,18 @@
-import Image from "next/image";
-import { AudioLines, Camera, Check, Copy, Pencil, ScanLine, Trash2, Volume2 } from "lucide-react";
-import { useEffect, useState, type CSSProperties } from "react";
-import { HeroPreview } from "../hero-preview";
+import { Check, Copy, Pencil, Trash2, Volume2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-const stages = [
-  { title: "Camera", action: "Track the example", note: "In the workspace, choose Start camera and allow access before you sign." },
-  { title: "Tracking", action: "Check the movement", note: "In live workspaces, hand, face and upper-body landmarks trace the movement." },
-  { title: "Recognition", action: "Review a candidate", note: "A supported or signer-taught movement can produce a candidate. SignRelay may abstain when uncertain." },
-  { title: "Transcript", action: "Add to transcript", note: "When review is required, check the candidate before adding it. This practice result is fixed." },
-  { title: "Speech", action: "", note: "Edit, remove, copy or speak the resulting transcript." },
-] as const;
-
-const pulse = [9, 14, 20, 30, 21, 13, 24, 36, 25, 15, 20, 30, 19, 12, 8];
-
-export function ProductStory({ active }: { active: boolean }) {
-  const [stage, setStage] = useState(0);
+export function ProductStory({ onConfirm }: { onConfirm: () => void }) {
   const [text, setText] = useState("");
   const [edit, setEdit] = useState<string | null>(null);
   const [status, setStatus] = useState("");
-  const [showIllustration, setIllustration] = useState(false);
-  const detail = stages[stage];
-  const style = {
-    "--device-yaw": `${Math.cos(stage * Math.PI * 0.69) * -23}deg`,
-    "--device-pitch": `${7 + Math.sin(stage * 1.22) * 7}deg`,
-    "--device-roll": `${Math.sin(stage * 0.91) * 3 - 4}deg`,
-  } as CSSProperties;
+  const action = useRef<HTMLButtonElement>(null);
+  const movingFocus = useRef(false);
+  useEffect(() => {
+    if (movingFocus.current) action.current?.focus({ preventScroll: true });
+    movingFocus.current = false;
+  }, [text, edit]);
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
-  function advance() {
-    if (stage === 3) setText("Hello.");
-    setStage(stage + 1);
-    setStatus("");
-  }
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
@@ -52,63 +33,54 @@ export function ProductStory({ active }: { active: boolean }) {
     window.speechSynthesis.speak(utterance);
   }
 
+
   return (
-    <div className="tour-product" style={style}>
-      <ol className="tour-pipeline" aria-label="Example translation stages">
-        {stages.map(({ title }, i) => <li key={title}>
-          <button type="button" aria-current={i === stage ? "step" : undefined} onClick={() => {
-            setStage(i); setEdit(null); setStatus("");
-          }}>{title}</button>
-        </li>)}
-      </ol>
-      <figure className="cine-product-plate">
-        <div className="cine-device-perspective">
-          <div className="cine-device" aria-hidden="true">
-            <div className="cine-device-back" /><div className="cine-device-rim" />
-            <div className="cine-device-face">
-              <div className="cine-device-toolbar"><i /><i /><i /><span>SignRelay</span></div>
-              <div className="cine-device-screen" data-stage={stage}>
-                <div className="cine-device-capture">
-                  <Image src="/art/signing-study.webp" width={1152} height={768} alt="" unoptimized />
-                  <Image className="cine-device-overlay" src="/art/signing-landmarks.webp" width={1152} height={768} alt="" unoptimized />
-                  <span className="cine-device-corners" />
-                </div>
-                <div className="cine-device-decode"><ScanLine size={34} strokeWidth={1.2} /><span>Checking sequence</span><i /><i /><i /></div>
-                <div className="cine-device-transcript">
-                  <span>{stage === 3 ? "Example candidate" : "Example transcript"}</span>
-                  <strong>{stage === 3 ? "Hello." : text || "—"}</strong>
-                  <div className="cine-waveform">{pulse.map((height, i) => <i key={i} style={{ height }} />)}<AudioLines size={19} /></div>
-                </div>
-              </div>
+    <div className="practice-word">
+      <p>{text ? "Example transcript" : "Suggested word"}</p>
+      {edit !== null ? (
+        <form onSubmit={event => {
+          event.preventDefault();
+          if (!edit.trim()) return;
+          movingFocus.current = true;
+          setText(edit.trim());
+          setEdit(null);
+          setStatus("Example updated.");
+        }}>
+          <input aria-label="Example text" autoFocus value={edit} onChange={event => setEdit(event.target.value)}
+            onKeyDown={event => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                movingFocus.current = true;
+                setEdit(null);
+              }
+            }} maxLength={80} />
+          <button className="button primary" disabled={!edit.trim()} type="submit">Save edit</button>
+        </form>
+      ) : (
+        <>
+          <strong key={text}>{text || "Hello"}</strong>
+          {text ? (
+            <div className="practice-actions">
+              <button type="button" ref={action} className="button primary" onClick={speak}><Volume2 size={17} aria-hidden="true" />Speak</button>
+              <button type="button" className="button ghost" onClick={() => setEdit(text)}><Pencil size={16} aria-hidden="true" />Edit</button>
+              <button type="button" className="button ghost" onClick={() => void copy()}><Copy size={16} aria-hidden="true" />Copy</button>
+              <button type="button" className="button ghost" onClick={() => {
+                movingFocus.current = true;
+                setText("");
+                setStatus("Word removed.");
+              }}><Trash2 size={16} aria-hidden="true" />Remove</button>
             </div>
-          </div>
-        </div>
-        <figcaption><span>Illustrated ASL workspace</span><span>{detail.title}</span></figcaption>
-      </figure>
-      <div className="tour-demo-toolbar">
-        <span className="sr-only" aria-live="polite">{stage === 3 ? "Example candidate: Hello." : stage === 4 && text ? `Example transcript: ${text}` : ""}</span>
-        <p>{detail.note}</p>
-        {stage < 4 && <button className="cine-primary" type="button" onClick={advance}>
-          {stage === 0 ? <Camera aria-hidden="true" size={17}/> : <Check aria-hidden="true" size={17} />} {detail.action}
-        </button>}
-        {stage === 4 && (edit !== null
-          ? <form onSubmit={event => { event.preventDefault(); setText(edit.trim()); setEdit(null); setStatus("Example updated."); }}>
-            <label>Example text <input value={edit} onChange={event => setEdit(event.target.value)} maxLength={80} /></label>
-            <button type="submit" className="button secondary">Save edit</button>
-          </form>
-          : <div className="tour-demo-actions">
-            <button type="button" className="button secondary" onClick={() => setEdit(text)} disabled={!text}><Pencil size={16} aria-hidden="true" />Edit</button>
-            <button type="button" className="button secondary" onClick={() => { setText(""); setStatus("Word removed."); }} disabled={!text}><Trash2 size={16} aria-hidden="true" />Remove</button>
-            <button type="button" className="button secondary" onClick={() => void copy()} disabled={!text}><Copy size={16} aria-hidden="true" />Copy</button>
-            <button type="button" className="button secondary" onClick={speak} disabled={!text}><Volume2 size={16} aria-hidden="true" />Speak</button>
-            {!text && <button type="button" className="cine-quiet" onClick={() => { setStage(3); setStatus(""); }}>Review the example</button>}
-          </div>)}
-        <p role="status" className="tour-demo-status">{status}</p>
-      </div>
-      <details className="tour-extra" onToggle={event => setIllustration(event.currentTarget.open)}>
-        <summary>Watch a longer transcript illustration</summary>
-        {showIllustration && <HeroPreview motionAllowed={active} />}
-      </details>
+          ) : (
+            <button ref={action} type="button" className="button primary" onClick={() => {
+              movingFocus.current = true;
+              setText("Hello");
+              setStatus("Added to the example transcript.");
+              onConfirm();
+            }}><Check size={17} aria-hidden="true" />Add to transcript</button>
+          )}
+        </>
+      )}
+      <p role="status">{status}</p>
     </div>
   );
 }

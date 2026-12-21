@@ -22,7 +22,7 @@ export function SiteFooter() {
             <Link href="/languages">Languages</Link>
             <Link href="/how-it-works">How it works</Link>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/#tour">Take a tour</a>
+            <a href="/#tour">Try an example</a>
           </div>
           <div>
             <h2>Project</h2>

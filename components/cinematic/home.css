@@ -64,33 +64,6 @@
 .cine-quiet:hover { color: var(--cine-green); text-decoration-color: currentColor; }
 .cine-quiet:disabled { color: var(--cine-muted); opacity: .65; }
 
-.cine-introduction { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
-.cine-introduction::before, .cine-introduction::after { content: ""; position: absolute; visibility: hidden; }
-.cine-home[data-introduction="playing"] .cine-introduction::before {
-  inset: 0;
-  background: #091510;
-  animation: cine-path-reveal .55s cubic-bezier(.64,.06,.23,1) both;
-}
-.cine-home[data-introduction="playing"] .cine-introduction::after {
-  width: min(78vw, 960px);
-  height: 1px;
-  top: 50%;
-  left: 50%;
-  background: #aef9d0;
-  animation: cine-path-line .58s ease-out both;
-}
-@keyframes cine-path-reveal {
-  0% { visibility: visible; clip-path: polygon(50% 49%, 50% 49%, 50% 51%, 50% 51%); }
-  23% { clip-path: polygon(0 48%, 100% 47%, 100% 54%, 0 52%); }
-  46% { opacity: .86; clip-path: polygon(0 35%, 100% 22%, 100% 78%, 0 65%); }
-  100% { opacity: 0; clip-path: polygon(0 102%, 100% 84%, 100% 116%, 0 112%); visibility: hidden; }
-}
-@keyframes cine-path-line {
-  0% { visibility: visible; transform: translateX(-50%) scaleX(0); opacity: 1; }
-  38% { transform: translateX(-50%) scaleX(1); opacity: .9; }
-  100% { transform: translate(-50%, 13vh) scaleX(.84); opacity: 0; visibility: hidden; }
-}
-
 .cine-hero.hero {
   display: grid;
   grid-template-columns: 49fr 51fr;
@@ -114,10 +87,7 @@
 .cine-hero-actions .cine-quiet { gap: 9px; text-decoration: none; font-weight: 500; }
 .cine-local { display: flex; align-items: center; gap: 7px; margin-top: 20px; font-size: .81rem; color: #a0aaa6; }
 .sign-study { position: relative; min-width: 0; width: min(100%, 74svh); justify-self: center; }
-.sign-trace {
-  position: absolute; inset: 0; width: 100%; height: 100%; color: #81dabc;
-  mask-image: linear-gradient(90deg, transparent, black 20%, #0002 50%, black 82%, transparent);
-}
+
 .sign-study .cine-hand { width: 100%; }
 .cine-home .cine-hand { background: none; }
 .cine-home .cine-hand-grid, .cine-home .cine-hand-cross, .cine-home .cine-hand-orbit,
@@ -137,13 +107,11 @@
 .cine-home-languages summary span { display: flex; align-items: center; gap: 12px; color: var(--cine-green); }
 .cine-home-languages details[open] summary svg { transform: rotate(180deg); }
 @keyframes sign-arrive { from { opacity: 0; transform: translateY(14px); } }
-@keyframes sign-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: no-preference) {
   .cine-home[data-motion="on"] .cine-hero-copy > * { animation: sign-arrive .64s cubic-bezier(.2,.75,.25,1) backwards; }
   .cine-home[data-motion="on"] .cine-hero-copy > p { animation-delay: 70ms; }
   .cine-home[data-motion="on"] .cine-hero-actions { animation-delay: 130ms; }
   .cine-home[data-motion="on"] .cine-local { animation-delay: 180ms; }
-  .cine-home[data-motion="on"] .sign-trace path { stroke-dasharray: 1; animation: sign-draw 1.6s cubic-bezier(.22,.68,.22,1) both; }
   .cine-home[data-motion="on"] .cine-picker[open] > :not(summary) { animation: sign-arrive .32s ease-out; }
   .cine-home[data-motion="on"] :is(button, a, summary svg, .cine-primary svg) { transition: color .22s, background-color .22s, transform .28s; }
   .cine-home[data-motion="on"] .cine-primary:hover svg { transform: translateX(3px); }
@@ -614,9 +582,6 @@
 }
 @media (max-height: 540px) and (max-width: 760px) {
   .cine-product-plate { position: relative; top: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cine-introduction { display: none; }
 }
 .cine-home[data-motion="off"] .cine-device-screen > div,
 .cine-home[data-motion="off"] .cine-device-overlay { transition: none; }
