@@ -1,0 +1,7395 @@
+{
+ "signers": [
+  "16f0",
+  "3d3f",
+  "66e7",
+  "933d"
+ ],
+ "recordings": 1156,
+ "byExamples": {
+  "1": {
+   "taught": {
+    "V3.1": {
+     "trials": 480,
+     "recordings": 240,
+     "right": {
+      "pct": 27.1,
+      "ci95": [
+       18.3,
+       36.7
+      ],
+      "perSigner": [
+       33.3,
+       21.7,
+       26.7,
+       26.7
+      ]
+     },
+     "wrong": {
+      "pct": 2.9,
+      "ci95": [
+       0,
+       9.6
+      ],
+      "perSigner": [
+       11.7,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 70,
+      "ci95": [
+       57.1,
+       80.8
+      ],
+      "perSigner": [
+       55,
+       78.3,
+       73.3,
+       73.3
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 480,
+     "recordings": 240,
+     "right": {
+      "pct": 61.5,
+      "ci95": [
+       51.5,
+       71.5
+      ],
+      "perSigner": [
+       65.8,
+       56.7,
+       55,
+       68.3
+      ]
+     },
+     "wrong": {
+      "pct": 8.5,
+      "ci95": [
+       3.8,
+       14.4
+      ],
+      "perSigner": [
+       7.5,
+       3.3,
+       12.5,
+       10.8
+      ]
+     },
+     "offered": {
+      "pct": 25.6,
+      "ci95": [
+       16.5,
+       35.2
+      ],
+      "perSigner": [
+       23.3,
+       37.5,
+       25.8,
+       15.8
+      ]
+     },
+     "offered-wrong": {
+      "pct": 1.7,
+      "ci95": [
+       0.4,
+       4
+      ],
+      "perSigner": [
+       0.8,
+       0.8,
+       1.7,
+       3.3
+      ]
+     },
+     "none": {
+      "pct": 2.7,
+      "ci95": [
+       1,
+       5.4
+      ],
+      "perSigner": [
+       2.5,
+       1.7,
+       5,
+       1.7
+      ]
+     },
+     "wrongAndPersonal": 2.9
+    },
+    "sprint 3.1": {
+     "trials": 480,
+     "recordings": 240,
+     "right": {
+      "pct": 73.1,
+      "ci95": [
+       64.4,
+       81
+      ],
+      "perSigner": [
+       78.3,
+       75.8,
+       67.5,
+       70.8
+      ]
+     },
+     "wrong": {
+      "pct": 5.2,
+      "ci95": [
+       2.1,
+       9.2
+      ],
+      "perSigner": [
+       8.3,
+       3.3,
+       3.3,
+       5.8
+      ]
+     },
+     "offered": {
+      "pct": 11.9,
+      "ci95": [
+       7.9,
+       16
+      ],
+      "perSigner": [
+       8.3,
+       13.3,
+       12.5,
+       13.3
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0.6,
+      "ci95": [
+       0,
+       1.7
+      ],
+      "perSigner": [
+       0,
+       0,
+       1.7,
+       0.8
+      ]
+     },
+     "none": {
+      "pct": 9.2,
+      "ci95": [
+       4.4,
+       15
+      ],
+      "perSigner": [
+       5,
+       7.5,
+       15,
+       9.2
+      ]
+     },
+     "wrongAndPersonal": 2.7
+    },
+    "panel + V3.1": {
+     "trials": 480,
+     "recordings": 240,
+     "right": {
+      "pct": 32.3,
+      "ci95": [
+       23.5,
+       41.7
+      ],
+      "perSigner": [
+       35,
+       24.2,
+       30.8,
+       39.2
+      ]
+     },
+     "wrong": {
+      "pct": 14.2,
+      "ci95": [
+       7.5,
+       21.3
+      ],
+      "perSigner": [
+       21.7,
+       17.5,
+       6.7,
+       10.8
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 53.5,
+      "ci95": [
+       42.9,
+       63.5
+      ],
+      "perSigner": [
+       43.3,
+       58.3,
+       62.5,
+       50
+      ]
+     },
+     "wrongAndPersonal": 11.9
+    }
+   },
+   "unknown signs": {
+    "V3.1": {
+     "trials": 816,
+     "recordings": 408,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 5.9,
+      "ci95": [
+       2,
+       12.1
+      ],
+      "perSigner": [
+       7.4,
+       2,
+       3.9,
+       10.2
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 94.1,
+      "ci95": [
+       87.9,
+       98
+      ],
+      "perSigner": [
+       92.6,
+       98,
+       96.1,
+       89.8
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 816,
+     "recordings": 408,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 12.7,
+      "ci95": [
+       7.4,
+       19.3
+      ],
+      "perSigner": [
+       16.7,
+       10.1,
+       8.3,
+       15.8
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 24.3,
+      "ci95": [
+       14.9,
+       33.9
+      ],
+      "perSigner": [
+       15.3,
+       25.8,
+       33,
+       23
+      ]
+     },
+     "none": {
+      "pct": 63,
+      "ci95": [
+       51.4,
+       74.7
+      ],
+      "perSigner": [
+       68.1,
+       64.1,
+       58.7,
+       61.2
+      ]
+     },
+     "wrongAndPersonal": 6
+    },
+    "sprint 3.1": {
+     "trials": 816,
+     "recordings": 408,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 5.7,
+      "ci95": [
+       1.7,
+       11.2
+      ],
+      "perSigner": [
+       7.4,
+       1,
+       5.3,
+       9.2
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 7.6,
+      "ci95": [
+       4,
+       12.5
+      ],
+      "perSigner": [
+       4.2,
+       7.1,
+       11.7,
+       7.7
+      ]
+     },
+     "none": {
+      "pct": 86.6,
+      "ci95": [
+       80.1,
+       92.9
+      ],
+      "perSigner": [
+       88.4,
+       91.9,
+       83,
+       83.2
+      ]
+     },
+     "wrongAndPersonal": 0.5
+    },
+    "panel + V3.1": {
+     "trials": 816,
+     "recordings": 408,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 24.8,
+      "ci95": [
+       19.1,
+       31.6
+      ],
+      "perSigner": [
+       24.5,
+       25.8,
+       18.4,
+       30.6
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 75.2,
+      "ci95": [
+       68.1,
+       81.4
+      ],
+      "perSigner": [
+       75.5,
+       74.2,
+       81.6,
+       69.4
+      ]
+     },
+     "wrongAndPersonal": 20.1
+    }
+   },
+   "unknown signs, near-twin": {
+    "V3.1": {
+     "trials": 156,
+     "recordings": 78,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 11.8,
+      "ci95": [
+       4.7,
+       25.2
+      ],
+      "perSigner": [
+       12.5,
+       6.3,
+       8.3,
+       20
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 88.2,
+      "ci95": [
+       76.6,
+       95.8
+      ],
+      "perSigner": [
+       87.5,
+       93.8,
+       91.7,
+       80
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 156,
+     "recordings": 78,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 22.3,
+      "ci95": [
+       12.5,
+       35.7
+      ],
+      "perSigner": [
+       12.5,
+       28.1,
+       18.8,
+       30
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 44.8,
+      "ci95": [
+       23.6,
+       66.1
+      ],
+      "perSigner": [
+       18.8,
+       68.8,
+       58.3,
+       33.3
+      ]
+     },
+     "none": {
+      "pct": 32.9,
+      "ci95": [
+       8.3,
+       57.3
+      ],
+      "perSigner": [
+       68.8,
+       3.1,
+       22.9,
+       36.7
+      ]
+     },
+     "wrongAndPersonal": 9.4
+    },
+    "sprint 3.1": {
+     "trials": 156,
+     "recordings": 78,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 8.3,
+      "ci95": [
+       0,
+       19.8
+      ],
+      "perSigner": [
+       12.5,
+       0,
+       4.2,
+       16.7
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0.4,
+      "ci95": [
+       0,
+       1.6
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       1.7
+      ]
+     },
+     "none": {
+      "pct": 91.3,
+      "ci95": [
+       79.4,
+       100
+      ],
+      "perSigner": [
+       87.5,
+       100,
+       95.8,
+       81.7
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "panel + V3.1": {
+     "trials": 156,
+     "recordings": 78,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 36.5,
+      "ci95": [
+       20.7,
+       52.2
+      ],
+      "perSigner": [
+       56.3,
+       25,
+       22.9,
+       41.7
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 63.5,
+      "ci95": [
+       47.3,
+       79.7
+      ],
+      "perSigner": [
+       43.8,
+       75,
+       77.1,
+       58.3
+      ]
+     },
+     "wrongAndPersonal": 28.6
+    }
+   },
+   "unknown signs, no near-twin": {
+    "V3.1": {
+     "trials": 660,
+     "recordings": 330,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 4.2,
+      "ci95": [
+       0.9,
+       9.3
+      ],
+      "perSigner": [
+       7,
+       1.2,
+       2.5,
+       5.9
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 95.8,
+      "ci95": [
+       91.2,
+       99.1
+      ],
+      "perSigner": [
+       93,
+       98.8,
+       97.5,
+       94.1
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 660,
+     "recordings": 330,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 9.6,
+      "ci95": [
+       4.4,
+       16.6
+      ],
+      "perSigner": [
+       17,
+       6.6,
+       5.1,
+       9.6
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 19,
+      "ci95": [
+       10.9,
+       28.1
+      ],
+      "perSigner": [
+       15,
+       17.5,
+       25.3,
+       18.4
+      ]
+     },
+     "none": {
+      "pct": 71.4,
+      "ci95": [
+       60.8,
+       81.6
+      ],
+      "perSigner": [
+       68,
+       75.9,
+       69.6,
+       72.1
+      ]
+     },
+     "wrongAndPersonal": 4.7
+    },
+    "sprint 3.1": {
+     "trials": 660,
+     "recordings": 330,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 4.9,
+      "ci95": [
+       1.2,
+       9.8
+      ],
+      "perSigner": [
+       7,
+       1.2,
+       5.7,
+       5.9
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 9.6,
+      "ci95": [
+       4.6,
+       15.5
+      ],
+      "perSigner": [
+       4.5,
+       8.4,
+       15.2,
+       10.3
+      ]
+     },
+     "none": {
+      "pct": 85.4,
+      "ci95": [
+       77.4,
+       92.4
+      ],
+      "perSigner": [
+       88.5,
+       90.4,
+       79.1,
+       83.8
+      ]
+     },
+     "wrongAndPersonal": 0.6
+    },
+    "panel + V3.1": {
+     "trials": 660,
+     "recordings": 330,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 22.7,
+      "ci95": [
+       16.5,
+       29.1
+      ],
+      "perSigner": [
+       22,
+       25.9,
+       17.1,
+       25.7
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 77.3,
+      "ci95": [
+       70.9,
+       83.4
+      ],
+      "perSigner": [
+       78,
+       74.1,
+       82.9,
+       74.3
+      ]
+     },
+     "wrongAndPersonal": 19.5
+    }
+   },
+   "taught, in V3.1": {
+    "V3.1": {
+     "trials": 336,
+     "recordings": 168,
+     "right": {
+      "pct": 38.7,
+      "ci95": [
+       26.8,
+       50.6
+      ],
+      "perSigner": [
+       47.6,
+       31,
+       38.1,
+       38.1
+      ]
+     },
+     "wrong": {
+      "pct": 1.2,
+      "ci95": [
+       0,
+       4.8
+      ],
+      "perSigner": [
+       4.8,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 60.1,
+      "ci95": [
+       48.2,
+       71.4
+      ],
+      "perSigner": [
+       47.6,
+       69,
+       61.9,
+       61.9
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 336,
+     "recordings": 168,
+     "right": {
+      "pct": 68.8,
+      "ci95": [
+       56.8,
+       79.2
+      ],
+      "perSigner": [
+       79.8,
+       63.1,
+       60.7,
+       71.4
+      ]
+     },
+     "wrong": {
+      "pct": 9.5,
+      "ci95": [
+       4.2,
+       15.8
+      ],
+      "perSigner": [
+       10.7,
+       4.8,
+       10.7,
+       11.9
+      ]
+     },
+     "offered": {
+      "pct": 17.9,
+      "ci95": [
+       9.2,
+       28.9
+      ],
+      "perSigner": [
+       8.3,
+       28.6,
+       21.4,
+       13.1
+      ]
+     },
+     "offered-wrong": {
+      "pct": 1.5,
+      "ci95": [
+       0.3,
+       3
+      ],
+      "perSigner": [
+       1.2,
+       1.2,
+       2.4,
+       1.2
+      ]
+     },
+     "none": {
+      "pct": 2.4,
+      "ci95": [
+       0.3,
+       5.7
+      ],
+      "perSigner": [
+       0,
+       2.4,
+       4.8,
+       2.4
+      ]
+     },
+     "wrongAndPersonal": 3
+    },
+    "sprint 3.1": {
+     "trials": 336,
+     "recordings": 168,
+     "right": {
+      "pct": 69.9,
+      "ci95": [
+       59.2,
+       79.8
+      ],
+      "perSigner": [
+       77.4,
+       72.6,
+       63.1,
+       66.7
+      ]
+     },
+     "wrong": {
+      "pct": 6.8,
+      "ci95": [
+       2.7,
+       12.5
+      ],
+      "perSigner": [
+       11.9,
+       4.8,
+       4.8,
+       6
+      ]
+     },
+     "offered": {
+      "pct": 14.6,
+      "ci95": [
+       9.2,
+       20.8
+      ],
+      "perSigner": [
+       9.5,
+       14.3,
+       16.7,
+       17.9
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0.6,
+      "ci95": [
+       0,
+       2.1
+      ],
+      "perSigner": [
+       0,
+       0,
+       2.4,
+       0
+      ]
+     },
+     "none": {
+      "pct": 8,
+      "ci95": [
+       2.7,
+       14
+      ],
+      "perSigner": [
+       1.2,
+       8.3,
+       13.1,
+       9.5
+      ]
+     },
+     "wrongAndPersonal": 3.9
+    },
+    "panel + V3.1": {
+     "trials": 336,
+     "recordings": 168,
+     "right": {
+      "pct": 41.1,
+      "ci95": [
+       28,
+       54.5
+      ],
+      "perSigner": [
+       48.8,
+       27.4,
+       34.5,
+       53.6
+      ]
+     },
+     "wrong": {
+      "pct": 12.2,
+      "ci95": [
+       7.1,
+       17.9
+      ],
+      "perSigner": [
+       13.1,
+       19,
+       8.3,
+       8.3
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 46.7,
+      "ci95": [
+       34.8,
+       58.3
+      ],
+      "perSigner": [
+       38.1,
+       53.6,
+       57.1,
+       38.1
+      ]
+     },
+     "wrongAndPersonal": 11.3
+    }
+   },
+   "taught, new to V3.1": {
+    "V3.1": {
+     "trials": 144,
+     "recordings": 72,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 6.9,
+      "ci95": [
+       0,
+       22.2
+      ],
+      "perSigner": [
+       27.8,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 93.1,
+      "ci95": [
+       77.8,
+       100
+      ],
+      "perSigner": [
+       72.2,
+       100,
+       100,
+       100
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 144,
+     "recordings": 72,
+     "right": {
+      "pct": 44.4,
+      "ci95": [
+       28.5,
+       60.4
+      ],
+      "perSigner": [
+       33.3,
+       41.7,
+       41.7,
+       61.1
+      ]
+     },
+     "wrong": {
+      "pct": 6.3,
+      "ci95": [
+       0,
+       20.8
+      ],
+      "perSigner": [
+       0,
+       0,
+       16.7,
+       8.3
+      ]
+     },
+     "offered": {
+      "pct": 43.8,
+      "ci95": [
+       25,
+       61.8
+      ],
+      "perSigner": [
+       58.3,
+       58.3,
+       36.1,
+       22.2
+      ]
+     },
+     "offered-wrong": {
+      "pct": 2.1,
+      "ci95": [
+       0,
+       8.3
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       8.3
+      ]
+     },
+     "none": {
+      "pct": 3.5,
+      "ci95": [
+       0,
+       9
+      ],
+      "perSigner": [
+       8.3,
+       0,
+       5.6,
+       0
+      ]
+     },
+     "wrongAndPersonal": 2.8
+    },
+    "sprint 3.1": {
+     "trials": 144,
+     "recordings": 72,
+     "right": {
+      "pct": 80.6,
+      "ci95": [
+       67.4,
+       90.3
+      ],
+      "perSigner": [
+       80.6,
+       83.3,
+       77.8,
+       80.6
+      ]
+     },
+     "wrong": {
+      "pct": 1.4,
+      "ci95": [
+       0,
+       5.6
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       5.6
+      ]
+     },
+     "offered": {
+      "pct": 5.6,
+      "ci95": [
+       1.4,
+       11.1
+      ],
+      "perSigner": [
+       5.6,
+       11.1,
+       2.8,
+       2.8
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0.7,
+      "ci95": [
+       0,
+       2.8
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       2.8
+      ]
+     },
+     "none": {
+      "pct": 11.8,
+      "ci95": [
+       2.8,
+       22.9
+      ],
+      "perSigner": [
+       13.9,
+       5.6,
+       19.4,
+       8.3
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "panel + V3.1": {
+     "trials": 144,
+     "recordings": 72,
+     "right": {
+      "pct": 11.8,
+      "ci95": [
+       2.8,
+       25
+      ],
+      "perSigner": [
+       2.8,
+       16.7,
+       22.2,
+       5.6
+      ]
+     },
+     "wrong": {
+      "pct": 18.8,
+      "ci95": [
+       6.3,
+       37.5
+      ],
+      "perSigner": [
+       41.7,
+       13.9,
+       2.8,
+       16.7
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 69.4,
+      "ci95": [
+       55.6,
+       81.3
+      ],
+      "perSigner": [
+       55.6,
+       69.4,
+       75,
+       77.8
+      ]
+     },
+     "wrongAndPersonal": 13.2
+    }
+   },
+   "taught, never seen by V3.1": {
+    "V3.1": {
+     "trials": 24,
+     "recordings": 12,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 100,
+      "ci95": [
+       100,
+       100
+      ],
+      "perSigner": [
+       100,
+       100,
+       100,
+       100
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 24,
+     "recordings": 12,
+     "right": {
+      "pct": 41.7,
+      "ci95": [
+       25,
+       50
+      ],
+      "perSigner": [
+       50,
+       16.7,
+       50,
+       50
+      ]
+     },
+     "wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 58.3,
+      "ci95": [
+       50,
+       75
+      ],
+      "perSigner": [
+       50,
+       83.3,
+       50,
+       50
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3.1": {
+     "trials": 24,
+     "recordings": 12,
+     "right": {
+      "pct": 95.8,
+      "ci95": [
+       87.5,
+       100
+      ],
+      "perSigner": [
+       100,
+       83.3,
+       100,
+       100
+      ]
+     },
+     "wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 4.2,
+      "ci95": [
+       0,
+       12.5
+      ],
+      "perSigner": [
+       0,
+       16.7,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "panel + V3.1": {
+     "trials": 24,
+     "recordings": 12,
+     "right": {
+      "pct": 8.3,
+      "ci95": [
+       0,
+       16.7
+      ],
+      "perSigner": [
+       16.7,
+       16.7,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 4.2,
+      "ci95": [
+       0,
+       12.5
+      ],
+      "perSigner": [
+       0,
+       0,
+       16.7,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 87.5,
+      "ci95": [
+       83.3,
+       95.8
+      ],
+      "perSigner": [
+       83.3,
+       83.3,
+       83.3,
+       100
+      ]
+     },
+     "wrongAndPersonal": 4.2
+    }
+   },
+   "taught, similar": {
+    "V3.1": {
+     "trials": 144,
+     "recordings": 72,
+     "right": {
+      "pct": 13.9,
+      "ci95": [
+       5.6,
+       23.6
+      ],
+      "perSigner": [
+       16.7,
+       16.7,
+       16.7,
+       5.6
+      ]
+     },
+     "wrong": {
+      "pct": 2.8,
+      "ci95": [
+       0,
+       9.7
+      ],
+      "perSigner": [
+       11.1,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 83.3,
+      "ci95": [
+       70.8,
+       94.4
+      ],
+      "perSigner": [
+       72.2,
+       83.3,
+       83.3,
+       94.4
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 144,
+     "recordings": 72,
+     "right": {
+      "pct": 50,
+      "ci95": [
+       36.8,
+       63.2
+      ],
+      "perSigner": [
+       55.6,
+       50,
+       41.7,
+       52.8
+      ]
+     },
+     "wrong": {
+      "pct": 22.2,
+      "ci95": [
+       11.8,
+       34.7
+      ],
+      "perSigner": [
+       25,
+       11.1,
+       25,
+       27.8
+      ]
+     },
+     "offered": {
+      "pct": 25.7,
+      "ci95": [
+       14.6,
+       41
+      ],
+      "perSigner": [
+       16.7,
+       38.9,
+       30.6,
+       16.7
+      ]
+     },
+     "offered-wrong": {
+      "pct": 1.4,
+      "ci95": [
+       0,
+       4.2
+      ],
+      "perSigner": [
+       2.8,
+       0,
+       2.8,
+       0
+      ]
+     },
+     "none": {
+      "pct": 0.7,
+      "ci95": [
+       0,
+       2.8
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       2.8
+      ]
+     },
+     "wrongAndPersonal": 6.9
+    },
+    "sprint 3.1": {
+     "trials": 144,
+     "recordings": 72,
+     "right": {
+      "pct": 44.4,
+      "ci95": [
+       25,
+       65.3
+      ],
+      "perSigner": [
+       47.2,
+       69.4,
+       27.8,
+       33.3
+      ]
+     },
+     "wrong": {
+      "pct": 16,
+      "ci95": [
+       6.9,
+       27.1
+      ],
+      "perSigner": [
+       27.8,
+       11.1,
+       11.1,
+       13.9
+      ]
+     },
+     "offered": {
+      "pct": 28.5,
+      "ci95": [
+       17.4,
+       39.6
+      ],
+      "perSigner": [
+       22.2,
+       16.7,
+       36.1,
+       38.9
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0.7,
+      "ci95": [
+       0,
+       2.8
+      ],
+      "perSigner": [
+       0,
+       0,
+       2.8,
+       0
+      ]
+     },
+     "none": {
+      "pct": 10.4,
+      "ci95": [
+       2.1,
+       20.1
+      ],
+      "perSigner": [
+       2.8,
+       2.8,
+       22.2,
+       13.9
+      ]
+     },
+     "wrongAndPersonal": 9
+    },
+    "panel + V3.1": {
+     "trials": 144,
+     "recordings": 72,
+     "right": {
+      "pct": 20.1,
+      "ci95": [
+       11.1,
+       29.9
+      ],
+      "perSigner": [
+       22.2,
+       19.4,
+       13.9,
+       25
+      ]
+     },
+     "wrong": {
+      "pct": 16,
+      "ci95": [
+       9,
+       23.6
+      ],
+      "perSigner": [
+       22.2,
+       16.7,
+       8.3,
+       16.7
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 63.9,
+      "ci95": [
+       54.2,
+       77.1
+      ],
+      "perSigner": [
+       55.6,
+       63.9,
+       77.8,
+       58.3
+      ]
+     },
+     "wrongAndPersonal": 13.9
+    }
+   },
+   "taught, new day": {
+    "V3.1": {
+     "trials": 448,
+     "recordings": 224,
+     "right": {
+      "pct": 27.1,
+      "ci95": [
+       17.6,
+       36.4
+      ],
+      "perSigner": [
+       34.5,
+       21.8,
+       26.4,
+       25.9
+      ]
+     },
+     "wrong": {
+      "pct": 2.6,
+      "ci95": [
+       0,
+       9
+      ],
+      "perSigner": [
+       10.3,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 70.3,
+      "ci95": [
+       59,
+       81.4
+      ],
+      "perSigner": [
+       55.2,
+       78.2,
+       73.6,
+       74.1
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 448,
+     "recordings": 224,
+     "right": {
+      "pct": 61.9,
+      "ci95": [
+       53.3,
+       70.9
+      ],
+      "perSigner": [
+       66.4,
+       56.4,
+       57.5,
+       67.2
+      ]
+     },
+     "wrong": {
+      "pct": 7.8,
+      "ci95": [
+       3.4,
+       13.7
+      ],
+      "perSigner": [
+       6,
+       3.6,
+       10.4,
+       11.2
+      ]
+     },
+     "offered": {
+      "pct": 26.1,
+      "ci95": [
+       16.8,
+       36.2
+      ],
+      "perSigner": [
+       24.1,
+       37.3,
+       26.4,
+       16.4
+      ]
+     },
+     "offered-wrong": {
+      "pct": 1.8,
+      "ci95": [
+       0.4,
+       4.1
+      ],
+      "perSigner": [
+       0.9,
+       0.9,
+       1.9,
+       3.4
+      ]
+     },
+     "none": {
+      "pct": 2.5,
+      "ci95": [
+       0.9,
+       4.5
+      ],
+      "perSigner": [
+       2.6,
+       1.8,
+       3.8,
+       1.7
+      ]
+     },
+     "wrongAndPersonal": 3.1
+    },
+    "sprint 3.1": {
+     "trials": 448,
+     "recordings": 224,
+     "right": {
+      "pct": 72.9,
+      "ci95": [
+       64.6,
+       80.9
+      ],
+      "perSigner": [
+       79.3,
+       73.6,
+       68.9,
+       69.8
+      ]
+     },
+     "wrong": {
+      "pct": 5.1,
+      "ci95": [
+       2.1,
+       9
+      ],
+      "perSigner": [
+       6.9,
+       3.6,
+       3.8,
+       6
+      ]
+     },
+     "offered": {
+      "pct": 12.3,
+      "ci95": [
+       7.7,
+       17
+      ],
+      "perSigner": [
+       8.6,
+       14.5,
+       12.3,
+       13.8
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0.5,
+      "ci95": [
+       0,
+       1.4
+      ],
+      "perSigner": [
+       0,
+       0,
+       0.9,
+       0.9
+      ]
+     },
+     "none": {
+      "pct": 9.2,
+      "ci95": [
+       4.8,
+       14.5
+      ],
+      "perSigner": [
+       5.2,
+       8.2,
+       14.2,
+       9.5
+      ]
+     },
+     "wrongAndPersonal": 2.9
+    },
+    "panel + V3.1": {
+     "trials": 448,
+     "recordings": 224,
+     "right": {
+      "pct": 32.7,
+      "ci95": [
+       24.3,
+       42.4
+      ],
+      "perSigner": [
+       35.3,
+       24.5,
+       33,
+       37.9
+      ]
+     },
+     "wrong": {
+      "pct": 13.3,
+      "ci95": [
+       7.1,
+       20.2
+      ],
+      "perSigner": [
+       20.7,
+       15.5,
+       5.7,
+       11.2
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 54,
+      "ci95": [
+       44.2,
+       64.1
+      ],
+      "perSigner": [
+       44,
+       60,
+       61.3,
+       50.9
+      ]
+     },
+     "wrongAndPersonal": 11.3
+    }
+   }
+  },
+  "3": {
+   "taught": {
+    "V3.1": {
+     "trials": 408,
+     "recordings": 240,
+     "right": {
+      "pct": 28.1,
+      "ci95": [
+       19,
+       37.8
+      ],
+      "perSigner": [
+       35.4,
+       22.9,
+       27.4,
+       26.7
+      ]
+     },
+     "wrong": {
+      "pct": 2.9,
+      "ci95": [
+       0,
+       9.3
+      ],
+      "perSigner": [
+       11.5,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 69.1,
+      "ci95": [
+       56.3,
+       81.1
+      ],
+      "perSigner": [
+       53.1,
+       77.1,
+       72.6,
+       73.3
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 408,
+     "recordings": 240,
+     "right": {
+      "pct": 70.6,
+      "ci95": [
+       61.2,
+       79.1
+      ],
+      "perSigner": [
+       76,
+       70.5,
+       62.4,
+       73.3
+      ]
+     },
+     "wrong": {
+      "pct": 6.3,
+      "ci95": [
+       3.1,
+       10.3
+      ],
+      "perSigner": [
+       6.3,
+       3.8,
+       8.5,
+       6.7
+      ]
+     },
+     "offered": {
+      "pct": 20.4,
+      "ci95": [
+       13.4,
+       28
+      ],
+      "perSigner": [
+       15.6,
+       23.8,
+       26.5,
+       15.6
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0.7,
+      "ci95": [
+       0,
+       1.8
+      ],
+      "perSigner": [
+       0,
+       1,
+       0.9,
+       1.1
+      ]
+     },
+     "none": {
+      "pct": 2,
+      "ci95": [
+       0.4,
+       4.2
+      ],
+      "perSigner": [
+       2.1,
+       1,
+       1.7,
+       3.3
+      ]
+     },
+     "wrongAndPersonal": 2.4
+    },
+    "sprint 3.1": {
+     "trials": 408,
+     "recordings": 240,
+     "right": {
+      "pct": 76.3,
+      "ci95": [
+       66.9,
+       84.3
+      ],
+      "perSigner": [
+       80.2,
+       83.8,
+       70.1,
+       71.1
+      ]
+     },
+     "wrong": {
+      "pct": 1.5,
+      "ci95": [
+       0,
+       3.9
+      ],
+      "perSigner": [
+       4.2,
+       0,
+       1.7,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 14,
+      "ci95": [
+       8.7,
+       19.5
+      ],
+      "perSigner": [
+       10.4,
+       13.3,
+       15.4,
+       16.7
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 8.3,
+      "ci95": [
+       3.1,
+       14.1
+      ],
+      "perSigner": [
+       5.2,
+       2.9,
+       12.8,
+       12.2
+      ]
+     },
+     "wrongAndPersonal": 0.7
+    },
+    "panel + V3.1": {
+     "trials": 408,
+     "recordings": 240,
+     "right": {
+      "pct": 40,
+      "ci95": [
+       30.7,
+       49.6
+      ],
+      "perSigner": [
+       39.6,
+       33.3,
+       39.3,
+       47.8
+      ]
+     },
+     "wrong": {
+      "pct": 11.2,
+      "ci95": [
+       7.1,
+       15.9
+      ],
+      "perSigner": [
+       14.6,
+       11.4,
+       7.7,
+       11.1
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 48.8,
+      "ci95": [
+       39.6,
+       57.9
+      ],
+      "perSigner": [
+       45.8,
+       55.2,
+       53,
+       41.1
+      ]
+     },
+     "wrongAndPersonal": 8.6
+    }
+   },
+   "unknown signs": {
+    "V3.1": {
+     "trials": 816,
+     "recordings": 408,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 5.9,
+      "ci95": [
+       1.9,
+       11.6
+      ],
+      "perSigner": [
+       7.4,
+       2,
+       3.9,
+       10.2
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 94.1,
+      "ci95": [
+       87.6,
+       98
+      ],
+      "perSigner": [
+       92.6,
+       98,
+       96.1,
+       89.8
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 816,
+     "recordings": 408,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 12.8,
+      "ci95": [
+       7.2,
+       19.5
+      ],
+      "perSigner": [
+       16.7,
+       10.1,
+       8.7,
+       15.8
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 24.8,
+      "ci95": [
+       15.7,
+       35.1
+      ],
+      "perSigner": [
+       16.7,
+       26.8,
+       34,
+       21.9
+      ]
+     },
+     "none": {
+      "pct": 62.3,
+      "ci95": [
+       51.3,
+       72.7
+      ],
+      "perSigner": [
+       66.7,
+       63.1,
+       57.3,
+       62.2
+      ]
+     },
+     "wrongAndPersonal": 6.1
+    },
+    "sprint 3.1": {
+     "trials": 816,
+     "recordings": 408,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 5.4,
+      "ci95": [
+       1.3,
+       10.9
+      ],
+      "perSigner": [
+       7.4,
+       1,
+       3.4,
+       9.7
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 5.8,
+      "ci95": [
+       2.1,
+       11.3
+      ],
+      "perSigner": [
+       2.3,
+       6.6,
+       10.7,
+       3.6
+      ]
+     },
+     "none": {
+      "pct": 88.8,
+      "ci95": [
+       82,
+       94.2
+      ],
+      "perSigner": [
+       90.3,
+       92.4,
+       85.9,
+       86.7
+      ]
+     },
+     "wrongAndPersonal": 0.1
+    },
+    "panel + V3.1": {
+     "trials": 816,
+     "recordings": 408,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 22.1,
+      "ci95": [
+       14.6,
+       30.6
+      ],
+      "perSigner": [
+       23.1,
+       16.7,
+       16,
+       32.7
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 77.9,
+      "ci95": [
+       68.9,
+       85.1
+      ],
+      "perSigner": [
+       76.9,
+       83.3,
+       84,
+       67.3
+      ]
+     },
+     "wrongAndPersonal": 17.2
+    }
+   },
+   "unknown signs, near-twin": {
+    "V3.1": {
+     "trials": 156,
+     "recordings": 78,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 11.8,
+      "ci95": [
+       4.2,
+       24.1
+      ],
+      "perSigner": [
+       12.5,
+       6.3,
+       8.3,
+       20
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 88.2,
+      "ci95": [
+       76.6,
+       95.3
+      ],
+      "perSigner": [
+       87.5,
+       93.8,
+       91.7,
+       80
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 156,
+     "recordings": 78,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 24.4,
+      "ci95": [
+       12.5,
+       39.8
+      ],
+      "perSigner": [
+       12.5,
+       34.4,
+       20.8,
+       30
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 41.7,
+      "ci95": [
+       18.5,
+       66.4
+      ],
+      "perSigner": [
+       12.5,
+       62.5,
+       58.3,
+       33.3
+      ]
+     },
+     "none": {
+      "pct": 33.9,
+      "ci95": [
+       9.4,
+       63.5
+      ],
+      "perSigner": [
+       75,
+       3.1,
+       20.8,
+       36.7
+      ]
+     },
+     "wrongAndPersonal": 11.9
+    },
+    "sprint 3.1": {
+     "trials": 156,
+     "recordings": 78,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 8.8,
+      "ci95": [
+       0,
+       21.2
+      ],
+      "perSigner": [
+       12.5,
+       0,
+       4.2,
+       18.3
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0.4,
+      "ci95": [
+       0,
+       1.6
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       1.7
+      ]
+     },
+     "none": {
+      "pct": 90.8,
+      "ci95": [
+       77,
+       100
+      ],
+      "perSigner": [
+       87.5,
+       100,
+       95.8,
+       80
+      ]
+     },
+     "wrongAndPersonal": 0.4
+    },
+    "panel + V3.1": {
+     "trials": 156,
+     "recordings": 78,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 34.6,
+      "ci95": [
+       18.9,
+       48.3
+      ],
+      "perSigner": [
+       43.8,
+       34.4,
+       18.8,
+       41.7
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 65.4,
+      "ci95": [
+       50.4,
+       80.5
+      ],
+      "perSigner": [
+       56.3,
+       65.6,
+       81.3,
+       58.3
+      ]
+     },
+     "wrongAndPersonal": 25.2
+    }
+   },
+   "unknown signs, no near-twin": {
+    "V3.1": {
+     "trials": 660,
+     "recordings": 330,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 4.2,
+      "ci95": [
+       0.6,
+       9
+      ],
+      "perSigner": [
+       7,
+       1.2,
+       2.5,
+       5.9
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 95.8,
+      "ci95": [
+       90.7,
+       99.4
+      ],
+      "perSigner": [
+       93,
+       98.8,
+       97.5,
+       94.1
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 660,
+     "recordings": 330,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 9.3,
+      "ci95": [
+       4.1,
+       16.8
+      ],
+      "perSigner": [
+       17,
+       5.4,
+       5.1,
+       9.6
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 20.1,
+      "ci95": [
+       11.4,
+       29.4
+      ],
+      "perSigner": [
+       17,
+       19.9,
+       26.6,
+       16.9
+      ]
+     },
+     "none": {
+      "pct": 70.6,
+      "ci95": [
+       59.9,
+       81.4
+      ],
+      "perSigner": [
+       66,
+       74.7,
+       68.4,
+       73.5
+      ]
+     },
+     "wrongAndPersonal": 4.3
+    },
+    "sprint 3.1": {
+     "trials": 660,
+     "recordings": 330,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 4.3,
+      "ci95": [
+       0.8,
+       9.9
+      ],
+      "perSigner": [
+       7,
+       1.2,
+       3.2,
+       5.9
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 7.2,
+      "ci95": [
+       2.5,
+       13.5
+      ],
+      "perSigner": [
+       2.5,
+       7.8,
+       13.9,
+       4.4
+      ]
+     },
+     "none": {
+      "pct": 88.5,
+      "ci95": [
+       81.7,
+       94.7
+      ],
+      "perSigner": [
+       90.5,
+       91,
+       82.9,
+       89.7
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "panel + V3.1": {
+     "trials": 660,
+     "recordings": 330,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 19.7,
+      "ci95": [
+       12.9,
+       27.6
+      ],
+      "perSigner": [
+       21.5,
+       13.3,
+       15.2,
+       28.7
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 80.3,
+      "ci95": [
+       73,
+       87.4
+      ],
+      "perSigner": [
+       78.5,
+       86.7,
+       84.8,
+       71.3
+      ]
+     },
+     "wrongAndPersonal": 16.5
+    }
+   },
+   "taught, in V3.1": {
+    "V3.1": {
+     "trials": 282,
+     "recordings": 168,
+     "right": {
+      "pct": 40.6,
+      "ci95": [
+       28.6,
+       53
+      ],
+      "perSigner": [
+       51.5,
+       33.3,
+       39.5,
+       38.1
+      ]
+     },
+     "wrong": {
+      "pct": 1.1,
+      "ci95": [
+       0,
+       4.2
+      ],
+      "perSigner": [
+       4.5,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 58.3,
+      "ci95": [
+       44.4,
+       70.6
+      ],
+      "perSigner": [
+       43.9,
+       66.7,
+       60.5,
+       61.9
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 282,
+     "recordings": 168,
+     "right": {
+      "pct": 72.8,
+      "ci95": [
+       61.1,
+       84.1
+      ],
+      "perSigner": [
+       89.4,
+       68.1,
+       65.4,
+       68.3
+      ]
+     },
+     "wrong": {
+      "pct": 8.2,
+      "ci95": [
+       4.2,
+       13
+      ],
+      "perSigner": [
+       9.1,
+       5.6,
+       8.6,
+       9.5
+      ]
+     },
+     "offered": {
+      "pct": 16.4,
+      "ci95": [
+       5.8,
+       26.8
+      ],
+      "perSigner": [
+       1.5,
+       23.6,
+       24.7,
+       15.9
+      ]
+     },
+     "offered-wrong": {
+      "pct": 1.1,
+      "ci95": [
+       0,
+       2.6
+      ],
+      "perSigner": [
+       0,
+       1.4,
+       1.2,
+       1.6
+      ]
+     },
+     "none": {
+      "pct": 1.5,
+      "ci95": [
+       0,
+       4.7
+      ],
+      "perSigner": [
+       0,
+       1.4,
+       0,
+       4.8
+      ]
+     },
+     "wrongAndPersonal": 2.9
+    },
+    "sprint 3.1": {
+     "trials": 282,
+     "recordings": 168,
+     "right": {
+      "pct": 73.5,
+      "ci95": [
+       60.5,
+       84.6
+      ],
+      "perSigner": [
+       83.3,
+       81.9,
+       66.7,
+       61.9
+      ]
+     },
+     "wrong": {
+      "pct": 2.1,
+      "ci95": [
+       0,
+       6.1
+      ],
+      "perSigner": [
+       6.1,
+       0,
+       2.5,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 17.2,
+      "ci95": [
+       10.3,
+       24.8
+      ],
+      "perSigner": [
+       10.6,
+       16.7,
+       21,
+       20.6
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 7.2,
+      "ci95": [
+       0.3,
+       15
+      ],
+      "perSigner": [
+       0,
+       1.4,
+       9.9,
+       17.5
+      ]
+     },
+     "wrongAndPersonal": 1.1
+    },
+    "panel + V3.1": {
+     "trials": 282,
+     "recordings": 168,
+     "right": {
+      "pct": 47.3,
+      "ci95": [
+       35.6,
+       58.5
+      ],
+      "perSigner": [
+       54.5,
+       38.9,
+       43.2,
+       52.4
+      ]
+     },
+     "wrong": {
+      "pct": 9.3,
+      "ci95": [
+       5.3,
+       14.2
+      ],
+      "perSigner": [
+       7.6,
+       13.9,
+       6.2,
+       9.5
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 43.5,
+      "ci95": [
+       33.7,
+       54.4
+      ],
+      "perSigner": [
+       37.9,
+       47.2,
+       50.6,
+       38.1
+      ]
+     },
+     "wrongAndPersonal": 8.2
+    }
+   },
+   "taught, new to V3.1": {
+    "V3.1": {
+     "trials": 126,
+     "recordings": 72,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 6.7,
+      "ci95": [
+       0,
+       21.5
+      ],
+      "perSigner": [
+       26.7,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 93.3,
+      "ci95": [
+       78,
+       100
+      ],
+      "perSigner": [
+       73.3,
+       100,
+       100,
+       100
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 126,
+     "recordings": 72,
+     "right": {
+      "pct": 65.8,
+      "ci95": [
+       45.6,
+       84.3
+      ],
+      "perSigner": [
+       46.7,
+       75.8,
+       55.6,
+       85.2
+      ]
+     },
+     "wrong": {
+      "pct": 2.1,
+      "ci95": [
+       0,
+       8.3
+      ],
+      "perSigner": [
+       0,
+       0,
+       8.3,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 29.1,
+      "ci95": [
+       13.4,
+       46.9
+      ],
+      "perSigner": [
+       46.7,
+       24.2,
+       30.6,
+       14.8
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 3.1,
+      "ci95": [
+       0,
+       9.2
+      ],
+      "perSigner": [
+       6.7,
+       0,
+       5.6,
+       0
+      ]
+     },
+     "wrongAndPersonal": 1.4
+    },
+    "sprint 3.1": {
+     "trials": 126,
+     "recordings": 72,
+     "right": {
+      "pct": 82.9,
+      "ci95": [
+       69.1,
+       94.4
+      ],
+      "perSigner": [
+       73.3,
+       87.9,
+       77.8,
+       92.6
+      ]
+     },
+     "wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 6.6,
+      "ci95": [
+       1.4,
+       12.6
+      ],
+      "perSigner": [
+       10,
+       6.1,
+       2.8,
+       7.4
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 10.5,
+      "ci95": [
+       1.5,
+       23.4
+      ],
+      "perSigner": [
+       16.7,
+       6.1,
+       19.4,
+       0
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "panel + V3.1": {
+     "trials": 126,
+     "recordings": 72,
+     "right": {
+      "pct": 23.9,
+      "ci95": [
+       10.3,
+       39.6
+      ],
+      "perSigner": [
+       6.7,
+       21.2,
+       30.6,
+       37
+      ]
+     },
+     "wrong": {
+      "pct": 15.5,
+      "ci95": [
+       5.2,
+       28.6
+      ],
+      "perSigner": [
+       30,
+       6.1,
+       11.1,
+       14.8
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 60.6,
+      "ci95": [
+       46.7,
+       73.6
+      ],
+      "perSigner": [
+       63.3,
+       72.7,
+       58.3,
+       48.1
+      ]
+     },
+     "wrongAndPersonal": 9.7
+    }
+   },
+   "taught, never seen by V3.1": {
+    "V3.1": {
+     "trials": 18,
+     "recordings": 12,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 100,
+      "ci95": [
+       100,
+       100
+      ],
+      "perSigner": [
+       100,
+       100,
+       100,
+       100
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 18,
+     "recordings": 12,
+     "right": {
+      "pct": 79.2,
+      "ci95": [
+       58.3,
+       100
+      ],
+      "perSigner": [
+       66.7,
+       50,
+       100,
+       100
+      ]
+     },
+     "wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 20.8,
+      "ci95": [
+       0,
+       41.7
+      ],
+      "perSigner": [
+       33.3,
+       50,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3.1": {
+     "trials": 18,
+     "recordings": 12,
+     "right": {
+      "pct": 91.7,
+      "ci95": [
+       75,
+       100
+      ],
+      "perSigner": [
+       100,
+       66.7,
+       100,
+       100
+      ]
+     },
+     "wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 8.3,
+      "ci95": [
+       0,
+       25
+      ],
+      "perSigner": [
+       0,
+       33.3,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "panel + V3.1": {
+     "trials": 18,
+     "recordings": 12,
+     "right": {
+      "pct": 29.2,
+      "ci95": [
+       0,
+       75
+      ],
+      "perSigner": [
+       0,
+       16.7,
+       0,
+       100
+      ]
+     },
+     "wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 70.8,
+      "ci95": [
+       25,
+       100
+      ],
+      "perSigner": [
+       100,
+       83.3,
+       100,
+       0
+      ]
+     },
+     "wrongAndPersonal": 0
+    }
+   },
+   "taught, similar": {
+    "V3.1": {
+     "trials": 114,
+     "recordings": 72,
+     "right": {
+      "pct": 15.2,
+      "ci95": [
+       5,
+       26.3
+      ],
+      "perSigner": [
+       18.5,
+       20,
+       18.2,
+       4.2
+      ]
+     },
+     "wrong": {
+      "pct": 2.8,
+      "ci95": [
+       0,
+       9.7
+      ],
+      "perSigner": [
+       11.1,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 82,
+      "ci95": [
+       69.9,
+       93.7
+      ],
+      "perSigner": [
+       70.4,
+       80,
+       81.8,
+       95.8
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 114,
+     "recordings": 72,
+     "right": {
+      "pct": 54.8,
+      "ci95": [
+       38.8,
+       71.2
+      ],
+      "perSigner": [
+       74.1,
+       60,
+       39.4,
+       45.8
+      ]
+     },
+     "wrong": {
+      "pct": 20.4,
+      "ci95": [
+       11.7,
+       31.6
+      ],
+      "perSigner": [
+       22.2,
+       13.3,
+       21.2,
+       25
+      ]
+     },
+     "offered": {
+      "pct": 22.6,
+      "ci95": [
+       7.8,
+       37.6
+      ],
+      "perSigner": [
+       3.7,
+       26.7,
+       39.4,
+       20.8
+      ]
+     },
+     "offered-wrong": {
+      "pct": 1,
+      "ci95": [
+       0,
+       3.9
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       4.2
+      ]
+     },
+     "none": {
+      "pct": 1,
+      "ci95": [
+       0,
+       3.8
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       4.2
+      ]
+     },
+     "wrongAndPersonal": 7.3
+    },
+    "sprint 3.1": {
+     "trials": 114,
+     "recordings": 72,
+     "right": {
+      "pct": 46.2,
+      "ci95": [
+       23.7,
+       68.3
+      ],
+      "perSigner": [
+       59.3,
+       73.3,
+       27.3,
+       25
+      ]
+     },
+     "wrong": {
+      "pct": 5.2,
+      "ci95": [
+       0,
+       14
+      ],
+      "perSigner": [
+       14.8,
+       0,
+       6.1,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 37.8,
+      "ci95": [
+       22.4,
+       54.4
+      ],
+      "perSigner": [
+       25.9,
+       26.7,
+       48.5,
+       50
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 10.8,
+      "ci95": [
+       0,
+       23.3
+      ],
+      "perSigner": [
+       0,
+       0,
+       18.2,
+       25
+      ]
+     },
+     "wrongAndPersonal": 2.6
+    },
+    "panel + V3.1": {
+     "trials": 114,
+     "recordings": 72,
+     "right": {
+      "pct": 21.7,
+      "ci95": [
+       12.1,
+       32.3
+      ],
+      "perSigner": [
+       18.5,
+       20,
+       27.3,
+       20.8
+      ]
+     },
+     "wrong": {
+      "pct": 13.5,
+      "ci95": [
+       6.8,
+       20.9
+      ],
+      "perSigner": [
+       14.8,
+       13.3,
+       9.1,
+       16.7
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 64.9,
+      "ci95": [
+       56.2,
+       74.4
+      ],
+      "perSigner": [
+       66.7,
+       66.7,
+       63.6,
+       62.5
+      ]
+     },
+     "wrongAndPersonal": 10.7
+    }
+   },
+   "taught, new day": {
+    "V3.1": {
+     "trials": 380,
+     "recordings": 224,
+     "right": {
+      "pct": 27.9,
+      "ci95": [
+       18.4,
+       37.9
+      ],
+      "perSigner": [
+       36.2,
+       22.9,
+       27.2,
+       25.3
+      ]
+     },
+     "wrong": {
+      "pct": 2.7,
+      "ci95": [
+       0,
+       8.6
+      ],
+      "perSigner": [
+       10.6,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 69.5,
+      "ci95": [
+       55.3,
+       81
+      ],
+      "perSigner": [
+       53.2,
+       77.1,
+       72.8,
+       74.7
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 380,
+     "recordings": 224,
+     "right": {
+      "pct": 70.5,
+      "ci95": [
+       61.2,
+       78.9
+      ],
+      "perSigner": [
+       76.6,
+       68.8,
+       64.1,
+       72.4
+      ]
+     },
+     "wrong": {
+      "pct": 6,
+      "ci95": [
+       2.8,
+       10
+      ],
+      "perSigner": [
+       5.3,
+       4.2,
+       7.8,
+       6.9
+      ]
+     },
+     "offered": {
+      "pct": 20.6,
+      "ci95": [
+       13.3,
+       28.6
+      ],
+      "perSigner": [
+       16,
+       25,
+       25.2,
+       16.1
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0.8,
+      "ci95": [
+       0,
+       1.9
+      ],
+      "perSigner": [
+       0,
+       1,
+       1,
+       1.1
+      ]
+     },
+     "none": {
+      "pct": 2.1,
+      "ci95": [
+       0.3,
+       4.3
+      ],
+      "perSigner": [
+       2.1,
+       1,
+       1.9,
+       3.4
+      ]
+     },
+     "wrongAndPersonal": 2.6
+    },
+    "sprint 3.1": {
+     "trials": 380,
+     "recordings": 224,
+     "right": {
+      "pct": 75.8,
+      "ci95": [
+       67.2,
+       84.4
+      ],
+      "perSigner": [
+       80.9,
+       82.3,
+       68.9,
+       71.3
+      ]
+     },
+     "wrong": {
+      "pct": 1.3,
+      "ci95": [
+       0,
+       3.5
+      ],
+      "perSigner": [
+       3.2,
+       0,
+       1.9,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 14.2,
+      "ci95": [
+       9,
+       20.1
+      ],
+      "perSigner": [
+       10.6,
+       14.6,
+       15.5,
+       16.1
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 8.7,
+      "ci95": [
+       3.5,
+       15.5
+      ],
+      "perSigner": [
+       5.3,
+       3.1,
+       13.6,
+       12.6
+      ]
+     },
+     "wrongAndPersonal": 0.8
+    },
+    "panel + V3.1": {
+     "trials": 380,
+     "recordings": 224,
+     "right": {
+      "pct": 40.7,
+      "ci95": [
+       31.6,
+       50.2
+      ],
+      "perSigner": [
+       40.4,
+       33.3,
+       40.8,
+       48.3
+      ]
+     },
+     "wrong": {
+      "pct": 10.8,
+      "ci95": [
+       6.9,
+       15.7
+      ],
+      "perSigner": [
+       13.8,
+       11.5,
+       7.8,
+       10.3
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 48.4,
+      "ci95": [
+       40.7,
+       57.7
+      ],
+      "perSigner": [
+       45.7,
+       55.2,
+       51.5,
+       41.4
+      ]
+     },
+     "wrongAndPersonal": 8.5
+    }
+   }
+  },
+  "5": {
+   "taught": {
+    "V3.1": {
+     "trials": 240,
+     "recordings": 240,
+     "right": {
+      "pct": 27.1,
+      "ci95": [
+       18.3,
+       35.8
+      ],
+      "perSigner": [
+       33.3,
+       21.7,
+       26.7,
+       26.7
+      ]
+     },
+     "wrong": {
+      "pct": 2.9,
+      "ci95": [
+       0,
+       8.8
+      ],
+      "perSigner": [
+       11.7,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 70,
+      "ci95": [
+       57.1,
+       80.8
+      ],
+      "perSigner": [
+       55,
+       78.3,
+       73.3,
+       73.3
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 240,
+     "recordings": 240,
+     "right": {
+      "pct": 72.5,
+      "ci95": [
+       65.4,
+       80
+      ],
+      "perSigner": [
+       75,
+       73.3,
+       70,
+       71.7
+      ]
+     },
+     "wrong": {
+      "pct": 6.7,
+      "ci95": [
+       1.3,
+       12.5
+      ],
+      "perSigner": [
+       11.7,
+       0,
+       8.3,
+       6.7
+      ]
+     },
+     "offered": {
+      "pct": 19.2,
+      "ci95": [
+       11.7,
+       26.7
+      ],
+      "perSigner": [
+       11.7,
+       25,
+       21.7,
+       18.3
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0.8,
+      "ci95": [
+       0,
+       2.5
+      ],
+      "perSigner": [
+       0,
+       1.7,
+       0,
+       1.7
+      ]
+     },
+     "none": {
+      "pct": 0.8,
+      "ci95": [
+       0,
+       2.5
+      ],
+      "perSigner": [
+       1.7,
+       0,
+       0,
+       1.7
+      ]
+     },
+     "wrongAndPersonal": 2.5
+    },
+    "sprint 3.1": {
+     "trials": 240,
+     "recordings": 240,
+     "right": {
+      "pct": 72.1,
+      "ci95": [
+       60,
+       84.2
+      ],
+      "perSigner": [
+       71.7,
+       85,
+       61.7,
+       70
+      ]
+     },
+     "wrong": {
+      "pct": 0.8,
+      "ci95": [
+       0,
+       3.3
+      ],
+      "perSigner": [
+       3.3,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 14.6,
+      "ci95": [
+       8.8,
+       21.7
+      ],
+      "perSigner": [
+       18.3,
+       8.3,
+       18.3,
+       13.3
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 12.5,
+      "ci95": [
+       5.4,
+       20.4
+      ],
+      "perSigner": [
+       6.7,
+       6.7,
+       20,
+       16.7
+      ]
+     },
+     "wrongAndPersonal": 0
+    }
+   },
+   "unknown signs": {
+    "V3.1": {
+     "trials": 408,
+     "recordings": 408,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 5.9,
+      "ci95": [
+       2,
+       12.3
+      ],
+      "perSigner": [
+       7.4,
+       2,
+       3.9,
+       10.2
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 94.1,
+      "ci95": [
+       88.1,
+       98.1
+      ],
+      "perSigner": [
+       92.6,
+       98,
+       96.1,
+       89.8
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 408,
+     "recordings": 408,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 12.8,
+      "ci95": [
+       7.4,
+       19.6
+      ],
+      "perSigner": [
+       13.9,
+       11.1,
+       8.7,
+       17.3
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 26.3,
+      "ci95": [
+       16.3,
+       37.3
+      ],
+      "perSigner": [
+       19.4,
+       27.3,
+       36.9,
+       21.4
+      ]
+     },
+     "none": {
+      "pct": 61,
+      "ci95": [
+       48.5,
+       72.4
+      ],
+      "perSigner": [
+       66.7,
+       61.6,
+       54.4,
+       61.2
+      ]
+     },
+     "wrongAndPersonal": 5.9
+    },
+    "sprint 3.1": {
+     "trials": 408,
+     "recordings": 408,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 5.1,
+      "ci95": [
+       1.2,
+       10.6
+      ],
+      "perSigner": [
+       7.4,
+       1,
+       2.9,
+       9.2
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 5.9,
+      "ci95": [
+       1.9,
+       11.3
+      ],
+      "perSigner": [
+       1.9,
+       6.1,
+       11.7,
+       4.1
+      ]
+     },
+     "none": {
+      "pct": 89,
+      "ci95": [
+       82.5,
+       94.7
+      ],
+      "perSigner": [
+       90.7,
+       92.9,
+       85.4,
+       86.7
+      ]
+     },
+     "wrongAndPersonal": 0
+    }
+   },
+   "unknown signs, near-twin": {
+    "V3.1": {
+     "trials": 78,
+     "recordings": 78,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 11.8,
+      "ci95": [
+       4.2,
+       23.4
+      ],
+      "perSigner": [
+       12.5,
+       6.3,
+       8.3,
+       20
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 88.2,
+      "ci95": [
+       76.5,
+       95.8
+      ],
+      "perSigner": [
+       87.5,
+       93.8,
+       91.7,
+       80
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 78,
+     "recordings": 78,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 25.2,
+      "ci95": [
+       12.9,
+       42.7
+      ],
+      "perSigner": [
+       12.5,
+       37.5,
+       20.8,
+       30
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 41.7,
+      "ci95": [
+       18.8,
+       64.8
+      ],
+      "perSigner": [
+       12.5,
+       62.5,
+       58.3,
+       33.3
+      ]
+     },
+     "none": {
+      "pct": 33.1,
+      "ci95": [
+       7.7,
+       62.5
+      ],
+      "perSigner": [
+       75,
+       0,
+       20.8,
+       36.7
+      ]
+     },
+     "wrongAndPersonal": 11.9
+    },
+    "sprint 3.1": {
+     "trials": 78,
+     "recordings": 78,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 8.3,
+      "ci95": [
+       0,
+       20.4
+      ],
+      "perSigner": [
+       12.5,
+       0,
+       4.2,
+       16.7
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0.8,
+      "ci95": [
+       0,
+       3.2
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       3.3
+      ]
+     },
+     "none": {
+      "pct": 90.8,
+      "ci95": [
+       76.9,
+       99
+      ],
+      "perSigner": [
+       87.5,
+       100,
+       95.8,
+       80
+      ]
+     },
+     "wrongAndPersonal": 0
+    }
+   },
+   "unknown signs, no near-twin": {
+    "V3.1": {
+     "trials": 330,
+     "recordings": 330,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 4.2,
+      "ci95": [
+       0.6,
+       9
+      ],
+      "perSigner": [
+       7,
+       1.2,
+       2.5,
+       5.9
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 95.8,
+      "ci95": [
+       90.6,
+       99.4
+      ],
+      "perSigner": [
+       93,
+       98.8,
+       97.5,
+       94.1
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 330,
+     "recordings": 330,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 9.2,
+      "ci95": [
+       4.4,
+       15.4
+      ],
+      "perSigner": [
+       14,
+       6,
+       5.1,
+       11.8
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 21.8,
+      "ci95": [
+       12.4,
+       32.6
+      ],
+      "perSigner": [
+       20,
+       20.5,
+       30.4,
+       16.2
+      ]
+     },
+     "none": {
+      "pct": 69,
+      "ci95": [
+       57.8,
+       80
+      ],
+      "perSigner": [
+       66,
+       73.5,
+       64.6,
+       72.1
+      ]
+     },
+     "wrongAndPersonal": 4.2
+    },
+    "sprint 3.1": {
+     "trials": 330,
+     "recordings": 330,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 4.2,
+      "ci95": [
+       0.9,
+       9.1
+      ],
+      "perSigner": [
+       7,
+       1.2,
+       2.5,
+       5.9
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 7.2,
+      "ci95": [
+       2.3,
+       14.8
+      ],
+      "perSigner": [
+       2,
+       7.2,
+       15.2,
+       4.4
+      ]
+     },
+     "none": {
+      "pct": 88.6,
+      "ci95": [
+       80.5,
+       95.6
+      ],
+      "perSigner": [
+       91,
+       91.6,
+       82.3,
+       89.7
+      ]
+     },
+     "wrongAndPersonal": 0
+    }
+   },
+   "taught, in V3.1": {
+    "V3.1": {
+     "trials": 168,
+     "recordings": 168,
+     "right": {
+      "pct": 38.7,
+      "ci95": [
+       28,
+       50.6
+      ],
+      "perSigner": [
+       47.6,
+       31,
+       38.1,
+       38.1
+      ]
+     },
+     "wrong": {
+      "pct": 1.2,
+      "ci95": [
+       0,
+       4.2
+      ],
+      "perSigner": [
+       4.8,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 60.1,
+      "ci95": [
+       48.2,
+       72
+      ],
+      "perSigner": [
+       47.6,
+       69,
+       61.9,
+       61.9
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 168,
+     "recordings": 168,
+     "right": {
+      "pct": 72,
+      "ci95": [
+       61.9,
+       82.7
+      ],
+      "perSigner": [
+       81,
+       69,
+       73.8,
+       64.3
+      ]
+     },
+     "wrong": {
+      "pct": 8.9,
+      "ci95": [
+       1.8,
+       17.3
+      ],
+      "perSigner": [
+       16.7,
+       0,
+       9.5,
+       9.5
+      ]
+     },
+     "offered": {
+      "pct": 17.3,
+      "ci95": [
+       6,
+       28.6
+      ],
+      "perSigner": [
+       2.4,
+       28.6,
+       16.7,
+       21.4
+      ]
+     },
+     "offered-wrong": {
+      "pct": 1.2,
+      "ci95": [
+       0,
+       3.6
+      ],
+      "perSigner": [
+       0,
+       2.4,
+       0,
+       2.4
+      ]
+     },
+     "none": {
+      "pct": 0.6,
+      "ci95": [
+       0,
+       2.4
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       2.4
+      ]
+     },
+     "wrongAndPersonal": 3
+    },
+    "sprint 3.1": {
+     "trials": 168,
+     "recordings": 168,
+     "right": {
+      "pct": 67.3,
+      "ci95": [
+       53.6,
+       81.5
+      ],
+      "perSigner": [
+       69,
+       83.3,
+       57.1,
+       59.5
+      ]
+     },
+     "wrong": {
+      "pct": 1.2,
+      "ci95": [
+       0,
+       4.2
+      ],
+      "perSigner": [
+       4.8,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 17.9,
+      "ci95": [
+       9.5,
+       27.4
+      ],
+      "perSigner": [
+       21.4,
+       9.5,
+       23.8,
+       16.7
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 13.7,
+      "ci95": [
+       4.8,
+       23.8
+      ],
+      "perSigner": [
+       4.8,
+       7.1,
+       19,
+       23.8
+      ]
+     },
+     "wrongAndPersonal": 0
+    }
+   },
+   "taught, new to V3.1": {
+    "V3.1": {
+     "trials": 72,
+     "recordings": 72,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 6.9,
+      "ci95": [
+       0,
+       23.6
+      ],
+      "perSigner": [
+       27.8,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 93.1,
+      "ci95": [
+       77.8,
+       100
+      ],
+      "perSigner": [
+       72.2,
+       100,
+       100,
+       100
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 72,
+     "recordings": 72,
+     "right": {
+      "pct": 73.6,
+      "ci95": [
+       56.9,
+       88.9
+      ],
+      "perSigner": [
+       61.1,
+       83.3,
+       61.1,
+       88.9
+      ]
+     },
+     "wrong": {
+      "pct": 1.4,
+      "ci95": [
+       0,
+       5.6
+      ],
+      "perSigner": [
+       0,
+       0,
+       5.6,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 23.6,
+      "ci95": [
+       11.1,
+       38.9
+      ],
+      "perSigner": [
+       33.3,
+       16.7,
+       33.3,
+       11.1
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 1.4,
+      "ci95": [
+       0,
+       5.6
+      ],
+      "perSigner": [
+       5.6,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrongAndPersonal": 1.4
+    },
+    "sprint 3.1": {
+     "trials": 72,
+     "recordings": 72,
+     "right": {
+      "pct": 83.3,
+      "ci95": [
+       68.1,
+       94.4
+      ],
+      "perSigner": [
+       77.8,
+       88.9,
+       72.2,
+       94.4
+      ]
+     },
+     "wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 6.9,
+      "ci95": [
+       1.4,
+       12.5
+      ],
+      "perSigner": [
+       11.1,
+       5.6,
+       5.6,
+       5.6
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 9.7,
+      "ci95": [
+       0,
+       22.2
+      ],
+      "perSigner": [
+       11.1,
+       5.6,
+       22.2,
+       0
+      ]
+     },
+     "wrongAndPersonal": 0
+    }
+   },
+   "taught, never seen by V3.1": {
+    "V3.1": {
+     "trials": 12,
+     "recordings": 12,
+     "right": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 100,
+      "ci95": [
+       100,
+       100
+      ],
+      "perSigner": [
+       100,
+       100,
+       100,
+       100
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 12,
+     "recordings": 12,
+     "right": {
+      "pct": 83.3,
+      "ci95": [
+       66.7,
+       100
+      ],
+      "perSigner": [
+       66.7,
+       66.7,
+       100,
+       100
+      ]
+     },
+     "wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 16.7,
+      "ci95": [
+       0,
+       33.3
+      ],
+      "perSigner": [
+       33.3,
+       33.3,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3.1": {
+     "trials": 12,
+     "recordings": 12,
+     "right": {
+      "pct": 91.7,
+      "ci95": [
+       75,
+       100
+      ],
+      "perSigner": [
+       100,
+       66.7,
+       100,
+       100
+      ]
+     },
+     "wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 8.3,
+      "ci95": [
+       0,
+       25
+      ],
+      "perSigner": [
+       0,
+       33.3,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrongAndPersonal": 0
+    }
+   },
+   "taught, similar": {
+    "V3.1": {
+     "trials": 72,
+     "recordings": 72,
+     "right": {
+      "pct": 13.9,
+      "ci95": [
+       4.2,
+       25
+      ],
+      "perSigner": [
+       16.7,
+       16.7,
+       16.7,
+       5.6
+      ]
+     },
+     "wrong": {
+      "pct": 2.8,
+      "ci95": [
+       0,
+       9.7
+      ],
+      "perSigner": [
+       11.1,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 83.3,
+      "ci95": [
+       72.2,
+       93.1
+      ],
+      "perSigner": [
+       72.2,
+       83.3,
+       83.3,
+       94.4
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 72,
+     "recordings": 72,
+     "right": {
+      "pct": 52.8,
+      "ci95": [
+       37.5,
+       68.1
+      ],
+      "perSigner": [
+       55.6,
+       55.6,
+       61.1,
+       38.9
+      ]
+     },
+     "wrong": {
+      "pct": 20.8,
+      "ci95": [
+       4.2,
+       38.9
+      ],
+      "perSigner": [
+       38.9,
+       0,
+       22.2,
+       22.2
+      ]
+     },
+     "offered": {
+      "pct": 25,
+      "ci95": [
+       8.3,
+       44.4
+      ],
+      "perSigner": [
+       5.6,
+       44.4,
+       16.7,
+       33.3
+      ]
+     },
+     "offered-wrong": {
+      "pct": 1.4,
+      "ci95": [
+       0,
+       5.6
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       5.6
+      ]
+     },
+     "none": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "wrongAndPersonal": 6.9
+    },
+    "sprint 3.1": {
+     "trials": 72,
+     "recordings": 72,
+     "right": {
+      "pct": 29.2,
+      "ci95": [
+       8.3,
+       56.9
+      ],
+      "perSigner": [
+       27.8,
+       66.7,
+       11.1,
+       11.1
+      ]
+     },
+     "wrong": {
+      "pct": 2.8,
+      "ci95": [
+       0,
+       9.7
+      ],
+      "perSigner": [
+       11.1,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 40.3,
+      "ci95": [
+       25,
+       54.2
+      ],
+      "perSigner": [
+       50,
+       22.2,
+       50,
+       38.9
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 27.8,
+      "ci95": [
+       9.7,
+       48.6
+      ],
+      "perSigner": [
+       11.1,
+       11.1,
+       38.9,
+       50
+      ]
+     },
+     "wrongAndPersonal": 0
+    }
+   },
+   "taught, new day": {
+    "V3.1": {
+     "trials": 224,
+     "recordings": 224,
+     "right": {
+      "pct": 27.1,
+      "ci95": [
+       18.1,
+       36.7
+      ],
+      "perSigner": [
+       34.5,
+       21.8,
+       26.4,
+       25.9
+      ]
+     },
+     "wrong": {
+      "pct": 2.6,
+      "ci95": [
+       0,
+       8.2
+      ],
+      "perSigner": [
+       10.3,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 70.3,
+      "ci95": [
+       58.7,
+       81.4
+      ],
+      "perSigner": [
+       55.2,
+       78.2,
+       73.6,
+       74.1
+      ]
+     },
+     "wrongAndPersonal": 0
+    },
+    "sprint 3": {
+     "trials": 224,
+     "recordings": 224,
+     "right": {
+      "pct": 73.2,
+      "ci95": [
+       65,
+       81.2
+      ],
+      "perSigner": [
+       77.6,
+       72.7,
+       71.7,
+       70.7
+      ]
+     },
+     "wrong": {
+      "pct": 5.3,
+      "ci95": [
+       1.3,
+       10.4
+      ],
+      "perSigner": [
+       8.6,
+       0,
+       5.7,
+       6.9
+      ]
+     },
+     "offered": {
+      "pct": 19.8,
+      "ci95": [
+       12.3,
+       27.3
+      ],
+      "perSigner": [
+       12.1,
+       25.5,
+       22.6,
+       19
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0.9,
+      "ci95": [
+       0,
+       2.6
+      ],
+      "perSigner": [
+       0,
+       1.8,
+       0,
+       1.7
+      ]
+     },
+     "none": {
+      "pct": 0.9,
+      "ci95": [
+       0,
+       2.6
+      ],
+      "perSigner": [
+       1.7,
+       0,
+       0,
+       1.7
+      ]
+     },
+     "wrongAndPersonal": 2.6
+    },
+    "sprint 3.1": {
+     "trials": 224,
+     "recordings": 224,
+     "right": {
+      "pct": 71.8,
+      "ci95": [
+       59.4,
+       83.2
+      ],
+      "perSigner": [
+       72.4,
+       83.6,
+       62.3,
+       69
+      ]
+     },
+     "wrong": {
+      "pct": 0.4,
+      "ci95": [
+       0,
+       1.8
+      ],
+      "perSigner": [
+       1.7,
+       0,
+       0,
+       0
+      ]
+     },
+     "offered": {
+      "pct": 14.7,
+      "ci95": [
+       8.4,
+       21.5
+      ],
+      "perSigner": [
+       19,
+       9.1,
+       17,
+       13.8
+      ]
+     },
+     "offered-wrong": {
+      "pct": 0,
+      "ci95": [
+       0,
+       0
+      ],
+      "perSigner": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "none": {
+      "pct": 13,
+      "ci95": [
+       6.1,
+       21.5
+      ],
+      "perSigner": [
+       6.9,
+       7.3,
+       20.8,
+       17.2
+      ]
+     },
+     "wrongAndPersonal": 0
+    }
+   }
+  }
+ },
+ "coverage": {
+  "sprint 3": [
+   {
+    "limit": 0.3,
+    "taughtAnswered": 98,
+    "taughtRight": 87.4,
+    "taughtWrong": 10.6,
+    "knownRight": null,
+    "unknownAnswered": 37.7
+   },
+   {
+    "limit": 0.4,
+    "taughtAnswered": 97.5,
+    "taughtRight": 87.4,
+    "taughtWrong": 10.1,
+    "knownRight": null,
+    "unknownAnswered": 34
+   },
+   {
+    "limit": 0.5,
+    "taughtAnswered": 96.8,
+    "taughtRight": 87,
+    "taughtWrong": 9.9,
+    "knownRight": null,
+    "unknownAnswered": 31.4
+   },
+   {
+    "limit": 0.6,
+    "taughtAnswered": 96.6,
+    "taughtRight": 86.7,
+    "taughtWrong": 9.9,
+    "knownRight": null,
+    "unknownAnswered": 28.6
+   },
+   {
+    "limit": 0.7,
+    "taughtAnswered": 94.9,
+    "taughtRight": 85,
+    "taughtWrong": 9.9,
+    "knownRight": null,
+    "unknownAnswered": 25.2
+   },
+   {
+    "limit": 0.75,
+    "taughtAnswered": 93.6,
+    "taughtRight": 83.9,
+    "taughtWrong": 9.6,
+    "knownRight": null,
+    "unknownAnswered": 22.4
+   },
+   {
+    "limit": 0.8,
+    "taughtAnswered": 90.2,
+    "taughtRight": 81.2,
+    "taughtWrong": 8.9,
+    "knownRight": null,
+    "unknownAnswered": 19.8
+   },
+   {
+    "limit": 0.85,
+    "taughtAnswered": 83.9,
+    "taughtRight": 75.9,
+    "taughtWrong": 8,
+    "knownRight": null,
+    "unknownAnswered": 13.9
+   },
+   {
+    "limit": 0.9,
+    "taughtAnswered": 69.3,
+    "taughtRight": 64.3,
+    "taughtWrong": 5,
+    "knownRight": null,
+    "unknownAnswered": 7.6
+   },
+   {
+    "limit": 0.93,
+    "taughtAnswered": 54.6,
+    "taughtRight": 52.8,
+    "taughtWrong": 1.7,
+    "knownRight": null,
+    "unknownAnswered": 3.7
+   },
+   {
+    "limit": 0.95,
+    "taughtAnswered": 45.4,
+    "taughtRight": 44.9,
+    "taughtWrong": 0.4,
+    "knownRight": null,
+    "unknownAnswered": 1.2
+   },
+   {
+    "limit": 0.97,
+    "taughtAnswered": 36.7,
+    "taughtRight": 36.7,
+    "taughtWrong": 0,
+    "knownRight": null,
+    "unknownAnswered": 0.2
+   },
+   {
+    "limit": 0.98,
+    "taughtAnswered": 28.4,
+    "taughtRight": 28.4,
+    "taughtWrong": 0,
+    "knownRight": null,
+    "unknownAnswered": 0.1
+   },
+   {
+    "limit": 0.99,
+    "taughtAnswered": 16.5,
+    "taughtRight": 16.5,
+    "taughtWrong": 0,
+    "knownRight": null,
+    "unknownAnswered": 0
+   }
+  ],
+  "sprint 3.1": [
+   {
+    "limit": 0.3,
+    "taughtAnswered": 96.4,
+    "taughtRight": 88.9,
+    "taughtWrong": 7.5,
+    "knownRight": null,
+    "unknownAnswered": 10.9
+   },
+   {
+    "limit": 0.4,
+    "taughtAnswered": 95.3,
+    "taughtRight": 88.4,
+    "taughtWrong": 6.9,
+    "knownRight": null,
+    "unknownAnswered": 8.7
+   },
+   {
+    "limit": 0.5,
+    "taughtAnswered": 93.6,
+    "taughtRight": 87.4,
+    "taughtWrong": 6.3,
+    "knownRight": null,
+    "unknownAnswered": 7.2
+   },
+   {
+    "limit": 0.6,
+    "taughtAnswered": 89.4,
+    "taughtRight": 84.7,
+    "taughtWrong": 4.7,
+    "knownRight": null,
+    "unknownAnswered": 6.6
+   },
+   {
+    "limit": 0.7,
+    "taughtAnswered": 83.5,
+    "taughtRight": 81,
+    "taughtWrong": 2.5,
+    "knownRight": null,
+    "unknownAnswered": 4.9
+   },
+   {
+    "limit": 0.75,
+    "taughtAnswered": 81.3,
+    "taughtRight": 78.7,
+    "taughtWrong": 2.5,
+    "knownRight": null,
+    "unknownAnswered": 3.5
+   },
+   {
+    "limit": 0.8,
+    "taughtAnswered": 79,
+    "taughtRight": 77.5,
+    "taughtWrong": 1.5,
+    "knownRight": null,
+    "unknownAnswered": 1
+   },
+   {
+    "limit": 0.85,
+    "taughtAnswered": 75.9,
+    "taughtRight": 75,
+    "taughtWrong": 1,
+    "knownRight": null,
+    "unknownAnswered": 0.5
+   },
+   {
+    "limit": 0.9,
+    "taughtAnswered": 72.7,
+    "taughtRight": 72.5,
+    "taughtWrong": 0.3,
+    "knownRight": null,
+    "unknownAnswered": 0.1
+   },
+   {
+    "limit": 0.93,
+    "taughtAnswered": 69.8,
+    "taughtRight": 69.6,
+    "taughtWrong": 0.3,
+    "knownRight": null,
+    "unknownAnswered": 0
+   },
+   {
+    "limit": 0.95,
+    "taughtAnswered": 67.6,
+    "taughtRight": 67.6,
+    "taughtWrong": 0,
+    "knownRight": null,
+    "unknownAnswered": 0
+   },
+   {
+    "limit": 0.97,
+    "taughtAnswered": 57,
+    "taughtRight": 57,
+    "taughtWrong": 0,
+    "knownRight": null,
+    "unknownAnswered": 0
+   },
+   {
+    "limit": 0.98,
+    "taughtAnswered": 50.8,
+    "taughtRight": 50.8,
+    "taughtWrong": 0,
+    "knownRight": null,
+    "unknownAnswered": 0
+   },
+   {
+    "limit": 0.99,
+    "taughtAnswered": 43,
+    "taughtRight": 43,
+    "taughtWrong": 0,
+    "knownRight": null,
+    "unknownAnswered": 0
+   }
+  ]
+ },
+ "changes": {
+  "1": {
+   "V3.1": {
+    "taught": {
+     "trials": 480,
+     "rightBefore_notNow": 6,
+     "ofWhichStillOffered": 5,
+     "rightNow_notBefore": 227,
+     "wrongBefore_notNow": 10,
+     "wrongNow_notBefore": 21
+    },
+    "known": {
+     "trials": 0,
+     "rightBefore_notNow": 0,
+     "ofWhichStillOffered": 0,
+     "rightNow_notBefore": 0,
+     "wrongBefore_notNow": 0,
+     "wrongNow_notBefore": 0
+    },
+    "unknown": {
+     "trials": 816,
+     "rightBefore_notNow": 0,
+     "ofWhichStillOffered": 0,
+     "rightNow_notBefore": 0,
+     "wrongBefore_notNow": 6,
+     "wrongNow_notBefore": 5
+    }
+   },
+   "sprint 3": {
+    "taught": {
+     "trials": 480,
+     "rightBefore_notNow": 28,
+     "ofWhichStillOffered": 17,
+     "rightNow_notBefore": 84,
+     "wrongBefore_notNow": 24,
+     "wrongNow_notBefore": 8
+    },
+    "known": {
+     "trials": 0,
+     "rightBefore_notNow": 0,
+     "ofWhichStillOffered": 0,
+     "rightNow_notBefore": 0,
+     "wrongBefore_notNow": 0,
+     "wrongNow_notBefore": 0
+    },
+    "unknown": {
+     "trials": 816,
+     "rightBefore_notNow": 0,
+     "ofWhichStillOffered": 0,
+     "rightNow_notBefore": 0,
+     "wrongBefore_notNow": 59,
+     "wrongNow_notBefore": 2
+    }
+   }
+  },
+  "3": {
+   "V3.1": {
+    "taught": {
+     "trials": 408,
+     "rightBefore_notNow": 4,
+     "ofWhichStillOffered": 3,
+     "rightNow_notBefore": 201,
+     "wrongBefore_notNow": 9,
+     "wrongNow_notBefore": 4
+    },
+    "known": {
+     "trials": 0,
+     "rightBefore_notNow": 0,
+     "ofWhichStillOffered": 0,
+     "rightNow_notBefore": 0,
+     "wrongBefore_notNow": 0,
+     "wrongNow_notBefore": 0
+    },
+    "unknown": {
+     "trials": 816,
+     "rightBefore_notNow": 0,
+     "ofWhichStillOffered": 0,
+     "rightNow_notBefore": 0,
+     "wrongBefore_notNow": 6,
+     "wrongNow_notBefore": 2
+    }
+   },
+   "sprint 3": {
+    "taught": {
+     "trials": 408,
+     "rightBefore_notNow": 29,
+     "ofWhichStillOffered": 19,
+     "rightNow_notBefore": 54,
+     "wrongBefore_notNow": 20,
+     "wrongNow_notBefore": 0
+    },
+    "known": {
+     "trials": 0,
+     "rightBefore_notNow": 0,
+     "ofWhichStillOffered": 0,
+     "rightNow_notBefore": 0,
+     "wrongBefore_notNow": 0,
+     "wrongNow_notBefore": 0
+    },
+    "unknown": {
+     "trials": 816,
+     "rightBefore_notNow": 0,
+     "ofWhichStillOffered": 0,
+     "rightNow_notBefore": 0,
+     "wrongBefore_notNow": 62,
+     "wrongNow_notBefore": 1
+    }
+   }
+  },
+  "5": {
+   "V3.1": {
+    "taught": {
+     "trials": 240,
+     "rightBefore_notNow": 3,
+     "ofWhichStillOffered": 3,
+     "rightNow_notBefore": 111,
+     "wrongBefore_notNow": 5,
+     "wrongNow_notBefore": 0
+    },
+    "known": {
+     "trials": 0,
+     "rightBefore_notNow": 0,
+     "ofWhichStillOffered": 0,
+     "rightNow_notBefore": 0,
+     "wrongBefore_notNow": 0,
+     "wrongNow_notBefore": 0
+    },
+    "unknown": {
+     "trials": 408,
+     "rightBefore_notNow": 0,
+     "ofWhichStillOffered": 0,
+     "rightNow_notBefore": 0,
+     "wrongBefore_notNow": 3,
+     "wrongNow_notBefore": 0
+    }
+   },
+   "sprint 3": {
+    "taught": {
+     "trials": 240,
+     "rightBefore_notNow": 26,
+     "ofWhichStillOffered": 16,
+     "rightNow_notBefore": 25,
+     "wrongBefore_notNow": 14,
+     "wrongNow_notBefore": 0
+    },
+    "known": {
+     "trials": 0,
+     "rightBefore_notNow": 0,
+     "ofWhichStillOffered": 0,
+     "rightNow_notBefore": 0,
+     "wrongBefore_notNow": 0,
+     "wrongNow_notBefore": 0
+    },
+    "unknown": {
+     "trials": 408,
+     "rightBefore_notNow": 0,
+     "ofWhichStillOffered": 0,
+     "rightNow_notBefore": 0,
+     "wrongBefore_notNow": 31,
+     "wrongNow_notBefore": 0
+    }
+   }
+  }
+ }
+}
