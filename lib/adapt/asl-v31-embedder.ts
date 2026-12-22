@@ -1,4 +1,5 @@
-import * as ort from "onnxruntime-web";
+// The plain WebAssembly build: half the memory and download of the default one, which adds WebGPU support Adapt does not use.
+import * as ort from "onnxruntime-web/wasm";
 import { decide } from "../../engine-v3/web/decision.mjs";
 import { hasHand, N_POINTS, prepareClip, TMAX } from "../../engine-v3/web/preprocess.mjs";
 import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_POLICY } from "../asl-v31-assets.mjs";

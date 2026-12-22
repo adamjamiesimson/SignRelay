@@ -42,3 +42,16 @@ export function probability({ bias, weights }: Logistic, features: number[]) {
 }
 
 export const logit = (p: number) => { const q = Math.min(1 - 1e-4, Math.max(1e-4, p)); return Math.log(q / (1 - q)); };
+
+/** Teaching advice, chosen by evaluation/adapt/research/teaching.py and wrong_label.py. */
+export const GUIDANCE = {
+  minTakes: 2, maxTakes: 5,
+  /** Average similarity of each take to the others below which one more take is worth recording. */
+  minAgreement: 0.6,
+  /** Average lead over the closest other sign or word below which the sign counts as easily confused. */
+  minLead: 0,
+  /** A take this much closer to another taught sign is questioned: finds 98 % of planted wrong labels, questions 1 to 2 % of genuine takes. */
+  otherSignLead: 0.1,
+  /** Two takes this similar add almost nothing to each other. */
+  nearCopy: 0.85,
+} as const;

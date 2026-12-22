@@ -3,7 +3,7 @@
  * node (bundled) embed.mjs PREFIX
  */
 import { writeFileSync } from "node:fs";
-import * as ort from "onnxruntime-web";
+import * as ort from "onnxruntime-web/wasm";
 import { clipFromFrames, packClip, unpackClip } from "../../lib/adapt/clip";
 import { calibrationFrames, prepareCalibrationSequence } from "../../lib/personalized-recognition";
 import { openEmbedder, openRecordings } from "./clips";

@@ -8,8 +8,8 @@ import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const PRIVATE_ROUTES = ["field-test", "adapt-lab"];
-// Personal recognition is experimental: its worker ships only when the feature flag is on.
-export const ADAPT_WORKER = "workers/adapt.worker.js";
+// Personal recognition is experimental: its worker and that worker's runtime ship only when the feature flag is on.
+export const ADAPT_FILES = ["workers/adapt.worker.js", "workers/ort-wasm-simd-threaded.wasm", "workers/ort-wasm-simd-threaded.mjs"];
 export const PRIVATE_EXPORT_MARKER = ".signrelay-private-capture-included";
 
 async function files(directory) {
@@ -62,7 +62,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } else {
     await rm(join("out", PRIVATE_EXPORT_MARKER), { force: true });
     const result = await excludePrivateRoutes();
-    if (process.env.NEXT_PUBLIC_SIGNRELAY_ADAPT !== "1") await rm(join("out", ADAPT_WORKER), { force: true });
+    if (process.env.NEXT_PUBLIC_SIGNRELAY_ADAPT !== "1") for (const file of ADAPT_FILES) await rm(join("out", file), { force: true });
     console.log(`Public export: removed private /${result.removedRoutes.join(", /")} (${result.removedDocuments} documents, ${result.removedAssets.length} route-only assets).`);
   }
 }

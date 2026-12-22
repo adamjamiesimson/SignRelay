@@ -6,7 +6,7 @@
  *   dtw    landmark distances from every tested recording to the same signer's teaching recordings
  */
 import { writeFileSync } from "node:fs";
-import * as ort from "onnxruntime-web";
+import * as ort from "onnxruntime-web/wasm";
 import { clipFromFrames, handSpan, packClip, unpackClip } from "../../../lib/adapt/clip";
 import { describe } from "../../../lib/adapt/descriptor";
 import { dtwDistance } from "../../../lib/adapt/dtw";
