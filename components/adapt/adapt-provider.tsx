@@ -63,7 +63,7 @@ export function useEngineStatus() {
     const stop = session.onStatus(update);
     return () => { window.clearTimeout(timer); stop(); };
   }, [session]);
-  return status ?? { state: "starting" as const, network: false };
+  return status ?? { state: "off" as const, network: false };
 }
 
 export const message = (error: unknown) => error instanceof Error ? error.message : "Something went wrong. Try again.";

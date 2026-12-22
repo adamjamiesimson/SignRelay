@@ -49,7 +49,7 @@ function Lab() {
       <div className={styles.stage}>
         <Camera onFrame={onFrame} onStop={onStop} onReady={setReady} />
         <p className={styles.engine} role="status">
-          {status.state === "starting" ? "Loading the matching model…" : status.state === "failed" ? "Personal matching is not running." : status.network ? "Matching with the ASL V3.1 embedding." : "Matching with hand landmarks only."}
+          {status.state === "off" ? "Personal matching is off. Turn it on in Settings." : status.state === "starting" ? "Loading the matching model…" : status.state === "failed" ? "Personal matching is not running." : status.network ? "Matching with the ASL V3.1 embedding." : "Matching with hand landmarks only."}
         </p>
         {phrase.length > 0 && <div className={styles.phrase}><p>{phrase.join(" ")}</p><button type="button" className="button ghost small" onClick={() => setPhrase([])}>Clear</button></div>}
       </div>

@@ -10,7 +10,8 @@ import { AdaptError, type Movement, type PersonalExample } from "./types";
 export type Embedding = NonNullable<PersonalExample["embedding"]>;
 /** The sign that was just performed. Held in memory only, until the next one or `forget`. */
 export type Observation = { clip: LandmarkClip; packed: PackedClip; embedding: Embedding | null; recognition: Recognition; at: number };
-export type EngineStatus = { state: "starting" | "ready" | "failed"; network: boolean; problem?: string };
+/** "off": the user turned personal recognition off, so no worker runs and no model is downloaded. */
+export type EngineStatus = { state: "off" | "starting" | "ready" | "failed"; network: boolean; problem?: string };
 
 export type AdaptRequest =
   | { type: "start"; id: number; loadNetwork: boolean }
@@ -36,7 +37,7 @@ const START_TIMEOUT_MS = 120_000;
  */
 export class AdaptSession {
   readonly language: LanguageId;
-  status: EngineStatus = { state: "starting", network: false };
+  status: EngineStatus = { state: "off", network: false };
   observation: Observation | null = null;
 
   private takes: ((clip: LandmarkClip) => void) | null = null;
@@ -56,8 +57,8 @@ export class AdaptSession {
   constructor(private store: AdaptStore, language: LanguageId,
     private createWorker: () => Port = () => new Worker("/workers/adapt.worker.js", { type: "module" })) {
     this.language = language;
-    this.unsubscribe = store.subscribe(() => this.configure());
-    this.start();
+    this.unsubscribe = store.subscribe(() => this.sync());
+    this.sync();
   }
 
   onResult(listener: (observation: Observation) => void) { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; }
@@ -70,7 +71,7 @@ export class AdaptSession {
 
   /** @param aspect video width / height, only used when the frame has no V3.1 features. */
   pushFrame(frame: VisionFrame, aspect?: number) {
-    if (this.closed) return { reason: "hands" as const };
+    if (this.closed || this.status.state === "off") return { reason: "hands" as const };
     const { reason, clip } = this.segmenter.observe(frame.timestamp, frameFeatures(frame, aspect));
     if (clip) {
       if (this.takes) this.takes(clip);
@@ -108,6 +109,18 @@ export class AdaptSession {
     this.listeners.clear(); this.statusListeners.clear();
   }
 
+  /** Follow the user's on/off setting. Off releases the worker and everything in it. */
+  private sync() {
+    if (this.closed) return;
+    if (!this.store.settings.enabled) {
+      if (this.status.state === "off") return;
+      this.reset();
+      this.stopWorker(new Error("Personal recognition is off."));
+      this.setStatus({ state: "off", network: false });
+    } else if (this.status.state === "off") { this.restarts = 0; this.start(); }
+    else this.configure();
+  }
+
   private start() {
     try {
       const worker = this.createWorker();
@@ -124,7 +137,7 @@ export class AdaptSession {
       this.call("start", { loadNetwork: true }).then(({ network, problem }) => {
         this.setStatus({ state: "ready", network, problem });
         this.configure();
-      }).catch(error => this.fail(error.message));
+      }).catch(error => { if (worker === this.worker) this.fail(error.message); });
       // Configure before the network has loaded, so landmark matching is usable meanwhile.
       this.configure();
     } catch (error) { this.fail(error instanceof Error ? error.message : String(error)); }
