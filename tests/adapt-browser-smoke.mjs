@@ -120,14 +120,14 @@ try {
   await page.getByRole("button", { name: "Add to my signs" }).click();
   await page.getByText(/Imported 5 examples: 2 new signs/).waitFor();
   // Switched off: no matching worker and no model, also after a reload. Signs are kept.
-  await page.getByLabel(/personal/i).and(page.getByRole("checkbox")).first().uncheck();
+  await page.getByLabel(/personal/i).and(page.getByRole("checkbox")).first().click(); // changes once it is saved
   await page.getByText("Personal matching is off. Turn it on in Settings.").waitFor();
   const loaded = []; page.on("request", request => { if (/adapt\.worker|asl-v31|ort-wasm/.test(request.url())) loaded.push(request.url()); });
   await page.reload();
   await page.getByText("Personal matching is off. Turn it on in Settings.").waitFor(); await page.waitForTimeout(1500);
   assert.deepEqual(loaded, [], "nothing is loaded while personal recognition is off");
   await tab("Settings");
-  await page.getByLabel(/personal/i).and(page.getByRole("checkbox")).first().check();
+  await page.getByLabel(/personal/i).and(page.getByRole("checkbox")).first().click();
   await page.getByText("Matching with the ASL V3.1 embedding.").waitFor({ timeout: 60_000 });
   await tab("My signs");
   await page.getByRole("button", { name: /^Adam/ }).waitFor();
