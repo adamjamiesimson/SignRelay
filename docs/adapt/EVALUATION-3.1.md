@@ -123,7 +123,17 @@ The four fresh signers, three examples per sign, the same frozen version. The ta
 | 100 | 83.4 % (77 to 90) | 6.5 % | 1.2 % | 17.5 % (10 to 26) | 12.1 % | 85.9 % | 33.0 % |
 | 250 | 73.7 % (67 to 80) | 13.8 % | 3.0 % | 21.2 % (13 to 31) | 18.9 % | 80.7 % | 48.4 % |
 
-<!-- SCALE -->
+One development signer has recordings of 431 signs. This person was part of the fit, so the table shows the trend and is not independent evidence. V3.1 alone gives 12.1 % of this signer's unknown signs a wrong word.
+
+| Taught signs | Taught: right | Taught: wrong | Unknown: wrong word | Unknown: pointless question | Sprint 3: taught right | Sprint 3: unknown, wrong word |
+| --- | --- | --- | --- | --- | --- | --- |
+| 25 | 93.0 % | 0.0 % | 16.7 % | 5.6 % | 88.0 % | 16.5 % |
+| 50 | 86.0 % | 0.0 % | 14.6 % | 10.0 % | 83.0 % | 18.2 % |
+| 100 | 81.0 % | 2.0 % | 22.1 % | 11.9 % | 78.0 % | 27.4 % |
+| 250 | 76.8 % | 4.0 % | 29.1 % | 20.9 % | 79.6 % | 51.5 % |
+| 431 | 69.4 % | 6.3 % | 32.5 % | 20.9 % | 75.2 % | 62.1 % |
+
+No dataset we could use has one person signing 500 different signs. At 500 we only measured speed, memory and storage, with synthetic data.
 
 - **Unknown signs are the limit.** Every taught sign is one more thing an unknown sign can resemble. Wrong words rise steadily from 7 % with 5 signs to 21 % with 250. Version 3.1 halves sprint 3's error at 100 signs or more, but does not solve it.
 - **The main result is on the favourable side.** With 20 selected signs, unknown signs got a wrong word 5.4 % of the time. With 25 random signs it was 10.4 %. The rate depends on which signs are taught, so **5.4 % should not be read as what every user will see**.
