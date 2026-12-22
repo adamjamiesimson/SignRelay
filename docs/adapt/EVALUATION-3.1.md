@@ -70,7 +70,25 @@ Nine rounds of use on development signers, starting with one example per sign.
 - **Correct answers teach too.** Learning only from mistakes misses about 7 points. The app could offer to save a confirmed sign, always with its own tick box.
 - **Wrong labels.** The review found 465 of 520 planted wrong labels and questioned 14 genuine examples.
 
-<!-- DEVICE -->
+## Slow devices
+
+The shipped worker in Chromium, limited to one desktop core and stopped for part of every 20 ms. The data is synthetic, and **this is not a phone test**.
+
+| Share of one core | Start | First answer | Answer, 20 signs: median (95th percentile) | Answer, 500 signs | Load 500 signs × 5 |
+| --- | --- | --- | --- | --- | --- |
+| Whole core | 1.4 s | 0.2 s | 29 ms (38) | 29 ms (39) | 0.4 s |
+| 1/2 | 3.6 s | 0.5 s | 71 ms (91) | 69 ms (109) | 1.0 s |
+| 1/4 | 5.9 s | 0.7 s | 132 ms (202) | 116 ms (153) | 1.8 s |
+| 1/8 | 9.7 s | 1.5 s | 190 ms (296) | 189 ms (296) | 2.9 s |
+
+- **The number of signs hardly matters.** V3.1 takes nearly all the time. Comparing with 500 signs takes about 1 ms.
+- **The page stays responsive.** Its longest pause was 160 ms, on an eighth of a core.
+- **Memory.** The worker adds about 179 MB to the browser. After 1,500 answers it had grown by 6 MB, and after 25 restarts it was back to 59 MB above the start.
+- **Storage.** 500 signs with 10 examples each take 34 MB and load in 1.1 s on a full core.
+- **Without the embedding,** 500 signs with 10 examples take 214 ms to compare, so landmark-only matching suits small vocabularies.
+- **A smaller runtime.** Adapt's worker now uses the plain WebAssembly build of ONNX Runtime. Outputs are identical on 60 recordings. In a separate comparison memory fell from about 307 to 148 MB, time per run from 84 to 49 ms, and the download from 23.8 to 11.9 MB.
+
+These times leave out hand tracking, which is the larger cost (86 to 107 ms a frame without a graphics card). Adapt can't make that faster.
 
 ## Live tracking
 

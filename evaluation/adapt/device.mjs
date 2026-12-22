@@ -1,13 +1,13 @@
 /**
  * The shipped Adapt worker in Chromium on restricted processors.   node evaluation/adapt/device.mjs OUT.json
  *
- * The browser is pinned to one core, which it then shares with 0, 1, 3 or 7 busy loops, so it gets about 1, 1/2, 1/4 or 1/8
- * of a core. This imitates slow devices. It is NOT a phone test. Embeddings and landmarks are synthetic: only time and
+ * The browser is pinned to one core and stopped for part of every 20 ms, so it gets the whole core, 1/2, 1/4 or 1/8 of it.
+ * Busy competitors are not enough: Linux favours short bursts of work. This imitates slow devices. It is NOT a phone test. Embeddings and landmarks are synthetic: only time and
  * memory are measured here, and neither depends on what the numbers mean. Build workers first.
  */
-import { spawn } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { tmpdir } from "node:os";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { extname, join, normalize } from "node:path";
@@ -41,6 +41,8 @@ async function measure({ sizes, turns, model }) {
     examples: Array.from({ length: signs * examples }, (_, i) => ({ id: String(i), signId: `s${i % signs}`, createdAt: i, source: "teach", clip: packed(i % 40), legacyRows: null, embedding: { model, values: vector() }, fingerprint: String(i), warnings: [] })) });
   const at = performance.now(), { worker, call } = open(), started = await call("start", { loadNetwork: true }), startMs = Math.round(performance.now() - at), rows = [];
   if (!started.network) throw new Error(started.problem);
+  const first = performance.now(); await call("recognise", { clip: clip(0) }); const firstAnswerMs = Math.round(performance.now() - first);
+  for (let i = 0; i < 40; i++) await call("recognise", { clip: clip(i) }); // compile everything first, so that it isn't charged to the smallest vocabulary
   for (const [signs, examples] of sizes) {
     const c = config(signs, examples), t0 = performance.now(); await call("configure", { config: c }); const configureMs = Math.round(performance.now() - t0), times = [];
     for (let i = 0; i < turns; i++) { const t = performance.now(); await call("recognise", { clip: clip(i) }); times.push(performance.now() - t); }
@@ -49,7 +51,7 @@ async function measure({ sizes, turns, model }) {
   // How long the page itself is blocked while the worker is busy.
   let longest = 0, last = performance.now(); const timer = setInterval(() => { longest = Math.max(longest, performance.now() - last - 10); last = performance.now(); }, 10);
   await Promise.all(Array.from({ length: 10 }, (_, i) => call("recognise", { clip: clip(i) }))); clearInterval(timer); worker.terminate();
-  return { startMs, sizes: rows, longestPagePauseMs: Math.round(longest) };
+  return { startMs, firstAnswerMs, sizes: rows, longestPagePauseMs: Math.round(longest) };
 }
 /** Long sessions and repeated starts: does memory grow or answering slow down? */
 async function endurance({ answers, restarts, model }) {
@@ -64,18 +66,35 @@ async function endurance({ answers, restarts, model }) {
 }
 
 const model = /"(asl-v3\.1:[0-9a-f]+)"/.exec(readFileSync("public/workers/adapt.worker.js", "utf8"))?.[1] ?? `asl-v3.1:${/"model\.onnx":\s*\{[^}]*sha256:\s*"([0-9a-f]{12})/.exec(readFileSync("public/workers/adapt.worker.js", "utf8"))?.[1]}`;
-const rss = pid => { const ids = [pid]; for (let i = 0; i < ids.length; i++) try { ids.push(...readFileSync(`/proc/${ids[i]}/task/${ids[i]}/children`, "utf8").trim().split(/\s+/).filter(Boolean)); } catch { /* gone */ }
+const family = pid => { const ids = [pid]; for (let i = 0; i < ids.length; i++) try { ids.push(...readdirSync(`/proc/${ids[i]}/task`).flatMap(task => readFileSync(`/proc/${ids[i]}/task/${task}/children`, "utf8").trim().split(/\s+/).filter(Boolean))); } catch { /* gone */ } return [...new Set(ids)]; };
+const rss = pid => { const ids = family(pid);
   return ids.reduce((sum, id) => { try { return sum + +/Pss:\s+(\d+)/.exec(readFileSync(`/proc/${id}/smaps_rollup`, "utf8"))[1] / 1024; } catch { return sum; } }, 0); };
-async function withBrowser(rivals, script, args) {
-  const busy = Array.from({ length: rivals }, () => spawn("taskset", ["-c", core, process.execPath, "-e", "for(;;);"]));
-  const chrome = await chromium.launchServer({ executablePath: chromium.executablePath() }); const browser = await chromium.connect(chrome.wsEndpoint());
-  if (rivals !== null) spawn("taskset", ["-apc", core, String(chrome.process().pid)]);
-  try { const page = await browser.newPage(), memory = {}; await page.exposeFunction("mark", name => { memory[name] = Math.round(rss(chrome.process().pid)); });
-    await page.goto(`http://127.0.0.1:${server.address().port}/`); return { ...await page.evaluate(script, { ...args, model }), ...(Object.keys(memory).length ? { memoryMb: memory } : {}) }; }
-  finally { await browser.close(); await chrome.close(); for (const child of busy) child.kill("SIGKILL"); }
+async function withBrowser(share, script, args) {
+  // The launcher starts under taskset, so every browser process inherits the one core. Pinning a running browser misses its page processes.
+  const launcher = join(tmpdir(), `adapt-device-${process.pid}.sh`); writeFileSync(launcher, `#!/bin/sh\nexec taskset -c ${core} "${chromium.executablePath()}" "$@"\n`, { mode: 0o755 });
+  const chrome = await chromium.launchServer({ executablePath: launcher }), browser = await chromium.connect(chrome.wsEndpoint()), all = () => family(chrome.process().pid);
+  let running = share < 1;
+  try {
+    const page = await browser.newPage(), memory = {}; await page.exposeFunction("mark", name => { memory[name] = Math.round(rss(chrome.process().pid)); });
+    const loose = all().filter(id => { try { return /Cpus_allowed_list:\s+(\S+)/.exec(readFileSync(`/proc/${id}/status`, "utf8"))[1] !== core; } catch { return false; } });
+    if (loose.length) throw new Error(`${loose.length} browser processes are not pinned`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    const signal = name => { for (const id of all()) try { process.kill(+id, name); } catch { /* gone */ } }, wait = ms => new Promise(ok => setTimeout(ok, ms));
+    const throttle = (async () => {
+      let ran = 0, total = 0;
+      while (running) {
+        const start = performance.now(); signal("SIGCONT"); await wait(20 * share);
+        const stop = performance.now(); signal("SIGSTOP"); await wait(20 * (1 - share));
+        ran += stop - start; total += performance.now() - start;
+      }
+      signal("SIGCONT"); return ran / total;
+    })();
+    const measured = await page.evaluate(script, { ...args, model }).finally(() => { running = false; }), got = await throttle;
+    return { ...(share < 1 ? { shareGiven: +got.toFixed(2) } : {}), ...measured, ...(Object.keys(memory).length ? { memoryMb: memory } : {}) };
+  } finally { running = false; await browser.close(); await chrome.close(); rmSync(launcher, { force: true }); }
 }
 
 const sizes = quick ? [[20, 3]] : [[20, 3], [100, 5], [250, 5], [500, 5]], result = { model, note: "Synthetic data, restricted desktop processor. Not a phone.", share: {} };
-for (const rivals of quick ? [0] : [0, 1, 3, 7]) { result.share[`1/${rivals + 1} core`] = await withBrowser(rivals, measure, { sizes, turns: rivals > 1 ? 15 : 30 }); console.log(`1/${rivals + 1}`, JSON.stringify(result.share[`1/${rivals + 1} core`])); }
-result.endurance = await withBrowser(0, endurance, { answers: quick ? 60 : 1500, restarts: quick ? 3 : 25 }); console.log(JSON.stringify(result.endurance));
+for (const part of quick ? [1, 4] : [1, 2, 4, 8]) { const row = result.share[`1/${part} core`] = await withBrowser(1 / part, measure, { sizes, turns: 40 }); console.log(`1/${part}`, JSON.stringify(row)); }
+result.endurance = await withBrowser(1, endurance, { answers: quick ? 60 : 1500, restarts: quick ? 3 : 25 }); console.log(JSON.stringify(result.endurance));
 writeFileSync(process.argv[2], JSON.stringify(result, null, 1)); server.close(); process.exit(0);
