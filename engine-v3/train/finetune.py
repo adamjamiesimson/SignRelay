@@ -6,6 +6,8 @@
               (interpolated transition), window edges jittered. Label = the centred sign.
 --straddle P  per batch, P*bs extra UNKNOWN windows: end of one sign + start of the next, or under a third of a sign.
 --second P    with probability P add a synthetic second hand (PopSign is one-handed; webcam signers are not).
+--distill W   weight of a KL term towards the frozen --teacher runs (default: --init) on the same augmented known clips,
+              against forgetting: the V3.1 training clips are not available any more.
 --shape       add the ShapeFeatures stream (zero-initialised).
 Selection uses validation signers only: `score` = mean of top-1 on full clips and on fixed in-context windows.
 """
@@ -85,6 +87,8 @@ def main():
     ap.add_argument("--epochs", type=int, default=10); ap.add_argument("--bs", type=int, default=64); ap.add_argument("--lr", type=float, default=6e-4)
     ap.add_argument("--splice", type=float, default=0); ap.add_argument("--straddle", type=float, default=0); ap.add_argument("--shape", action="store_true"); ap.add_argument("--second", type=float, default=0)
     ap.add_argument("--unknown-weight", type=float, default=.3); ap.add_argument("--balance", type=float, default=0); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--distill", type=float, default=0); ap.add_argument("--teacher", nargs="*")
+    ap.add_argument("--freeze-bn", action="store_true", help="keep V3.1's batch-norm statistics")
     ap.add_argument("--threads", type=int, default=2); ap.add_argument("--limit", type=int, default=0); ap.add_argument("--ema", type=float, default=.998)
     a = ap.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); os.makedirs(a.out, exist_ok=True)
     cls = json.load(open(f"{a.init}/classes.json")); C = len(cls["classes"]); UNK = C
@@ -110,7 +114,10 @@ def main():
     if ini.get("recovered_from_onnx"):
         pick = rng.permutation(len(train))[:1024]; pp = [prepare_clip(train[i][0].astype(np.float32)) for i in pick]
         rebase_batchnorm(model, [batchify(pp[i:i + 128]) for i in range(0, 1024 if len(pp) >= 1024 else len(pp), 128)])
-    ema = copy.deepcopy(model)
+    ema = copy.deepcopy(model); torch.save({"model": model.state_dict()}, f"{a.out}/init.pt")  # for weight interpolation (interpolate.py)
+    teachers = []
+    for t in (a.teacher or [a.init]) if a.distill else []:
+        m = SignModel(C + 1, shape=json.load(open(f"{t}/config.json")).get("shape", False)); m.load_state_dict(torch.load(f"{t}/best.pt", weights_only=False)["model"]); teachers.append(m.eval())
     dec = [p for n, p in model.named_parameters() if p.ndim > 1]; nod = [p for n, p in model.named_parameters() if p.ndim <= 1]
     opt = torch.optim.AdamW([{"params": dec, "weight_decay": .05}, {"params": nod, "weight_decay": 0}], lr=a.lr)
     spe = math.ceil(len(train) / a.bs); total = spe * a.epochs; warm = max(1, spe // 2)
@@ -137,6 +144,7 @@ def main():
     other = lambda: known[int(rng.integers(len(known)))]
     for ep in range(start, a.epochs):
         t0 = time.time(); order = rng.permutation(len(train)); tl = n = 0; model.train()
+        if a.freeze_bn: [m.eval() for m in model.modules() if isinstance(m, torch.nn.modules.batchnorm._BatchNorm)]
         for i in range(0, len(order), a.bs):
             items, y = [], []
             for j in order[i:i + a.bs]:
@@ -150,7 +158,10 @@ def main():
                 if p is not None: items.append(p); y.append(UNK)
             if len(items) < 8: sched.step(); continue
             x, v, m = batchify(items); k = int(m.sum(1).max()); x, v, m = x[:, :k], v[:, :k], m[:, :k]; yt = torch.tensor(y)
-            loss = F.cross_entropy(model(x, v, m), yt, weight=cw, label_smoothing=.1)
+            z = model(x, v, m); loss = F.cross_entropy(z, yt, weight=cw, label_smoothing=.1); kn = yt != UNK
+            if teachers and kn.any():
+                with torch.no_grad(): q = torch.stack([torch.log_softmax(t(x[kn], v[kn], m[kn]), -1) for t in teachers]).mean(0)
+                loss = (1 - a.distill) * loss + a.distill * F.kl_div(torch.log_softmax(z[kn], -1), torch.log_softmax(q, -1), log_target=True, reduction="batchmean")
             opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.); opt.step(); sched.step(); tl += loss.item() * len(y); n += len(y)
             with torch.no_grad():
                 for pe, pm in zip(ema.parameters(), model.parameters()): pe.lerp_(pm, 1 - a.ema)
