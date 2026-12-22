@@ -74,7 +74,9 @@ try {
   };
   const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes(${JSON.stringify(text)}))?.click()`);
   const status = () => evaluate("document.querySelector('[role=status]')?.textContent");
-  await send("Runtime.enable"); await send("Network.enable");
+  await send("Runtime.enable"); await send("Network.enable"); await send("Page.enable");
+  // The introduction has its own smoke; start after it, as a returning visitor.
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("signrelay.introduction.v1", '{"status":"completed"}'); } catch {}` });
   await send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
   await send("Page.navigate", { url: origin });
   await until(() => evaluate("document.querySelectorAll('.language-row [role=radio]').length === 7"), "Automatic language row missing");

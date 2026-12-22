@@ -218,6 +218,11 @@ option, optgroup { background: var(--bg-raised); color: var(--text); }
 .switch-row input:checked { background: var(--action); border-color: var(--action); }
 .switch-row input:checked::after { translate: 18px 0; background: var(--action-ink); }
 .switch-row input:focus-visible { border-radius: 14px; }
+@media (forced-colors: active) {
+  .switch-row input::after { background: ButtonText; }
+  .switch-row input:checked { background: Highlight; forced-color-adjust: none; }
+  .switch-row input:checked::after { background: HighlightText; }
+}
 input[type="range"] { width: 100%; height: 32px; margin: 0; accent-color: var(--action); cursor: pointer; background: transparent; }
 
 /* ---------- Disclosures ---------- */

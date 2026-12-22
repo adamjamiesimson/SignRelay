@@ -13,7 +13,9 @@ describe("illustrated signs", () => {
       expect((ASL_DEMO_WORDS as readonly string[]).includes(sign)).toBe(true);
       expect(vocabulary).toContain(`"${sign}"`);
     }
-    expect(PRACTICE.asl?.map(word => word.toUpperCase()).sort()).toEqual(Object.keys(SIGNS).sort());
+    // Every ASL practice word needs a drawing that shows how it is signed.
+    expect(PRACTICE.asl?.length).toBeGreaterThan(0);
+    for (const word of PRACTICE.asl ?? []) expect(Object.keys(SIGNS)).toContain(word.toUpperCase());
   });
   it("keeps every hand at 21 finite points throughout the movement", () => {
     for (const demo of Object.values(SIGNS)) for (let p = 0; p <= 1; p += 0.1) {

@@ -37,7 +37,7 @@ export function RelayStrip(props: Props) {
       <div className="relay-row">
         <div className="relay-reading">
           <p className={`recognition-state ${status.tone}`} data-status={status.key} data-worker-state={props.workerState}>
-            {props.example ? "Example, not from you" : suggestion ? "Is this right?" : tentative ? "Possible match, not confirmed" : props.added ? `Added ${props.added}` : status.chip}
+            {props.example ? "Example only" : suggestion ? "Is this right?" : tentative ? "Possible match, not confirmed" : props.added ? `Added ${props.added}` : status.chip}
           </p>
           <div className="candidate-bar">
             {word ? <RelayWord key={word} state={suggestion ? "suggested" : "tentative"}>{word}</RelayWord> : <strong className={feedback ? "feedback" : undefined}>{feedback || status.detail}</strong>}

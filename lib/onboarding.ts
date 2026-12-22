@@ -19,7 +19,7 @@ const isClip = (language: LanguageId) => language === "rsl" || language === "bds
 /** A sign to try first, from each installed vocabulary. Only the ASL signs come
  * with a drawn demonstration; elsewhere people sign the word their own way. */
 export const PRACTICE: Partial<Record<LanguageId, readonly string[]>> = {
-  asl: ["Yes", "No", "Hello"], bsl: ["Hello", "Book", "Water"], isl: ["Hello", "Book", "Good"],
+  asl: ["Yes", "No"], bsl: ["Hello", "Book", "Water"], isl: ["Hello", "Book", "Good"],
   lse: ["Comer", "Dormir"], psl: ["Book", "Good", "Help"],
 };
 

@@ -132,16 +132,16 @@ function GuideBody(props: Props & { step: GuideStep; headingRef: React.RefObject
       return frame(<>
         {props.resumed && <p className="guide-resumed">Welcome back. Your place was kept. <button type="button" className="text-action" onClick={props.onRestart}>Start again</button></p>}
         {title(props.lost ? "The camera is off" : "Let it see your hands")}
-        <ul className="guide-facts">
-          <li>Video is read on this device. It is never uploaded.</li>
-          <li>Nothing is recorded.</li>
-          <li>You can pause the camera at any time.</li>
-        </ul>
         <div aria-live="polite">
           {camera === "requesting" && <p className="guide-note">Your browser is asking for permission. Choose Allow.</p>}
           {camera === "loading" && <p className="guide-note">Getting hand tracking ready. The first time takes a little longer.</p>}
           {failed && <p className="guide-note warn">{props.cameraMessage} {camera === "denied" && "To allow it, open the camera or lock icon beside the address, then try again."}</p>}
         </div>
+        <ul className="guide-facts">
+          <li>Video is read on this device. It is never uploaded.</li>
+          <li>Nothing is recorded.</li>
+          <li>You can pause the camera at any time.</li>
+        </ul>
       </>, <>
         <button type="button" className="button quiet" onClick={props.onWithoutCamera}>Continue without camera</button>
         <button type="button" className="button primary" onClick={props.onCamera} disabled={waiting}>{waiting ? "Starting…" : failed ? "Try again" : "Turn on camera"}</button>

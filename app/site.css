@@ -182,12 +182,13 @@
 .directory-card > p { color: var(--text-2); font-size: 0.9375rem; }
 .directory-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--text-3); font-size: 0.9375rem; }
 .directory-card .text-link { font-size: 0.9375rem; }
-.directory-compact { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.directory-compact li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 8px 8px 8px 14px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.directory-compact { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 32px; margin: 0; padding: 0; list-style: none; }
+.directory-compact li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 64px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
 .directory-compact li div { min-width: 0; }
-.directory-compact strong { margin-right: 8px; font-size: 0.9375rem; }
-.directory-compact span { color: var(--text-2); font-size: 0.9375rem; overflow-wrap: anywhere; }
-.directory-compact .language-status { display: inline; margin: 4px 0 0 8px; vertical-align: middle; }
+.directory-compact li div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.directory-compact strong { font-size: 1rem; }
+.directory-compact span { color: var(--text-2); font-size: 0.9375rem; }
+.directory-compact .language-status { flex-basis: 100%; color: var(--text-3); }
 .directory-card-head > .language-status { flex: none; }
 
 /* ---------- 404 ---------- */

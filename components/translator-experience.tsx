@@ -42,7 +42,7 @@ import { calibrationFrames, prepareCalibrationSequence } from "@/lib/personalize
 import { AslV3Tracker } from "@/lib/asl-v3-tracker";
 import { VisionEngine } from "@/lib/vision-engine";
 import { RecognitionSession } from "@/lib/recognition-session";
-import { recognitionStatus } from "@/lib/recognition-status";
+import { recognitionStatus, usefulFeedback } from "@/lib/recognition-status";
 import { ASL_ONLY, ASL_V3_ENABLED, isLanguageAvailable } from "@/lib/build-profile";
 import { REHEARSAL, RehearsalScript } from "@/lib/rehearsal";
 import { formatPerfReadout, RollingTimer, ThroughputMonitor } from "@/lib/frame-perf";
@@ -436,7 +436,8 @@ export function TranslatorExperience() {
   // is not itself a control.
   // Later lessons are about words already added, so suggestions wait.
   const suggestionsShown = !guide || guide.step === "practice";
-  useEffect(() => {
+  // Before paint: a key pressed the moment a word appears must act on that word.
+  useLayoutEffect(() => {
     if (!suggestionsShown) { addRef.current = dismissRef.current = () => {}; return; }
     addRef.current = exampleWord ? addExampleWord : addSuggestedWord;
     dismissRef.current = exampleWord ? () => setExampleWord(null) : dismissSuggestion;
@@ -1067,10 +1068,9 @@ export function TranslatorExperience() {
     setSettingsOpen(false);
     updateEntries(entriesRef.current.filter(entry => !isExample(entry)));
     setExampleWord(null);
-    void changeView(() => {
-      flushSync(() => { setGuide(null); setStep("welcome"); });
-      window.scrollTo(0, 0);
-    });
+    setGuide(null);
+    setStep("welcome");
+    window.scrollTo(0, 0);
   };
 
   const pickWord = (word: AslVocabularyEntry) => {
@@ -1276,7 +1276,7 @@ export function TranslatorExperience() {
               {perfMode && perfWarning && <p className="notice compact" role="status" data-perf-warning>{perfWarning}</p>}
               <RelayStrip trace={trace} live={cameraState === "active"} status={status} workerState={recognitionState}
                 suggestion={exampleWord ?? (checking ? suggestion?.text ?? null : null)} tentative={checking && !suggestion ? displayedCandidate : null} example={Boolean(exampleWord)} added={cameraState === "active" ? recentWord : null}
-                feedback={suggestion || cameraState !== "active" ? "" : recognitionFeedback} unavailable={recognitionUnavailable}
+                feedback={suggestion || cameraState !== "active" ? "" : usefulFeedback(recognitionFeedback, status.key)} unavailable={recognitionUnavailable}
                 onAdd={exampleWord ? addExampleWord : addSuggestedWord} onDismiss={exampleWord ? () => setExampleWord(null) : dismissSuggestion}
                 onRestart={() => workerRef.current?.restart()} />
             </div>
