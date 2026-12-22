@@ -51,11 +51,17 @@ try {
   await evaluate("(()=>{const hand=[...document.querySelectorAll('label')].find(l=>l.textContent.includes('Actual dominant hand')).querySelector('select');hand.value='Right';hand.dispatchEvent(new Event('change',{bubbles:true}));const used=[...document.querySelectorAll('label')].find(l=>l.textContent.includes('Physical hands used')).querySelector('select');used.value='Right';used.dispatchEvent(new Event('change',{bubbles:true}));const input=document.querySelector('input[placeholder=\"e.g. Pixel 8 / Chrome\"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'CI fake camera / Chrome');input.dispatchEvent(new Event('input',{bubbles:true}));})()");
   await until(() => evaluate("document.querySelector('input[placeholder=\"e.g. Pixel 8 / Chrome\"]')?.value.includes('CI fake')"), "Device metadata did not hydrate");
   // An accidental start/stop cannot contain a lead-in, sign and ending.
-  await click("Record this take");
-  await until(() => evaluate("!!document.querySelector('span[class*=rec]')"), "Short recording did not start");
-  await pause(300);
-  await click("Stop recording");
-  await until(async () => (await status())?.includes("shorter than 1 second"), "Too-short take was not rejected");
+  // A slow machine may not have encoded anything after 300 ms. The app then rightly calls the take
+  // empty, so take a slightly longer one, still under a second, to reach the rule tested here.
+  for (const length of [300, 500, 700]) {
+    await click("Record this take");
+    await until(() => evaluate("!!document.querySelector('span[class*=rec]')"), "Short recording did not start");
+    await pause(length);
+    await click("Stop recording");
+    await until(async () => /shorter than 1 second|recording is empty/.test(await status()), "Too-short take was not rejected");
+    if (!(await status()).includes("recording is empty")) break;
+  }
+  assert.match(await status(), /shorter than 1 second/, "The length rule was not reached");
   assert.equal(await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Download original recording')?.disabled"), true);
   await click("Record this take");
   await until(() => evaluate("!!document.querySelector('span[class*=rec]')"), "Recording did not start");

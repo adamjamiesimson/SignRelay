@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { InfoPage } from "@/components/info-page";
+import { ADAPT_ENABLED } from "@/lib/adapt/flag";
 import { MEASUREMENT_ID } from "@/lib/analytics-consent";
 
 export const metadata: Metadata = { title: "Privacy Policy", description: "How SignRelay handles camera processing, personal signs, saved transcripts, settings and optional analytics.", alternates: { canonical: "/privacy" } };
 
 const STORAGE = [
   { name: "signrelay-personal-vocabulary", where: "IndexedDB", what: "Personal signs you teach: the word, its language, when it was recorded and 24 frames of normalised hand, selected face and upper-body landmark coordinates per example (at most three examples per word). No images or video.", kept: "Until you remove the word or clear local data" },
+  // Listed only in builds that include SignRelay Adapt.
+  ...(ADAPT_ENABLED ? [{ name: "signrelay-adapt", where: "IndexedDB", what: "Personal signs you teach or approve from a correction: the word or phrase, its language and kind, when and how each example was added, its hand and upper-body coordinates (no video, no face mesh) and a numeric summary used for matching. Also profile names, recent learning actions so you can undo them, and your personal-sign settings.", kept: "Until you delete the example, sign or profile, or clear local data" }] : []),
   { name: "signrelay.history.v1", where: "Local storage", what: "Up to eight saved transcripts: the words, the recognised labels, match scores, times and language. Saved when you choose Save & clear or change language with words on screen.", kept: "Until you clear local data; older sessions drop off after eight" },
   { name: "signrelay.settings.v1", where: "Local storage", what: "Speech and display settings: Speak each word, volume, rate and whether landmarks are drawn.", kept: "Until you clear local data" },
   { name: "signrelay.onboarding.v1", where: "Local storage", what: "Whether you finished or skipped the workspace tour, and when.", kept: "Until you clear local data" },

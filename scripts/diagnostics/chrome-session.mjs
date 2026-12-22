@@ -1,15 +1,17 @@
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { TASKS_WASM_PATH } from "../../lib/vision-runtime.mjs";
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 export async function startChrome(executable, { forwardAssets = false, proxy = process.env.HTTPS_PROXY, extraArgs = [], dismissOnboarding = false } = {}) {
   const profile = await mkdtemp(join(tmpdir(), "signrelay-diagnostic-"));
-  const port = 19000 + Math.floor(Math.random() * 1000);
   const args = ["--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--no-first-run",
-    "--disable-background-networking", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
-    "--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"];
+    "--disable-background-networking", `--user-data-dir=${profile}`, "--remote-debugging-port=0",
+    "--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",
+    // Machines without a GPU, such as CI runners: newer Chrome no longer falls
+    // back to software WebGL by itself, and hand tracking then fails per frame.
+    "--enable-unsafe-swiftshader"];
   args.push(...extraArgs);
   if (proxy) args.push(`--proxy-server=${proxy}`, "--proxy-bypass-list=<-loopback>;localhost;127.0.0.1");
   const browser = spawn(executable, [...args, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
@@ -17,13 +19,23 @@ export async function startChrome(executable, { forwardAssets = false, proxy = p
   let socket;
   const close = async () => { socket?.close(); browser.kill(); await rm(profile, { recursive: true, force: true, maxRetries: 3 }); };
   try {
-    let tabs;
-    for (let i = 0; i < 150; i++) {
+    let tabs, last = "not tried";
+    // Chrome picks a free port and writes it to this file, so it can't clash with a test's own server.
+    // Up to 90 s: a busy CI runner once needed more than 30 s for a cold start. A Chrome that quits still fails at once.
+    for (let i = 0; i < 450; i++) {
       if (browser.exitCode !== null) throw new Error("Chrome could not start");
-      try { tabs = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); if (tabs.length) break; } catch {}
+      try {
+        const port = (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0];
+        tabs = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+        if (tabs.some(tab => tab.type === "page")) break;
+        last = `port ${port} has no page: ${JSON.stringify(tabs.map(tab => tab.type))}`;
+      } catch (error) { last = String(error.cause ?? error); }
       await delay(200);
     }
-    if (!tabs?.length) throw new Error("Chrome CDP was not available: " + stderr.slice(-2000));
+    if (!tabs?.some(tab => tab.type === "page")) {
+      const log = stderr.split("\n").filter(line => !line.includes("/dbus/") && !line.includes(":dbus/")).join("\n");
+      throw new Error(`Chrome CDP was not available. Last try: ${last}. Chrome's log without D-Bus lines: ${log.slice(0, 2000)}`);
+    }
     socket = new WebSocket(tabs.find(tab => tab.type === "page").webSocketDebuggerUrl);
     await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
     let id = 0; const pending = new Map(), errors = [];

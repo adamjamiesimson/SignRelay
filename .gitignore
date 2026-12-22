@@ -65,6 +65,8 @@ next-env.d.ts
 /public/workers/template-matching.worker.js
 # Built separately as a classic worker for the MediaPipe importScripts loader.
 /public/workers/asl-v3-tracker.worker.js
+# Built from workers/adapt.worker.ts (SignRelay Adapt, behind a feature flag).
+/public/workers/adapt.worker.js
 
 # Ephemeral derived runs are reviewed and copied into docs explicitly.
 /evaluation/derived/
