@@ -49,7 +49,19 @@ export type WorkerConfirmation = {
   source?: "personal" | "starter" | "model";
 };
 
-export type WorkerSuggestion = Omit<WorkerConfirmation, "type" | "source"> & { type: "suggestion"; source: "model" };
+export type WorkerSuggestion = Omit<WorkerConfirmation, "type" | "source"> & {
+  type: "suggestion";
+  source: "model";
+  /** Optional evidence. Consumers may ignore every field below. */
+  modelVersion?: string;
+  /** Next-best labels of an isolated sign, best first (the accepted label included). */
+  candidates?: { label: string; confidence: number }[];
+  /** True when the sign was found inside continuous signing; several such suggestions can follow each other quickly. */
+  continuous?: boolean;
+  /** Camera timestamps (VisionFrame.timestamp clock) of the observed movement. */
+  startedAt?: number;
+  endedAt?: number;
+};
 
 export type WorkerMessage = WorkerAnalysis | WorkerConfirmation | WorkerSuggestion
   | { type: "fault"; session?: number; message: string };
@@ -67,7 +79,9 @@ export type CalibrationTemplate = {
 export type WorkerInput = (
   | { type: "frame"; frame: VisionFrame }
   | { type: "reset" }
-  | { type: "templates"; language: LanguageId; templates: CalibrationTemplate[]; aslEngine?: "v3.1"; diagnostics?: boolean }
+  | { type: "templates"; language: LanguageId; templates: CalibrationTemplate[]; aslEngine?: "v3.1"; diagnostics?: boolean;
+    /** Override the default for decoding signs that follow each other without a pause. */
+    aslContinuous?: boolean }
 ) & { session?: number; frameId?: number };
 
 export type DetectionStatus = {

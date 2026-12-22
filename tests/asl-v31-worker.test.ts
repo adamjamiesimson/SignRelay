@@ -4,8 +4,9 @@ import type { AslV31Suggestion } from "../lib/asl-v31-runtime";
 import type { WorkerInput, WorkerMessage } from "../lib/vision-types";
 import { installTemplateWorker } from "./helpers/template-worker";
 
-const mock = vi.hoisted(() => ({ warm: vi.fn(), recognize: vi.fn(), personal: vi.fn(), legacy: vi.fn() }));
-vi.mock("../lib/asl-v31-runtime", () => ({ warmAslV31Model: mock.warm, recognizeAslV31: mock.recognize }));
+const mock = vi.hoisted(() => ({ warm: vi.fn(), recognize: vi.fn(), personal: vi.fn(), legacy: vi.fn(), score: vi.fn() }));
+vi.mock("../lib/asl-v31-runtime", () => ({ warmAslV31Model: mock.warm, recognizeAslV31: mock.recognize,
+  scoreAslV31Windows: mock.score, aslV31Text: (label: string) => label.toLowerCase() }));
 vi.mock("../lib/asl1000-runtime", () => ({ recognizeAsl1000: mock.legacy }));
 vi.mock("../lib/personalized-recognition", () => ({
   recognizePersonalTemplate: mock.personal,
@@ -193,5 +194,83 @@ describe("completed V3.1 segments under backpressure", () => {
     await flush();
     expect(messages("suggestion")).toHaveLength(0);
     expect(mock.recognize).toHaveBeenCalledOnce();
+  });
+});
+
+describe("continuous signing", () => {
+  type Clip = Float32Array[];
+  // Every sixth of the x axis is one sign: a window is confident when almost all of its frames show the same one.
+  const scoreByPosition = async (clips: Clip[]) => clips.map(clip => {
+    const seen = clip.map(f => Math.floor(f[0] * 6 + 1e-6)).filter(Number.isFinite);
+    const label = seen.sort((a, b) => seen.filter(v => v === b).length - seen.filter(v => v === a).length)[0];
+    return { label: `SIGN-${label}`, p: seen.filter(v => v === label).length / clip.length, unknown: 0, proto: 0.95 };
+  });
+  async function sign(position: number, frames: number, session = 1) {
+    for (let i = 0; i < frames; i++) {
+      const aslV3Features = new Float32Array(N_POINTS * 3).fill(NaN);
+      const point = { x: (position + 0.5) / 6, y: 0.2, z: 0 };
+      aslV3Features.set([point.x, point.y, point.z]);
+      await worker.onmessage({ data: { type: "frame", session, frameId: timestamp, frame: { timestamp, aslV3Features, pose: [], face: [],
+        hands: [{ handedness: "Right", gesture: "None", gestureScore: 0, landmarks: Array.from({ length: 21 }, () => point) }] } } });
+      timestamp += 70;
+      for (let k = 0; k < 6; k++) await Promise.resolve();
+    }
+  }
+  async function start(options: { aslContinuous?: boolean; msPerWindow?: number } = {}) {
+    mock.warm.mockResolvedValue(options.msPerWindow ?? 10);
+    mock.score.mockImplementation(scoreByPosition);
+    await worker.onmessage({ data: { type: "templates", language: "asl", templates: [], session: 1, aslEngine: "v3.1", diagnostics: true,
+      ...(options.aslContinuous === undefined ? {} : { aslContinuous: options.aslContinuous }) } });
+    await feed(3, false);
+    for (let k = 0; k < 10; k++) await Promise.resolve();
+    await feed(2, false);
+  }
+  const glosses = () => messages("suggestion").map(m => (m.type === "suggestion" ? m.gloss : ""));
+
+  it("suggests each sign of an unbroken movement with its time span and never confirms it", async () => {
+    await start();
+    for (const p of [0, 1, 2, 3]) await sign(p, 16);
+    await feed(10, false);
+    expect(glosses()).toEqual(["SIGN-0", "SIGN-1", "SIGN-2", "SIGN-3"]);
+    expect(messages("suggestion")[1]).toMatchObject({ continuous: true, modelVersion: "v3.1", source: "model" });
+    expect(messages("confirmed")).toHaveLength(0);
+    expect(mock.recognize).not.toHaveBeenCalled();
+  });
+
+  it("still classifies a single paused sign once, as a whole", async () => {
+    await start();
+    await sign(1, 14);
+    await feed(10, false);
+    expect(glosses()).toEqual(["THANK-YOU"]);
+    expect(mock.recognize).toHaveBeenCalledOnce();
+  });
+
+  it.each([["switched off", { aslContinuous: false }], ["too slow for the device", { msPerWindow: 400 }]])("uses the isolated pipeline when %s", async (_, options) => {
+    await start(options);
+    for (const p of [0, 1, 2]) await sign(p, 16);
+    await feed(10, false);
+    expect(mock.score).not.toHaveBeenCalled();
+    expect(glosses()).toEqual(["THANK-YOU"]);
+  });
+
+  it("drops window results that arrive after the session was reset", async () => {
+    await start();
+    let finish!: () => void;
+    mock.score.mockImplementation((clips: Clip[]) => new Promise(resolve => { finish = () => resolve(scoreByPosition(clips)); }));
+    for (const p of [0, 1, 2]) await sign(p, 16);
+    await worker.onmessage({ data: { type: "reset", session: 2 } });
+    finish();
+    await feed(10, false, 2);
+    expect(messages("suggestion")).toHaveLength(0);
+  });
+
+  it("recovers after a failed batch", async () => {
+    await start();
+    mock.score.mockRejectedValueOnce(new Error("inference failed"));
+    for (const p of [0, 1]) await sign(p, 16);
+    await feed(80, false);
+    for (const p of [2, 3, 4]) await sign(p, 16);
+    await feed(10, false);
+    expect(glosses().slice(-3)).toEqual(["SIGN-2", "SIGN-3", "SIGN-4"]);
   });
 });

@@ -64,6 +64,12 @@ export type AslV31Diagnostics = {
   inferenceFailures: number;
   lastInferenceMs: number | null;
   decisions: Record<AslV31DecisionStatus, number>;
+  /** Continuous decoding: whether it is running, movements decoded as phrases, window batches and signs found. */
+  continuous: boolean;
+  phrases: number;
+  phraseBatches: number;
+  phraseBatchesDropped: number;
+  phraseSigns: number;
   suggestionsPosted: number;
   /** Accepted results discarded because the next movement had already moved on. */
   suggestionsStale: number;
@@ -75,6 +81,7 @@ export function emptyAslV31Diagnostics(): AslV31Diagnostics {
     segmentsTooFewHands: 0, segmentsSkipped: 0, queueDepth: 0, queuePeak: 0, queueExpired: 0, queueOverflow: 0,
     trackingResets: 0, lastObservedHands: null, model: "not-started", modelError: "", inferences: 0, inferenceFailures: 0,
     lastInferenceMs: null, decisions: { accepted: 0, uncertain: 0, unknown: 0, "too-few-hands": 0 },
+    continuous: false, phrases: 0, phraseBatches: 0, phraseBatchesDropped: 0, phraseSigns: 0,
     suggestionsPosted: 0, suggestionsStale: 0, lastDecision: null };
 }
 
@@ -117,6 +124,7 @@ export function formatAslV31Diagnostics(d: AslV31Diagnostics, ui: AslV31UiCounts
     `Signs started ${d.segmentsOpened} · completed ${d.segmentsCompleted} · capped at 4 s ${d.segmentsCapped} · too short ${d.segmentsTooFewHands} · skipped ${d.segmentsSkipped} · queued ${d.queueDepth} (peak ${d.queuePeak}, expired ${d.queueExpired}, overflow ${d.queueOverflow})`,
     `Model ${d.model}${d.modelError ? ` (${d.modelError})` : ""} · runs ${d.inferences}${d.lastInferenceMs === null ? "" : ` (${d.lastInferenceMs.toFixed(0)} ms)`} · failures ${d.inferenceFailures}`,
     `Strict: accepted ${d.decisions.accepted} · uncertain ${d.decisions.uncertain} · unknown ${d.decisions.unknown} · too few hands ${d.decisions["too-few-hands"]}`,
+    `Continuous signing ${d.continuous ? "on" : "off"} · phrases ${d.phrases} · window batches ${d.phraseBatches} (dropped ${d.phraseBatchesDropped}) · signs ${d.phraseSigns}`,
     `Suggestions sent ${d.suggestionsPosted} · stale ${d.suggestionsStale} · received ${ui.received} · shown ${ui.shown} · added ${ui.added} · spoken ${ui.spoken}`,
     lastLine,
     `Next step: ${aslV31Hint(d, ui, trackedFrames)}`,

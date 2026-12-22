@@ -34,8 +34,8 @@ export type PhraseOptions = {
 };
 
 export const PHRASE_DEFAULTS: PhraseOptions = {
-  phraseMs: 2400, continueMs: 700, step: 4, durations: [10, 14, 19, 25, 32, 40], look: 4, overlap: 1, agree: 2,
-  minTop1: 0.9, minProto: 0.75, maxUnknown: 0.3, base: 0.5, power: 0.5,
+  phraseMs: 2400, continueMs: 500, step: 4, durations: [10, 14, 19, 25, 32, 40], look: 4, overlap: 0, agree: 1,
+  minTop1: 0.9, minProto: 0.8, maxUnknown: 0.3, base: 0.5, power: 1,
 };
 
 export type PhraseWindow = { start: number; end: number; frames: number; clip: Float32Array[] };
@@ -193,6 +193,8 @@ export class AslPhraseDecoder {
     }
     return release ? this.held.splice(0) : [];
   }
+
+  get current() { return this.phrase; }
 
   /** End of the first committed sign that has not been released yet. */
   get heldEnd() { return this.held[0]?.end; }

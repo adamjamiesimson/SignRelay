@@ -5,6 +5,7 @@ import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_POLICY } from "./asl-v3
 import { withLandmarkInference } from "./landmark-inference";
 import { abortable, type InferenceOptions } from "./landmark-model-loader";
 import { downloadModelBytes } from "./model-download";
+import type { WindowScore } from "./asl-phrase-decoder";
 import { describeDecision, type AslV31Decision } from "./asl-v31-diagnostics";
 
 const CLASSES = 523;
@@ -17,7 +18,7 @@ type DecisionMeta = {
   prototypes: Float32Array;
 };
 type Model = { session: ort.InferenceSession; meta: DecisionMeta };
-export type AslV31Suggestion = { label: string; text: string; confidence: number };
+export type AslV31Suggestion = { label: string; text: string; confidence: number; candidates?: { label: string; confidence: number }[] };
 
 let modelPromise: Promise<Model> | undefined;
 async function fetchPinned(file: keyof typeof ASL_V31_ASSET_PINS, signal: AbortSignal) {
@@ -61,10 +62,68 @@ function model() {
   return modelPromise;
 }
 
+type Prepared = NonNullable<ReturnType<typeof prepareClip>>;
+
+/** One forward pass over `clips`; `use` reads the outputs before they are released. */
+async function run<T>(session: ort.InferenceSession, clips: Prepared[], use: (logits: Float32Array, embeddings: Float32Array) => T) {
+  const n = clips.length, frame = N_POINTS * TMAX;
+  const x = new Float32Array(n * frame * 3), valid = new Float32Array(n * frame), fmask = new Float32Array(n * TMAX);
+  clips.forEach((clip, i) => { x.set(clip.x, i * frame * 3); valid.set(clip.valid, i * frame); fmask.set(clip.fmask, i * TMAX); });
+  const inputs = {
+    x: new ort.Tensor("float32", x, [n, TMAX, N_POINTS, 3]),
+    valid: new ort.Tensor("float32", valid, [n, TMAX, N_POINTS]),
+    fmask: new ort.Tensor("float32", fmask, [n, TMAX]),
+  };
+  let results: Record<string, ort.Tensor> | undefined;
+  try {
+    results = await session.run(inputs);
+    const logits = results.logits?.data, embedding = results.embedding?.data;
+    if (!(logits instanceof Float32Array) || logits.length !== n * (CLASSES + 1) || !logits.every(Number.isFinite)
+      || !(embedding instanceof Float32Array) || embedding.length !== n * EMBEDDING_SIZE || !embedding.every(Number.isFinite)) {
+      throw new Error("ASL V3.1 returned invalid inference outputs");
+    }
+    return use(logits, embedding);
+  } finally {
+    Object.values(inputs).forEach(tensor => tensor.dispose());
+    Object.values(results ?? {}).forEach(tensor => tensor.dispose());
+  }
+}
+
+const spoken = (label: string) => label.replace(/-/g, " ").toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
+
 /** Retain verified weights for the lifetime of the worker. Session resets still
- * cancel queued inference and invalidate all results from prior video. */
+ * cancel queued inference and invalidate all results from prior video.
+ * Resolves to the measured milliseconds per window on this device; the first runs also warm the WASM code up. */
 export async function warmAslV31Model() {
-  await model();
+  const { session } = await model();
+  return withLandmarkInference(session, {}, async () => {
+    const blank = { x: new Float32Array(TMAX * N_POINTS * 3), valid: new Float32Array(TMAX * N_POINTS).fill(1),
+      fmask: new Float32Array(TMAX).fill(1), span: [0, TMAX - 1], frames: TMAX } as Prepared;
+    let ms = Infinity;
+    for (let i = 0; i < 3; i++) {
+      const started = performance.now();
+      await run(session, [blank, blank], () => undefined);
+      ms = Math.min(ms, (performance.now() - started) / 2);
+    }
+    return ms;
+  });
+}
+
+/** Scores for the overlapping windows of a phrase, in one batch. No policy is applied here. */
+export async function scoreAslV31Windows(clips: Float32Array[][], options: InferenceOptions): Promise<(WindowScore | null)[]> {
+  const prepared = clips.map(clip => prepareClip(clip));
+  const present = prepared.filter((clip): clip is Prepared => clip !== null);
+  if (!present.length) return prepared.map(() => null);
+  const { session, meta } = await model();
+  return withLandmarkInference(session, options, () => run(session, present, (logits, embeddings) => {
+    let i = 0;
+    return prepared.map(clip => {
+      if (!clip) return null;
+      const { best, scores } = decide(logits.subarray(i * (CLASSES + 1), (i + 1) * (CLASSES + 1)),
+        embeddings.subarray(i * EMBEDDING_SIZE, ++i * EMBEDDING_SIZE), meta);
+      return { label: best, p: scores.p_top1, unknown: scores.p_unknown, proto: scores.proto_cos ?? 0 };
+    });
+  }));
 }
 
 /** `onDecision` receives every completed classification, accepted or not, for developer diagnostics. */
@@ -80,28 +139,13 @@ export async function recognizeAslV31(frames: Float32Array[],
       reason: `only ${handFrames} hand frame${handFrames === 1 ? "" : "s"} in the sign (needs ${meta.policy.min_hand_frames})` });
     return null;
   }
-  return withLandmarkInference(session, options, async () => {
-    const inputs = {
-      x: new ort.Tensor("float32", prepared.x, [1, TMAX, N_POINTS, 3]),
-      valid: new ort.Tensor("float32", prepared.valid, [1, TMAX, N_POINTS]),
-      fmask: new ort.Tensor("float32", prepared.fmask, [1, TMAX]),
-    };
-    let results: Record<string, ort.Tensor> | undefined;
-    try {
-      results = await session.run(inputs);
-      const logits = results.logits?.data, embedding = results.embedding?.data;
-      if (!(logits instanceof Float32Array) || logits.length !== CLASSES + 1 || !logits.every(Number.isFinite)
-        || !(embedding instanceof Float32Array) || embedding.length !== EMBEDDING_SIZE || !embedding.every(Number.isFinite)) {
-        throw new Error("ASL V3.1 returned invalid inference outputs");
-      }
-      const decision = decide(logits, embedding, meta);
-      options.onDecision?.(describeDecision(decision, meta.policy, handFrames));
-      if (decision.status !== "accepted" || !decision.label) return null;
-      const text = decision.label.replace(/-/g, " ").toLowerCase().replace(/\b\w/g, (letter: string) => letter.toUpperCase());
-      return { label: decision.label, text, confidence: decision.scores.p_top1 };
-    } finally {
-      Object.values(inputs).forEach(tensor => tensor.dispose());
-      Object.values(results ?? {}).forEach(tensor => tensor.dispose());
-    }
-  });
+  return withLandmarkInference(session, options, () => run(session, [prepared], (logits, embedding) => {
+    const decision = decide(logits, embedding, meta);
+    options.onDecision?.(describeDecision(decision, meta.policy, handFrames));
+    if (decision.status !== "accepted" || !decision.label) return null;
+    return { label: decision.label, text: spoken(decision.label), confidence: decision.scores.p_top1,
+      candidates: decision.top5.map(({ label, p }: { label: string; p: number }) => ({ label, confidence: p })) };
+  }));
 }
+
+export const aslV31Text = spoken;
