@@ -59,6 +59,7 @@ try {
 
   // Teach two signs.
   await teach("Adam", "circle", [1, 2, 3], "name");
+  await page.getByRole("status").filter({ hasText: /takes|Record it once more|You can save/ }).waitFor(); // advice from the takes themselves
   await shot("2-teaching");
   await page.getByRole("button", { name: "Save 3 examples" }).click();
   await page.getByRole("heading", { name: "Adam is saved" }).waitFor();
@@ -118,6 +119,18 @@ try {
   await page.getByPlaceholder("Backup passphrase").fill("correct horse");
   await page.getByRole("button", { name: "Add to my signs" }).click();
   await page.getByText(/Imported 5 examples: 2 new signs/).waitFor();
+  // Switched off: no matching worker and no model, also after a reload. Signs are kept.
+  await page.getByLabel(/personal/i).and(page.getByRole("checkbox")).first().uncheck();
+  await page.getByText("Personal matching is off. Turn it on in Settings.").waitFor();
+  const loaded = []; page.on("request", request => { if (/adapt\.worker|asl-v31|ort-wasm/.test(request.url())) loaded.push(request.url()); });
+  await page.reload();
+  await page.getByText("Personal matching is off. Turn it on in Settings.").waitFor(); await page.waitForTimeout(1500);
+  assert.deepEqual(loaded, [], "nothing is loaded while personal recognition is off");
+  await tab("Settings");
+  await page.getByLabel(/personal/i).and(page.getByRole("checkbox")).first().check();
+  await page.getByText("Matching with the ASL V3.1 embedding.").waitFor({ timeout: 60_000 });
+  await tab("My signs");
+  await page.getByRole("button", { name: /^Adam/ }).waitFor();
   // Another language starts empty.
   await page.locator("header select").selectOption("bsl");
   await tab("My signs");
@@ -128,7 +141,7 @@ try {
   await shot("7-phone");
   assert.deepEqual(requests, [], "nothing may leave the site");
   assert.deepEqual(problems, [], "no page errors");
-  console.log("Adapt browser smoke passed: teach, test, correct, undo, reload, delete, encrypted backup, restore, language separation.");
+  console.log("Adapt browser smoke passed: teach, test, correct, undo, reload, delete, encrypted backup, restore, off and on, language separation.");
 } catch (error) {
   await shot("failure"); console.error(problems.slice(0, 5)); throw error;
 } finally { await browser.close(); }
