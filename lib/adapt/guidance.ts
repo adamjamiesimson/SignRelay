@@ -58,7 +58,7 @@ export function guide(items: Take[], rivals: Rival[]): Guidance {
   if (similarTo) return result("more", similarTo.taught ? `This sign is close to ${similarTo.text}. Record another take, and later add one to ${similarTo.text} too, so that neither is favoured.`
     : `This sign is close to ${similarTo.text}. Another take helps SignRelay tell them apart.`);
   if (agreement < GUIDANCE.minAgreement) return result("more", "Your takes differ from each other. That’s fine if you sign it that way, but record one more so SignRelay learns the variation.");
-  return result("enough", "These takes agree and don’t look like anything else. You can save now. More takes still help a little.");
+  return result("enough", "These takes agree and don’t look like anything else. You can save now.");
 }
 
 /** Problems among saved examples. Nothing is changed or deleted without the user. */

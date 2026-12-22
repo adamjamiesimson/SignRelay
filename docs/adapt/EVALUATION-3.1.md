@@ -1,12 +1,102 @@
 # SignRelay Adapt 3.1: evaluation
 
-<!-- HEADLINE: written after the fresh signers are scored -->
+With three examples per sign, four people whose recordings we had never used saw the right word suggested **76 % of the time, against 28 % with SignRelay's general model alone**. Wrong suggestions for taught signs were 1.5 %. For unknown signs, wrong suggestions fell from 12.8 % in sprint 3 to 5.4 %, about the same as the general model's own rate (5.9 %).
+
+| Target | Fresh signers | |
+| --- | --- | --- |
+| Taught signs: right word above 70 % | 76.3 % (67 to 84) | Met, but the interval reaches below 70 |
+| Taught signs: wrong word below 2 % | 1.5 % (0 to 4) | Met, but the interval reaches above 2 |
+| Unknown signs: pointless question below 10 % | 5.8 % (2 to 11) | Met, but the interval reaches above 10 |
+| Unknown signs: wrong word below 5 % | 5.4 % (1 to 11) | **Missed.** V3.1 alone is at 5.9 % |
+
+Brackets are 95 % intervals. Four people are too few to call any target safely met.
 
 This is replayed-recording evidence. It is not live-camera accuracy. The rules were committed first, in [PROTOCOL-3.1.md](../../evaluation/adapt/PROTOCOL-3.1.md).
 
-<!-- FRESH -->
+## Fresh signers: the independent result
 
-<!-- HISTORICAL -->
+Four PopSign test signers, 1,156 recordings. Methods and numbers were frozen in commit `81b7116`, then these signers were scored once. Three examples per sign, 20 taught signs.
+
+| | V3.1 alone | Original panel with V3.1 | Sprint 3 Adapt | **Sprint 3.1 Adapt** |
+| --- | --- | --- | --- | --- |
+| Taught: right word suggested | 28.1 % (19 to 38) | 40.0 % (31 to 50) | 70.6 % (61 to 79) | 76.3 % (67 to 84) |
+| Taught: right word offered in a choice | 0.0 % (0 to 0) | 0.0 % (0 to 0) | 20.4 % (13 to 28) | 14.0 % (9 to 20) |
+| Taught: wrong word suggested | 2.9 % (0 to 9) | 11.2 % (7 to 16) | 6.3 % (3 to 10) | 1.5 % (0 to 4) |
+| Unknown signs: wrong word suggested | 5.9 % (2 to 12) | 22.1 % (15 to 31) | 12.8 % (7 to 20) | 5.4 % (1 to 11) |
+| Unknown signs: pointless question | 0.0 % (0 to 0) | 0.0 % (0 to 0) | 24.8 % (16 to 35) | 5.8 % (2 to 11) |
+
+Words V3.1 knows but the user has not taught were not in this first set. They are scored next with the same version.
+
+<!-- KNOWN -->
+
+| Signer | V3.1 alone | Original panel with V3.1 | Sprint 3 Adapt | **Sprint 3.1 Adapt** | 3.1: taught, wrong | 3.1: unknown, wrong word |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 35 % | 40 % | 76 % | 80 % | 4.2 % | 7.4 % |
+| 2 | 23 % | 33 % | 70 % | 84 % | 0.0 % | 1.0 % |
+| 3 | 27 % | 39 % | 62 % | 70 % | 1.7 % | 3.4 % |
+| 4 | 27 % | 48 % | 73 % | 71 % | 0.0 % | 9.7 % |
+
+| Kind of taught sign | V3.1 alone | Original panel with V3.1 | Sprint 3 Adapt | **Sprint 3.1 Adapt** |
+| --- | --- | --- | --- | --- |
+| Words V3.1 knows (282 tests) | 41 % (1 %) | 47 % (9 %) | 73 % (8 %) | 74 % (2 %) |
+| Signs V3.1 does not know (126 tests) | 0 % (7 %) | 24 % (16 %) | 66 % (2 %) | 83 % (0 %) |
+| Of those, never met by V3.1 in any form (18 tests) | 0 % (0 %) | 29 % (0 %) | 79 % (0 %) | 92 % (0 %) |
+| Pairs V3.1 confuses (114 tests) | 15 % (3 %) | 22 % (14 %) | 55 % (20 %) | 46 % (5 %) |
+| Tested on a different day (380 tests) | 28 % (3 %) | 41 % (11 %) | 70 % (6 %) | 76 % (1 %) |
+
+In brackets: wrong. Compared with sprint 3, over the same 408 tests of taught signs, 3.1 gained 54 right answers and lost 29 (19 of those are still offered). It removed 20 wrong answers and added 0. Over 816 tests of unknown signs it removed 62 wrong suggestions and added 1.
+
+### More examples stop helping after about three
+
+| Examples per sign | Sprint 3: right (wrong) | 3.1: right (wrong) | 3.1, similar signs: right (wrong), offered |
+| --- | --- | --- | --- |
+| 1 | 61.5 % (8.5 %) | 73.1 % (5.2 %) | 44.4 % (16.0 %), 28.5 % |
+| 3 | 70.6 % (6.3 %) | 76.3 % (1.5 %) | 46.2 % (5.2 %), 37.8 % |
+| 5 | 72.5 % (6.7 %) | 72.1 % (0.8 %) | 29.2 % (2.8 %), 40.3 % |
+
+This is the clearest weakness of 3.1, and the older cohorts show it too. With more examples the decision becomes more cautious, above all between similar signs. It asks more often instead of suggesting. Wrong answers keep falling. **With five examples 3.1 suggests the right word no more often than sprint 3, and for similar signs less often** (29 against 53 %, with 3 against 21 % wrong). We did not change it, because that would have meant tuning on these signers. It is the first thing to improve next.
+
+### Accuracy against coverage
+
+One threshold moved over the confidence of the best answer, on the fresh signers. This shows how well each version ranks its answers. It is not the shipped decision, which uses separate limits for personal and general words.
+
+| Threshold | Sprint 3: taught right | wrong | unknown answered | 3.1: taught right | wrong | unknown answered |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.3 | 87.4 % | 10.6 % | 37.7 % | 88.9 % | 7.5 % | 10.9 % |
+| 0.5 | 87.0 % | 9.9 % | 31.4 % | 87.4 % | 6.3 % | 7.2 % |
+| 0.6 | 86.7 % | 9.9 % | 28.6 % | 84.7 % | 4.7 % | 6.6 % |
+| 0.7 | 85.0 % | 9.9 % | 25.2 % | 81.0 % | 2.5 % | 4.9 % |
+| 0.8 | 81.2 % | 8.9 % | 19.8 % | 77.5 % | 1.5 % | 1.0 % |
+| 0.85 | 75.9 % | 8.0 % | 13.9 % | 75.0 % | 1.0 % | 0.5 % |
+| 0.9 | 64.3 % | 5.0 % | 7.6 % | 72.5 % | 0.3 % | 0.1 % |
+| 0.95 | 44.9 % | 0.4 % | 1.2 % | 67.6 % | 0.0 % | 0.0 % |
+| 0.98 | 28.4 % | 0.0 % | 0.1 % | 50.8 % | 0.0 % | 0.0 % |
+
+At a similar share of right answers, 3.1 makes far fewer mistakes. Sprint 3 at 0.85 gets 75.9 % right and answers 13.9 % of unknown signs. Version 3.1 at 0.85 gets 75 % right and answers 0.5 %.
+
+## Sprint 3's six held-out signers
+
+This is a comparison, not independent evidence: we had seen how sprint 3 failed on them. The three older systems reproduce their published numbers exactly.
+
+| | V3.1 alone | Original panel with V3.1 | Sprint 3 Adapt | **Sprint 3.1 Adapt** |
+| --- | --- | --- | --- | --- |
+| Taught: right word suggested | 25.9 % (15 to 37) | 33.8 % (24 to 45) | 67.3 % (55 to 78) | 75.6 % (63 to 86) |
+| Taught: right word offered in a choice | 0.0 % (0 to 0) | 0.0 % (0 to 0) | 23.6 % (17 to 31) | 11.1 % (7 to 17) |
+| Taught: wrong word suggested | 6.4 % (3 to 11) | 7.7 % (4 to 12) | 2.5 % (1 to 6) | 0.7 % (0 to 2) |
+| Unknown signs: wrong word suggested | 4.2 % (0 to 12) | 10.5 % (3 to 21) | 13.0 % (3 to 28) | 5.8 % (0 to 14) |
+| Unknown signs: pointless question | 0.0 % (0 to 0) | 0.0 % (0 to 0) | 30.1 % (9 to 58) | 2.0 % (0 to 7) |
+| Other words V3.1 knows: right | 45.8 % (36 to 55) | 41.3 % (32 to 50) | 44.9 % (36 to 54) | 43.9 % (35 to 52) |
+| Other words V3.1 knows: wrong | 2.5 % (0 to 6) | 9.7 % (5 to 15) | 2.5 % (0 to 6) | 3.8 % (1 to 8) |
+
+| Signer | V3.1 alone | Original panel with V3.1 | Sprint 3 Adapt | **Sprint 3.1 Adapt** | 3.1: taught, wrong | 3.1: unknown, wrong word |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 43 % | 53 % | 75 % | 84 % | 0.6 % | 0.0 % |
+| 2 | 22 % | 42 % | 71 % | 78 % | 0.0 % | 0.0 % |
+| 3 | 18 % | 23 % | 76 % | 85 % | 1.7 % | 9.2 % |
+| 4 | 38 % | 38 % | 80 % | 88 % | 0.0 % | 20.0 % |
+| 5 | 22 % | 27 % | 61 % | 71 % | 0.6 % | 5.6 % |
+| 6 | 12 % | 19 % | 41 % | 48 % | 1.2 % | 0.0 % |
+
 
 <!-- SIZE -->
 
@@ -90,7 +180,7 @@ The average that gives odd examples less weight was kept for its protection agai
 
 ## Teaching
 
-Measured on four development signers with ten takes per sign, in the final matching space. "Right word" here means matched above a threshold set on the other signers.
+Measured on four development signers with ten takes per sign, in the final matching space. This is matching alone. The final decision is more cautious, and gains little after three takes (see above). "Right word" here means matched above a threshold set on the other signers.
 
 | Takes per sign | 1 | 2 | 3 | 4 | 5 | 7 | 10 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -152,4 +242,16 @@ See the [handoff document](handoff/TRACKING.md).
 - **People.** There are few signers, so the intervals are wide.
 - **Unknown signs.** "Unknown" means single signs from the same recordings. Other movements, such as scratching or talking with the hands, are not in the data.
 
-<!-- READINESS -->
+## Is it ready?
+
+**Not for general release. Keep it off by default.** It is ready for a small opt-in trial with people who sign and know it is experimental.
+
+- **For:** on people it had never seen, it beats V3.1 alone, the original panel and sprint 3 on right and wrong answers with three examples per sign. Every word is still confirmed by the user, and everything can be undone.
+- **Against:** the unknown-sign target is missed, similar signs are suggested correctly less than half the time, and four or six people are too few to rely on. Live tracking loses more signs than these recordings show. Nobody has tested it on a phone or with fluent signers.
+
+Before a release:
+
+1. A live trial with signers, on their own phones and computers.
+2. A review of the wording and workflow by fluent signers.
+3. The landscape tracking fix from the [handoff](handoff/TRACKING.md), measured by the team that owns tracking.
+4. A better decision when a sign has more than three examples, tested on new people.
