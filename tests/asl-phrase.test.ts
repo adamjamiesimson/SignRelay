@@ -17,7 +17,7 @@ const oracle = (offset: number) => (w: Pick<PhraseWindow, "start" | "end">): Win
   for (const [label, s, e] of timeline) {
     const inside = Math.min(w.end, e + offset) - Math.max(w.start, s + offset);
     const iou = inside / (Math.max(w.end, e + offset) - Math.min(w.start, s + offset));
-    if (iou > 0.7) best = { label, p: 0.9 + iou / 10.1, unknown: 0.01, proto: 0.95 };
+    if (iou > 0.7) best = { label, p: 0.97 + iou / 40, unknown: 0.01, proto: 0.95 };
   }
   return best;
 };

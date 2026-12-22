@@ -57,7 +57,7 @@ def main():
                 s = r.get(f"{k}/{p}")
                 if s: line.append(f"{k[:3]}/{p} {s['correct']:4d}/{s['signs']} w{s['wrong']:3d} d{s['duplicate']:2d}" + (f" u{s['unknown_accepted']}/{s['unknown']}" if s["unknown"] else ""))
         s = r.get("motion/all")
-        if s: line.append(f"motion {s['motion_accepts']} in {s['minutes']} min")
+        if s: line.append(f"negatives {s['motion_accepts'] + s['unknown_accepted']}/{s['motion_items'] + s['unknown']} in {s['minutes']} min")
         print(f"{utility(r):6.3f}", " | ".join(line), json.dumps(r["options"]))
 
 

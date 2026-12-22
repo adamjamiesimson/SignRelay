@@ -217,7 +217,7 @@ describe("continuous signing", () => {
   const scoreByPosition = async (clips: Clip[]) => clips.map(clip => {
     const seen = clip.map(f => Math.floor(f[0] * 6 + 1e-6)).filter(Number.isFinite);
     const label = seen.sort((a, b) => seen.filter(v => v === b).length - seen.filter(v => v === a).length)[0];
-    return { label: `SIGN-${label}`, p: seen.filter(v => v === label).length / clip.length, unknown: 0, proto: 0.95 };
+    return { label: `SIGN-${label}`, p: seen.filter(v => v === label).length / clip.length > 0.9 ? 0.99 : 0.5, unknown: 0, proto: 0.95 };
   });
   async function sign(position: number, frames: number, session = 1) {
     for (let i = 0; i < frames; i++) {
