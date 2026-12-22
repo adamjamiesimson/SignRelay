@@ -16,7 +16,19 @@ This is replayed-recording evidence. It is not live-camera accuracy. The rules w
 
 ## Why signers differ
 
-<!-- SIGNERS -->
+We compared 921 tests from the eight development signers, matched and missed, on 16 properties. Each was checked within signers too, so that a difference between two people isn't mistaken for a cause. 0.5 means no relation and 1.0 means it separates misses perfectly.
+
+| Property | Within signer (range) | Reading |
+| --- | --- | --- |
+| V3.1's embedding lands far from every known word | **0.79** (0.66 to 0.86) | The network did not read the movement well |
+| V3.1's own unknown score is high | **0.77** (0.70 to 0.82) | The same |
+| The examples disagree with each other | **0.69** (0.58 to 0.80) | The person signs it in different ways |
+| The sign is much longer or shorter than the examples | 0.58 (0.51 to 0.64) | Weak |
+| The sign is unknown to V3.1 | 0.58 (0.46 to 0.65) | Weak |
+| Another taught sign is close | 0.55 (0.41 to 0.71) | Weak |
+| Length, visible frames, left/right label flips, two hands, movement, jitter, size in the picture, other hand, new day | 0.44 to 0.52 | No relation |
+
+The spread between people is mostly how well V3.1's frozen network represents their signing. More teaching can only partly fix that. Speed, camera distance and hand visibility don't explain it in these recordings, but they vary little here: everyone filmed on a phone at a similar distance.
 
 ## What was tried
 
@@ -37,41 +49,43 @@ All on development signers, always leaving out the signer being scored. "Right a
 | Keeping a lone hand on one side for the whole sign | No gain |
 | Checking that a trimmed copy of the sign gives the same embedding | No gain |
 | Adding landmark distance (dynamic time warping) to the embedding | No gain |
-| Conformal thresholds, which promise a fixed error rate | The promise does not carry over to a new person. 5 % promised gave 0 to 12.5 % depending on the signer |
-| A bank of negative examples: averages of unknown signs by other people | No gain (AUC 0.981 with and without). The 523 general words already do this job |
-| Asking for a replacement of the least typical take | Harmful: 77.5 % right, against 81.2 % when kept. Adding a take instead gave 83.8 % |
+| Conformal thresholds, which promise a fixed error rate | The promise does not carry over to a new person. 5 % promised gave 0 to 14 % depending on the signer |
+| A bank of negative examples: averages of unknown signs by other people | No gain (AUC 0.980 with and without). The 523 general words already do this job |
+| Asking for a replacement of the least typical take | No gain: 77.1 % right, against 77.9 % when kept. Dropping it without a replacement gave 73.3 %, and adding a take 81.2 % |
 
 ## Teaching
 
-Measured on four development signers with ten takes per sign.
+Measured on four development signers with ten takes per sign, in the final matching space. "Right word" here means matched above a threshold set on the other signers.
 
 | Takes per sign | 1 | 2 | 3 | 4 | 5 | 7 | 10 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Right word | 65.0 % | 77.5 % | 81.2 % | 83.8 % | 82.5 % | 88.8 % | 88.8 % |
+| Right word | 62.5 % | 72.9 % | 77.9 % | 81.2 % | 82.9 % | 85.0 % | 87.9 % |
 
-- **Stopping when the takes agree** gave 82.5 % with 2.75 takes per sign on average, about as good as always recording 4 or 5.
-- **Wrong labels.** With one wrong take among three, the right word fell to 65.4 %. Giving odd takes less weight brought it back to 74.6 %.
+- **Stopping when the takes agree** gave 81.2 % with 3.0 takes per sign on average. Always recording three gave 77.9 %, and it took four to reach 81.2 %.
+- **Wrong labels.** With one wrong take among three, the right word fell from 77.9 to 62.5 %. Giving odd takes less weight brought it back to 72.5 %.
 - **Spotting wrong labels.** "Clearly closer to another sign you taught" found 98 to 99 % of planted wrong labels and questioned 1 to 2 % of genuine takes. It can only find mix-ups between signs the user has taught.
-- **Similar signs need balance.** Among the quarter of signs with the closest rival, two extra takes of one sign raised it from 87.1 to 90.6 % but lowered its rival from 86.2 to 83.5 %. One extra take of each helped both by about one point. The app therefore suggests adding a take to both.
+- **Similar signs need balance.** Among the quarter of signs with the closest rival, two extra takes of one sign raised it from 87.6 to 91.3 % but lowered its rival from 87.2 to 84.7 %. Two extra takes of each helped both by about two points. The app therefore suggests adding a take to both.
 - **Unusual takes are kept.** They are how the person really signs, and dropping them hurt. The app only questions a take that looks like something else.
 
-- **Teaching a sign twice under two names.** With 19 other signs taught, the first take is recognised as an existing sign 60 % of the time, and 4 % of genuinely new signs are questioned. This is only a warning. Without the embedding it finds just 12 %.
+- **Teaching a sign twice under two names.** With 19 other signs taught, the first take is recognised as an existing sign 72 % of the time, and 3 % of genuinely new signs are questioned. This is only a warning. Without the embedding it finds just 11 %.
 
 ## Learning from corrections
 
-Nine rounds of use on development signers, starting with one example per sign.
+Nine rounds of use by four development signers, starting with one example per sign.
 
-| Which recordings are learned | Right word at the end | Examples per sign |
-| --- | --- | --- |
-| Start | 63.3 % | 1 |
-| Approved corrections only (what the app does) | 80.8 % | 2.35 |
-| Corrections, one in five with the wrong label | 78.8 % | |
-| Every recording | 87.9 % | 10 |
-| Up to five varied recordings | 87.1 % | 5 |
+| What is learned | Right word at the end | Examples per sign | Signs right at first, lost later |
+| --- | --- | --- | --- |
+| Start | 60.8 % | 1 | |
+| Approved corrections only (what the app does) | 80.4 % | 2.5 | 3.3 % |
+| The same, one in five with the wrong label | 77.9 % | 2.7 | 4.2 % |
+| Every recording | 86.2 % | 10 | 1.7 % |
+| Every recording except near copies | 85.0 % | 5.6 | 1.2 % |
+| Up to five varied recordings | 84.2 % | 5 | 2.1 % |
 
-- **No collapse.** Quality rose in every setting, and with a cap of five varied examples only 0.4 % of signs that worked were lost.
-- **Correct answers teach too.** Learning only from mistakes misses about 7 points. The app could offer to save a confirmed sign, always with its own tick box.
-- **Wrong labels.** The review found 465 of 520 planted wrong labels and questioned 14 genuine examples.
+- **No collapse.** Quality rose in every setting, even with wrong labels.
+- **Correct answers teach too.** Learning only from mistakes misses about 6 points. The app could offer to save a confirmed sign, always with its own tick box.
+- **Near copies add little.** Leaving them out saves almost half the examples for about one point. The app points them out and deletes nothing itself.
+- **Wrong labels are only partly caught.** When every take was learned, the check questioned 466 of 520 wrong labels and 15 genuine ones. With corrections only, when most signs have one or two examples, it caught 44 of 95 and questioned 22 genuine ones. The user's own review still matters.
 
 ## Slow devices
 

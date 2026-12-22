@@ -8,7 +8,7 @@ It is experimental and off by default. [EVALUATION-3.1.md](EVALUATION-3.1.md) ha
 
 1. **Find the sign.** V3.1's segmenter cuts one complete sign out of the camera's landmarks: hands up, sign, hands at rest.
 2. **Run V3.1 once.** The frozen network returns its general answer and a 384-number embedding of the movement.
-3. **Compare with the user's signs.** Embeddings are first moved into a space where 64 directions that mostly show how one person varies are turned down (`lib/adapt/space.ts`). Each personal sign is the average of its examples there. With more than two examples, one that disagrees with the rest counts for less.
+3. **Compare with the user's signs.** Embeddings are first moved into a space where 32 directions that mostly show how one person varies are turned down (`lib/adapt/space.ts`). Each personal sign is the average of its examples there. With more than two examples, one that disagrees with the rest counts for less.
 4. **Decide.** One model estimates three chances together: it is your sign, it is the general word, or it is neither. The more likely "neither" is, the less Adapt says.
 5. **The user confirms.** Adapt suggests one word, offers a choice or says nothing. It never adds a word.
 
@@ -37,7 +37,7 @@ The three chances depend on how similar the sign is to the closest personal sign
 
 A recording is refused when no hands are visible, it is too short or too long, the hands are lost for more than half of it, or it is the same recording again. The user is warned, and may keep it, when part of the sign was lost or cut off, movement does not match the chosen type, it looks unlike their other examples, or it looks more like another sign.
 
-After each take, `lib/adapt/guidance.ts` compares the takes with each other and with everything that could be confused with them. It says when another take is likely to help, when a take looks like a different sign the user taught, and when there are enough. An unusual take is not rejected: replacing genuine but unusual takes made recognition worse in our tests. The app never shows these similarities as a score.
+After each take, `lib/adapt/guidance.ts` compares the takes with each other and with everything that could be confused with them. It says when another take is likely to help, when a take looks like a different sign the user taught, and when there are enough. An unusual take is not rejected: replacing genuine but unusual takes didn't help in our tests, and dropping them hurt. The app never shows these similarities as a score.
 
 No number of recordings guarantees recognition, and the UI says so. After saving, the user tests the sign with new recordings, which are not learned.
 

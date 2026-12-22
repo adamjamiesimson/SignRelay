@@ -28,7 +28,7 @@ rows = []
 for prefix in sys.argv[1:]:
     C = Cohort(prefix); representations.C, representations.E = C, C.emb; S = shape(prefix, C)
     for s in C.signers:
-        X = apply(C.emb, low_rank(within_class([o for o in C.signers if o != s]), .05, 64))
+        X = apply(C.emb, low_rank(within_class([o for o in C.signers if o != s]), .05, 32))
         for signer, labels, ex, queries in C.episodes(20, 3, 2):
             if signer != s: continue
             P = unit(np.array([X[e].mean(0) for e in ex])); PP = P @ P.T - 2 * np.eye(len(P))

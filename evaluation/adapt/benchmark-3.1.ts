@@ -27,8 +27,10 @@ function outcome(decision: Decision, truth: string): Outcome {
   return [decision.choice!, ...decision.alternatives].some(choice => same(choice.label, truth)) ? "offered" : "offered-wrong";
 }
 const NEVER_SEEN = new Set(["CHIN", "CRIB", "GARAGE", "GUM", "HIGHCHAIR", "HUNGRY", "MILK", "SHOWER", "STAR", "TOAST"]);
+/** Unknown signs that are almost a word V3.1 knows. Named from development signers, before the fresh ones were scored. */
+const TWINS = new Set(["ASLEEP", "HUNGRY", "STOVE", "SHORT", "OTHER", "BUCKET"]);
 const base = (i: number, taught: Set<string>) => { const row = rows[i]; return { signer: row.signer, sign: labelKey(row.label), clip: i, group: taught.has(row.label) ? "taught" as const : row.known_to_general ? "known" as const : "unknown" as const,
-  tags: [row.known_to_general ? "in V3.1" : "new to V3.1", row.confusable ? "similar" : "", row.new_day ? "new day" : "", NEVER_SEEN.has(labelKey(row.label)) ? "never seen by V3.1" : ""].filter(Boolean) }; };
+  tags: [row.known_to_general ? "in V3.1" : "new to V3.1", row.confusable ? "similar" : "", row.new_day ? "new day" : "", NEVER_SEEN.has(labelKey(row.label)) ? "never seen by V3.1" : "", TWINS.has(labelKey(row.label)) ? "near-twin" : "no near-twin"].filter(Boolean) }; };
 function trial(system: string, i: number, taught: Set<string>, { decision, general, personal }: Recognition): Trial {
   const truth = rows[i].label, best = personal[0], agree = !!best && same(general?.label, best.sign.label);
   return { ...base(i, taught), system, outcome: outcome(decision, truth), personal: decision.choice?.source === "personal", own: best?.confidence ?? 0, other: agree ? 0 : general?.confidence ?? 0,
@@ -67,6 +69,7 @@ const OUTCOMES: Outcome[] = ["right", "wrong", "offered", "offered-wrong", "none
 function summarise(trials: Trial[]) {
   const table: Record<string, Record<string, object>> = {}, taught = trials.filter(item => item.group === "taught");
   const groups: Record<string, Trial[]> = { taught, "other known words": trials.filter(item => item.group === "known"), "unknown signs": trials.filter(item => item.group === "unknown") };
+  for (const tag of ["near-twin", "no near-twin"]) groups[`unknown signs, ${tag}`] = groups["unknown signs"].filter(item => item.tags.includes(tag));
   for (const tag of ["in V3.1", "new to V3.1", "never seen by V3.1", "similar", "new day"]) groups[`taught, ${tag}`] = taught.filter(item => item.tags.includes(tag));
   for (const [name, list] of Object.entries(groups)) for (const system of new Set(list.map(item => item.system))) {
     const own = list.filter(item => item.system === system);

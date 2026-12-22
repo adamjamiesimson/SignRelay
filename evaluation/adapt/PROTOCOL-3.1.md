@@ -42,3 +42,9 @@ Rates are averaged over signers. Intervals resample signers, and recordings of t
 | Unknown signs: a question that lacks the right answer | below 10 % |
 
 V3.1 alone suggests a word for about 4 to 5 % of unknown signs, so the third target can only be met if Adapt also withholds some general suggestions. Any general suggestion it withholds is counted as harm to the general vocabulary.
+
+## Added after the development work, before any fresh signer was scored
+
+- **V3.1's own error on unknown signs is higher than we expected.** On all eight development signers it suggests a word for 15.9 % of them, not 4 to 5 %. Most are near-twins of a word it knows: Asleep and Sleep, Hungry and Wish, Stove and Oven, Short and Little, Other and Another, Bucket and Basket. The report therefore also gives unknown signs with and without these six. The target and the main measure stay as they are.
+- **The policy.** Adapt must keep at least 95 % of the general words that V3.1 gets right. That limit outranks the one on unknown signs. The alternatives on development signers are in the report.
+- **Vocabulary sizes** are taken from the `extra` recordings as they become available. They are scored with the same frozen commit.

@@ -1,7 +1,7 @@
 import { DIRECTIONS, GAINS, SCALES, SPACE_RANK } from "./space-data";
 
 /**
- * The space personal signs are compared in: V3.1's embedding with the 64 directions in which
+ * The space personal signs are compared in: V3.1's embedding with the 32 directions in which
  * one person's repeats of one sign vary turned down. It is fixed for everyone and applied to
  * stored embeddings when they are loaded, so nothing saved has to change when it does.
  */

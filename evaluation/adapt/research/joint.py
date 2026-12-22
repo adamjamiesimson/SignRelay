@@ -15,7 +15,7 @@ sig = lambda z: 1 / (1 + np.exp(-z))
 FEATURES = ["sim", "next", "general", "agree", "g", "pu", "proto", "agree_g", "logk"]
 
 
-def trials(sizes, ks, repeats=2, rank=64, h=.05, seed=0):
+def trials(sizes, ks, repeats=2, rank=32, h=.05, seed=0):
     representations.C, representations.E = C, C.emb; whitening.C, whitening.E = C, C.emb
     T = {s: low_rank(within_class([o for o in C.signers if o != s]), h, rank) for s in C.signers}
     X = {s: apply(C.emb, T[s]) for s in C.signers}; G = {s: apply(PROTO, T[s]) for s in C.signers}; B = {s: X[s] @ G[s].T for s in C.signers}

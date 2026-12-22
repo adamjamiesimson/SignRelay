@@ -1,7 +1,7 @@
 """Fit the personal matching space and write lib/adapt/space-data.ts.   python fit_space.py PREFIX [--dry]
 
-For every development signer and sign, how do repeats of one sign by one person differ? The 64 strongest of those directions
-are turned down by a fixed factor. No signer's identity, sign label or recording is stored: only 64 averaged directions."""
+For every development signer and sign, how do repeats of one sign by one person differ? The 32 strongest of those directions
+are turned down by a fixed factor. No signer's identity, sign label or recording is stored: only 32 averaged directions."""
 import base64, os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "research"))
@@ -9,7 +9,7 @@ from data import Cohort, unit
 import representations
 from whitening import low_rank
 
-RANK, STRENGTH = 64, .05
+RANK, STRENGTH = 32, .05
 C = Cohort(sys.argv[1]); representations.C, representations.E = C, C.emb
 V, g = low_rank(representations.within_class(C.signers), STRENGTH, RANK)
 scale = np.abs(V).max(0); Q = np.round(V / scale * 127).astype(np.int8)

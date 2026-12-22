@@ -9,7 +9,7 @@ from whitening import apply, low_rank
 C = Cohort(sys.argv[1]); representations.C, representations.E = C, C.emb; rng = np.random.default_rng(1); R = {}
 plans = {"3 takes of each": (0, 0), "2 more of the sign": (2, 0), "2 more of its rival": (0, 2), "1 more of each": (1, 1), "2 more of each": (2, 2)}
 for s in C.signers:
-    X = apply(C.emb, low_rank(representations.within_class([o for o in C.signers if o != s]), .05, 64)); pool, tests = C.pools(s)
+    X = apply(C.emb, low_rank(representations.within_class([o for o in C.signers if o != s]), .05, 32)); pool, tests = C.pools(s)
     names = [n for n in pool if len(pool[n]) >= 5 and tests[n]]
     for turn in range(12):
         order = {n: list(rng.permutation(pool[n])) for n in names}; P = unit(np.array([X[order[n][:3]].mean(0) for n in names])); near = P @ P.T - 2 * np.eye(len(P)); rival = near.argmax(1); closeness = near.max(1); cut = np.quantile(closeness, .75)

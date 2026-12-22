@@ -9,7 +9,7 @@ from representations import within_class
 from whitening import low_rank, apply
 
 C = Cohort(sys.argv[1]); representations.C, representations.E = C, C.emb
-T = {s: low_rank(within_class([o for o in C.signers if o != s]), .05, 64) for s in C.signers}
+T = {s: low_rank(within_class([o for o in C.signers if o != s]), .05, 32) for s in C.signers}
 X = {s: apply(C.emb, T[s]) for s in C.signers}; G = {s: apply(PROTO, T[s]) for s in C.signers}
 mean = lambda Z: unit(Z.mean(0))
 

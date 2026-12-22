@@ -23,6 +23,8 @@ for path in sys.argv[1:]:
         for i, who in enumerate(R["signers"]):
             v = lambda g, s, m: g[s][m]["perSigner"][i] if s in g and i < len(g[s][m]["perSigner"]) else ""
             row(f"{i + 1}", *[v(t, s, "right") for s in SYSTEMS if s in t], v(t, "sprint 3.1", "wrong"), v(u, "sprint 3.1", "wrong"))
+        print("\nUnknown signs: wrong word (pointless question)\n"); head("", *[NAMES[x] for x in SYSTEMS if x in u])
+        for g in [g for g in T if g.startswith("unknown signs, ")]: row(g[15:] + f" ({next(iter(T[g].values()))['trials']})", *[f"{ci(T[g][x]['wrong'])}, {pc(T[g][x]['offered-wrong'])}" for x in SYSTEMS if x in T[g]])
         print("\nKinds of taught sign: right (wrong)\n"); kinds = [g for g in T if g.startswith("taught, ")]; head("", *[NAMES[s] for s in SYSTEMS if s in t])
         for g in kinds: row(g[8:] + f" ({next(iter(T[g].values()))['trials']})", *[f"{pc(T[g][s]['right'])} ({pc(T[g][s]['wrong'])})" for s in SYSTEMS if s in t])
         if k in R["changes"]:

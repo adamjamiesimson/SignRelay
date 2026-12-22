@@ -12,7 +12,7 @@ d = np.fromfile(sys.argv[1] + ".dtw.bin", np.float32).reshape(-1, 3); D = collec
 for i, j, v in d: D[int(i)][int(j)] = v
 rows = collections.defaultdict(list)
 for s in C.signers:
-    T = apply(C.emb, low_rank(representations.within_class([x for x in C.signers if x != s]), .05, 64)); pool, tests = C.pools(s)  # space fitted without this signer
+    T = apply(C.emb, low_rank(representations.within_class([x for x in C.signers if x != s]), .05, 32)); pool, tests = C.pools(s)  # space fitted without this signer
     for label, clips in tests.items():
         for i in clips:
             near = lambda l: (lambda v: np.mean(sorted(v)[:2]) if v else np.nan)([D[i][j] for j in pool[l][:3] if j in D[i]])

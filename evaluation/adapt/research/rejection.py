@@ -18,7 +18,7 @@ print(len(t), "trials,", len(set(d["clip"][u])), "unknown recordings,", len({C.l
 # Similarity to the closest negative, computed with a space fitted without the scored signer.
 near = np.full(len(t), np.nan)
 for s in C.signers:
-    X = apply(C.emb, low_rank(representations.within_class([o for o in C.signers if o != s]), .05, 64)); by = collections.defaultdict(list)
+    X = apply(C.emb, low_rank(representations.within_class([o for o in C.signers if o != s]), .05, 32)); by = collections.defaultdict(list)
     for o in C.signers:
         if o != s:
             for i in C.of[o]:
