@@ -1,7 +1,7 @@
 // Replay landmark streams through the complete recognition worker (its message protocol, queue, expiry, segmenter and
 // decoder) on a virtual clock, with the real model and a chosen inference time.
 //   node engine-v3/bench/run-worker.mjs PREFIX OUT.json --native DIR [--root REPO] [--model DIR] [--ms PER_WINDOW] [--load MS]
-//        [--continuous true|false] [--stall PERIOD,LENGTH]
+//        [--continuous true|false] [--stall PERIOD,LENGTH] [--part K/N]   (streams with index % N == K, to run in parallel)
 // --root points at another checkout (for example main) to compare worker versions on identical input.
 // Suggestions are written as score_streams.py events ("phrase" kind: the worker has already applied every gate).
 import { createRequire } from "node:module";
@@ -17,10 +17,11 @@ const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const [prefix, out] = args, root = resolve(option("--root", ".")), dir = option("--model", "public/models/asl-v31");
 const MS = Number(option("--ms", 20)), LOAD = Number(option("--load", 0)), STALL = option("--stall", "").split(",").map(Number);
+const [part, parts] = option("--part", "0/1").split("/").map(Number);
 const continuous = option("--continuous", "");
 const ort = createRequire(`${resolve(option("--native", process.env.ORT_NATIVE))}/`)("onnxruntime-node");
 const session = await ort.InferenceSession.create(`${dir}/model.onnx`, { intraOpNumThreads: 1, interOpNumThreads: 1 });
-const meta = JSON.parse(readFileSync(`${dir}/meta.json`, "utf8")), C = meta.classes.length;
+const meta = JSON.parse(readFileSync(`${dir}/meta.json`, "utf8"));
 meta.policy = JSON.parse(readFileSync(`${dir}/policy-strict.json`, "utf8"));
 meta.prototypes = new Float32Array(Uint8Array.from(Buffer.from(meta.prototypes_b64, "base64")).buffer);
 
@@ -74,6 +75,7 @@ await import(pathToFileURL(bundle)); rmSync(bundle);
 const spec = JSON.parse(readFileSync(`${prefix}.json`, "utf8")), fd = openSync(`${prefix}.bin`, "r"), W = N_POINTS * 3;
 const events = [], totals = {};
 for (const [index, stream] of spec.streams.entries()) {
+  if (index % parts !== part) continue;
   const data = Buffer.alloc(stream.n * W * 4); readSync(fd, data, 0, data.length, stream.offset * W * 4);
   const base = clock + 60000;
   await advance(base);

@@ -21,6 +21,7 @@ const phrases = args.includes("--phrases") ? { ...PHRASE_DEFAULTS, ...JSON.parse
 const GAP_MS = Number(option("--gap", MAX_TRACKING_GAP_MS)); // 0 = the limit used before sprint 02
 const STALL = option("--stall", ""); // "PERIOD,LENGTH": lose LENGTH ms of frames every PERIOD ms, as when a device pauses
 const [stallEvery, stallFor] = STALL ? STALL.split(",").map(Number) : [Infinity, 0];
+const [part, parts] = option("--part", "0/1").split("/").map(Number); // streams with index % N == K, to run in parallel
 const LATENCY_MS = Number(option("--latency", 50));
 const meta = JSON.parse(readFileSync(`${dir}/meta.json`, "utf8"));
 const C = meta.classes.length;
@@ -69,6 +70,7 @@ const loaded = spec.streams.map(stream => {
 async function replay(phrases) {
 const events = [], stats = { opened: 0, completed: 0, capped: 0, tooFewHands: 0, resets: 0 };
 for (const [index, stream] of spec.streams.entries()) {
+  if (index % parts !== part) continue;
   const segmenter = phrases ? new AslPhraseSegmenter(phrases) : new AslV31Segmenter(segmenterOptions);
   const decoder = phrases && new AslPhraseDecoder(phrases);
   const recent = [];
