@@ -47,3 +47,17 @@ The frozen candidate is recommended only if, on holdout-3 against B0:
 
 Targets: ≥ 20 % relative reduction in recognition errors; ≥ 30 % relative reduction in false activations. They are
 reported as met or not met whatever the result. Coverage is always reported next to precision.
+
+## Amendment 1 (2026-12-22, before any training and before holdout-3 was extracted or opened)
+
+Inspecting PopSign video while auditing hand handling showed that **PopSign signers sign one-handed** (the other hand
+holds the phone): about 1 % of hand-visible validation frames contain two hands, including signs that are
+normally two-handed. No earlier report states this. It predicts failures when webcam users sign with both hands.
+
+To test that hypothesis, a sample of the ASL Citizen **validation-split** signers, already exposed by V3.1's
+holdout-2, is used as a *diagnostic* cohort (`aslc_dev`). It is never used for training or threshold fitting. It may decide
+whether the pre-specified handling of a second hand is kept. The holdout-3 ASL Citizen signers stay sealed.
+
+Pre-specified handling: (1) follow each physical hand by position instead of trusting per-frame handedness labels;
+(2) at inference give the one-handed model the hand that moves most, masking the other; (3) in training, add a
+synthetic second hand (mirrored copy, or a still base hand) with the label unchanged, since the dominant hand is.

@@ -7,6 +7,7 @@ import argparse, bisect, json
 
 
 def accepted(e, pol):
+    if e.get("kind") == "phrase": return True  # the phrase decoder applies its own gates
     return e["unk"] < pol["max_unknown"] and e["p"] >= pol["min_top1"] and e["hands"] >= pol.get("min_hand_frames", 3) \
         and (pol.get("min_proto") is None or e["proto"] >= pol["min_proto"]) and (pol.get("min_margin") is None or e["p"] - e["p2"] >= pol["min_margin"])
 

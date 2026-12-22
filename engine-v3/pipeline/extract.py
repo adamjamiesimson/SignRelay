@@ -81,6 +81,7 @@ class Tracker:
         T = len(frames)
         H = np.full((T, 2, 21, 3), np.nan, np.float32)    # slot 0 = MediaPipe "Left", 1 = "Right"
         Hs = np.zeros((T, 2), np.float32)                  # handedness score
+        X2 = np.full((T, 21, 3), np.nan, np.float32)       # second hand that got the *same* label (dropped by V3.x)
         P = np.full((T, 33, 4), np.nan, np.float32)        # x, y, z, visibility
         F = np.full((T, 478, 3), np.nan, np.float32)
         ts = np.zeros(T, np.int64)
@@ -90,7 +91,8 @@ class Tracker:
             r = hand.detect_for_video(im, t)
             for lm, hd in zip(r.hand_landmarks, r.handedness):
                 slot = 0 if hd[0].category_name == "Left" else 1
-                if Hs[i, slot] >= hd[0].score: continue  # keep best per slot
+                if Hs[i, slot] >= hd[0].score: X2[i] = [[p.x, p.y, p.z] for p in lm]; continue  # keep best per slot
+                if Hs[i, slot] > 0: X2[i] = H[i, slot]
                 H[i, slot] = [[p.x, p.y, p.z] for p in lm]; Hs[i, slot] = hd[0].score
             r = pose.detect_for_video(im, t)
             if r.pose_landmarks:
@@ -100,7 +102,7 @@ class Tracker:
                 F[i] = [[p.x, p.y, p.z] for p in r.face_landmarks[0]]
         hand.close(); pose.close()
         if face: face.close()
-        return dict(hands=H.astype(np.float16), hand_score=Hs.astype(np.float16), pose=P.astype(np.float16),
+        return dict(hands=H.astype(np.float16), hand_score=Hs.astype(np.float16), hand_dropped=X2.astype(np.float16), pose=P.astype(np.float16),
                     face=F.astype(np.float16), ts_ms=ts)
 
 

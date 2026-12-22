@@ -44,6 +44,11 @@ if __name__ == "__main__":
     rows = [row(r, merged.get(norm(c), inv.get(norm(c))), "known") for g, c in sorted(known.items()) for r in pick(g, 4)]
     o = sorted(oov, key=lambda g: sha("s02-oov|" + g))[:400]
     rows += [row(r, "__oov__", "unknown") for g in sorted(o) for r in pick(g, 1)]
+    # Already exposed by V3.1's holdout-2: ASL Citizen *validation-split* signers, for diagnosing the webcam gap only.
+    train = list(csv.DictReader(open(f["val"]))); by.clear()
+    for r in train: by[r["Gloss"]].append(r)
+    dv = [dict(row(r, merged.get(norm(c), inv.get(norm(c))), "known"), split="aslc_dev") for g, c in sorted(known.items()) for r in pick(g, 2)]
+    dv += [dict(row(r, "__oov__", "unknown"), split="aslc_dev") for g in sorted(o[:150]) for r in pick(g, 1)]
     ne = [r for r in csv.DictReader(open(f"{D}/slovo/annotations.csv"), delimiter="\t") if r["text"] == "no_event"]
     users = sorted({r["user_id"] for r in ne}, key=lambda u: sha("s02-noevent|" + u)); cal, n = set(), [0, 0]
     for u in users:  # greedy: each user, in hash order, joins the half with fewer clips
@@ -51,6 +56,6 @@ if __name__ == "__main__":
         if half == 0: cal.add(u)
     sl = [{"split": "ne_cal" if r["user_id"] in cal else "ne_test", "sign": "__noevent__", "file": r["attachment_id"] + ".mp4", "signer": r["user_id"],
            "role": "ordinary_motion", "zip_url": "slovo", "zip_member": ("train/" if r["train"] == "True" else "test/") + r["attachment_id"] + ".mp4"} for r in ne]
-    for n, rr in (("H3-aslc-train", rows), ("SL-noevent", sl)):
+    for n, rr in (("H3-aslc-train", rows), ("SL-noevent", sl), ("AD-aslc-val", sorted(dv, key=lambda r: sha(r["file"])))):
         json.dump(rr, open(f"{D}/popsign/plan-{n}.json", "w"))
         print(n, len(rr), dict(collections.Counter((r["split"], r["role"]) for r in rr)), len({r["signer"] for r in rr}), "signers", sha("\n".join(r["file"] for r in rr)))

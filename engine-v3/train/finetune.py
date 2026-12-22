@@ -5,6 +5,7 @@
 --splice P    with probability P train on the sign *in context*: cut to signing space, joined to neighbouring signs
               (interpolated transition), window edges jittered. Label = the centred sign.
 --straddle P  per batch, P*bs extra UNKNOWN windows: end of one sign + start of the next, or under a third of a sign.
+--second P    with probability P add a synthetic second hand (PopSign is one-handed; webcam signers are not).
 --shape       add the ShapeFeatures stream (zero-initialised).
 Selection uses validation signers only: `score` = mean of top-1 on full clips and on fixed in-context windows.
 """
@@ -17,7 +18,6 @@ from v3model import SignModel, prepare_clip, sign_span  # noqa: E402
 from train import augment, batchify, predict, load_split  # noqa: E402
 from from_onnx import rebase_batchnorm  # noqa: E402
 from make_streams import align, body, bridge, signing  # noqa: E402
-from points import MIRROR  # noqa: E402
 import labels  # noqa: E402
 
 
@@ -54,15 +54,36 @@ def straddle(c, other, rng):
     return join(a, b, rng)
 
 
-def flip(c):
-    c = c[:, MIRROR].copy(); c[..., 0] = -c[..., 0]; return c
+def second_hand(c, other, rng):
+    """Add a plausible non-dominant hand to a one-handed clip; the label stays that of the signing hand.
+    65 %: the other hand mirrors the signing hand about the shoulder midline (in phase, or half a beat out of phase).
+    35 %: a still base hand (a random observed hand shape) in front of the torso."""
+    c = c.astype(np.float32); f = np.isfinite(c[:, [0, 21], 0]); one = f.sum(1) == 1
+    b = body(c)
+    if b is None or one.sum() < 4 or f.all(1).any(): return c
+    q = c.copy(); T = np.nonzero(one)[0]; slot = np.where(f[T, 0], 0, 1); src = np.stack([c[t, s * 21:s * 21 + 21] for t, s in zip(T, slot)])
+    if rng.random() < .65:
+        lag = int(rng.integers(0, 3)) if rng.random() < .8 else int(rng.integers(3, 9)); k = np.clip(np.arange(len(T)) - lag, 0, len(T) - 1)
+        h = src[k].copy(); h[..., 0] = 2 * b[0][0] - h[..., 0]; h[..., :2] += rng.normal(0, .04, 2) * b[1]
+    else:
+        o = other().astype(np.float32); g = np.isfinite(o[:, [0, 21], 0]); w = np.argwhere(g)
+        if not len(w): return c
+        t, s = w[rng.integers(len(w))]; h0 = o[t, s * 21:s * 21 + 21].copy(); bo = body(o); h0[:, :2] = (h0[:, :2] - h0[0, :2]) * (b[1] / bo[1] if bo else 1)
+        h0[:, 0] *= -1; h0[:, :2] += b[0] + np.array([rng.uniform(-.5, .5), rng.uniform(.3, 1.3)]) * b[1]
+        h = np.repeat(h0[None], len(T), 0); h[..., :2] += np.cumsum(rng.normal(0, .008, (len(T), 1, 2)), 0) * b[1]
+    h += rng.normal(0, .004, h.shape).astype(np.float32); lo, hi = 0, len(T)
+    if rng.random() < .35: lo = int(rng.integers(0, len(T) // 2 + 1)); hi = min(len(T), lo + int(rng.integers(3, len(T) + 1)))  # seen for part of the sign
+    for i in range(lo, hi):
+        t, d = T[i], 1 - slot[i]; q[t, d * 21:d * 21 + 21] = h[i]; q[t, 53 + d, :2] = h[i, 0, :2] + rng.normal(0, .01, 2)
+        if not np.isfinite(q[t, 53 + d, 2]): q[t, 53 + d, 2] = q[t, 53 + slot[i], 2] if np.isfinite(q[t, 53 + slot[i], 2]) else 0
+    return q
 
 
 def main():
     ap = argparse.ArgumentParser()
     for k in ("init", "cache", "out"): ap.add_argument(f"--{k}", required=True)
     ap.add_argument("--epochs", type=int, default=10); ap.add_argument("--bs", type=int, default=64); ap.add_argument("--lr", type=float, default=6e-4)
-    ap.add_argument("--splice", type=float, default=0); ap.add_argument("--straddle", type=float, default=0); ap.add_argument("--shape", action="store_true")
+    ap.add_argument("--splice", type=float, default=0); ap.add_argument("--straddle", type=float, default=0); ap.add_argument("--shape", action="store_true"); ap.add_argument("--second", type=float, default=0)
     ap.add_argument("--unknown-weight", type=float, default=.3); ap.add_argument("--balance", type=float, default=0); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--threads", type=int, default=2); ap.add_argument("--limit", type=int, default=0); ap.add_argument("--ema", type=float, default=.998)
     a = ap.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed); rng = np.random.default_rng(a.seed); os.makedirs(a.out, exist_ok=True)
@@ -82,7 +103,7 @@ def main():
     vc, vy, _ = load_split(a.cache, "val", mapping); idx = [i for i, y in enumerate(vy) if isinstance(y, int)]; vt = np.array([vy[i] for i in idx]); vc = [vc[i].astype(np.float32) for i in idx]
     for c in vc: c[:, 55:] = np.nan
     vr = np.random.default_rng(7); vo = lambda: vc[int(vr.integers(len(vc)))]
-    vsets = {"full": [prepare_clip(c) for c in vc], "context": [prepare_clip(spliced(c, vo, vr)) for c in vc]}
+    vsets = {"full": [prepare_clip(c) for c in vc], "context": [prepare_clip(spliced(c, vo, vr)) for c in vc], "second": [prepare_clip(second_hand(c, vo, vr)) for c in vc]}
     vneg = [q for q in (straddle(c, vo, vr) for c in vc[::3]) if q is not None]; vneg = [prepare_clip(q) for q in vneg]
     model = SignModel(C + 1, shape=cfg["shape"]); sd = torch.load(f"{a.init}/best.pt", weights_only=False)["model"]
     miss = model.load_state_dict(sd, strict=False); assert not miss.unexpected_keys and all("shape" in k for k in miss.missing_keys), miss
@@ -120,6 +141,7 @@ def main():
             items, y = [], []
             for j in order[i:i + a.bs]:
                 c, l = train[j]
+                if l != UNK and rng.random() < a.second: c = second_hand(c, other, rng)
                 if l != UNK and rng.random() < a.splice: c = spliced(c, other, rng)
                 p = prepare_clip(augment(c, rng))
                 if p is not None: items.append(p); y.append(l)
