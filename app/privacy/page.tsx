@@ -9,6 +9,8 @@ const STORAGE = [
   { name: "signrelay.history.v1", where: "Local storage", what: "Up to eight saved transcripts: the words, the recognised labels, match scores, times and language. Saved when you choose Save & clear or change language with words on screen.", kept: "Until you clear local data; older sessions drop off after eight" },
   { name: "signrelay.settings.v1", where: "Local storage", what: "Speech and display settings: Speak each word, volume, rate and whether landmarks are drawn.", kept: "Until you clear local data" },
   { name: "signrelay.onboarding.v1", where: "Local storage", what: "Whether you finished or skipped the workspace tour, and when.", kept: "Until you clear local data" },
+  { name: "signrelay.language.v1", where: "Local storage", what: "Your last selected sign-language workspace.", kept: "Until you clear local data" },
+  { name: "signrelay.home-motion.v1", where: "Session storage", what: "Whether you paused homepage animations.", kept: "For this tab session" },
   { name: "signrelay.analytics-consent.v1", where: "Local storage", what: "Your analytics choice and when you made it. Written only when optional analytics is offered.", kept: "180 days, then you are asked again" },
   { name: "_ga, _ga_<id>", where: "Cookies (Google)", what: "Google Analytics identifiers. Set only after you choose Allow.", kept: "Up to 180 days; removed when you turn analytics off" },
 ];
@@ -29,7 +31,7 @@ export default function PrivacyPage() {
         <p className="field-hint">Owner to confirm: the legal name and a contact address for privacy requests.</p>
       </> },
       { title: "Camera and on-device processing", id: "camera", body: <>
-        <p>The camera starts only when you ask for it (Start camera, Retry camera, Start camera &amp; record, or Start signing once you have seen the tour) and only after your browser has asked for your permission. SignRelay never requests your microphone.</p>
+        <p>Choose Start camera in the translator to use your camera. Your browser asks you for permission when needed. The tutorial uses examples and works with the camera off. SignRelay never requests your microphone.</p>
         <p>Each frame is analysed in the page and in background workers on your device. Hand-tracking models find hand, selected face and upper-body landmark points; recognition compares their movement with a language model or with your own examples. Frames and live landmarks are held in memory only while they are analysed; the short movement buffer is cleared when you pause the camera, switch language or leave the page. SignRelay does not identify people or build face profiles; face and body points are used only as sign context.</p>
         <p>The Russian and Bangla workspaces capture one short clip at a time in memory, analyse it on your device and discard it.</p>
       </> },

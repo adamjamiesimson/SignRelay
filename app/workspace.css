@@ -270,3 +270,48 @@
   .clip-workspace .special-workspace-language-bar { position: absolute; top: 20px; right: 0; padding: 0; }
   .clip-workspace .clip-header { padding-right: 320px; }
 }
+
+/* Keep the first visit focused on framing and starting the camera. */
+.live-workspace {
+  --action: #c2eddd;
+  --action-hover: #dafdea;
+  --radius: 12px;
+  --forest: #101918;
+  --bg-raised: #101918;
+  --forest-muted: #b6c4be;
+}
+.live-workspace .workspace-topbar { padding-bottom: 4px; }
+.live-workspace .honesty-banner { margin-bottom: 8px; padding: 6px 0 12px; }
+.live-workspace .honesty-banner > div { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }
+.live-workspace .camera-stage, .live-workspace .transcript-empty { border-radius: 20px; }
+.live-workspace .camera-placeholder h3 { font-size: clamp(1.35rem, 2vw, 2rem); font-weight: 500; letter-spacing: -.035em; }
+.live-workspace .camera-placeholder p { max-width: 32ch; text-wrap: balance; }
+.live-workspace .camera-placeholder { overflow: auto; align-content: safe center; padding: 16px; }
+.live-workspace .camera-session-actions .primary { min-height: 48px; width: 100%; }
+.live-workspace[data-empty="true"] .speech-buttons,
+.live-workspace[data-empty="true"] .transcript-actions button:disabled,
+.live-workspace[data-empty="true"] .transcript-actions[data-history="false"],
+.live-workspace[data-camera="idle"][data-empty="true"] .candidate-bar,
+.live-workspace[data-camera="idle"][data-empty="true"] .recognition-state,
+.live-workspace[data-camera="idle"] .status-badge { display: none; }
+.live-workspace .transcript-empty { min-height: 210px; }
+.live-workspace .transcript-empty h3 { font-weight: 450; color: var(--text-2); }
+.live-workspace .candidate-bar:has(.candidate-label) strong {
+  font: italic 2.4rem/1.15 Georgia, serif;
+  color: #c2eddd;
+}
+@media (max-width: 720px) {
+  .live-workspace .workspace-topbar { gap: 4px; }
+  .live-workspace .workspace-topbar-actions { gap: 4px; }
+  .live-workspace .workspace-language-select select { width: 100%; text-overflow: ellipsis; }
+  .live-workspace .workspace-topbar-actions button { font-size: .8rem; padding-inline: 6px; }
+  .live-workspace .camera-panel, .live-workspace .transcript-panel { gap: 10px; }
+  .live-workspace .translator-grid { gap: 16px; }
+  .live-workspace .transcript-body, .live-workspace .transcript-empty { min-height: 120px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-workspace, .live-workspace .candidate-label + strong, .live-workspace .transcript-entry {
+    animation: workspace-arrive .28s ease-out;
+  }
+}
+@keyframes workspace-arrive { from { opacity: 0; transform: translateY(6px); } }

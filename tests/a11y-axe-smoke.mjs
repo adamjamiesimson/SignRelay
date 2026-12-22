@@ -31,6 +31,8 @@ try {
   await browser.evaluate("[...document.querySelectorAll('[role=radio]')].find(b=>b.textContent.includes('American'))?.click()");
   await pause(300);
   await browser.evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Start signing')?.click()");
+  await pause(350);
+  await browser.evaluate("document.querySelector('button[data-camera-start]')?.click()");
   await pause(6000);
   await run("workspace (camera active, no hands)");
   const violations = Object.entries(results).flatMap(([page, list]) => list.map(item => ({ page, ...item })));

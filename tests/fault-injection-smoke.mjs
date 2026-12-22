@@ -76,6 +76,7 @@ try {
     await browser.send("Page.navigate", { url: `${origin}/?perf` });
     await until(() => evaluate("Object.keys(document.querySelector('[role=radio]') ?? {}).some(k=>k.startsWith('__reactFiber'))"), "Welcome screen did not hydrate");
     await click("Start signing");
+    await click("Start camera");
   };
 
   // 1. Worker crashes: two automatic restarts per minute, then a manual restart.
@@ -102,6 +103,7 @@ try {
   await click("Change language");
   await evaluate("window.__qa.failWorkers = 1");
   await click("Start signing");
+  await click("Start camera");
   await until(active, "Camera did not start after an injected construction failure");
   await until(analysing, "Recognition did not recover from a failed worker construction");
   results.push({ fault: "recognition worker fails to construct once", recovered: true });

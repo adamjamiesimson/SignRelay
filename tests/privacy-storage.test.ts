@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clearLocalSignRelayData, DEFAULT_SETTINGS, loadHistory, loadSettings, saveSession, saveSettings } from "../lib/browser-storage";
+import { clearLocalSignRelayData, DEFAULT_SETTINGS, loadHistory, loadPreferredLanguage, loadSettings, onboardingState, savePreferredLanguage, saveSession, saveSettings } from "../lib/browser-storage";
 import { CONSENT_KEY, CONSENT_MAX_AGE, readConsent, startAnalytics } from "../lib/analytics-consent";
 import { createCustomVocabularyEntry } from "../lib/model-adapters";
 import { validCalibrationTemplate } from "../lib/calibration-storage";
@@ -32,15 +32,30 @@ describe("untrusted and unavailable browser storage", () => {
     expect(saveSession({ id: "1", language: "asl", createdAt: 1, entries: [{ id: "1", text: "Hello", gloss: "HELLO", timestamp: 1, confidence: 0.9 }] })).toBe(false);
     expect(setItem).not.toHaveBeenCalled();
   });
+  it("requires the new tutorial even after finishing the old example", () => {
+    const record = JSON.stringify({ status: "completed", at: Date.now() });
+    storage({ "signrelay.onboarding.v1": record });
+    expect(onboardingState()).toBe("due");
+    storage({ "signrelay.onboarding.v2": record });
+    expect(onboardingState()).toBe("completed");
+  });
   it("attempts every local-data removal and reports partial failures", () => {
     const removeItem = vi.fn((key: string) => {
       if (key === "signrelay.settings.v1") throw new Error("denied");
     });
     vi.stubGlobal("localStorage", { removeItem });
     expect(clearLocalSignRelayData()).toBe(false);
-    expect(removeItem.mock.calls).toEqual([["signrelay.settings.v1"], ["signrelay.history.v1"], ["signrelay.onboarding.v1"]]);
+    expect(removeItem.mock.calls).toEqual([["signrelay.settings.v1"], ["signrelay.history.v1"], ["signrelay.onboarding.v2"], ["signrelay.onboarding.v1"], ["signrelay.language.v1"]]);
     removeItem.mockImplementation(() => {});
     expect(clearLocalSignRelayData()).toBe(true);
+  });
+  it("persists a supported workspace and ignores invalid saved languages", () => {
+    storage({ "signrelay.language.v1": "bsl" });
+    expect(loadPreferredLanguage()).toBe("bsl");
+    savePreferredLanguage("asl");
+    expect(localStorage.setItem).toHaveBeenCalledWith("signrelay.language.v1", "asl");
+    storage({ "signrelay.language.v1": "made-up" });
+    expect(loadPreferredLanguage()).toBeNull();
   });
   it("rejects oversized labels and invalid landmark sequences", () => {
     expect(createCustomVocabularyEntry("a".repeat(49))).toBeNull();

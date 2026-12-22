@@ -16,10 +16,11 @@ import {
   DEFAULT_SETTINGS,
   clearLocalSignRelayData,
   loadHistory,
+  loadPreferredLanguage,
   loadSettings,
   onboardingState,
   saveOnboarding,
-  type OnboardingStatus,
+  savePreferredLanguage,
   saveSession,
   saveSettings,
   type SpeechSettings,
@@ -67,7 +68,7 @@ import { SiteFooter, SiteHeader } from "./site-chrome";
 import { Landing } from "./landing";
 import { OnboardingTour } from "./onboarding-tour";
 
-type Step = "welcome" | "workspace";
+type Step = "welcome" | "onboarding" | "workspace";
 type CameraState = "idle" | "requesting" | "loading" | "active" | "denied" | "error";
 type RecognitionState = "listening" | "processing" | "uncertain";
 type CalibrationState = "idle" | "countdown" | "recording" | "saving" | "saved" | "error";
@@ -115,7 +116,6 @@ export function TranslatorExperience() {
   const [calibrationState, setCalibrationState] = useState<CalibrationState>("idle");
   const [calibrationMessage, setCalibrationMessage] = useState("Type a word or short phrase, then record the complete sign one to three times.");
   const [countdown, setCountdown] = useState(3);
-  const [tourOpen, setTourOpen] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const cameraButtonRef = useRef<HTMLButtonElement>(null);
@@ -214,6 +214,8 @@ export function TranslatorExperience() {
       settingsRef.current = storedSettings;
       setSettings(storedSettings);
       setHistory(loadHistory());
+      const language = loadPreferredLanguage();
+      if (language && isLanguageAvailable(language)) setSelected(language);
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -287,6 +289,7 @@ export function TranslatorExperience() {
     resetRecognition();
     captureGenerationRef.current++;
     setSelected(language);
+    savePreferredLanguage(language);
     const personalSign = createCustomVocabularyEntry("Personal sign")!;
     setCalibrationWord(personalSign);
     setCustomWordInput("");
@@ -732,27 +735,33 @@ export function TranslatorExperience() {
     };
   }, [resetRecognition, stopCamera]);
 
-  const enterWorkspace = ({ startCamera, tour = false, language = selected }: { startCamera: boolean; tour?: boolean; language?: LanguageId }) => {
+  const finishedHere = useRef(false);
+  const enterWorkspace = () => {
     if (!entriesRef.current.length) sessionStartedRef.current = Date.now();
-    const generation = ++cameraGenerationRef.current;
     setStep("workspace");
-    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    // RSL and Bangla use their own clip-capture components and cameras.
-    if (language === "rsl" || language === "bdsl") return;
-    // A first visit opens the tour instead; nothing starts the camera behind it.
-    if (tour || onboardingState() === "due") { setTourOpen(true); return; }
-    if (!startCamera) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
     window.setTimeout(() => {
-      if (generation === cameraGenerationRef.current) void requestCameraForLanguage(language);
+      const firstAction = document.querySelector<HTMLElement>("#main button[data-camera-start]")
+        ?? document.querySelector<HTMLElement>("#main button[data-tour-entry]");
+      firstAction?.focus({ preventScroll: true });
     }, 0);
   };
-  const beginTranslation = () => enterWorkspace({ startCamera: true });
 
-  const closeTour = (status: OnboardingStatus) => {
-    saveOnboarding(status);
-    setTourOpen(false);
-    // The control that opened the tour may be gone; continue where signing starts.
-    window.setTimeout(() => cameraButtonRef.current?.focus(), 0);
+  const openTour = () => {
+    if (step === "workspace") stopCamera();
+    setStep("onboarding");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  const beginTranslation = () => {
+    if (finishedHere.current || onboardingState() === "completed") enterWorkspace();
+    else openTour();
+  };
+
+  const closeTour = () => {
+    finishedHere.current = true;
+    saveOnboarding("completed");
+    enterWorkspace();
   };
 
   // Links into the translator: /#translator, /#tour (from "Take a tour") and
@@ -766,22 +775,13 @@ export function TranslatorExperience() {
       if (!requested && hash !== "#translator" && hash !== "#tour") return;
       url.searchParams.delete("lang");
       window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
-      let language: LanguageId = isLanguageId(requested) && isLanguageAvailable(requested) ? requested : selected;
-      // The tour points at the live workspace, which RSL and Bangla do not use.
-      if (hash === "#tour" && (language === "rsl" || language === "bdsl")) language = "asl";
-      if (language !== selected) {
-        if (step === "workspace") changeWorkspaceLanguage(language);
-        else if (!selectLanguage(language)) return;
-        if (step === "workspace") {
-          if (hash === "#tour") setTourOpen(true);
-          return;
-        }
+      if (isLanguageId(requested) && isLanguageAvailable(requested) && requested !== selected) {
+        if (step === "workspace" && hash !== "#tour") changeWorkspaceLanguage(requested);
+        else if (!selectLanguage(requested)) return;
       }
-      if (step === "workspace") {
-        if (hash === "#tour") setTourOpen(true);
-        return;
-      }
-      enterWorkspace({ startCamera: false, tour: hash === "#tour", language });
+      if (step === "onboarding") return;
+      if (hash === "#tour") openTour();
+      else if (step !== "workspace") beginTranslation();
     };
   });
   useEffect(() => {
@@ -887,7 +887,6 @@ export function TranslatorExperience() {
 
   const returnHome = () => {
     stopCamera();
-    setTourOpen(false);
     setStep("welcome");
   };
 
@@ -947,6 +946,7 @@ export function TranslatorExperience() {
 
   const clearAllLocalData = async () => {
     window.speechSynthesis?.cancel();
+    finishedHere.current = false;
     const localDataCleared = clearLocalSignRelayData();
     updateEntries([]);
     setEditingId(null);
@@ -975,6 +975,10 @@ export function TranslatorExperience() {
     }
   };
 
+  if (step === "onboarding") {
+    return <OnboardingTour selected={selected} onSelect={selectLanguage} onClose={closeTour} message={storageMessage} />;
+  }
+
   if (step === "workspace" && (selected === "rsl" || (selected === "bdsl" && MODEL_ADAPTERS.bdsl.status === "experimental"))) {
     return (
       <div className="app-shell">
@@ -982,6 +986,7 @@ export function TranslatorExperience() {
         <main className="workspace-page clip-workspace" id="main">
           <div className="special-workspace-language-bar">
             <WorkspaceLanguageSwitcher selected={selected} onChange={changeWorkspaceLanguage} />
+            <button type="button" data-tour-entry className="button ghost small" onClick={openTour}>Take a tour</button>
           </div>
           {selected === "rsl" ? <RslRecognizer onBack={returnHome} /> : <BdslRecognizer onBack={returnHome} />}
         </main>
@@ -1000,13 +1005,12 @@ export function TranslatorExperience() {
     return (
       <div className="app-shell">
         <SiteHeader />
-        <main className="workspace-page" id="main" data-asl-engine={selected === "asl" ? (useAslV3 ? "v3.1" : "engine-1") : undefined}>
+        <main className="workspace-page live-workspace" data-camera={cameraState} data-empty={!entries.length} id="main" data-asl-engine={selected === "asl" ? (useAslV3 ? "v3.1" : "engine-1") : undefined}>
           <div className="workspace-topbar">
             <button type="button" className="back-link" onClick={returnHome}>
               <ArrowLeft aria-hidden="true" size={16} />Change language
             </button>
-            <div className="workspace-title">
-              <span className="language-code">{model.shortName}</span>
+            <div className="workspace-title sr-only">
               <div>
                 <h1>Live sign recognition</h1>
                 <p>{model.language}</p>
@@ -1014,7 +1018,7 @@ export function TranslatorExperience() {
             </div>
             <div className="workspace-topbar-actions">
               <WorkspaceLanguageSwitcher selected={selected} onChange={changeWorkspaceLanguage} />
-              <button type="button" className="button ghost small" onClick={() => setTourOpen(true)}>
+              <button type="button" className="button ghost small" onClick={openTour}>
                 <CircleHelp aria-hidden="true" size={16} />Take a tour
               </button>
             </div>
@@ -1046,16 +1050,12 @@ export function TranslatorExperience() {
                     <span className="camera-placeholder-icon" aria-hidden="true">
                       {cameraState === "denied" || cameraState === "error" ? <CameraOff size={22} /> : <Camera size={22} />}
                     </span>
-                    <h3>{cameraState === "loading" ? "Preparing hand tracking" : cameraState === "requesting" ? "Allow camera access" : cameraState === "idle" ? "Camera is off" : "Camera unavailable"}</h3>
-                    <p>{cameraState === "idle" ? "Video stays on this device." : cameraMessage}</p>
-                    {(cameraState === "denied" || cameraState === "error") && (
-                      <button type="button" className="button secondary small" onClick={() => void requestCamera()}>
-                        Retry camera
-                      </button>
-                    )}
+                    <h3>{cameraState === "loading" ? "Preparing hand tracking" : cameraState === "requesting" ? "Allow camera access" : cameraState === "idle" ? "Ready to sign?" : "Camera unavailable"}</h3>
+                    <p>{cameraState === "idle" ? "Keep both hands in view. Your video stays on this device." : cameraMessage}</p>
+
                   </div>
                 )}
-                                {calibrationState !== "idle" && calibrationState !== "saved" && calibrationState !== "error" && (
+                {calibrationState !== "idle" && calibrationState !== "saved" && calibrationState !== "error" && (
                   <div className={`calibration-capture ${calibrationState}`} role="status" aria-live="assertive">
                     <span>{calibrationState === "countdown" ? countdown : calibrationState === "recording" ? "REC" : "···"}</span>
                     <strong>{calibrationState === "countdown" ? `Get ready: ${calibrationWord.text}` : calibrationState === "recording" ? `Sign ${calibrationWord.text}` : "Saving example"}</strong>
@@ -1064,7 +1064,7 @@ export function TranslatorExperience() {
               </div>
 
               <div className="camera-session-actions">
-                <button type="button" ref={cameraButtonRef} className={`button ${cameraState === "active" || cameraBusy ? "secondary" : "primary"}`}
+                <button type="button" data-camera-start ref={cameraButtonRef} className={`button ${cameraState === "active" || cameraBusy ? "secondary" : "primary"}`}
                   onClick={cameraState === "active" || cameraBusy ? stopCamera : () => void requestCamera()}>
                   {cameraState === "active" ? "Pause camera" : cameraBusy ? "Cancel" : "Start camera"}
                 </button>
@@ -1124,7 +1124,7 @@ export function TranslatorExperience() {
               <div className="transcript-body" aria-label="Confirmed words">
                 {!entries.length ? (
                   <div className="transcript-empty">
-                    <h3>Confirmed words appear here</h3>
+                    <h3>Your words will appear here</h3>
                     <button type="button" className="text-action" onClick={openVocabulary}><BookPlus aria-hidden="true" size={16} />Teach a sign</button>
                   </div>
                 ) : (
@@ -1170,7 +1170,7 @@ export function TranslatorExperience() {
                 </div>
               </div>
 
-              <div className="transcript-actions">
+              <div className="transcript-actions" data-history={history.length > 0 || showHistory}>
                 <button type="button" className="button ghost small" disabled={!entries.length} onClick={() => void copyTranscript()}>
                   <Copy aria-hidden="true" size={16} />Copy
                 </button>
@@ -1339,7 +1339,6 @@ export function TranslatorExperience() {
           </div>
         </main>
         <SiteFooter />
-        <OnboardingTour open={tourOpen} onClose={closeTour} />
       </div>
     );
   }
@@ -1353,6 +1352,7 @@ export function TranslatorExperience() {
           selected={selected}
           onSelect={selectLanguage}
           onStart={beginTranslation}
+          onTour={openTour}
         />
       </main>
       <SiteFooter />

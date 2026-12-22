@@ -74,7 +74,9 @@ try {
   await until(() => evaluate("document.querySelector('[role=radio][aria-checked=true]')?.textContent.includes('American')"), "Initial ASL selection failed");
   assert.equal(await evaluate("[...document.querySelectorAll('footer a')].find(a=>a.textContent==='Translator')?.getAttribute('href')"), "/#translator");
   await click("Start signing"); await until(async () => await language() === "asl", "ASL workspace missing");
-  await until(() => evaluate("window.__qaCameraRequests===1"), "Automatic camera request missing");
+  assert.equal(await evaluate("window.__qaCameraRequests"), 0, "Opening the workspace requested camera permission");
+  await click("Start camera");
+  await until(() => evaluate("window.__qaCameraRequests===1"), "Explicit camera request missing");
   // Permission is still pending here: nothing may imply recognition is running.
   assert.match(await evaluate("document.querySelector('.candidate-bar strong')?.textContent"), /Allow camera access|Start the camera/,
     "An inactive camera must not imply recognition is collecting movement");
@@ -218,7 +220,6 @@ try {
 
   // Fake camera pixels exercise the native tracker, while these controlled
   // recognition messages isolate the transcript's confirmation boundary.
-  await click("Cancel");
   await evaluate("window.__qaRealCamera=true");
   await click("Start camera");
   await until(() => evaluate("document.querySelector('.status-badge')?.textContent === 'Active'"), "ASL camera did not initialize for review test", 300);

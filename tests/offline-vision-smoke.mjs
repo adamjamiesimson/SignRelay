@@ -77,7 +77,8 @@ try {
   const cycles = [];
   for (let cycle = 0; cycle < 3; cycle++) {
     const started = Date.now();
-    if (cycle === 0) await click("Start signing"); else await click("Start camera");
+    if (cycle === 0) await click("Start signing");
+    await click("Start camera");
     await until(active, `Vision did not start without CDNs (cycle ${cycle + 1})`).catch(error => {
       console.error(JSON.stringify({ cdnRequests, visionRequests, responses, failures: failures.slice(-20) }));
       throw error;

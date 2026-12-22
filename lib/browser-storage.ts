@@ -25,6 +25,18 @@ export type SpeechSettings = {
 
 const SETTINGS_KEY = "signrelay.settings.v1";
 const HISTORY_KEY = "signrelay.history.v1";
+const LANGUAGE_KEY = "signrelay.language.v1";
+
+export function loadPreferredLanguage(): LanguageId | null {
+  try {
+    const stored = localStorage.getItem(LANGUAGE_KEY);
+    return isLanguageId(stored) ? stored : null;
+  } catch { return null; }
+}
+
+export function savePreferredLanguage(language: LanguageId) {
+  try { localStorage.setItem(LANGUAGE_KEY, language); } catch { /* Device storage may be unavailable. */ }
+}
 
 export const DEFAULT_SETTINGS: SpeechSettings = {
   autoSpeak: false,
@@ -92,7 +104,7 @@ function validSession(value: unknown): value is TranscriptSession {
 
 export function clearLocalSignRelayData() {
   let cleared = true;
-  for (const key of [SETTINGS_KEY, HISTORY_KEY, ONBOARDING_KEY]) {
+  for (const key of [SETTINGS_KEY, HISTORY_KEY, ONBOARDING_KEY, "signrelay.onboarding.v1", LANGUAGE_KEY]) {
     try { localStorage.removeItem(key); } catch { cleared = false; }
   }
   return cleared;
@@ -100,12 +112,10 @@ export function clearLocalSignRelayData() {
 
 /** First-run tour progress. The version is in the key, so a substantially new
  * tour can be shown once more by moving to a new key. */
-export const ONBOARDING_KEY = "signrelay.onboarding.v1";
+export const ONBOARDING_KEY = "signrelay.onboarding.v2";
 export type OnboardingStatus = "completed" | "dismissed";
 
-/** "due" only when storage can be read and holds no valid record. If storage
- * is blocked the choice could not be remembered, so the tour is not forced on
- * every visit; it stays available from "Take a tour". */
+/** With blocked storage the mounted translator remembers completion in memory. */
 export function onboardingState(): OnboardingStatus | "due" | "unavailable" {
   if (typeof window === "undefined") return "unavailable";
   let stored: string | null;
