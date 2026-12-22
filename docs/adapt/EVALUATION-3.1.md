@@ -12,7 +12,29 @@ This is replayed-recording evidence. It is not live-camera accuracy. The rules w
 
 ## Why sprint 3 was wrong on unknown signs
 
-<!-- UNKNOWN -->
+**Three causes**, in order of size:
+
+1. **The matching space was wrong for this job.** V3.1's embedding was trained to tell words apart, so it also carries how a person moves on a given day. Those directions blur the line between "your sign, done a little differently" and "something else". Turning down the 32 strongest raised the share of taught signs matched at a 2 % false-match rate from 66 to 89 % with three examples.
+2. **Neither side could say "neither".** Sprint 3 estimated two separate confidences and compared them. An unknown sign could look fairly like a personal sign with nothing to argue against it. One model now weighs all three possibilities together.
+3. **V3.1 has its own errors.** It accepts near-twins of words it knows, such as Asleep as Sleep and Hungry as Wish. Adapt can only pass these on or hold them back.
+
+**Why development looked safer than the held-out signers.** Sprint 3 measured false *personal* suggestions of 4.4 % on development signers (95 % interval 0 to 12) and 7.6 % on held-out ones (0.4 to 18). The intervals overlap almost completely. There were few unknown signs, and one or two people decided the average. Nothing had broken: the development set was too small to show the risk. Development now has 449 unknown recordings.
+
+**Does the calibration carry over?**
+
+- **To new people:** mostly. With everything fitted on the other seven signers, taught signs were wrong 0.5 % of the time, and unknown signs were no worse than with V3.1 alone (14.9 against 15.9 %). Single people still differ a lot, from 0 to 27 %.
+- **To other vocabulary sizes:** only near the fitted range. Fitted on 5 and 10 signs and then used with 34, wrong answers for taught signs rose from 0.4 to 3.0 % and pointless questions from 9 to 21 %. The shipped fit covers 5 to 30 signs. Telling the model the number of signs overcorrected and cost 10 points of right answers, so we left it out.
+
+**The policy choice.** On development signers, each scored by a fit from the others:
+
+| General words V3.1 gets right that must survive | Taught: right | Other known words: right | Unknown: wrong word |
+| --- | --- | --- | --- |
+| V3.1 alone | 35.0 % | 46.5 % | 15.9 % |
+| **95 % (shipped)** | 79.5 % | 43.8 % | 14.8 % |
+| 80 % | 79.4 % | 38.6 % | 11.0 % |
+| 60 % | 81.4 % | 36.2 % | 9.1 % |
+
+These rows used 64 directions. The shipped version uses 32 and gave 82.7 %, 44.4 % and 14.9 %. We chose to protect the general vocabulary. The missing words mostly become a question instead of a suggestion.
 
 ## Why signers differ
 
@@ -36,7 +58,20 @@ All on development signers, always leaving out the signer being scored. "Right a
 
 ### Kept
 
-<!-- KEPT -->
+20 taught signs, one or three examples:
+
+| Version | Taught: right | Taught: wrong | Unknown: wrong word | Unknown: pointless question |
+| --- | --- | --- | --- | --- |
+| Sprint 3 | 74.0 % | 1.6 % | 24.8 % | 21.7 % |
+| One joint decision, old matching space | 68.8 % | 0.8 % | 16.0 % | 9.8 % |
+| **One joint decision, personal space** | 73.4 % | 0.4 % | 13.9 % | 7.7 % |
+| The same without the leads over other signs and words | 76.5 % | 1.5 % | 14.5 % | 8.8 % |
+| The same without agreement between the two sides | 70.9 % | 0.3 % | 13.2 % | 9.1 % |
+| The same without V3.1's answer | 72.5 % | 0.2 % | 11.8 % | 8.4 % |
+
+These also used 64 directions. V3.1's own answer adds little to rejecting unknown signs. It stays because general words and personal signs have to be weighed against each other.
+
+The average that gives odd examples less weight was kept for its protection against wrong labels, not for accuracy on clean examples.
 
 ### Not kept
 
