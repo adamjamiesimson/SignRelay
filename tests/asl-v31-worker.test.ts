@@ -64,6 +64,25 @@ describe("selected V3.1 ASL worker", () => {
     expect(messages("suggestion")).toEqual([expect.objectContaining({ session: 1, gloss: "THANK-YOU", text: "Thank You", source: "model" })]);
   });
 
+  it("explains rejections and returns embeddings only to pages that ask for evidence", async () => {
+    mock.recognize.mockImplementation(async (_frames: unknown, options: { embedding?: boolean; onDecision?: (decision: unknown) => void }) => {
+      if (options.embedding) options.onDecision?.({ status: "uncertain", reason: "not confident", top3: [{ label: "PLEASE", p: 0.4 }] });
+      return options.embedding ? { ...suggestion, embedding: new Float32Array(384) } : suggestion;
+    });
+    await configure();
+    await feed(9, true);
+    await feed(12, false);
+    expect(messages("rejection")).toHaveLength(0);
+    expect(messages("suggestion")[0]).not.toHaveProperty("embedding");
+    expect(messages("suggestion")[0]).toMatchObject({ modelVersion: "v3.1", landmarkQuality: { frames: expect.any(Number), handFrames: expect.any(Number) } });
+    await worker.onmessage({ data: { type: "templates", language: "asl", templates: [], session: 2, aslEngine: "v3.1", evidence: true } });
+    await feed(9, true, 2);
+    await feed(12, false, 2);
+    expect(messages("rejection")).toEqual([expect.objectContaining({ session: 2, status: "uncertain", reason: "not confident",
+      candidates: [{ label: "PLEASE", confidence: 0.4 }] })]);
+    expect(messages("suggestion").at(-1)).toHaveProperty("embedding");
+  });
+
   it("keeps a sign that is interrupted by a short camera stall, and drops one interrupted by a long pause", async () => {
     await configure();
     await feed(5, true);
@@ -234,7 +253,7 @@ describe("continuous signing", () => {
     mock.warm.mockResolvedValue(options.msPerWindow ?? 10);
     mock.score.mockImplementation(scoreByPosition);
     await worker.onmessage({ data: { type: "templates", language: "asl", templates: [], session: 1, aslEngine: "v3.1", diagnostics: true,
-      ...(options.aslContinuous === undefined ? {} : { aslContinuous: options.aslContinuous }) } });
+      ...("aslContinuous" in options ? { aslContinuous: options.aslContinuous } : { aslContinuous: true }) } });
     await feed(3, false);
     for (let k = 0; k < 10; k++) await Promise.resolve();
     await feed(2, false);
@@ -259,7 +278,7 @@ describe("continuous signing", () => {
     expect(mock.recognize).toHaveBeenCalledOnce();
   });
 
-  it.each([["switched off", { aslContinuous: false }], ["too slow for the device", { msPerWindow: 400 }]])("uses the isolated pipeline when %s", async (_, options) => {
+  it.each([["not requested", { aslContinuous: undefined }], ["switched off", { aslContinuous: false }], ["too slow for the device", { msPerWindow: 400 }]])("uses the isolated pipeline when %s", async (_, options) => {
     await start(options);
     for (const p of [0, 1, 2]) await sign(p, 16);
     await feed(10, false);

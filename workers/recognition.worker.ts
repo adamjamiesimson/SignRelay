@@ -15,6 +15,7 @@ import { validHand } from "@/lib/asl-starter-recognition";
 import { MODEL_ADAPTERS, type LanguageId } from "@/lib/model-adapters";
 import { MAX_TRACKING_GAP_MS, trackingGapLimit } from "@/lib/frame-timing";
 import { AslV31Segmenter } from "@/lib/asl-v31-segmenter";
+import { hasHand } from "@/engine-v3/web/preprocess.mjs";
 import { aslV31Text, recognizeAslV31, scoreAslV31Windows, warmAslV31Model } from "@/lib/asl-v31-runtime";
 import { affordableDurations, AslPhraseRecognizer } from "@/lib/asl-phrase-recognizer";
 import type { PhraseSign } from "@/lib/asl-phrase-decoder";
@@ -44,6 +45,7 @@ const V3_QUEUE_LIMIT = 5;
 const queuedV3: { clip: Float32Array[]; observedHands?: number; closedAt: number; receivedAt: number; session?: number }[] = [];
 // Developer diagnostics (?perf only): stage counters for the V3.1 path, kept in memory.
 let currentSession: number | undefined;
+let evidenceWanted = false; // opt-in: rejection messages and embeddings
 let diagnosticsEnabled = false;
 let diagnostics: AslV31Diagnostics = emptyAslV31Diagnostics();
 let lastDecisionAt = 0;
@@ -157,6 +159,8 @@ function expireV3(now: number) {
   }
 }
 
+const quality = ({ clip }: { clip: Float32Array[] }) => ({ frames: clip.length, handFrames: clip.filter(hasHand).length });
+
 function postPhraseSigns(signs: readonly PhraseSign[], session: number | undefined) {
   const now = frames.at(-1)?.timestamp ?? 0;
   for (const sign of signs) {
@@ -212,7 +216,7 @@ function submitV3(now: number) {
   const startedAt = performance.now();
   if (!segment) diagnostics.model = "loading";
   const task = segment
-    ? recognizeAslV31(segment.clip, { signal: request.controller.signal, onDecision: decision => {
+    ? recognizeAslV31(segment.clip, { signal: request.controller.signal, embedding: evidenceWanted, onDecision: decision => {
       if (generation !== modelGeneration || request.controller.signal.aborted) return;
       diagnostics.inferences++;
       diagnostics.lastObservedHands = segment.observedHands ?? null;
@@ -220,6 +224,10 @@ function submitV3(now: number) {
       diagnostics.decisions[decision.status]++;
       diagnostics.lastDecision = { ...decision, ageMs: 0 };
       lastDecisionAt = performance.now();
+      if (evidenceWanted && decision.status !== "accepted") self.postMessage({ type: "rejection", session: segment.session, timestamp: Date.now(),
+        modelVersion: ASL_V31_MODEL_VERSION, status: decision.status, reason: decision.reason, endedAt: segment.closedAt,
+        candidates: decision.top3.map(({ label, p }) => ({ label, confidence: p })), landmarkQuality: quality(segment),
+      } satisfies WorkerMessage);
     } })
     : warmAslV31Model().then(msPerWindow => {
       if (pending.get("asl") !== request) return;
@@ -241,7 +249,7 @@ function submitV3(now: number) {
     diagnostics.suggestionsPosted++;
     self.postMessage({ type: "suggestion", session: segment.session, gloss: prediction.label, text: prediction.text,
       confidence: prediction.confidence, timestamp: Date.now(), source: "model", modelVersion: ASL_V31_MODEL_VERSION,
-      endedAt: segment.closedAt, ...(prediction.candidates ? { candidates: prediction.candidates } : {}),
+      endedAt: segment.closedAt, landmarkQuality: quality(segment), ...(prediction.embedding ? { embedding: prediction.embedding } : {}), ...(prediction.candidates ? { candidates: prediction.candidates } : {}),
     } satisfies WorkerMessage);
   }).catch(error => {
     if (generation !== modelGeneration || request.controller.signal.aborted) return;
@@ -293,6 +301,7 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
     activeLanguage = event.data.language;
     useAslV31 = activeLanguage === "asl" && event.data.aslEngine === "v3.1";
     diagnosticsEnabled = event.data.diagnostics === true;
+    evidenceWanted = event.data.evidence === true;
     continuousWanted = event.data.aslContinuous ?? ASL_CONTINUOUS_DEFAULT;
     phrasesActive = false;
     personalTemplates = templatesForLanguage(event.data.templates, activeLanguage);

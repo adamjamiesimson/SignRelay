@@ -61,9 +61,26 @@ export type WorkerSuggestion = Omit<WorkerConfirmation, "type" | "source"> & {
   /** Camera timestamps (VisionFrame.timestamp clock) of the observed movement. */
   startedAt?: number;
   endedAt?: number;
+  /** Camera frames of the movement and how many of them showed a hand. */
+  landmarkQuality?: { frames: number; handFrames: number };
+  /** The model's 384-value description of an isolated sign; only with `evidence: true`. Stays on the device. */
+  embedding?: Float32Array;
 };
 
-export type WorkerMessage = WorkerAnalysis | WorkerConfirmation | WorkerSuggestion
+/** Why an isolated sign was not suggested. Sent only to pages that asked with `evidence: true`. */
+export type WorkerRejection = {
+  type: "rejection";
+  session?: number;
+  timestamp: number;
+  modelVersion: string;
+  status: "uncertain" | "unknown" | "too-few-hands";
+  reason: string;
+  candidates: { label: string; confidence: number }[];
+  landmarkQuality: { frames: number; handFrames: number };
+  endedAt: number;
+};
+
+export type WorkerMessage = WorkerAnalysis | WorkerConfirmation | WorkerSuggestion | WorkerRejection
   | { type: "fault"; session?: number; message: string };
 
 export type CalibrationTemplate = {
@@ -81,7 +98,9 @@ export type WorkerInput = (
   | { type: "reset" }
   | { type: "templates"; language: LanguageId; templates: CalibrationTemplate[]; aslEngine?: "v3.1"; diagnostics?: boolean;
     /** Override the default for decoding signs that follow each other without a pause. */
-    aslContinuous?: boolean }
+    aslContinuous?: boolean;
+    /** Also send `rejection` messages, and embeddings with suggestions. */
+    evidence?: boolean }
 ) & { session?: number; frameId?: number };
 
 export type DetectionStatus = {

@@ -2,7 +2,7 @@ import * as ort from "onnxruntime-web";
 import { decide } from "../engine-v3/web/decision.mjs";
 import { signingHand } from "../engine-v3/web/hands.mjs";
 import { hasHand, N_POINTS, prepareClip, TMAX } from "../engine-v3/web/preprocess.mjs";
-import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_POLICY } from "./asl-v31-assets.mjs";
+import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_MODEL_FILE, ASL_V31_POLICY } from "./asl-v31-assets.mjs";
 import { withLandmarkInference } from "./landmark-inference";
 import { abortable, type InferenceOptions } from "./landmark-model-loader";
 import { downloadModelBytes } from "./model-download";
@@ -19,7 +19,7 @@ type DecisionMeta = {
   prototypes: Float32Array;
 };
 type Model = { session: ort.InferenceSession; meta: DecisionMeta };
-export type AslV31Suggestion = { label: string; text: string; confidence: number; candidates?: { label: string; confidence: number }[] };
+export type AslV31Suggestion = { label: string; text: string; confidence: number; candidates?: { label: string; confidence: number }[]; embedding?: Float32Array };
 
 let modelPromise: Promise<Model> | undefined;
 async function fetchPinned(file: keyof typeof ASL_V31_ASSET_PINS, signal: AbortSignal) {
@@ -34,7 +34,7 @@ async function fetchPinned(file: keyof typeof ASL_V31_ASSET_PINS, signal: AbortS
 async function loadModel(): Promise<Model> {
   const downloads = new AbortController();
   const [modelBytes, metaBytes, policyBytes] = await Promise.all([
-    fetchPinned("model.onnx", downloads.signal), fetchPinned("meta.json", downloads.signal), fetchPinned(POLICY_FILE, downloads.signal),
+    fetchPinned(ASL_V31_MODEL_FILE, downloads.signal), fetchPinned("meta.json", downloads.signal), fetchPinned(POLICY_FILE, downloads.signal),
   ]).catch(error => { downloads.abort(error); throw error; });
   const decoder = new TextDecoder();
   const meta = JSON.parse(decoder.decode(metaBytes));
@@ -129,7 +129,7 @@ export async function scoreAslV31Windows(clips: Float32Array[][], options: Infer
 
 /** `onDecision` receives every completed classification, accepted or not, for developer diagnostics. */
 export async function recognizeAslV31(frames: Float32Array[],
-  options: InferenceOptions & { onDecision?: (decision: AslV31Decision) => void }): Promise<AslV31Suggestion | null> {
+  options: InferenceOptions & { onDecision?: (decision: AslV31Decision) => void; embedding?: boolean }): Promise<AslV31Suggestion | null> {
   const prepared = prepareClip(signingHand(frames));
   if (!prepared) return null;
   options.signal?.throwIfAborted();
@@ -145,7 +145,8 @@ export async function recognizeAslV31(frames: Float32Array[],
     options.onDecision?.(describeDecision(decision, meta.policy, handFrames));
     if (decision.status !== "accepted" || !decision.label) return null;
     return { label: decision.label, text: spoken(decision.label), confidence: decision.scores.p_top1,
-      candidates: decision.top5.map(({ label, p }: { label: string; p: number }) => ({ label, confidence: p })) };
+      candidates: decision.top5.map(({ label, p }: { label: string; p: number }) => ({ label, confidence: p })),
+      ...(options.embedding ? { embedding: embedding.slice() } : {}) };
   }));
 }
 

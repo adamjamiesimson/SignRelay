@@ -71,3 +71,20 @@ Development results led to two additions. They change nothing above.
    worker's own expiry limit) next to the registered 1.0 s, for every system including production.
 2. *Stalls.* A stream variant that loses 300 ms of frames every 1.7 s, or 450 ms every 2.3 s, measures robustness to
    device pauses. The periods were chosen before any result on them was seen.
+
+## Amendment 3 (2026-12-22, before holdout-3 was opened; written with development results known)
+
+1. *No newly trained model is a candidate.* The best fine-tuned pair (`ft7`) ties V3.1 on the validation signers. It is scored
+   once on holdout-3 isolated clips as an exploratory result and cannot be adopted from it.
+2. *Two configurations are frozen and judged separately.* Both use V3.1's weights in INT8, signing-hand selection and the
+   750 ms tracking-gap limit. **F-iso** has the continuous decoder off. **F-cont** has it on.
+3. *F-cont* is judged by the adoption rule above, unchanged. "Correct accepts" and clause 2 are read on the isolated and the
+   continuous streams separately. On development data F-cont already raises the absolute number of wrong words in continuous
+   signing (production outputs almost nothing there), so clause 2 is expected to fail. If any clause fails, the decoder ships
+   switched off (`ASL_CONTINUOUS_DEFAULT = false`) and pages may opt in.
+4. *F-iso* makes no claim of higher accuracy on undisturbed isolated signs, because its weights are the same. Its claims are
+   robustness to device stalls, speed and download size. It is recommended if correct accepts on isolated streams are not lower
+   (95 % interval of the paired difference above −1 point), correct accepts on stalled streams (300 ms every 1.7 s) rise with
+   an interval above zero, and clauses 2–4 hold. A rise in false accepts that its interval cannot separate from zero is
+   reported, not hidden.
+5. Streams credit words up to 2.5 s after a sign (Amendment 2); the 1.0 s figures are reported next to them.

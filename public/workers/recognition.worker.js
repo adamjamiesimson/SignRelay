@@ -280,15 +280,15 @@ function circularMotion(xs2, ys2, requireClosure) {
   if (Math.abs(enclosed) / 2 < 0.3) return false;
   const angles = xs2.map((x, index) => Math.atan2((ys2[index] - cy) / height, (x - cx) / width));
   let turn = 0;
-  let travel = 0;
+  let travel2 = 0;
   for (let index = 1; index < angles.length; index++) {
     let delta = angles[index] - angles[index - 1];
     if (delta > Math.PI) delta -= 2 * Math.PI;
     if (delta < -Math.PI) delta += 2 * Math.PI;
     turn += delta;
-    travel += Math.abs(delta);
+    travel2 += Math.abs(delta);
   }
-  return Math.abs(turn) > 4.2 && Math.abs(turn) / Math.max(travel, 0.01) > 0.8;
+  return Math.abs(turn) > 4.2 && Math.abs(turn) / Math.max(travel2, 0.01) > 0.8;
 }
 function departingMouthStroke(samples) {
   const near = samples.filter((sample) => sample.open >= 3 && sample.mouth && sample.mouthRadius && distance2(sample.tip, sample.mouth) <= sample.mouthRadius);
@@ -336,8 +336,8 @@ function scan(frames2, completion) {
     const tracked = samples.map((sample) => bodyReference(sample.frame, sample.hand)).filter((ref) => ref.tracked);
     const scale = tracked.length ? tracked[Math.floor(tracked.length / 2)].scale : handScale(samples[0].hand) * 4;
     const first = samples[0];
-    const travel = (a, b) => distance2(a.landmarks[0], b.landmarks[0]) / scale;
-    const excursion = samples.some((sample) => travel(first.hand, sample.hand) > 0.18 || shapeDistance(first.hand, sample.hand) > 0.5);
+    const travel2 = (a, b) => distance2(a.landmarks[0], b.landmarks[0]) / scale;
+    const excursion = samples.some((sample) => travel2(first.hand, sample.hand) > 0.18 || shapeDistance(first.hand, sample.hand) > 0.5);
     if (!excursion) continue;
     let startIndex = -1;
     let lastActive = 0;
@@ -350,10 +350,10 @@ function scan(frames2, completion) {
           break;
         }
       }
-      if (travel(before.hand, current.hand) > 0.035 || shapeDistance(before.hand, current.hand) > 0.14) {
+      if (travel2(before.hand, current.hand) > 0.035 || shapeDistance(before.hand, current.hand) > 0.14) {
         if (startIndex < 0) startIndex = Math.max(0, before.index - 1);
         const previous = samples[index - 1];
-        if (travel(previous.hand, current.hand) > 0.01 || shapeDistance(previous.hand, current.hand) > 0.05) {
+        if (travel2(previous.hand, current.hand) > 0.01 || shapeDistance(previous.hand, current.hand) > 0.05) {
           lastActive = current.frame.timestamp;
         }
       }
@@ -15415,13 +15415,85 @@ function decide(logits, emb, meta) {
   return { status, label: status === "accepted" ? meta.classes[i1] : null, best: meta.classes[i1], index: i1, top5, scores };
 }
 
+// engine-v3/web/hands.mjs
+var PALM = [0, 5, 9, 13, 17];
+var TIPS = [0, 4, 8, 12, 16, 20];
+var WRIST = [53, 54];
+var MAX_GAP = 8;
+var seen = (f, s) => Number.isFinite(f[s * 63]);
+function palm(f, s) {
+  let x = 0, y = 0;
+  for (const j of PALM) {
+    x += f[(s * 21 + j) * 3] / 5;
+    y += f[(s * 21 + j) * 3 + 1] / 5;
+  }
+  return [x, y];
+}
+function track(frames2) {
+  const last = [null, null], at2 = [-1e6, -1e6];
+  const cost = (k, c) => Math.hypot(c[0] - last[k][0], c[1] - last[k][1]);
+  return frames2.map((f, t) => {
+    const who = [-1, -1], obs = [0, 1].filter((s) => seen(f, s)).map((s) => [s, palm(f, s)]);
+    if (!obs.length) return who;
+    const live = [0, 1].filter((k) => last[k] && t - at2[k] <= MAX_GAP);
+    let pairs;
+    if (obs.length === 2) {
+      let swap = false;
+      if (live.length === 2) swap = cost(0, obs[1][1]) + cost(1, obs[0][1]) < cost(0, obs[0][1]) + cost(1, obs[1][1]);
+      else if (live.length === 1) swap = cost(live[0], obs[1 - live[0]][1]) < cost(live[0], obs[live[0]][1]);
+      pairs = swap ? [[1, obs[0]], [0, obs[1]]] : [[0, obs[0]], [1, obs[1]]];
+    } else {
+      const k = live.length === 2 ? cost(0, obs[0][1]) <= cost(1, obs[0][1]) ? 0 : 1 : live.length === 1 ? live[0] : obs[0][0];
+      pairs = [[k, obs[0]]];
+    }
+    for (const [k, [s, c]] of pairs) {
+      who[s] = k;
+      last[k] = c;
+      at2[k] = t;
+    }
+    return who;
+  });
+}
+function travel(frames2, who, k) {
+  let previous = null, total = 0, n = 0;
+  frames2.forEach((f, t) => {
+    for (const s of [0, 1]) {
+      if (who[t][s] !== k) continue;
+      if (previous) for (const j of TIPS) {
+        const a = (s * 21 + j) * 3, b = (previous[1] * 21 + j) * 3;
+        total += Math.hypot(f[a] - previous[0][b], f[a + 1] - previous[0][b + 1]) / TIPS.length;
+      }
+      previous = [f, s];
+      n++;
+    }
+  });
+  return n ? total + 1e-3 * n : -1;
+}
+function signingHand(frames2, share = 0.1) {
+  const any = frames2.filter((f) => seen(f, 0) || seen(f, 1)).length, two = frames2.filter((f) => seen(f, 0) && seen(f, 1)).length;
+  if (two < 2 || two < share * any) return frames2;
+  const who = track(frames2), drop = travel(frames2, who, 1) >= travel(frames2, who, 0) ? 0 : 1;
+  return frames2.map((f, t) => {
+    if (!who[t].includes(drop)) return f;
+    const q = f.slice();
+    for (const s of [0, 1]) {
+      if (who[t][s] !== drop) continue;
+      q.fill(NaN, s * 63, s * 63 + 63);
+      if (who[t][1 - s] === 1 - drop) q.fill(NaN, WRIST[s] * 3, WRIST[s] * 3 + 3);
+    }
+    return q;
+  });
+}
+
 // lib/asl-v31-assets.mjs
 var ASL_V31_ASSET_PATH = "/models/asl-v31";
 var ASL_V31_POLICY = "strict";
 var ASL_V31_MODEL_VERSION = "v3.1";
-var ASL_CONTINUOUS_DEFAULT = true;
+var ASL_V31_MODEL_FILE = "model-int8.onnx";
+var ASL_CONTINUOUS_DEFAULT = false;
 var ASL_V31_ASSET_PINS = {
   "model.onnx": { bytes: 13740990, sha256: "b3e05424f4674d8235ac8bc51970cef6822e12ac629c4a02bca596bc7f5d3090" },
+  "model-int8.onnx": { bytes: 3897287, sha256: "30bba4c01d33100c085d4ced73b0690705d12a79321b12e94d0afc6af7cd5ca2" },
   "meta.json": { bytes: 1077990, sha256: "50d59fdada18cc5c43ac61585f3af9c81d828402e2c2ba27c5ebeae86489ad22" },
   "policy-strict.json": { bytes: 535, sha256: "751fd950bde3ab3166653bb1dd4884a155fd831bb92bc4a7a16a6691c5fb48e0" },
   "policy-balanced.json": { bytes: 536, sha256: "feca858e67e0fa5bd89ee3be7ce80bd599a7c9ab0ac8d7f952c52648519e460a" }
@@ -15496,7 +15568,7 @@ async function fetchPinned(file, signal) {
 async function loadModel5() {
   const downloads = new AbortController();
   const [modelBytes, metaBytes, policyBytes] = await Promise.all([
-    fetchPinned("model.onnx", downloads.signal),
+    fetchPinned(ASL_V31_MODEL_FILE, downloads.signal),
     fetchPinned("meta.json", downloads.signal),
     fetchPinned(POLICY_FILE, downloads.signal)
   ]).catch((error) => {
@@ -15580,7 +15652,7 @@ async function warmAslV31Model() {
   });
 }
 async function scoreAslV31Windows(clips, options) {
-  const prepared = clips.map((clip) => prepareClip(clip));
+  const prepared = clips.map((clip) => prepareClip(signingHand(clip)));
   const present = prepared.filter((clip) => clip !== null);
   if (!present.length) return prepared.map(() => null);
   const { session, meta } = await model();
@@ -15598,7 +15670,7 @@ async function scoreAslV31Windows(clips, options) {
   }));
 }
 async function recognizeAslV31(frames2, options) {
-  const prepared = prepareClip(frames2);
+  const prepared = prepareClip(signingHand(frames2));
   if (!prepared) return null;
   options.signal?.throwIfAborted();
   const { session, meta } = await model();
@@ -15624,7 +15696,8 @@ async function recognizeAslV31(frames2, options) {
       label: decision.label,
       text: spoken(decision.label),
       confidence: decision.scores.p_top1,
-      candidates: decision.top5.map(({ label, p }) => ({ label, confidence: p }))
+      candidates: decision.top5.map(({ label, p }) => ({ label, confidence: p })),
+      ...options.embedding ? { embedding: embedding.slice() } : {}
     };
   }));
 }
@@ -15850,32 +15923,32 @@ var AslPhraseRecognizer = class {
     this.clear();
   }
   observe(now, features) {
-    const seen = this.segmenter.observe(now, features);
+    const seen2 = this.segmenter.observe(now, features);
     const signs = [];
-    if (seen.clip) {
+    if (seen2.clip) {
       this.clear();
-      return { reason: seen.reason, clip: seen.clip, observedHands: seen.observedHands, signs };
+      return { reason: seen2.reason, clip: seen2.clip, observedHands: seen2.observedHands, signs };
     }
-    if (seen.phrase === void 0) return { reason: seen.reason, signs };
-    if (seen.windows) {
+    if (seen2.phrase === void 0) return { reason: seen2.reason, signs };
+    if (seen2.windows) {
       const kept = affordableDurations(this.msPerWindow, this.options);
-      const windows = seen.windows.filter((w) => kept.includes(w.frames));
-      if (windows.length) this.waiting.push({ epoch: this.epoch, phrase: seen.phrase, windows });
+      const windows = seen2.windows.filter((w) => kept.includes(w.frames));
+      if (windows.length) this.waiting.push({ epoch: this.epoch, phrase: seen2.phrase, windows });
       if (this.waiting.length > MAX_WAITING_STEPS) {
         this.waiting.shift();
         this.stats.droppedBatches++;
       }
     }
-    if (seen.release && this.released !== seen.phrase) {
-      this.released = seen.phrase;
-      if (this.decoder.current === seen.phrase) signs.push(...this.decoder.offer(seen.phrase, [], [], true));
+    if (seen2.release && this.released !== seen2.phrase) {
+      this.released = seen2.phrase;
+      if (this.decoder.current === seen2.phrase) signs.push(...this.decoder.offer(seen2.phrase, [], [], true));
     }
-    if (seen.ended) {
-      this.ended.add(seen.phrase);
-      signs.push(...this.finishIfDone(seen.phrase));
+    if (seen2.ended) {
+      this.ended.add(seen2.phrase);
+      signs.push(...this.finishIfDone(seen2.phrase));
     }
     this.stats.signs += signs.length;
-    return { reason: seen.reason, signs };
+    return { reason: seen2.reason, signs };
   }
   /** The next batch to score, if any. Call `complete` with its result before asking for another. */
   next() {
@@ -15932,6 +16005,7 @@ var phrasesActive = false;
 var V3_QUEUE_LIMIT = 5;
 var queuedV3 = [];
 var currentSession;
+var evidenceWanted = false;
 var diagnosticsEnabled = false;
 var diagnostics = emptyAslV31Diagnostics();
 var lastDecisionAt = 0;
@@ -16040,6 +16114,7 @@ function expireV3(now) {
     diagnostics.queueExpired++;
   }
 }
+var quality = ({ clip }) => ({ frames: clip.length, handFrames: clip.filter(hasHand).length });
 function postPhraseSigns(signs, session) {
   const now = frames.at(-1)?.timestamp ?? 0;
   for (const sign of signs) {
@@ -16105,7 +16180,7 @@ function submitV3(now) {
   const generation = modelGeneration;
   const startedAt = performance.now();
   if (!segment) diagnostics.model = "loading";
-  const task = segment ? recognizeAslV31(segment.clip, { signal: request.controller.signal, onDecision: (decision) => {
+  const task = segment ? recognizeAslV31(segment.clip, { signal: request.controller.signal, embedding: evidenceWanted, onDecision: (decision) => {
     if (generation !== modelGeneration || request.controller.signal.aborted) return;
     diagnostics.inferences++;
     diagnostics.lastObservedHands = segment.observedHands ?? null;
@@ -16113,6 +16188,17 @@ function submitV3(now) {
     diagnostics.decisions[decision.status]++;
     diagnostics.lastDecision = { ...decision, ageMs: 0 };
     lastDecisionAt = performance.now();
+    if (evidenceWanted && decision.status !== "accepted") self.postMessage({
+      type: "rejection",
+      session: segment.session,
+      timestamp: Date.now(),
+      modelVersion: ASL_V31_MODEL_VERSION,
+      status: decision.status,
+      reason: decision.reason,
+      endedAt: segment.closedAt,
+      candidates: decision.top3.map(({ label, p }) => ({ label, confidence: p })),
+      landmarkQuality: quality(segment)
+    });
   } }) : warmAslV31Model().then((msPerWindow) => {
     if (pending.get("asl") !== request) return;
     v3ModelReady = true;
@@ -16139,6 +16225,8 @@ function submitV3(now) {
       source: "model",
       modelVersion: ASL_V31_MODEL_VERSION,
       endedAt: segment.closedAt,
+      landmarkQuality: quality(segment),
+      ...prediction2.embedding ? { embedding: prediction2.embedding } : {},
       ...prediction2.candidates ? { candidates: prediction2.candidates } : {}
     });
   }).catch((error) => {
@@ -16159,21 +16247,21 @@ function submitV3(now) {
 }
 function observeV3(now, features, session) {
   if (phrasesActive && phrases) {
-    const seen2 = phrases.observe(now, features);
-    postPhraseSigns(seen2.signs, session);
-    if (!phrases.capable && seen2.reason !== "moving") {
+    const seen3 = phrases.observe(now, features);
+    postPhraseSigns(seen3.signs, session);
+    if (!phrases.capable && seen3.reason !== "moving") {
       phrases.reset();
       phrasesActive = false;
     }
-    return seen2;
+    return seen3;
   }
-  const seen = v3Segmenter.observe(now, features);
-  if (continuousWanted && phrases?.capable && seen.reason !== "moving" && !seen.clip) {
+  const seen2 = v3Segmenter.observe(now, features);
+  if (continuousWanted && phrases?.capable && seen2.reason !== "moving" && !seen2.clip) {
     v3Segmenter.reset();
     phrases.reset();
     phrasesActive = true;
   }
-  return seen;
+  return seen2;
 }
 function diagnosticsSnapshot() {
   const { opened, completed, capped, tooFewHands } = v3Segmenter.stats;
@@ -16198,6 +16286,7 @@ self.onmessage = async (event) => {
     activeLanguage = event.data.language;
     useAslV31 = activeLanguage === "asl" && event.data.aslEngine === "v3.1";
     diagnosticsEnabled = event.data.diagnostics === true;
+    evidenceWanted = event.data.evidence === true;
     continuousWanted = event.data.aslContinuous ?? ASL_CONTINUOUS_DEFAULT;
     phrasesActive = false;
     personalTemplates = templatesForLanguage(event.data.templates, activeLanguage);

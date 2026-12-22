@@ -8,15 +8,15 @@ import { basename, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { build } from "esbuild";
 import { startChrome } from "../scripts/diagnostics/chrome-session.mjs";
-import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_POLICY } from "../lib/asl-v31-assets.mjs";
+import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_MODEL_FILE, ASL_V31_POLICY } from "../lib/asl-v31-assets.mjs";
 
 const executable = process.argv[2];
 assert(executable, "Supply a Chromium executable after building the export");
 const manifest = JSON.parse(await readFile("out/runtime-manifest.json", "utf8"));
 assert.equal(manifest.asl_engine?.version, "engine-v3.1");
 assert.equal(manifest.asl_engine?.policy, ASL_V31_POLICY);
-assert.equal(manifest.asl_engine?.model_sha256, ASL_V31_ASSET_PINS["model.onnx"].sha256);
-const expected = ["model.onnx", "meta.json", `policy-${ASL_V31_POLICY}.json`].map(name => ASL_V31_ASSET_PATH + "/" + name).sort();
+assert.equal(manifest.asl_engine?.model_sha256, ASL_V31_ASSET_PINS[ASL_V31_MODEL_FILE].sha256);
+const expected = [ASL_V31_MODEL_FILE, "meta.json", `policy-${ASL_V31_POLICY}.json`].map(name => ASL_V31_ASSET_PATH + "/" + name).sort();
 const probe = await mkdtemp("out/__qa-asl-model-");
 const deny = createServer((_request, response) => response.writeHead(403).end());
 deny.on("connect", (_request, socket) => {
