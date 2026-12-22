@@ -28,7 +28,7 @@ with open(out + ".bin", "wb") as sink:
         a[:, :42, 3] = np.repeat(z["hand_score"].astype(np.float32), 21, axis=1)
         a[:, 42:] = z["pose"].astype(np.float32)
         a.tofile(sink)
-        meta.append({k: r.get(k) for k in ("signer", "label", "role", "order", "known_to_general", "confusable", "new_day", "recorded")}
+        meta.append({k: r.get(k) for k in ("signer", "label", "role", "order", "known_to_general", "confusable", "new_day", "recorded", "primary", "oov_group")}
                     | {"key": key, "offset": offset, "frames": T, "width": int(z["width"]), "height": int(z["height"])})
         offset += T
 json.dump({"clips": meta, "dropped": dropped}, open(out + ".json", "w"))
