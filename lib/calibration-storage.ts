@@ -1,3 +1,4 @@
+import { deleteAdaptDatabase } from "./adapt/backend";
 import type { CalibrationTemplate } from "./vision-types";
 import { isLanguageId } from "./model-adapters";
 
@@ -63,7 +64,28 @@ export async function deleteCalibrationGloss(gloss: string, language: NonNullabl
   });
 }
 
+/** Remove individual recordings by id. Unknown ids are ignored. */
+export async function deleteCalibrationTemplates(ids: string[]) {
+  const database = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, "readwrite");
+    for (const id of ids) transaction.objectStore(STORE_NAME).delete(id);
+    transaction.oncomplete = () => { database.close(); resolve(); };
+    transaction.onerror = transaction.onabort = () => { database.close(); reject(transaction.error ?? new Error("Personal vocabulary storage was interrupted")); };
+  });
+}
+
+/**
+ * Remove everything this browser learned about its user: these templates and SignRelay
+ * Adapt's own database. Runs even in builds without Adapt, so no earlier data is left behind.
+ */
 export async function clearCalibrationTemplates() {
+  await clearTemplateStore();
+  await deleteAdaptDatabase();
+}
+
+/** Clear only this database. */
+export async function clearTemplateStore() {
   const database = await openDatabase();
   await new Promise<void>((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, "readwrite");

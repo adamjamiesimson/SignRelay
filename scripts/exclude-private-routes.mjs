@@ -1,4 +1,5 @@
-// The private ASL capture studio is development tooling, not a public feature.
+// The private ASL capture studio and the personal-signs lab are development tooling,
+// not public features.
 // `noindex` is not access control, so public exports omit it entirely.
 // Set SIGNRELAY_INCLUDE_PRIVATE_CAPTURE=1 only for local/CI synthetic-camera
 // tests; such an export is marked and refused by the deploy script.
@@ -6,7 +7,9 @@ import { readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const PRIVATE_ROUTES = ["field-test"];
+export const PRIVATE_ROUTES = ["field-test", "adapt-lab"];
+// Personal recognition is experimental: its worker ships only when the feature flag is on.
+export const ADAPT_WORKER = "workers/adapt.worker.js";
 export const PRIVATE_EXPORT_MARKER = ".signrelay-private-capture-included";
 
 async function files(directory) {
@@ -54,11 +57,12 @@ export async function excludePrivateRoutes(root = "out", routes = PRIVATE_ROUTES
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.env.SIGNRELAY_INCLUDE_PRIVATE_CAPTURE === "1") {
-    await writeFile(join("out", PRIVATE_EXPORT_MARKER), "This export includes /field-test for local synthetic tests. Do not deploy.\n");
-    console.warn("Development export: /field-test included and marked. Do not deploy this out/ directory.");
+    await writeFile(join("out", PRIVATE_EXPORT_MARKER), "This export includes /field-test and /adapt-lab for local synthetic tests. Do not deploy.\n");
+    console.warn("Development export: /field-test and /adapt-lab included and marked. Do not deploy this out/ directory.");
   } else {
     await rm(join("out", PRIVATE_EXPORT_MARKER), { force: true });
     const result = await excludePrivateRoutes();
+    if (process.env.NEXT_PUBLIC_SIGNRELAY_ADAPT !== "1") await rm(join("out", ADAPT_WORKER), { force: true });
     console.log(`Public export: removed private /${result.removedRoutes.join(", /")} (${result.removedDocuments} documents, ${result.removedAssets.length} route-only assets).`);
   }
 }

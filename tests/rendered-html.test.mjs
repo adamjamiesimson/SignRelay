@@ -40,7 +40,7 @@ test("export excludes sensitive files and source maps; Firebase protects respons
   // The private capture studio is development-only; noindex is not access control.
   const privateMarker = await stat("out/.signrelay-private-capture-included").catch(() => null);
   if (!privateMarker) {
-    for (const path of ["out/field-test.html", "out/field-test.txt", "out/field-test"]) {
+    for (const path of ["out/field-test.html", "out/field-test.txt", "out/field-test", "out/adapt-lab.html", "out/adapt-lab.txt", "out/adapt-lab"]) {
       assert.equal(await stat(path).catch(() => null), null, `${path} must not ship in a public export`);
     }
   }
