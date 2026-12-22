@@ -60,7 +60,7 @@ export function PrivacyChoices() {
         ) : (
           <p id="privacy-choices-summary">Optional Google Analytics counts page visits. It is <strong>{consent === "accepted" ? "on" : "off"}</strong>{consent === null ? " until you choose" : ""}. Signs, video and transcripts are never sent to analytics.</p>
         )}
-        <p className="modal-note">SignRelay always keeps a few things in this browser so it works: your settings, saved transcripts, personal signs, whether you have seen the tour{MEASUREMENT_ID ? " and this choice" : ""}. They never leave your device. <a href="/privacy#storage">What is stored</a></p>
+        <p className="modal-note">SignRelay always keeps a few things in this browser so it works: your settings, saved transcripts, personal signs, your sign language and how far you are through the introduction{MEASUREMENT_ID ? " and this choice" : ""}. They never leave your device. <a href="/privacy#storage">What is stored</a></p>
         <div className="modal-actions">
           {optional && <>
             <button type="button" className="button secondary" onClick={() => choose("rejected")}>{consent === "accepted" ? "Turn off analytics" : "Keep analytics off"}</button>

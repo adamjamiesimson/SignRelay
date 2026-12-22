@@ -9,7 +9,10 @@ export async function startChrome(executable, { forwardAssets = false, proxy = p
   const port = 19000 + Math.floor(Math.random() * 1000);
   const args = ["--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--no-first-run",
     "--disable-background-networking", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
-    "--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"];
+    "--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",
+    // Machines without a GPU, such as CI runners: newer Chrome no longer falls
+    // back to software WebGL by itself, and hand tracking then fails per frame.
+    "--enable-unsafe-swiftshader"];
   args.push(...extraArgs);
   if (proxy) args.push(`--proxy-server=${proxy}`, "--proxy-bypass-list=<-loopback>;localhost;127.0.0.1");
   const browser = spawn(executable, [...args, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
@@ -76,7 +79,7 @@ export async function startChrome(executable, { forwardAssets = false, proxy = p
     };
     await send("Page.enable");
     if (dismissOnboarding) await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try { localStorage.setItem("signrelay.onboarding.v1", JSON.stringify({status:"dismissed", at:Date.now()})); } catch {}`,
+      source: `try { localStorage.setItem("signrelay.introduction.v1", JSON.stringify({status:"completed", at:Date.now()})); } catch {}`,
     });
     await send("Runtime.enable");
     await send("Network.enable");

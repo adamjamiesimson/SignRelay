@@ -11,7 +11,7 @@ export function SiteFooter() {
       <div className="site-footer-inner">
         <div className="footer-brand">
           <Brand />
-          <p>Sign recognition research that runs in your browser. Not a substitute for a qualified interpreter.</p>
+          <p>A research preview that runs in your browser. It does not replace a qualified interpreter.</p>
         </div>
         <nav className="footer-columns" aria-label="Footer navigation">
           <div>
@@ -22,7 +22,7 @@ export function SiteFooter() {
             <Link href="/languages">Languages</Link>
             <Link href="/how-it-works">How it works</Link>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/#tour">Take a tour</a>
+            <a href="/#tour">Introduction</a>
           </div>
           <div>
             <h2>Project</h2>

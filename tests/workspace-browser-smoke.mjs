@@ -149,7 +149,7 @@ try {
   await click("Start camera");
   await until(() => evaluate("document.body.textContent.includes('Camera permission was denied')"), "Denied permission did not surface a recoverable error");
   await evaluate("window.__qaDenyCamera=false");
-  await click("Start camera");
+  await click("Retry camera");
   await until(() => evaluate("window.__qaCameraResolvers.length===1"), "Camera retry after denial failed");
   await select("rsl");
   await evaluate("window.__qaCameraResolvers.forEach(resolve=>resolve());window.__qaCameraResolvers=[]");
@@ -158,6 +158,9 @@ try {
   await select("asl"); await until(async () => await language() === "asl", "ASL view missing for transcript race test");
   await until(() => evaluate("window.__qaWorkers.some(w => !w.closed)"), "ASL worker missing for transcript race test");
   await emit("ONE"); await until(async () => (await transcript())?.includes("ONE"), "ONE missing from transcript");
+  // A word's actions appear once it is selected.
+  await evaluate("[...document.querySelectorAll('.word')].find(b=>b.textContent==='ONE').click()");
+  await until(() => evaluate("!!document.querySelector('button[aria-label=\"Remove ONE\"]')"), "Selecting a word did not offer its actions");
   await evaluate(`(() => {
     document.querySelector('button[aria-label="Remove ONE"]').click();
     window.__qaEmit('TWO');

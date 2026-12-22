@@ -24,6 +24,12 @@ const LABELS: Record<StatusKey, { chip: string; detail: string; tone: "paused" |
   "no-confident-match": { chip: "No confident match", detail: "No confident match", tone: "uncertain" },
 };
 
+/** Worker feedback worth showing in place of the status detail. With no hand in
+ * view the status already says what to do, more briefly. */
+export function usefulFeedback(feedback: string, key: StatusKey) {
+  return key === "waiting-for-hands" && feedback.startsWith("Keep your signing hand in view") ? "" : feedback;
+}
+
 export function recognitionStatus(input: StatusInput) {
   let key: StatusKey;
   if (input.camera === "idle") key = "camera-off";

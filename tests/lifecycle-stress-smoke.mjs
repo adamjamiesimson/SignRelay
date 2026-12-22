@@ -180,7 +180,7 @@ try {
   // notice the ended track itself rather than wait for the 8 s watchdog.
   await until(() => evaluate("/The camera was disconnected/.test(document.body.textContent)"), "Ended camera track was not reported", 50);
   assert.equal(await liveTracks(), 0);
-  await until(() => has("Start camera") || has("Retry camera"), "No way to restart the camera");
+  await until(async () => await has("Start camera") || await has("Retry camera"), "No way to restart the camera");
   await click((await has("Start camera")) ? "Start camera" : "Retry camera");
   await until(active, "Camera did not recover after an external stop");
   report.checks.push({ name: "externally ended camera track is reported and recoverable" });

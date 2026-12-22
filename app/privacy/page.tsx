@@ -8,7 +8,9 @@ const STORAGE = [
   { name: "signrelay-personal-vocabulary", where: "IndexedDB", what: "Personal signs you teach: the word, its language, when it was recorded and 24 frames of normalised hand, selected face and upper-body landmark coordinates per example (at most three examples per word). No images or video.", kept: "Until you remove the word or clear local data" },
   { name: "signrelay.history.v1", where: "Local storage", what: "Up to eight saved transcripts: the words, the recognised labels, match scores, times and language. Saved when you choose Save & clear or change language with words on screen.", kept: "Until you clear local data; older sessions drop off after eight" },
   { name: "signrelay.settings.v1", where: "Local storage", what: "Speech and display settings: Speak each word, volume, rate and whether landmarks are drawn.", kept: "Until you clear local data" },
-  { name: "signrelay.onboarding.v1", where: "Local storage", what: "Whether you finished or skipped the workspace tour, and when.", kept: "Until you clear local data" },
+  { name: "signrelay.language.v1", where: "Local storage", what: "The sign language you last chose.", kept: "Until you clear local data" },
+  { name: "signrelay.introduction.v1", where: "Local storage", what: "Whether you finished the introduction and when. Until then: the step you reached, how you want to use SignRelay and whether you chose to continue without a camera.", kept: "Until you clear local data" },
+  { name: "signrelay.theme.v1", where: "Local storage", what: "Light or dark, only if you choose one instead of following your device.", kept: "Until you clear local data or choose Match device" },
   { name: "signrelay.analytics-consent.v1", where: "Local storage", what: "Your analytics choice and when you made it. Written only when optional analytics is offered.", kept: "180 days, then you are asked again" },
   { name: "_ga, _ga_<id>", where: "Cookies (Google)", what: "Google Analytics identifiers. Set only after you choose Allow.", kept: "Up to 180 days; removed when you turn analytics off" },
 ];
@@ -29,7 +31,7 @@ export default function PrivacyPage() {
         <p className="field-hint">Owner to confirm: the legal name and a contact address for privacy requests.</p>
       </> },
       { title: "Camera and on-device processing", id: "camera", body: <>
-        <p>The camera starts only when you ask for it (Start camera, Retry camera, Start camera &amp; record, or Start signing once you have seen the tour) and only after your browser has asked for your permission. SignRelay never requests your microphone.</p>
+        <p>The camera starts only when you ask for it (Turn on camera in the introduction, Start camera, Retry camera, Start camera &amp; record, or Start signing once you have finished the introduction) and only after your browser has asked for your permission. SignRelay never requests your microphone.</p>
         <p>Each frame is analysed in the page and in background workers on your device. Hand-tracking models find hand, selected face and upper-body landmark points; recognition compares their movement with a language model or with your own examples. Frames and live landmarks are held in memory only while they are analysed; the short movement buffer is cleared when you pause the camera, switch language or leave the page. SignRelay does not identify people or build face profiles; face and body points are used only as sign context.</p>
         <p>The Russian and Bangla workspaces capture one short clip at a time in memory, analyse it on your device and discard it.</p>
       </> },
@@ -44,8 +46,8 @@ export default function PrivacyPage() {
         <p>Your browser also caches the site’s files and models in its normal HTTP cache, which it manages itself.</p>
       </> },
       { title: "Deleting your data", id: "deleting", body: <>
-        <p>In the translator, open <strong>Privacy &amp; data</strong> and choose <strong>Clear local data</strong>. This removes saved transcripts, settings, personal signs and tour progress from this browser. Your analytics choice is kept so you are not asked again; change it under <strong>Cookie choices</strong> in the footer.</p>
-        <p>You can also remove a single personal sign from Personal signs, or delete all of this site’s data in your browser’s settings. Deleted data cannot be recovered, because no copy exists elsewhere.</p>
+        <p>In the translator, open <strong>Settings</strong> and choose <strong>Clear local data</strong>. This removes saved transcripts, settings, personal signs, your chosen language and theme, and introduction progress from this browser. Your analytics choice is kept so you are not asked again; change it under <strong>Cookie choices</strong> in the footer.</p>
+        <p>You can also remove a single personal sign from My signs, or delete all of this site’s data in your browser’s settings. Deleted data cannot be recovered, because no copy exists elsewhere.</p>
       </> },
       { title: "Optional analytics", id: "analytics", body: <>
         <p><strong>{MEASUREMENT_ID ? "This build offers Google Analytics, off by default." : "Analytics is not configured in this build: no analytics script loads and no analytics cookies are set."}</strong></p>
