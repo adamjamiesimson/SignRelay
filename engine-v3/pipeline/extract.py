@@ -22,6 +22,9 @@ MODELS = os.environ.get("SIGNRELAY_MODELS", "/home/user/data/models")
 FPS = 15.0          # analysis rate (frames per source second)
 LONG_SIDE = int(os.environ.get("SIGNRELAY_LONG_SIDE", 480))  # decoded long side in px; browser uses the same rule (480)
 EXTRACTOR_VERSION = "v3-extract-1"
+# V3.1 and later models never read face points. Skipping the Face Landmarker leaves hand and pose
+# outputs unchanged (independent graphs) and removes about a quarter of the per-clip cost.
+SKIP_FACE = os.environ.get("SIGNRELAY_SKIP_FACE") == "1"
 
 
 def probe(path):
@@ -73,7 +76,7 @@ class Tracker:
             base_options=base("hand_landmarker.task"), running_mode=V, num_hands=2))
         pose = vision.PoseLandmarker.create_from_options(vision.PoseLandmarkerOptions(
             base_options=base("pose_landmarker_lite.task"), running_mode=V))
-        face = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
+        face = None if SKIP_FACE else vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
             base_options=base("face_landmarker.task"), running_mode=V))
         T = len(frames)
         H = np.full((T, 2, 21, 3), np.nan, np.float32)    # slot 0 = MediaPipe "Left", 1 = "Right"
@@ -92,10 +95,11 @@ class Tracker:
             r = pose.detect_for_video(im, t)
             if r.pose_landmarks:
                 P[i] = [[p.x, p.y, p.z, p.visibility] for p in r.pose_landmarks[0]]
-            r = face.detect_for_video(im, t)
-            if r.face_landmarks:
+            r = face.detect_for_video(im, t) if face else None
+            if r and r.face_landmarks:
                 F[i] = [[p.x, p.y, p.z] for p in r.face_landmarks[0]]
-        hand.close(); pose.close(); face.close()
+        hand.close(); pose.close()
+        if face: face.close()
         return dict(hands=H.astype(np.float16), hand_score=Hs.astype(np.float16), pose=P.astype(np.float16),
                     face=F.astype(np.float16), ts_ms=ts)
 
@@ -111,6 +115,7 @@ def download(url, dest):
 
 
 _ZIPS = {}
+SLOVO_URL = "https://rndml-team-cv.obs.ru-moscow-1.hc.sbercloud.ru/datasets/slovo/slovo.zip"
 ASLC_URL = "https://download.microsoft.com/download/b/8/8/b88c0bae-e6c1-43e1-8726-98cf5af36ca4/ASL_Citizen.zip"
 
 
@@ -135,7 +140,7 @@ def worker(wid, rows, outdir, status_path, q):
     def fetch(row):
         dest = os.path.join(tmp, (row.get("condition", "") + "_" + row["file"]).replace(" ", "_"))  # unique per variant
         try:
-            if row.get("zip_member"): fetch_zip_member(row["zip_member"], dest)
+            if row.get("zip_member"): fetch_zip_member(row["zip_member"], dest, SLOVO_URL if row.get("zip_url") == "slovo" else ASLC_URL)
             else: download(row["url"], dest)
             return dest, None
         except Exception as e:  # noqa
@@ -148,7 +153,7 @@ def worker(wid, rows, outdir, status_path, q):
             path, err = futs[i].result()
             if nxt < len(rows): futs.append(pool.submit(fetch, rows[nxt])); nxt += 1
             rec = {"key": key(row), "split": row["split"], "sign": row["sign"], "signer": row["signer"],
-                   "file": row["file"], "extractor": EXTRACTOR_VERSION}
+                   "file": row["file"], "extractor": EXTRACTOR_VERSION + ("-noface" if SKIP_FACE else "")}
             for extra in ("aslc_gloss", "role", "window_start", "window_dur", "phrase", "condition", "vf_pre"):
                 if extra in row: rec[extra] = row[extra]
             t0 = time.time()
