@@ -21,7 +21,6 @@ import {
   onboardingState,
   saveOnboarding,
   savePreferredLanguage,
-  type OnboardingStatus,
   saveSession,
   saveSettings,
   type SpeechSettings,
@@ -736,7 +735,12 @@ export function TranslatorExperience() {
     };
   }, [resetRecognition, stopCamera]);
 
+  const finishedHere = useRef(false);
   const enterWorkspace = () => {
+    if (!finishedHere.current && onboardingState() !== "completed") {
+      openTour();
+      return;
+    }
     if (!entriesRef.current.length) sessionStartedRef.current = Date.now();
     setStep("workspace");
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -753,12 +757,13 @@ export function TranslatorExperience() {
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  const closeTour = (status: OnboardingStatus) => {
-    if (status === "completed" || onboardingState() !== "completed") saveOnboarding(status);
+  const closeTour = () => {
+    finishedHere.current = true;
+    saveOnboarding("completed");
     enterWorkspace();
   };
 
-  // Links into the translator: /#translator, /#tour (from "Try an example") and
+  // Links into the translator: /#translator, /#tour (from "Take a tour") and
   // ?lang=<id> (from the languages page). The URL is tidied afterwards so a
   // repeated click fires again; other parameters such as ?perf are kept.
   useEffect(() => {
@@ -773,6 +778,7 @@ export function TranslatorExperience() {
         if (step === "workspace" && hash !== "#tour") changeWorkspaceLanguage(requested);
         else if (!selectLanguage(requested)) return;
       }
+      if (step === "onboarding") return;
       if (hash === "#tour") openTour();
       else if (step !== "workspace") enterWorkspace();
     };
@@ -939,6 +945,7 @@ export function TranslatorExperience() {
 
   const clearAllLocalData = async () => {
     window.speechSynthesis?.cancel();
+    finishedHere.current = false;
     const localDataCleared = clearLocalSignRelayData();
     updateEntries([]);
     setEditingId(null);
@@ -968,7 +975,7 @@ export function TranslatorExperience() {
   };
 
   if (step === "onboarding") {
-    return <OnboardingTour selected={selected} onClose={closeTour} message={storageMessage} />;
+    return <OnboardingTour selected={selected} onSelect={selectLanguage} onClose={closeTour} message={storageMessage} />;
   }
 
   if (step === "workspace" && (selected === "rsl" || (selected === "bdsl" && MODEL_ADAPTERS.bdsl.status === "experimental"))) {
@@ -978,7 +985,7 @@ export function TranslatorExperience() {
         <main className="workspace-page clip-workspace" id="main">
           <div className="special-workspace-language-bar">
             <WorkspaceLanguageSwitcher selected={selected} onChange={changeWorkspaceLanguage} />
-            <button type="button" data-tour-entry className="button ghost small" onClick={openTour}>Try an example</button>
+            <button type="button" data-tour-entry className="button ghost small" onClick={openTour}>Take a tour</button>
           </div>
           {selected === "rsl" ? <RslRecognizer onBack={returnHome} /> : <BdslRecognizer onBack={returnHome} />}
         </main>
@@ -1011,7 +1018,7 @@ export function TranslatorExperience() {
             <div className="workspace-topbar-actions">
               <WorkspaceLanguageSwitcher selected={selected} onChange={changeWorkspaceLanguage} />
               <button type="button" className="button ghost small" onClick={openTour}>
-                <CircleHelp aria-hidden="true" size={16} />Try an example
+                <CircleHelp aria-hidden="true" size={16} />Take a tour
               </button>
             </div>
           </div>

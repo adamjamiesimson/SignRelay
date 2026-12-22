@@ -84,7 +84,10 @@ try {
   }, "Bangla language choice did not hydrate");
   await click("Start signing");
   await until(() => evaluate("!!document.querySelector('.tutorial-shell')"), "First-time tour missing");
-  await click("Skip tour");
+  for (const label of ["Show 21 landmarks", "Continue", "Use ", "Light up the path", "Continue", "Add to transcript", "Continue", "Simulate recording", "Continue", "Open translator"]) {
+    await until(() => evaluate(`document.querySelector(".tutorial-actions .cine-primary")?.textContent.includes(${JSON.stringify(label)})`), "Missing tutorial action " + label);
+    await evaluate("document.querySelector('.tutorial-actions .cine-primary').click()");
+  }
   await until(() => evaluate("!!document.querySelector('#bdsl-title')"), "Bangla workspace missing");
   assert.equal(requests.filter(request => request.url.endsWith("model.onnx")).length, 0, "Weights should not load before start");
   await mkdir("outputs", { recursive: true });

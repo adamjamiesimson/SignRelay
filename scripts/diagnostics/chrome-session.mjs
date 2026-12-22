@@ -76,7 +76,7 @@ export async function startChrome(executable, { forwardAssets = false, proxy = p
     };
     await send("Page.enable");
     if (dismissOnboarding) await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try { localStorage.setItem("signrelay.onboarding.v1", JSON.stringify({status:"dismissed", at:Date.now()})); } catch {}`,
+      source: `try { localStorage.setItem("signrelay.onboarding.v2", JSON.stringify({status:"completed", at:Date.now()})); } catch {}`,
     });
     await send("Runtime.enable");
     await send("Network.enable");

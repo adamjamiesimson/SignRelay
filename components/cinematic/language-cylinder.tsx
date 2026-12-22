@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { isLanguageAvailable, OUT_OF_PROFILE_LABEL } from "@/lib/build-profile";
@@ -87,13 +86,15 @@ export function LanguageCylinder({ active, selected, onSelect }: {
   function move(next: number) {
     movement.current.target = next;
     setIndex(next);
+    onSelect(languages[wrap(next, languages.length)].id);
     frame.current?.wake();
   }
-  function changeGroup(experimental: boolean) {
-    if (experimental === isExperimental) return;
+  function changeGroup(automatic: boolean) {
+    if (automatic === isExperimental) return;
     movement.current.current = movement.current.target = 0;
     setIndex(0);
-    setExperimental(experimental);
+    setExperimental(automatic);
+    onSelect((automatic ? experimental : personal)[0].id);
     frame.current?.wake();
   }
   function start(event: PointerEvent<HTMLDivElement>) {
@@ -163,14 +164,7 @@ export function LanguageCylinder({ active, selected, onSelect }: {
           <button type="button" aria-label="Next language" onClick={() => move(index + 1)}><ChevronRight aria-hidden="true" size={20} /></button>
         </div>
       </div>
-      <div className="cine-language-actions">
-        <button type="button" className="cine-quiet" disabled={!isLanguageAvailable(current.id)} aria-label={`Select ${current.language}`}
-          onClick={() => onSelect(current.id)} aria-pressed={selected === current.id}>
-          {selected === current.id ? `${current.shortName} selected` : `Select ${current.shortName}`}
-        </button>
-        {!isLanguageAvailable(current.id) && <span>{OUT_OF_PROFILE_LABEL}</span>}
-        <Link className="cine-quiet" href="/languages">Compare workspaces</Link>
-      </div>
+      {!isLanguageAvailable(current.id) && <p className="tour-note">{OUT_OF_PROFILE_LABEL}</p>}
     </div>
   );
 }

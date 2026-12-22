@@ -28,7 +28,7 @@ export function Landing({ selected, onSelect, onStart, onTour }: Props) {
           <p>Sign one word at a time. Check the text, then play it aloud.</p>
           <div className="hero-actions cine-hero-actions">
             <button type="button" className="cine-primary" onClick={onStart}>Start signing <ArrowUpRight size={18} aria-hidden="true" /></button>
-            <button type="button" className="cine-quiet" onClick={onTour}><CirclePlay size={20} strokeWidth={1.5} aria-hidden="true" /> Try an example</button>
+            <button type="button" className="cine-quiet" onClick={onTour}><CirclePlay size={20} strokeWidth={1.5} aria-hidden="true" /> Take a tour</button>
           </div>
           <small className="cine-local"><LockKeyhole aria-hidden="true" size={14} /> Camera footage stays on your device.</small>
         </div>
