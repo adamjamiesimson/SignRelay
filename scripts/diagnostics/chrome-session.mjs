@@ -9,13 +9,25 @@ export async function startChrome(executable, { forwardAssets = false, proxy = p
   const port = 19000 + Math.floor(Math.random() * 1000);
   const args = ["--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--no-first-run",
     "--disable-background-networking", `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`,
-    "--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"];
+    "--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",
+    // Machines without a GPU, such as CI runners: newer Chrome no longer falls
+    // back to software WebGL by itself, and hand tracking then fails per frame.
+    "--enable-unsafe-swiftshader"];
   args.push(...extraArgs);
   if (proxy) args.push(`--proxy-server=${proxy}`, "--proxy-bypass-list=<-loopback>;localhost;127.0.0.1");
   const browser = spawn(executable, [...args, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   let stderr = ""; browser.stderr.setEncoding("utf8"); browser.stderr.on("data", chunk => { stderr += chunk; });
   let socket;
-  const close = async () => { socket?.close(); browser.kill(); await rm(profile, { recursive: true, force: true, maxRetries: 3 }); };
+  const close = async () => {
+    if (process.platform === "win32" && socket?.readyState === WebSocket.OPEN) {
+      // Allow child processes to unlock the temporary profile before removing it.
+      socket.send(JSON.stringify({ id: 99999999, method: "Browser.close" }));
+      for (let i = 0; i < 80 && browser.exitCode === null; i++) await delay(100);
+    }
+    socket?.close();
+    browser.kill();
+    await rm(profile, { recursive: true, force: true, maxRetries: process.platform === "win32" ? 14 : 3 });
+  };
   try {
     let tabs;
     for (let i = 0; i < 150; i++) {

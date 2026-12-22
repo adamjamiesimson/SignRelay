@@ -15,7 +15,7 @@ from points import N_POINTS, contract  # noqa: E402
 
 def load(run, which="best.pt"):
     cfg = json.load(open(f"{run}/config.json")); cls = json.load(open(f"{run}/classes.json"))
-    m = SignModel(len(cls["classes"]) + 1, d=cfg["dim"], depth=cfg["depth"], kind=cfg["kind"])
+    m = SignModel(len(cls["classes"]) + 1, d=cfg["dim"], depth=cfg["depth"], kind=cfg["kind"], shape=cfg.get("shape", False))
     m.load_state_dict(torch.load(f"{run}/{which}", weights_only=False)["model"]); m.eval()
     return m, cfg, cls
 

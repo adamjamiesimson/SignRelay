@@ -49,9 +49,38 @@ export type WorkerConfirmation = {
   source?: "personal" | "starter" | "model";
 };
 
-export type WorkerSuggestion = Omit<WorkerConfirmation, "type" | "source"> & { type: "suggestion"; source: "model" };
+export type WorkerSuggestion = Omit<WorkerConfirmation, "type" | "source"> & {
+  type: "suggestion";
+  source: "model";
+  /** Optional evidence. Consumers may ignore every field below. */
+  modelVersion?: string;
+  /** Next-best labels of an isolated sign, best first (the accepted label included). */
+  candidates?: { label: string; confidence: number }[];
+  /** True when the sign was found inside continuous signing; several such suggestions can follow each other quickly. */
+  continuous?: boolean;
+  /** Camera timestamps (VisionFrame.timestamp clock) of the observed movement. */
+  startedAt?: number;
+  endedAt?: number;
+  /** Camera frames of the movement and how many of them showed a hand. */
+  landmarkQuality?: { frames: number; handFrames: number };
+  /** The model's 384-value description of an isolated sign; only with `evidence: true`. Stays on the device. */
+  embedding?: Float32Array;
+};
 
-export type WorkerMessage = WorkerAnalysis | WorkerConfirmation | WorkerSuggestion
+/** Why an isolated sign was not suggested. Sent only to pages that asked with `evidence: true`. */
+export type WorkerRejection = {
+  type: "rejection";
+  session?: number;
+  timestamp: number;
+  modelVersion: string;
+  status: "uncertain" | "unknown" | "too-few-hands";
+  reason: string;
+  candidates: { label: string; confidence: number }[];
+  landmarkQuality: { frames: number; handFrames: number };
+  endedAt: number;
+};
+
+export type WorkerMessage = WorkerAnalysis | WorkerConfirmation | WorkerSuggestion | WorkerRejection
   | { type: "fault"; session?: number; message: string };
 
 export type CalibrationTemplate = {
@@ -67,7 +96,11 @@ export type CalibrationTemplate = {
 export type WorkerInput = (
   | { type: "frame"; frame: VisionFrame }
   | { type: "reset" }
-  | { type: "templates"; language: LanguageId; templates: CalibrationTemplate[]; aslEngine?: "v3.1"; diagnostics?: boolean }
+  | { type: "templates"; language: LanguageId; templates: CalibrationTemplate[]; aslEngine?: "v3.1"; diagnostics?: boolean;
+    /** Override the default for decoding signs that follow each other without a pause. */
+    aslContinuous?: boolean;
+    /** Also send `rejection` messages, and embeddings with suggestions. */
+    evidence?: boolean }
 ) & { session?: number; frameId?: number };
 
 export type DetectionStatus = {

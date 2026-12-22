@@ -10,7 +10,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_POLICY, ASL_V31_SOURCE_COMMIT, ASL_V31_TRACKER_FILE } from "../lib/asl-v31-assets.mjs";
+import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_MODEL_FILE, ASL_V31_POLICY, ASL_V31_SOURCE_COMMIT, ASL_V31_TRACKER_FILE } from "../lib/asl-v31-assets.mjs";
 import { TASKS_VERSION, VISION_MODELS, VISION_WASM_FILES } from "../lib/vision-runtime.mjs";
 
 const require = createRequire(import.meta.url);
@@ -38,11 +38,11 @@ export const KEPT_NOTICES = new Set(["ATTRIBUTION.md", "LICENSE.pdf"]);
 
 /** @param {{ root: string, wasmSource: string, ortSource: string, expectedAslPins?: string | null,
  *   expectedTemplateWorker?: string | null, committedWorker?: string | null, evaluated?: any[], sourceRoot?: string,
- *   v31Pins?: Record<string, { bytes: number, sha256: string }>,
+ *   v31Pins?: Record<string, { bytes: number, sha256: string }>, v31Model?: string,
  *   profile?: string, wasmFiles?: string[], models?: Record<string, { file: string, bytes: number, sha256: string }> }} options */
 export function verifyRuntime({ root, wasmSource, ortSource, expectedAslPins, expectedTemplateWorker,
   committedWorker = null, evaluated = [], sourceRoot, profile = "full",
-  wasmFiles = VISION_WASM_FILES, models = VISION_MODELS, v31Pins = ASL_V31_ASSET_PINS }) {
+  wasmFiles = VISION_WASM_FILES, models = VISION_MODELS, v31Pins = ASL_V31_ASSET_PINS, v31Model = ASL_V31_MODEL_FILE }) {
   const failures = [];
   const fail = (what, fix) => failures.push(`${what} — ${fix}`);
   /** @type {Record<string, any>} */
@@ -83,7 +83,7 @@ export function verifyRuntime({ root, wasmSource, ortSource, expectedAslPins, ex
     else if (sourceRoot && root !== sourceRoot && digest !== fileSha(join(sourceRoot, tracker)))
       fail(`${tracker} differs from the built bundle`, "run npm run build:worker and rebuild the export");
     manifest.asl_engine = { version: "engine-v3.1", source_commit: ASL_V31_SOURCE_COMMIT, policy: ASL_V31_POLICY,
-      model_sha256: manifest.files[`${v31Directory}/model.onnx`], tracker_worker_sha256: digest };
+      model_file: v31Model, model_sha256: manifest.files[`${v31Directory}/${v31Model}`], tracker_worker_sha256: digest };
   }
   const asl = join(root, "models/asl2000-tgcn");
   const pinsPath = join(asl, "sha256.txt");

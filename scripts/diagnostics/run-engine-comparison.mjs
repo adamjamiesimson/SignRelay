@@ -1,6 +1,5 @@
 // Run the real camera paths on the same 15 fps recording reel. No worker output is injected.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
@@ -135,7 +134,8 @@ try {
   const startButton = isV3 ? "document.querySelector('#startcam')" : integrated ? "document.querySelector('.hero-actions button')" : "document.querySelector('.figma-hero-actions button')";
   const requested = await browser.evaluate(`(() => { const now = performance.now(); ${startButton}.click(); return now; })()`);
   const activeCondition = isV3 ? "document.body?.dataset.camera === 'on'" : "document.querySelector('.status-badge')?.textContent === 'Active'";
-  await waitFor(browser, `(${activeCondition}) && window.__comparison.start !== null`, "Camera did not activate");
+  await waitFor(browser, `(${activeCondition}) && window.__comparison.start !== null`, "Camera did not activate",
+    Math.max(400, Math.ceil(firstSignMs / 50)));
   const startup = await browser.evaluate(`(() => {
     const {width, height, frameRate} = window.__comparison.tracks[0].getSettings();
     return { active: performance.now(), cameraStart: window.__comparison.start, camera: {width, height, frameRate} };
@@ -187,7 +187,8 @@ try {
   const display = scores(clipPlan.segments, data.events, startup.cameraStart);
   const report = {
     scope: "publisher-labelled development footage through a Chromium fake camera; no physical camera or signer trial",
-    engine, browser: execFileSync(executable, ["--version"], { encoding: "utf8" }).trim(),
+    engine, browser: (await browser.send("Browser.getVersion")).product,
+    recognitionWorker: manifest?.recognition_worker_sha256,
     reel_sha256: hash.digest("hex"), policy, modelHash: manifest?.asl_engine?.model_sha256 ?? data.modelHash, labRevision: data.labRevision,
     applicationRevision: manifest?.application_revision, trackerHash: manifest?.asl_engine?.tracker_worker_sha256,
     outputMeaning: integrated ? "Policy-accepted model suggestions requiring manual review; scoring uses emission time, not segment end" : isV3 ? "Lab policy-accepted segments" : "Automatically confirmed starter signs",
