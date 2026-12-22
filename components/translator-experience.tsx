@@ -1,25 +1,22 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { flushSync } from "react-dom";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import {
-  ArrowLeft, BookPlus, Camera, CameraOff, ChevronDown, CircleHelp, Copy, History, Info, LockKeyhole, Pencil,
-  RotateCcw, Save, Square, Trash2, Volume2, X,
-} from "lucide-react";
-import {
   DEFAULT_SETTINGS,
   clearLocalSignRelayData,
   loadHistory,
+  loadLanguage,
   loadSettings,
-  onboardingState,
-  saveOnboarding,
-  type OnboardingStatus,
+  saveLanguage,
   saveSession,
   saveSettings,
   type SpeechSettings,
@@ -35,7 +32,6 @@ import {
 import {
   createCustomVocabularyEntry,
   isLanguageId,
-  LANGUAGE_LIST,
   MODEL_ADAPTERS,
   PERSONAL_STARTER_VOCABULARY,
   type AslVocabularyEntry,
@@ -47,7 +43,7 @@ import { AslV3Tracker } from "@/lib/asl-v3-tracker";
 import { VisionEngine } from "@/lib/vision-engine";
 import { RecognitionSession } from "@/lib/recognition-session";
 import { recognitionStatus } from "@/lib/recognition-status";
-import { ASL_ONLY, ASL_V3_ENABLED, OUT_OF_PROFILE_LABEL, isLanguageAvailable } from "@/lib/build-profile";
+import { ASL_ONLY, ASL_V3_ENABLED, isLanguageAvailable } from "@/lib/build-profile";
 import { REHEARSAL, RehearsalScript } from "@/lib/rehearsal";
 import { formatPerfReadout, RollingTimer, ThroughputMonitor } from "@/lib/frame-perf";
 import { formatAslV31Diagnostics, type AslV31Diagnostics, type AslV31UiCounts } from "@/lib/asl-v31-diagnostics";
@@ -63,14 +59,29 @@ import type {
   WorkerMessage,
   WorkerSuggestion,
 } from "@/lib/vision-types";
+import { applyTheme } from "@/lib/theme";
+import { MotionTrace } from "@/lib/motion-trace";
+import { GUIDE_START, PRACTICE, loadGuide, moveGuide, resumeStep, saveGuide, type GuideProgress, type Purpose } from "@/lib/onboarding";
+import { changeView, flyWord, markFlight, type FlightStart } from "@/lib/word-flight";
 import { SiteFooter, SiteHeader } from "./site-chrome";
 import { Landing } from "./landing";
-import { OnboardingTour } from "./onboarding-tour";
+import { LanguagePicker } from "./language-picker";
+import { WorkspaceBar } from "./workspace/bar";
+import { DemonstrationStage, Guide, GuideFigure } from "./workspace/guide";
+import { HistoryPanel } from "./workspace/history";
+import { RelayStrip, ResearchNote } from "./workspace/relay-strip";
+import { SettingsSheet } from "./workspace/settings";
+import { SignsPanel, type CalibrationState } from "./workspace/signs";
+import { Stage } from "./workspace/stage";
+import { Transcript, isExample } from "./workspace/transcript";
+import { useLowLight } from "./workspace/use-low-light";
+import { useOnline } from "./workspace/use-online";
 
 type Step = "welcome" | "workspace";
 type CameraState = "idle" | "requesting" | "loading" | "active" | "denied" | "error";
 type RecognitionState = "listening" | "processing" | "uncertain";
-type CalibrationState = "idle" | "countdown" | "recording" | "saving" | "saved" | "error";
+type Panel = "transcript" | "signs" | "history";
+type GuideState = GuideProgress & { replay: boolean; resumed: boolean };
 
 const EMPTY_DETECTION: DetectionStatus = {
   person: false,
@@ -105,7 +116,6 @@ export function TranslatorExperience() {
   const [entries, setEntries] = useState<TranscriptEntry[]>([]);
   const [storageMessage, setStorageMessage] = useState("");
   const [history, setHistory] = useState<TranscriptSession[]>([]);
-  const [showHistory, setShowHistory] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [settings, setSettings] = useState<SpeechSettings>(DEFAULT_SETTINGS);
   const [calibrationTemplates, setCalibrationTemplates] = useState<CalibrationTemplate[]>([]);
@@ -115,12 +125,19 @@ export function TranslatorExperience() {
   const [calibrationState, setCalibrationState] = useState<CalibrationState>("idle");
   const [calibrationMessage, setCalibrationMessage] = useState("Type a word or short phrase, then record the complete sign one to three times.");
   const [countdown, setCountdown] = useState(3);
-  const [tourOpen, setTourOpen] = useState(false);
+  const [panel, setPanel] = useState<Panel>("transcript");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [guide, setGuide] = useState<GuideState | null>(null);
+  const [practiceWord, setPracticeWord] = useState("Yes");
+  const [exampleWord, setExampleWord] = useState<string | null>(null);
+  const [selectedEntry, setSelectedEntry] = useState<string | null>(null);
+  const [canUndo, setCanUndo] = useState(false);
+  const [recentWord, setRecentWord] = useState<string | null>(null);
+  const online = useOnline();
 
   const videoRef = useRef<HTMLVideoElement>(null);
-  const cameraButtonRef = useRef<HTMLButtonElement>(null);
+  const cameraHeadingRef = useRef<HTMLHeadingElement>(null);
   const urlEntryRef = useRef<() => void>(() => {});
-  const vocabularyRef = useRef<HTMLDetailsElement>(null);
   const transcriptHeadingRef = useRef<HTMLHeadingElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -143,6 +160,14 @@ export function TranslatorExperience() {
   const captureFramesRef = useRef<VisionFrame[]>([]);
   const captureStateRef = useRef<CalibrationState>("idle");
   const entriesRef = useRef<TranscriptEntry[]>([]);
+  // Presentation only: recent movement for the line, undo snapshots, and where
+  // an accepted word starts its move into the transcript.
+  const [trace] = useState(() => new MotionTrace());
+  const undoRef = useRef<TranscriptEntry[][]>([]);
+  const editStartRef = useRef<TranscriptEntry[] | null>(null);
+  const flightRef = useRef<FlightStart | null>(null);
+  const addRef = useRef<() => void>(() => {});
+  const dismissRef = useRef<() => void>(() => {});
   const rehearsalRef = useRef<RehearsalScript | null>(null);
   useEffect(() => {
     if (!REHEARSAL) return;
@@ -248,6 +273,12 @@ export function TranslatorExperience() {
     setEntries(next);
   }, []);
 
+  const resetUndo = useCallback(() => { undoRef.current = []; setCanUndo(false); }, []);
+  const rememberForUndo = useCallback((snapshot: TranscriptEntry[]) => {
+    undoRef.current = [...undoRef.current.slice(-29), snapshot];
+    setCanUndo(true);
+  }, []);
+
   const changeSettings = (changes: Partial<SpeechSettings>) => {
     const next = { ...settingsRef.current, ...changes };
     settingsRef.current = next;
@@ -266,7 +297,8 @@ export function TranslatorExperience() {
     }
     // All entry points share this boundary, including returning home before
     // selecting another language. Keep the original transcript on save failure.
-    const currentEntries = entriesRef.current;
+    // Words from the introduction's examples are never saved.
+    const currentEntries = entriesRef.current.filter(entry => !isExample(entry));
     if (currentEntries.length) {
       const saved = saveSession({ id: String(sessionStartedRef.current), language: selected,
         createdAt: sessionStartedRef.current, entries: currentEntries });
@@ -277,10 +309,14 @@ export function TranslatorExperience() {
       setHistory(loadHistory());
     }
     updateEntries([]);
+    resetUndo();
+    setSelectedEntry(null);
     setEditingId(null);
     setStorageMessage("");
     setTranscriptMessage("");
     setAnnouncement("");
+    saveLanguage(language);
+    setPracticeWord(PRACTICE[language]?.[0] ?? "Hello");
     // Nothing from the previous language's transcript may keep speaking.
     window.speechSynthesis?.cancel();
     sessionStartedRef.current = Date.now();
@@ -331,10 +367,12 @@ export function TranslatorExperience() {
     };
     const previous = entriesRef.current.at(-1);
     if (previous?.id === entry.id || (message.type === "confirmed" && isRecentDuplicate(previous, entry))) return;
+    rememberForUndo(entriesRef.current);
     updateEntries([...entriesRef.current, entry]);
+    setTranscriptMessage("");
     setAnnouncement(`Confirmed: ${message.text}`);
     if (settingsRef.current.autoSpeak) speak(message.text, false);
-  }, [speak, updateEntries]);
+  }, [rememberForUndo, speak, updateEntries]);
 
   const handleWorkerMessage = useCallback((message: WorkerMessage) => {
     if (message.type === "analysis") {
@@ -369,12 +407,62 @@ export function TranslatorExperience() {
 
   const addSuggestedWord = () => {
     if (!suggestion || suggestion !== suggestionRef.current || document.hidden) return;
+    flightRef.current = markFlight(document.querySelector<HTMLElement>(".candidate-bar .relay-word"));
     updateSuggestion(null);
+    if (panel !== "transcript") setPanel("transcript");
     stageCountsRef.current.added++;
     if (settingsRef.current.autoSpeak) stageCountsRef.current.spoken++;
     appendWord(suggestion);
-    transcriptHeadingRef.current?.focus();
+    setRecentWord(suggestion.text);
+    transcriptHeadingRef.current?.focus({ preventScroll: true });
   };
+  const dismissSuggestion = () => {
+    if (!suggestionRef.current) return;
+    updateSuggestion(null);
+    cameraHeadingRef.current?.focus({ preventScroll: true });
+  };
+  // The introduction without a camera: a labelled example, through the same decision.
+  const addExampleWord = () => {
+    if (!exampleWord) return;
+    flightRef.current = markFlight(document.querySelector<HTMLElement>(".candidate-bar .relay-word"));
+    rememberForUndo(entriesRef.current);
+    updateEntries([...entriesRef.current, exampleEntry(exampleWord)]);
+    setAnnouncement(`Added example: ${exampleWord}`);
+    setExampleWord(null);
+    if (settingsRef.current.autoSpeak) speak(exampleWord, false);
+  };
+
+  // Hands are busy signing: Enter accepts and Escape rejects from anywhere that
+  // is not itself a control.
+  // Later lessons are about words already added, so suggestions wait.
+  const suggestionsShown = !guide || guide.step === "practice";
+  useEffect(() => {
+    if (!suggestionsShown) { addRef.current = dismissRef.current = () => {}; return; }
+    addRef.current = exampleWord ? addExampleWord : addSuggestedWord;
+    dismissRef.current = exampleWord ? () => setExampleWord(null) : dismissSuggestion;
+  });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey || (event.key !== "Enter" && event.key !== "Escape")) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (document.querySelector("dialog[open]") || target?.closest("button, a, input, select, textarea, summary, [role=toolbar]")) return;
+      if (event.key === "Enter") addRef.current(); else dismissRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    if (!recentWord) return;
+    const timer = window.setTimeout(() => setRecentWord(null), 2500);
+    return () => window.clearTimeout(timer);
+  }, [recentWord]);
+  useLayoutEffect(() => {
+    const from = flightRef.current;
+    flightRef.current = null;
+    const words = document.querySelectorAll<HTMLElement>(".transcript-entry .relay-word");
+    if (from && words.length) flyWord(from, words[words.length - 1]);
+  }, [entries.length]);
 
   useEffect(() => {
     if (step !== "workspace" || selected === "rsl" || (selected === "bdsl" && MODEL_ADAPTERS.bdsl.status === "experimental")) return;
@@ -428,7 +516,8 @@ export function TranslatorExperience() {
     captureStateRef.current = "idle";
     captureFramesRef.current = [];
     setCalibrationState("idle");
-  }, [resetRecognition]);
+    trace.clear();
+  }, [resetRecognition, trace]);
 
   useEffect(() => {
     if (!perfMode || cameraState !== "active") return;
@@ -477,19 +566,22 @@ export function TranslatorExperience() {
     context.clearRect(0, 0, canvas.width, canvas.height);
     if (!settingsRef.current.showOverlay) return;
 
+    // Sized to the video, so the marks look the same on every camera.
+    const unit = Math.min(canvas.width, canvas.height) / 480;
     const drawPoints = (points: Array<{ x: number; y: number }>, color: string, radius: number) => {
       context.fillStyle = color;
       for (const point of points) {
         context.beginPath();
-        context.arc(point.x * canvas.width, point.y * canvas.height, radius, 0, Math.PI * 2);
+        context.arc(point.x * canvas.width, point.y * canvas.height, radius * unit, 0, Math.PI * 2);
         context.fill();
       }
     };
 
+    context.lineCap = "round";
+    context.lineWidth = 2 * unit;
+    context.strokeStyle = "rgba(53, 205, 245, .85)";
+    const connections = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
     frame.hands.forEach((hand) => {
-      context.strokeStyle = "rgba(118, 236, 199, .78)";
-      context.lineWidth = 2;
-      const connections = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
       for (const [a, b] of connections) {
         const start = hand.landmarks[a];
         const end = hand.landmarks[b];
@@ -499,10 +591,10 @@ export function TranslatorExperience() {
         context.lineTo(end.x * canvas.width, end.y * canvas.height);
         context.stroke();
       }
-      drawPoints(hand.landmarks, "#b8ffe9", 3.2);
+      drawPoints(hand.landmarks, "#ffffff", 3);
     });
-    drawPoints(frame.face, "rgba(255, 217, 129, .9)", 2.6);
-    drawPoints(frame.pose, "rgba(190, 220, 255, .9)", 3.2);
+    drawPoints(frame.face, "rgba(255, 255, 255, .55)", 1.8);
+    drawPoints(frame.pose, "rgba(255, 255, 255, .55)", 2.4);
   }, []);
 
   const handleTrackedFrame = useCallback((frame: VisionFrame, trackingMs: number) => {
@@ -520,12 +612,13 @@ export function TranslatorExperience() {
     setDetection(current => current.person === nextDetection.person && current.hands === nextDetection.hands
       && current.face === nextDetection.face && current.pose === nextDetection.pose ? current : nextDetection);
     drawOverlay(frame);
+    trace.pushFrame(frame, performance.now());
     if (captureStateRef.current === "recording") captureFramesRef.current.push(frame);
     else if (captureStateRef.current !== "countdown" && captureStateRef.current !== "saving") {
       workerRef.current?.postMessage({ type: "frame", frame });
     }
     frameErrorsRef.current = 0;
-  }, [drawOverlay, perfMode]);
+  }, [drawOverlay, perfMode, trace]);
 
   const handleTrackingError = useCallback((error: unknown, fatal = false) => {
     if (process.env.NODE_ENV === "development") console.warn("A video frame could not be processed", error);
@@ -732,30 +825,111 @@ export function TranslatorExperience() {
     };
   }, [resetRecognition, stopCamera]);
 
-  const enterWorkspace = ({ startCamera, tour = false, language = selected }: { startCamera: boolean; tour?: boolean; language?: LanguageId }) => {
-    if (!entriesRef.current.length) sessionStartedRef.current = Date.now();
+  const enterWorkspace = ({ startCamera, introduce = false, language = selected }: { startCamera: boolean; introduce?: boolean; language?: LanguageId }) => {
+    if (!entriesRef.current.length) sessionStartedRef.current = currentTime();
     const generation = ++cameraGenerationRef.current;
-    setStep("workspace");
-    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const record = loadGuide();
+    // Until it is finished once, the introduction comes first. Nothing starts the camera behind it.
+    const first = record === "due" || (record !== null && record.status === "started");
+    let opening: GuideState | null = null;
+    if (record !== null && record !== "due" && record.status === "started") {
+      opening = { ...record.progress, step: resumeStep(record.progress, language), replay: false, resumed: record.progress.step !== "intro" };
+    } else if (first || introduce) opening = { ...GUIDE_START, replay: !first, resumed: false };
     // RSL and Bangla use their own clip-capture components and cameras.
-    if (language === "rsl" || language === "bdsl") return;
-    // A first visit opens the tour instead; nothing starts the camera behind it.
-    if (tour || onboardingState() === "due") { setTourOpen(true); return; }
-    if (!startCamera) return;
-    window.setTimeout(() => {
-      if (generation === cameraGenerationRef.current) void requestCameraForLanguage(language);
-    }, 0);
+    const ownCamera = language === "rsl" || language === "bdsl";
+    void changeView(() => {
+      flushSync(() => { if (opening) seedExamples(opening.step); setPanel("transcript"); setGuide(opening); setStep("workspace"); });
+      window.scrollTo(0, 0);
+    }).then(() => {
+      if (opening || ownCamera || !startCamera || generation !== cameraGenerationRef.current) return;
+      void requestCameraForLanguage(language);
+    });
   };
   const beginTranslation = () => enterWorkspace({ startCamera: true });
 
-  const closeTour = (status: OnboardingStatus) => {
-    saveOnboarding(status);
-    setTourOpen(false);
-    // The control that opened the tour may be gone; continue where signing starts.
-    window.setTimeout(() => cameraButtonRef.current?.focus(), 0);
+  // ---- Introduction. It drives the same camera, suggestion and transcript. ----
+  const openGuide = () => {
+    setSettingsOpen(false);
+    setSelectedEntry(null);
+    setEditingId(null);
+    void changeView(() => flushSync(() => setGuide({ ...GUIDE_START, withoutCamera: false, replay: true, resumed: false })));
   };
+  // Editing and speech need words to act on. Someone who added none, or came
+  // back after a reload, gets two that are marked as examples.
+  const seedExamples = (next: GuideProgress["step"]) => {
+    if ((next === "transcript" || next === "voice") && !entriesRef.current.length) updateEntries(["Hello", "Friend"].map(exampleEntry));
+  };
+  const showGuideStep = (next: GuideState) => {
+    if (!next.replay) saveGuide({ status: "started", progress: { step: next.step, purpose: next.purpose, withoutCamera: next.withoutCamera } });
+    if (next.step === "practice") resetRecognition();
+    const update = () => {
+      if (next.step === "practice") {
+        const word = PRACTICE[selected]?.includes(practiceWord) ? practiceWord : PRACTICE[selected]?.[0] ?? "Hello";
+        setPracticeWord(word);
+        setExampleWord(next.withoutCamera ? word : null);
+      } else setExampleWord(null);
+      seedExamples(next.step);
+      setSelectedEntry(null);
+      setGuide(next);
+    };
+    // Shared-element changes only while no camera is running: a page snapshot
+    // must never cost recognition a frame.
+    if (cameraState === "idle") void changeView(() => flushSync(update)); else update();
+  };
+  const finishGuide = () => {
+    if (!guide) return;
+    if (!guide.replay) saveGuide({ status: "completed" });
+    updateEntries(entriesRef.current.filter(entry => !isExample(entry)));
+    resetUndo();
+    setExampleWord(null);
+    setSelectedEntry(null);
+    const { purpose, step: last } = guide;
+    void changeView(() => flushSync(() => {
+      setPanel(purpose === "teach" && last !== "clip" ? "signs" : "transcript");
+      setGuide(null);
+    })).then(() => cameraHeadingRef.current?.focus({ preventScroll: true }));
+  };
+  const moveGuideBy = (by: 1 | -1) => {
+    if (!guide) return;
+    const next = moveGuide(guide, selected, by);
+    if (next === "finished") { finishGuide(); return; }
+    showGuideStep({ ...guide, step: next, resumed: false });
+  };
+  const choosePurpose = (purpose: Purpose) => {
+    if (!guide) return;
+    changeSettings({ autoSpeak: purpose === "speak" });
+    setGuide({ ...guide, purpose });
+    if (!guide.replay) saveGuide({ status: "started", progress: { step: guide.step, purpose, withoutCamera: guide.withoutCamera } });
+  };
+  const continueWithoutCamera = () => {
+    if (!guide) return;
+    stopCamera();
+    const without = { ...guide, withoutCamera: true, step: "camera" as const, resumed: false };
+    const next = moveGuide(without, selected, 1);
+    if (next !== "finished") showGuideStep({ ...without, step: next });
+  };
+  const leaveGuide = () => {
+    if (guide?.replay) finishGuide(); else returnHome();
+  };
+  // Turning the camera on is the answer to the camera step, so move on.
+  const guideStep = guide?.step;
+  const guideWaitsForCamera = guideStep === "camera" && !guide?.withoutCamera;
+  const advanceRef = useRef<() => void>(() => {});
+  useEffect(() => { advanceRef.current = () => moveGuideBy(1); });
+  useEffect(() => {
+    if (!guideWaitsForCamera || cameraState !== "active") return;
+    const timer = window.setTimeout(() => advanceRef.current(), 650);
+    return () => window.clearTimeout(timer);
+  }, [guideWaitsForCamera, cameraState]);
 
-  // Links into the translator: /#translator, /#tour (from "Take a tour") and
+  // Pressing Start removes the button that had focus. Continue at the camera,
+  // where Enter accepts a suggestion instead of pressing Pause.
+  const inWorkspace = step === "workspace";
+  useEffect(() => {
+    if (inWorkspace && !guideStep && cameraState === "active" && (!document.activeElement || document.activeElement === document.body)) cameraHeadingRef.current?.focus({ preventScroll: true });
+  }, [inWorkspace, guideStep, cameraState]);
+
+  // Links into the translator: /#translator, /#tour (the introduction) and
   // ?lang=<id> (from the languages page). The URL is tidied afterwards so a
   // repeated click fires again; other parameters such as ?perf are kept.
   useEffect(() => {
@@ -763,25 +937,28 @@ export function TranslatorExperience() {
       const url = new URL(window.location.href);
       const requested = url.searchParams.get("lang");
       const hash = url.hash;
-      if (!requested && hash !== "#translator" && hash !== "#tour") return;
+      const stored = step === "welcome" ? loadLanguage() : null;
+      if (!requested && hash !== "#translator" && hash !== "#tour") {
+        if (stored && stored !== selected && isLanguageAvailable(stored)) selectLanguage(stored);
+        return;
+      }
       url.searchParams.delete("lang");
       window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
-      let language: LanguageId = isLanguageId(requested) && isLanguageAvailable(requested) ? requested : selected;
-      // The tour points at the live workspace, which RSL and Bangla do not use.
-      if (hash === "#tour" && (language === "rsl" || language === "bdsl")) language = "asl";
+      const language: LanguageId = isLanguageId(requested) && isLanguageAvailable(requested) ? requested
+        : stored && isLanguageAvailable(stored) ? stored : selected;
       if (language !== selected) {
         if (step === "workspace") changeWorkspaceLanguage(language);
         else if (!selectLanguage(language)) return;
         if (step === "workspace") {
-          if (hash === "#tour") setTourOpen(true);
+          if (hash === "#tour") openGuide();
           return;
         }
       }
       if (step === "workspace") {
-        if (hash === "#tour") setTourOpen(true);
+        if (hash === "#tour") openGuide();
         return;
       }
-      enterWorkspace({ startCamera: false, tour: hash === "#tour", language });
+      enterWorkspace({ startCamera: false, introduce: hash === "#tour", language });
     };
   });
   useEffect(() => {
@@ -887,16 +1064,21 @@ export function TranslatorExperience() {
 
   const returnHome = () => {
     stopCamera();
-    setTourOpen(false);
-    setStep("welcome");
+    setSettingsOpen(false);
+    updateEntries(entriesRef.current.filter(entry => !isExample(entry)));
+    setExampleWord(null);
+    void changeView(() => {
+      flushSync(() => { setGuide(null); setStep("welcome"); });
+      window.scrollTo(0, 0);
+    });
   };
 
-  const openVocabulary = () => {
-    const panel = vocabularyRef.current;
-    if (!panel) return;
-    panel.open = true;
-    panel.querySelector("summary")?.focus({ preventScroll: true });
-    panel.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  const pickWord = (word: AslVocabularyEntry) => {
+    captureGenerationRef.current++;
+    setCalibrationWord(word);
+    captureStateRef.current = "idle";
+    setCalibrationState("idle");
+    setCalibrationMessage(calibrationCounts.get(word.gloss) ? `${word.text} is active. Add another example to improve consistency.` : `Record ${word.text} to activate it.`);
   };
 
   const clearTranscript = () => {
@@ -904,13 +1086,15 @@ export function TranslatorExperience() {
       id: String(sessionStartedRef.current),
       language: selected,
       createdAt: sessionStartedRef.current,
-      entries: entriesRef.current,
+      entries: entriesRef.current.filter(entry => !isExample(entry)),
     });
     if (!saved) { setStorageMessage("Could not save on this device. Your transcript has been kept here."); return; }
     window.speechSynthesis?.cancel();
     setStorageMessage("");
     setEditingId(null);
+    setSelectedEntry(null);
     updateEntries([]);
+    resetUndo();
     setAnnouncement("");
     resetRecognition();
     sessionStartedRef.current = Date.now();
@@ -919,20 +1103,42 @@ export function TranslatorExperience() {
   };
 
   // An edit that leaves no text removes the entry, so Speak and Copy never see blanks.
-  const finishEditing = (id: string, { restoreFocus = false } = {}) => {
+  const startEditing = (id: string) => {
+    editStartRef.current = entriesRef.current;
+    setEditingId(id);
+  };
+  const finishEditing = (id: string, { restoreFocus = false }: { restoreFocus?: boolean } = {}) => {
+    const before = editStartRef.current;
+    editStartRef.current = null;
     setEditingId(null);
+    setSelectedEntry(null);
     updateEntries(entriesRef.current.flatMap((item) => item.id !== id ? [item] : item.text.trim() ? [{ ...item, text: item.text.trim() }] : []));
+    const textOf = (list: TranscriptEntry[]) => list.find(item => item.id === id)?.text;
+    if (before && textOf(before) !== textOf(entriesRef.current)) rememberForUndo(before);
     if (restoreFocus) window.setTimeout(() => {
       const entry = [...document.querySelectorAll<HTMLElement>("[data-entry-id]")].find(element => element.dataset.entryId === id);
-      (entry?.querySelector<HTMLElement>("[data-edit]") ?? transcriptHeadingRef.current)?.focus();
+      (entry?.querySelector<HTMLElement>(".word") ?? transcriptHeadingRef.current)?.focus();
     }, 0);
   };
 
   const removeEntry = (entry: TranscriptEntry) => {
+    rememberForUndo(entriesRef.current);
+    setSelectedEntry(null);
     updateEntries(entriesRef.current.filter((item) => item.id !== entry.id));
     setTranscriptMessage(`Removed "${entry.text}".`);
     // The pressed button disappears; keep keyboard focus in the transcript.
-    transcriptHeadingRef.current?.focus();
+    transcriptHeadingRef.current?.focus({ preventScroll: true });
+  };
+
+  const undo = () => {
+    const previous = undoRef.current.pop();
+    if (!previous) return;
+    setCanUndo(undoRef.current.length > 0);
+    setSelectedEntry(null);
+    setEditingId(null);
+    updateEntries(previous);
+    setTranscriptMessage("Last change undone.");
+    if (!undoRef.current.length) transcriptHeadingRef.current?.focus({ preventScroll: true });
   };
 
   const copyTranscript = async () => {
@@ -948,7 +1154,10 @@ export function TranslatorExperience() {
   const clearAllLocalData = async () => {
     window.speechSynthesis?.cancel();
     const localDataCleared = clearLocalSignRelayData();
+    applyTheme("system");
     updateEntries([]);
+    resetUndo();
+    setSelectedEntry(null);
     setEditingId(null);
     setAnnouncement("");
     setTranscriptMessage("");
@@ -966,7 +1175,7 @@ export function TranslatorExperience() {
       await clearCalibrationTemplates();
       setCalibrationTemplates([]);
       setPrivacyMessage(localDataCleared
-        ? "Local transcripts, settings and personal signs were cleared from this browser."
+        ? "Local transcripts, settings and personal signs were cleared from this browser. The introduction will be shown again next time."
         : "Personal signs were cleared, but some saved transcripts or settings could not be deleted. Clear this site's data in your browser settings.");
     } catch {
       setPrivacyMessage(localDataCleared
@@ -975,371 +1184,128 @@ export function TranslatorExperience() {
     }
   };
 
-  if (step === "workspace" && (selected === "rsl" || (selected === "bdsl" && MODEL_ADAPTERS.bdsl.status === "experimental"))) {
+  const capability = capabilityStatus(selected);
+  const lowLight = useLowLight(videoRef, cameraState === "active");
+  const clipWorkspace = selected === "rsl" || (selected === "bdsl" && MODEL_ADAPTERS.bdsl.status === "experimental");
+
+  const bar = (
+    <WorkspaceBar selected={selected} guiding={guide ? (guide.replay ? "replay" : "first") : null} onHome={returnHome}
+      onLanguage={changeWorkspaceLanguage} onHelp={openGuide} onSettings={() => setSettingsOpen(true)} onLeaveGuide={leaveGuide} />
+  );
+  const sheet = (
+    <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} settings={settings} onChange={changeSettings}
+      onTestVoice={() => speak("This is how your words will sound.")} onClearData={() => void clearAllLocalData()} privacyMessage={privacyMessage}
+      onReplay={openGuide} onHome={returnHome}
+      camera={clipWorkspace ? null : <>
+        <dl className="readings">
+          <div><dt>Camera</dt><dd><span className={`status-badge ${cameraState === "active" ? "active" : ""}`}>{cameraState === "active" ? "Active" : cameraMessage}</span></dd></div>
+          {([["Person", detection.person], ["Hands", detection.hands], ["Face", detection.face], ["Upper body", detection.pose]] as const).map(([label, seen]) => (
+            <div key={label}><dt>{label}</dt><dd>{seen ? "Detected" : "Not in view"}</dd></div>
+          ))}
+        </dl>
+        {visionSource && <p className="field-hint">Hand tracking loaded {visionSource === "self-hosted" ? "from this site, so it does not depend on an external CDN" : "from the public CDN fallback"}.</p>}
+        {perfMode && <p className="perf-readout" data-perf>{perfReadout || "Collecting timings…"}</p>}
+        {perfMode && perfStages.length > 0 && (
+          <p className="perf-readout" data-perf-stages>{perfStages.map(line => <span key={line.slice(0, 12)} style={{ display: "block" }}>{line}</span>)}</p>
+        )}
+      </>}
+      about={<>
+        <p><strong>{capability.headline}</strong> {capability.evidence}</p>
+        <p>{model.status === "experimental" ? `${model.automaticVocabularyCount.toLocaleString()} automatic ${model.shortName} test signs · ${model.version}. This is an isolated-sign research model, not a validated continuous sign-language interpreter.` : model.status === "preparing" ? `No shared automatic ${model.shortName} model is installed. Recognition uses only the private signs you teach.` : `${model.vocabulary.length.toLocaleString()} ${model.shortName} starter labels are available to teach. Labels are not pre-trained translations.`} Personal examples store normalised landmarks, never camera video.</p>
+      </>} />
+  );
+
+  if (step === "workspace" && clipWorkspace && !guide) {
     return (
-      <div className="app-shell">
-        <SiteHeader />
+      <div className="app-shell workspace-shell">
+        {bar}
         <main className="workspace-page clip-workspace" id="main">
-          <div className="special-workspace-language-bar">
-            <WorkspaceLanguageSwitcher selected={selected} onChange={changeWorkspaceLanguage} />
-          </div>
           {selected === "rsl" ? <RslRecognizer onBack={returnHome} /> : <BdslRecognizer onBack={returnHome} />}
         </main>
-        <SiteFooter />
+        {sheet}
       </div>
     );
   }
 
   if (step === "workspace") {
-    const capability = capabilityStatus(selected);
     const displayedCandidate = suggestion?.text ?? candidate;
     const status = recognitionStatus({ camera: cameraState, unavailable: recognitionUnavailable,
       handsVisible: detection.hands, motionReason: suggestion ? "ready" : motionReason, candidate: displayedCandidate, bufferSize });
-    const cameraBusy = cameraState === "requesting" || cameraState === "loading";
-    const examples = calibrationCounts.get(calibrationWord.gloss) ?? 0;
+    const checking = status.key === "checking-sign" && suggestionsShown;
+    // Before there is a camera, the introduction shows a drawn hand in its place.
+    const figure = Boolean(guide) && cameraState === "idle"
+      && (guide!.step === "intro" || guide!.step === "purpose" || guide!.step === "language" || guide!.step === "clip"
+        || (guide!.withoutCamera && guide!.step !== "practice" && guide!.step !== "camera" && selected === "asl"));
+    const demonstration = Boolean(guide?.withoutCamera) && guide?.step === "practice" && cameraState === "idle" && selected === "asl";
+    const advice = lowLight ? "It is dark. Face a window or lamp."
+      : !detection.person && !guide ? "Move into view." : null;
+    const transcript = (
+      <Transcript headingRef={transcriptHeadingRef} entries={entries} editingId={editingId} selectedId={selectedEntry} canUndo={canUndo}
+        autoSpeak={settings.autoSpeak} message={transcriptMessage} storageMessage={storageMessage}
+        onSelect={setSelectedEntry} onEdit={startEditing} onFinishEdit={finishEditing} onRemove={removeEntry} onUndo={undo}
+        onChange={(id, text) => updateEntries(entriesRef.current.map(item => item.id === id ? { ...item, text } : item))}
+        onSpeak={speak} onStop={() => window.speechSynthesis?.cancel()} onCopy={() => void copyTranscript()} onClear={clearTranscript}
+        onAutoSpeak={on => changeSettings({ autoSpeak: on })} />
+    );
+    const signs = (
+      <SignsPanel shortName={model.shortName} isAsl={selected === "asl"} compact={Boolean(guide)} word={calibrationWord} counts={calibrationCounts}
+        state={calibrationState} message={calibrationMessage} cameraActive={cameraState === "active"} input={customWordInput} search={vocabularySearch}
+        showSearch={showVocabularySearch} visible={visibleCalibrationVocabulary} total={filteredCalibrationVocabulary.length}
+        onInput={setCustomWordInput} onChoose={selectCustomWord} onRecord={() => void recordCalibration()} onRemove={gloss => void removeCalibration(gloss)}
+        onSearch={setVocabularySearch} onPick={pickWord} />
+    );
     return (
-      <div className="app-shell">
-        <SiteHeader />
+      <div className="app-shell workspace-shell" data-guide={guide?.step}>
+        {bar}
         <main className="workspace-page" id="main" data-asl-engine={selected === "asl" ? (useAslV3 ? "v3.1" : "engine-1") : undefined}>
-          <div className="workspace-topbar">
-            <button type="button" className="back-link" onClick={returnHome}>
-              <ArrowLeft aria-hidden="true" size={16} />Change language
-            </button>
-            <div className="workspace-title">
-              <span className="language-code">{model.shortName}</span>
-              <div>
-                <h1>Live sign recognition</h1>
-                <p>{model.language}</p>
+          <div className="workspace-title sr-only"><h1>Live sign recognition</h1><p>{model.language}</p></div>
+          <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
+          <p className="sr-only" role="status" aria-live="polite">{cameraState === "active" ? "Camera on. Hand tracking is running." : cameraState === "idle" ? "Camera off." : cameraMessage}</p>
+
+          <section className="live" aria-labelledby="camera-title">
+            <h2 id="camera-title" className="sr-only" ref={cameraHeadingRef} tabIndex={-1}>Camera</h2>
+            {figure && <GuideFigure language={selected} />}
+            <div className="live-camera" hidden={figure} data-quiet={(guide?.withoutCamera && !exampleWord) || undefined}>
+              {demonstration && <DemonstrationStage word={practiceWord} />}
+              <div className="stage-area" hidden={demonstration}>
+                <Stage videoRef={videoRef} canvasRef={canvasRef} camera={cameraState} cameraMessage={cameraMessage} online={online} guided={Boolean(guide)}
+                  showPoints={settings.showOverlay} onPoints={show => changeSettings({ showOverlay: show })} onStart={() => void requestCamera()} onStop={stopCamera}
+                  advice={advice} recording={{ state: calibrationState, countdown, word: calibrationWord.text }}
+                  framing={guide?.step === "position" ? (detection.person ? "found" : "waiting") : null} />
               </div>
+              {perfMode && perfWarning && <p className="notice compact" role="status" data-perf-warning>{perfWarning}</p>}
+              <RelayStrip trace={trace} live={cameraState === "active"} status={status} workerState={recognitionState}
+                suggestion={exampleWord ?? (checking ? suggestion?.text ?? null : null)} tentative={checking && !suggestion ? displayedCandidate : null} example={Boolean(exampleWord)} added={cameraState === "active" ? recentWord : null}
+                feedback={suggestion || cameraState !== "active" ? "" : recognitionFeedback} unavailable={recognitionUnavailable}
+                onAdd={exampleWord ? addExampleWord : addSuggestedWord} onDismiss={exampleWord ? () => setExampleWord(null) : dismissSuggestion}
+                onRestart={() => workerRef.current?.restart()} />
             </div>
-            <div className="workspace-topbar-actions">
-              <WorkspaceLanguageSwitcher selected={selected} onChange={changeWorkspaceLanguage} />
-              <button type="button" className="button ghost small" onClick={() => setTourOpen(true)}>
-                <CircleHelp aria-hidden="true" size={16} />Take a tour
-              </button>
-            </div>
-          </div>
+            {!guide && (
+              <ResearchNote>
+                <p>{ASL_ONLY && "This is the ASL demo build. Other language models are not included. "}<strong>{capability.headline}</strong> {capability.evidence}</p>
+                <p className="language-note">{SIGN_LANGUAGE_NOTE}</p>
+              </ResearchNote>
+            )}
+          </section>
 
-          <div className="honesty-banner" role="note">
-            <Info aria-hidden="true" size={18} />
-            <div>
-              <p>{ASL_ONLY && <span className="tag">ASL demo build · </span>}<strong>Research preview.</strong> Check every result.</p>
-              <details>
-                <summary>What this means <ChevronDown aria-hidden="true" size={14} /></summary>
-                <p>{ASL_ONLY && "Other language models are not included in this build. "}<strong>{capability.headline}</strong> {capability.evidence} <span className="language-note">{SIGN_LANGUAGE_NOTE}</span></p>
-              </details>
-            </div>
-          </div>
-
-          <div className="translator-grid">
-            <section className="camera-panel" aria-labelledby="camera-title" data-tour="camera">
-              <div className="panel-heading">
-                <h2 id="camera-title">Camera</h2>
-                <StatusBadge active={cameraState === "active"} label={cameraMessage} />
-              </div>
-
-              <div className="camera-stage">
-                <video ref={videoRef} muted playsInline aria-label="Mirrored live camera preview" />
-                <canvas ref={canvasRef} aria-hidden="true" />
-                {cameraState !== "active" && (
-                  <div className={`camera-placeholder ${cameraState}`}>
-                    <span className="camera-placeholder-icon" aria-hidden="true">
-                      {cameraState === "denied" || cameraState === "error" ? <CameraOff size={22} /> : <Camera size={22} />}
-                    </span>
-                    <h3>{cameraState === "loading" ? "Preparing hand tracking" : cameraState === "requesting" ? "Allow camera access" : cameraState === "idle" ? "Camera is off" : "Camera unavailable"}</h3>
-                    <p>{cameraState === "idle" ? "Video stays on this device." : cameraMessage}</p>
-                    {(cameraState === "denied" || cameraState === "error") && (
-                      <button type="button" className="button secondary small" onClick={() => void requestCamera()}>
-                        Retry camera
-                      </button>
-                    )}
-                  </div>
-                )}
-                                {calibrationState !== "idle" && calibrationState !== "saved" && calibrationState !== "error" && (
-                  <div className={`calibration-capture ${calibrationState}`} role="status" aria-live="assertive">
-                    <span>{calibrationState === "countdown" ? countdown : calibrationState === "recording" ? "REC" : "···"}</span>
-                    <strong>{calibrationState === "countdown" ? `Get ready: ${calibrationWord.text}` : calibrationState === "recording" ? `Sign ${calibrationWord.text}` : "Saving example"}</strong>
-                  </div>
-                )}
-              </div>
-
-              <div className="camera-session-actions">
-                <button type="button" ref={cameraButtonRef} className={`button ${cameraState === "active" || cameraBusy ? "secondary" : "primary"}`}
-                  onClick={cameraState === "active" || cameraBusy ? stopCamera : () => void requestCamera()}>
-                  {cameraState === "active" ? "Pause camera" : cameraBusy ? "Cancel" : "Start camera"}
-                </button>
-              </div>
-              {perfMode && perfWarning && <p className="calibration-message error" role="status" data-perf-warning>{perfWarning}</p>}
-
-              <details className="workspace-disclosure camera-options">
-                <summary>Camera options <ChevronDown aria-hidden="true" size={16} /></summary>
-                <div className="disclosure-body">
-                  <label className="switch-row">
-                    <input type="checkbox" checked={settings.showOverlay} onChange={(event) => changeSettings({ showOverlay: event.target.checked })} />
-                    <span>Show hand landmarks on the preview</span>
-                  </label>
-                  <div className="detection-grid" aria-label="Vision detection status">
-                    <DetectionItem label="Camera" active={cameraState === "active"} />
-                    <DetectionItem label="Person" active={detection.person} />
-                    <DetectionItem label="Hands" active={detection.hands} />
-                    <DetectionItem label="Face" active={detection.face} />
-                    <DetectionItem label="Upper body" active={detection.pose} />
-                  </div>
-                  {visionSource && <p className="calibration-message">Hand tracking loaded {visionSource === "self-hosted" ? "from this site, so it does not depend on an external CDN" : "from the public CDN fallback"}.</p>}
-                  {perfMode && <p className="calibration-message perf-readout" data-perf>{perfReadout || "Collecting timings…"}</p>}
-                  {perfMode && perfStages.length > 0 && (
-                    <p className="calibration-message perf-readout" data-perf-stages>
-                      {perfStages.map(line => <span key={line.slice(0, 12)} style={{ display: "block" }}>{line}</span>)}
-                    </p>
-                  )}
-                </div>
-              </details>
+          {guide ? (
+            <Guide progress={guide} language={selected} resumed={guide.resumed} camera={cameraState} cameraMessage={cameraMessage}
+              bodyInView={detection.person} handsInView={detection.hands} dark={lowLight} status={status.key} suggestion={suggestion?.text ?? null}
+              entries={entries} practiceWord={practiceWord} onPracticeWord={word => { setPracticeWord(word); if (exampleWord) setExampleWord(word); }}
+              onPurpose={choosePurpose} onNext={() => moveGuideBy(1)} onBack={() => moveGuideBy(-1)}
+              onRestart={() => showGuideStep({ ...GUIDE_START, replay: guide.replay, resumed: false })}
+              onCamera={() => { if (guide.withoutCamera) setGuide({ ...guide, withoutCamera: false }); void requestCamera(); }} onWithoutCamera={continueWithoutCamera}
+              picker={<LanguagePicker idPrefix="guide-" selected={selected} onSelect={changeWorkspaceLanguage} />} transcript={transcript} signs={signs} />
+          ) : (
+            <section className="kept" aria-label="Your words and signs">
+              <PanelTabs panel={panel} onChange={setPanel} saved={history.length} taught={trainedGlosses.size} />
+              <div role="tabpanel" id="panel-transcript" aria-labelledby="tab-transcript" hidden={panel !== "transcript"}>{transcript}</div>
+              <div role="tabpanel" id="panel-signs" aria-labelledby="tab-signs" hidden={panel !== "signs"}>{signs}</div>
+              <div role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden={panel !== "history"}><HistoryPanel history={history} /></div>
             </section>
-
-            <section className="transcript-panel" aria-labelledby="transcript-title" data-tour="transcript">
-              <div className="panel-heading">
-                <h2 id="transcript-title" ref={transcriptHeadingRef} tabIndex={-1}>Transcript</h2>
-                <div className={`recognition-state ${status.tone}`} data-status={status.key} data-worker-state={recognitionState}>
-                  <span aria-hidden="true" /> {status.chip}
-                </div>
-              </div>
-
-              <div className="candidate-bar">
-                {status.key === "checking-sign" && <span className="candidate-label">Possible match · not confirmed</span>}
-                <strong>{status.key === "checking-sign" ? displayedCandidate : status.detail}</strong>
-              </div>
-              {recognitionFeedback && !suggestion && <p className="calibration-message">{recognitionFeedback}</p>}
-              {suggestion && status.key === "checking-sign" && (
-                <button type="button" className="button secondary small" onClick={addSuggestedWord} aria-label={`Add to transcript: ${suggestion.text}`}>
-                  Add to transcript
-                </button>
-              )}
-              <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
-              <p className="sr-only" role="status" aria-live="polite">{cameraState === "active" ? "Camera on. Hand tracking is running." : cameraState === "idle" ? "Camera off." : cameraMessage}</p>
-              {recognitionUnavailable && (
-                <button type="button" className="button secondary small" onClick={() => workerRef.current?.restart()}>
-                  <RotateCcw aria-hidden="true" size={16} />Restart recognition
-                </button>
-              )}
-              <div className="transcript-body" aria-label="Confirmed words">
-                {!entries.length ? (
-                  <div className="transcript-empty">
-                    <h3>Confirmed words appear here</h3>
-                    <button type="button" className="text-action" onClick={openVocabulary}><BookPlus aria-hidden="true" size={16} />Teach a sign</button>
-                  </div>
-                ) : (
-                  <ol className="transcript-list">
-                    {entries.map((entry) => (
-                      <li className="transcript-entry" key={entry.id} data-entry-id={entry.id}>
-                        {editingId === entry.id ? (
-                          <input
-                            className="entry-editor"
-                            maxLength={500}
-                            value={entry.text}
-                            autoFocus
-                            onChange={(event) => updateEntries(entriesRef.current.map((item) => item.id === entry.id ? { ...item, text: event.target.value } : item))}
-                            onBlur={() => finishEditing(entry.id)}
-                            onKeyDown={(event) => event.key === "Enter" && finishEditing(entry.id, { restoreFocus: true })}
-                            aria-label={`Edit ${entry.text}`}
-                          />
-                        ) : (
-                          <p>{entry.text}</p>
-                        )}
-                        <div className="entry-actions">
-                          <button type="button" className="icon-button" data-edit onClick={() => setEditingId(entry.id)} aria-label={`Edit ${entry.text}`} title="Edit"><Pencil aria-hidden="true" size={16} /></button>
-                          <button type="button" className="icon-button" onClick={() => removeEntry(entry)} aria-label={`Remove ${entry.text}`} title="Remove"><X aria-hidden="true" size={16} /></button>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-
-              <div className="speech-controls">
-                <label className="switch-row prominent">
-                  <input type="checkbox" checked={settings.autoSpeak} onChange={(event) => changeSettings({ autoSpeak: event.target.checked })} />
-                  <span>Speak each word</span>
-                </label>
-                <div className="speech-buttons">
-                  <button type="button" className="button secondary small" disabled={!entries.length} onClick={() => speak(entriesRef.current.map((entry) => entry.text).join(" "))}>
-                    <Volume2 aria-hidden="true" size={16} />Speak
-                  </button>
-                  <button type="button" className="button ghost small" onClick={() => window.speechSynthesis?.cancel()}>
-                    <Square aria-hidden="true" size={14} />Stop
-                  </button>
-                </div>
-              </div>
-
-              <div className="transcript-actions">
-                <button type="button" className="button ghost small" disabled={!entries.length} onClick={() => void copyTranscript()}>
-                  <Copy aria-hidden="true" size={16} />Copy
-                </button>
-                <button type="button" className="button ghost small" disabled={!entries.length} onClick={clearTranscript}>
-                  <Save aria-hidden="true" size={16} />Save &amp; clear
-                </button>
-                <button type="button" className="button ghost small" aria-expanded={showHistory} aria-controls="transcript-history" onClick={() => setShowHistory((current) => !current)}>
-                  <History aria-hidden="true" size={16} />History ({history.length})
-                </button>
-              </div>
-              {transcriptMessage && <p className="calibration-message" role="status">{transcriptMessage}</p>}
-              {storageMessage && <p className="calibration-message" role="status">{storageMessage}</p>}
-              {showHistory && (
-                <div className="history-drawer" id="transcript-history">
-                  <div className="history-heading"><strong>Saved on this device</strong><button type="button" className="icon-button" onClick={() => setShowHistory(false)} aria-label="Close history"><X aria-hidden="true" size={16} /></button></div>
-                  {!history.length ? <p>No saved transcripts yet. Save &amp; clear keeps the last eight here.</p> : history.map((session) => (
-                    <div className="history-session" key={session.id}>
-                      <span>{new Date(session.createdAt).toLocaleString()} · {MODEL_ADAPTERS[session.language].shortName}</span>
-                      <p>{session.entries.map((entry) => entry.text).join(" ")}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <details className="workspace-disclosure voice-options">
-                <summary>Voice settings <ChevronDown aria-hidden="true" size={16} /></summary>
-                <div className="voice-ranges">
-                  <label className="range-control">
-                    <span>Volume <strong>{Math.round(settings.volume * 100)}%</strong></span>
-                    <input type="range" min="0" max="1" step="0.05" value={settings.volume} onChange={(event) => changeSettings({ volume: Number(event.target.value) })} />
-                  </label>
-                  <label className="range-control">
-                    <span>Rate <strong>{settings.rate.toFixed(2)}×</strong></span>
-                    <input type="range" min="0.6" max="1.4" step="0.05" value={settings.rate} onChange={(event) => changeSettings({ rate: Number(event.target.value) })} />
-                  </label>
-                  <p className="field-hint">Speech uses your browser or device voices. Some voices are online services that receive the text spoken.</p>
-                </div>
-              </details>
-            </section>
-          </div>
-
-          <div className="workspace-secondary" data-tour="teach">
-            <details className="calibration-panel workspace-disclosure vocabulary-disclosure" id="personal-vocabulary" ref={vocabularyRef} data-taught={trainedGlosses.size}>
-              <summary>
-                <span className="summary-title"><BookPlus aria-hidden="true" size={18} />Personal signs</span>
-                <ChevronDown aria-hidden="true" size={16} />
-              </summary>
-              <div className="calibration-body">
-                <div className="calibration-heading">
-                  <h2 id="calibration-title">Teach a {model.shortName} sign</h2>
-                  <p>Choose a word and record it two or three times. Video is not saved.</p>
-                </div>
-
-                <ol className="teach-steps">
-                  <li className="teach-step">
-                    <span className="teach-step-number" aria-hidden="true">1</span>
-                    <div className="custom-word-controls">
-                      <span className="custom-word-label">Choose a word</span>
-                      <div className="custom-word-input">
-                        <input
-                          value={customWordInput}
-                          maxLength={48}
-                          onChange={(event) => setCustomWordInput(event.target.value)}
-                          onKeyDown={(event) => event.key === "Enter" && selectCustomWord()}
-                          placeholder="Type a word, e.g. Pizza"
-                          aria-label="Word or short phrase to teach"
-                        />
-                        <button type="button" className="button secondary small" onClick={selectCustomWord} disabled={!customWordInput.trim()}>
-                          Select word
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                  <li className="teach-step">
-                    <span className="teach-step-number" aria-hidden="true">2</span>
-                    <div className="selected-word-card">
-                      <div>
-                        <strong>{calibrationWord.text}</strong>
-                        <small>{examples} of 3 examples recorded</small>
-                        <span className="example-meter" aria-hidden="true">{[0, 1, 2].map(i => <i key={i} className={i < examples ? "filled" : ""} />)}</span>
-                      </div>
-                      <div className="selected-word-actions">
-                        <button type="button" className="button primary small" onClick={() => void recordCalibration()} disabled={calibrationState === "countdown" || calibrationState === "recording" || calibrationState === "saving"}>
-                          {cameraState === "active" ? "Record example" : "Start camera & record"}
-                        </button>
-                        {trainedGlosses.has(calibrationWord.gloss) && (
-                          <button type="button" className="button ghost small" onClick={() => void removeCalibration(calibrationWord.gloss)}>
-                            <Trash2 aria-hidden="true" size={16} />Remove
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </li>
-                </ol>
-                <p className={`calibration-message ${calibrationState}`} role="status">{calibrationMessage}</p>
-
-                <div className="vocabulary-section">
-                  <div className="vocabulary-section-heading">
-                    <h3>{selected === "asl" ? "Your signs" : `Your signs and ${model.shortName} concepts`}</h3>
-                  </div>
-                  {showVocabularySearch && (
-                    <div className="custom-word-controls starter-library-search">
-                      <label className="search-field">
-                        <span className="sr-only">{selected === "asl" ? "Search taught ASL signs" : `Search built-in ${model.shortName} concepts`}</span>
-                        <input
-                          type="search"
-                          value={vocabularySearch}
-                          onChange={(event) => setVocabularySearch(event.target.value)}
-                          placeholder={selected === "asl" ? `Search your ${filteredCalibrationVocabulary.length.toLocaleString()} taught signs` : `Search ${model.vocabulary.length.toLocaleString()} concepts, e.g. doctor`}
-                          aria-label={selected === "asl" ? "Search taught ASL signs" : `Search built-in ${model.shortName} concepts`}
-                        />
-                      </label>
-                    </div>
-                  )}
-                  {visibleCalibrationVocabulary.length ? (
-                    <div className="vocabulary-grid" aria-label={`Personal ${model.shortName} vocabulary`}>
-                      {visibleCalibrationVocabulary.map((word) => {
-                        const exampleCount = calibrationCounts.get(word.gloss) ?? 0;
-                        return (
-                          <button
-                            type="button"
-                            key={word.gloss}
-                            aria-pressed={calibrationWord.gloss === word.gloss}
-                            className={`${calibrationWord.gloss === word.gloss ? "selected" : ""} ${exampleCount ? "trained" : ""}`}
-                            onClick={() => {
-                              captureGenerationRef.current++;
-                              setCalibrationWord(word);
-                              captureStateRef.current = "idle";
-                              setCalibrationState("idle");
-                              setCalibrationMessage(exampleCount ? `${word.text} is active. Add another example to improve consistency.` : `Record ${word.text} to activate it in your personal recognizer.`);
-                            }}
-                          >
-                            <span>{word.text}</span>
-                            {exampleCount > 0 && <span className="vocabulary-trained-label">Taught</span>}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="empty-state">{vocabularySearch ? "No sign matches that search." : "No signs taught yet. Choose a word above and record it."}</p>
-                  )}
-                  {filteredCalibrationVocabulary.length > visibleCalibrationVocabulary.length && (
-                    <p className="calibration-message">Showing {visibleCalibrationVocabulary.length} of {filteredCalibrationVocabulary.length.toLocaleString()} words. Search to narrow the library.</p>
-                  )}
-                </div>
-              </div>
-            </details>
-
-            <details className="workspace-disclosure privacy-disclosure">
-              <summary>
-                <span className="summary-title"><LockKeyhole aria-hidden="true" size={18} />Privacy &amp; data</span>
-                <ChevronDown aria-hidden="true" size={16} />
-              </summary>
-              <div className="disclosure-body">
-                <section className="privacy-strip" aria-labelledby="privacy-heading">
-                  <div>
-                    <h2 id="privacy-heading">Your camera stays private</h2>
-                    <p>Frames are analysed in this browser; video is never uploaded or stored. Transcripts, settings, personal signs and tour progress stay in this browser until you clear them.</p>
-                  </div>
-                  <button type="button" className="button danger small" onClick={() => void clearAllLocalData()}>Clear local data</button>
-                </section>
-                {privacyMessage && <p className="calibration-message" role="status">{privacyMessage}</p>}
-                <p className="model-detail-copy">{model.status === "experimental" ? `${model.automaticVocabularyCount.toLocaleString()} automatic ${model.shortName} test signs · ${model.version}. This is an isolated-sign research model, not a validated continuous sign-language interpreter.` : model.status === "preparing" ? `No shared automatic ${model.shortName} model is installed. Recognition uses only the private signs you teach.` : `${model.vocabulary.length.toLocaleString()} ${model.shortName} starter labels are available to teach. Labels are not pre-trained translations.`} Personal examples store normalised landmarks, never camera video.</p>
-              </div>
-            </details>
-          </div>
+          )}
         </main>
-        <SiteFooter />
-        <OnboardingTour open={tourOpen} onClose={closeTour} />
+        {sheet}
       </div>
     );
   }
@@ -1360,53 +1326,34 @@ export function TranslatorExperience() {
   );
 }
 
-function WorkspaceLanguageSwitcher({
-  selected,
-  onChange,
-}: {
-  selected: LanguageId;
-  onChange: (language: LanguageId) => void;
-}) {
-  const automatic = LANGUAGE_LIST.filter((language) => language.status === "experimental");
-  const development = LANGUAGE_LIST.filter((language) => language.status !== "experimental");
-
+function PanelTabs({ panel, onChange, saved, taught }: { panel: Panel; onChange: (panel: Panel) => void; saved: number; taught: number }) {
+  const tabs: { id: Panel; label: string; count: number }[] = [
+    { id: "transcript", label: "Transcript", count: 0 }, { id: "signs", label: "My signs", count: taught }, { id: "history", label: "History", count: saved },
+  ];
   return (
-    <label className="workspace-language-switcher" data-tour="language">
-      <span className="sr-only">Sign language</span>
-      <span className="workspace-language-select">
-        <select
-          value={selected}
-          onChange={(event) => onChange(event.target.value as LanguageId)}
-          aria-label="Change sign language"
-        >
-          <optgroup label="Automatic recognition · experimental">
-            {automatic.map((language) => (
-              <option key={language.id} value={language.id} disabled={!isLanguageAvailable(language.id)}>
-                {language.shortName} · {language.language}{isLanguageAvailable(language.id) ? "" : ` (${OUT_OF_PROFILE_LABEL.toLowerCase()})`}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Teach your own signs · no automatic model">
-            {development.map((language) => (
-              <option key={language.id} value={language.id} disabled={!isLanguageAvailable(language.id)}>
-                {language.shortName} · {language.language}{isLanguageAvailable(language.id) ? "" : ` (${OUT_OF_PROFILE_LABEL.toLowerCase()})`}
-              </option>
-            ))}
-          </optgroup>
-        </select>
-        <ChevronDown aria-hidden="true" size={16} />
-      </span>
-    </label>
+    <div className="panel-tabs" role="tablist" aria-label="Your words and signs">
+      {tabs.map(({ id, label, count }, index) => (
+        <button key={id} type="button" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={panel === id} tabIndex={panel === id ? 0 : -1}
+          onClick={() => onChange(id)}
+          onKeyDown={event => {
+            const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+            if (!step) return;
+            event.preventDefault();
+            const next = tabs[(index + step + tabs.length) % tabs.length].id;
+            onChange(next);
+            document.getElementById(`tab-${next}`)?.focus();
+          }}>{label}{count > 0 && <span className="tab-count" aria-label={`, ${count}`}>{count}</span>}</button>
+      ))}
+    </div>
   );
 }
 
-function StatusBadge({ active, label }: { active: boolean; label: string }) {
-  return <span className={`status-badge ${active ? "active" : ""}`} title={label}><span aria-hidden="true" />{active ? "Active" : label}</span>;
-}
+const currentTime = () => Date.now();
 
-function DetectionItem({ label, active }: { label: string; active: boolean }) {
-  return <div className={`detection-item ${active ? "active" : ""}`}><span>{label}</span><strong>{active ? "Detected" : "Waiting"}</strong></div>;
-}
+const exampleEntry = (text: string): TranscriptEntry => {
+  const timestamp = Date.now();
+  return { id: `example-${text}-${timestamp}`, text, gloss: text.toUpperCase(), confidence: 0, timestamp };
+};
 
 function wait(milliseconds: number) {
   return new Promise((resolve) => window.setTimeout(resolve, milliseconds));

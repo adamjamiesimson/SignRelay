@@ -1,4 +1,6 @@
 import { isLanguageId, type LanguageId } from "./model-adapters";
+import { GUIDE_KEY } from "./onboarding";
+import { THEME_KEY } from "./theme";
 
 export type TranscriptEntry = {
   id: string;
@@ -25,6 +27,9 @@ export type SpeechSettings = {
 
 const SETTINGS_KEY = "signrelay.settings.v1";
 const HISTORY_KEY = "signrelay.history.v1";
+const LANGUAGE_KEY = "signrelay.language.v1";
+/** The tour before the interactive introduction; only ever removed now. */
+const OLD_TOUR_KEY = "signrelay.onboarding.v1";
 
 export const DEFAULT_SETTINGS: SpeechSettings = {
   autoSpeak: false,
@@ -50,6 +55,18 @@ export function loadSettings(): SpeechSettings {
 
 export function saveSettings(settings: SpeechSettings) {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* Device storage may be unavailable. */ }
+}
+
+/** The sign language someone last chose, so they choose it once. */
+export function loadLanguage(): LanguageId | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const value = localStorage.getItem(LANGUAGE_KEY);
+    return isLanguageId(value) ? value : null;
+  } catch { return null; }
+}
+export function saveLanguage(language: LanguageId) {
+  try { localStorage.setItem(LANGUAGE_KEY, language); } catch { /* Asked again next time. */ }
 }
 
 export function loadHistory(): TranscriptSession[] {
@@ -92,32 +109,8 @@ function validSession(value: unknown): value is TranscriptSession {
 
 export function clearLocalSignRelayData() {
   let cleared = true;
-  for (const key of [SETTINGS_KEY, HISTORY_KEY, ONBOARDING_KEY]) {
+  for (const key of [SETTINGS_KEY, HISTORY_KEY, LANGUAGE_KEY, GUIDE_KEY, THEME_KEY, OLD_TOUR_KEY]) {
     try { localStorage.removeItem(key); } catch { cleared = false; }
   }
   return cleared;
-}
-
-/** First-run tour progress. The version is in the key, so a substantially new
- * tour can be shown once more by moving to a new key. */
-export const ONBOARDING_KEY = "signrelay.onboarding.v1";
-export type OnboardingStatus = "completed" | "dismissed";
-
-/** "due" only when storage can be read and holds no valid record. If storage
- * is blocked the choice could not be remembered, so the tour is not forced on
- * every visit; it stays available from "Take a tour". */
-export function onboardingState(): OnboardingStatus | "due" | "unavailable" {
-  if (typeof window === "undefined") return "unavailable";
-  let stored: string | null;
-  try { stored = localStorage.getItem(ONBOARDING_KEY); } catch { return "unavailable"; }
-  try {
-    const value = JSON.parse(stored ?? "null");
-    return value && (value.status === "completed" || value.status === "dismissed") && Number.isFinite(value.at) ? value.status : "due";
-  } catch {
-    return "due";
-  }
-}
-
-export function saveOnboarding(status: OnboardingStatus) {
-  try { localStorage.setItem(ONBOARDING_KEY, JSON.stringify({ status, at: Date.now() })); return true; } catch { return false; }
 }

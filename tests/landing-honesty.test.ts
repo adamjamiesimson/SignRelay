@@ -1,17 +1,32 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ASL_DEMO_WORDS } from "../lib/capability-status";
-import { DEMO_SEQUENCE } from "../lib/hand-illustration";
+import { SIGNS, landmarks, skeleton } from "../lib/hand-figure";
+import { PRACTICE } from "../lib/onboarding";
 
-describe("landing illustration honesty", () => {
-  it("only illustrates the six demo words and includes an abstention", () => {
-    const signs = DEMO_SEQUENCE.filter(item => item.confirmed).map(item => item.sign);
-    expect(signs.every(sign => (ASL_DEMO_WORDS as readonly string[]).includes(sign))).toBe(true);
-    expect(DEMO_SEQUENCE.some(item => !item.confirmed)).toBe(true);
+const asl = JSON.parse(readFileSync("public/models/asl-v31/meta.json", "utf8")) as unknown;
+
+describe("illustrated signs", () => {
+  it("draws only signs that the demo and the installed ASL vocabulary include", () => {
+    const vocabulary = JSON.stringify(asl).toUpperCase();
+    for (const sign of Object.keys(SIGNS)) {
+      expect((ASL_DEMO_WORDS as readonly string[]).includes(sign)).toBe(true);
+      expect(vocabulary).toContain(`"${sign}"`);
+    }
+    expect(PRACTICE.asl?.map(word => word.toUpperCase()).sort()).toEqual(Object.keys(SIGNS).sort());
   });
-  it("is labelled as an illustration and shows no invented confidence figures", () => {
-    const source = readFileSync("components/hero-preview.tsx", "utf8");
-    expect(source).toMatch(/Illustration · Not live/i);
-    expect(source).not.toMatch(/confidence: \d+|\{item\.confidence\}|LIVE · ASL<|RECOGNIZING</);
+  it("keeps every hand at 21 finite points throughout the movement", () => {
+    for (const demo of Object.values(SIGNS)) for (let p = 0; p <= 1; p += 0.1) {
+      const points = landmarks(skeleton(demo.frame(p)));
+      expect(points).toHaveLength(21);
+      expect(points.flat().every(Number.isFinite)).toBe(true);
+    }
+  });
+  it("labels illustrations and shows no invented confidence figures", () => {
+    const landing = readFileSync("components/landing.tsx", "utf8"), guide = readFileSync("components/workspace/guide.tsx", "utf8");
+    expect(landing).toMatch(/Illustration, not live/);
+    expect(guide).toMatch(/, not live/);
+    expect(guide).toMatch(/Demonstration, a drawing in ASL/);
+    for (const source of [landing, guide]) expect(source).not.toMatch(/confidence|\d+\s?%/i);
   });
 });
