@@ -8,11 +8,13 @@ import { dot, prototypeOf } from "./space";
  * so they are never shown. Limits and their effect: docs/adapt/EVALUATION-3.1.md.
  */
 export type Rival = { text: string; vector: Float32Array; taught: boolean };
+/** `name` is how the take is called on screen, such as "Take 2". */
+export type Take = { name: string; vector: Float32Array };
 export type Guidance = {
   /** "more": another take is likely to help. "enough": ready to try. */
   next: "more" | "enough";
   message: string;
-  /** Index of a take that looks like another sign the user taught. */
+  /** A take, by index, that looks like another sign the user taught. */
   question: { index: number; text: string } | null;
   /** What the sign is easily confused with, if anything. */
   similarTo: { text: string; taught: boolean } | null;
@@ -37,8 +39,8 @@ export function questionable(takes: Float32Array[], rivals: Rival[]): Guidance["
   return worst;
 }
 
-export function guide(takes: Float32Array[], rivals: Rival[]): Guidance {
-  const count = takes.length;
+export function guide(items: Take[], rivals: Rival[]): Guidance {
+  const takes = items.map(item => item.vector), count = takes.length;
   if (count < GUIDANCE.minTakes) return { next: "more", message: count ? "Record it once more, so SignRelay can see what stays the same." : "Record your first take.",
     question: null, similarTo: null, measured: { takes: count, agreement: null, lead: null } };
   const own = takes.map((take, index) => dot(take, prototypeOf(without(takes, index))!));
@@ -50,7 +52,7 @@ export function guide(takes: Float32Array[], rivals: Rival[]): Guidance {
   const question = questionable(takes, rivals), measured = { takes: count, agreement, lead };
   const result = (next: Guidance["next"], message: string): Guidance => ({ next, message, question, similarTo, measured });
 
-  if (question) return result("more", `Take ${question.index + 1} looks like ${question.text}, which you already taught. Check that it’s the right sign, or discard it and record another.`);
+  if (question) return result("more", `${items[question.index].name} looks like ${question.text}, which you already taught. Check that it’s the right sign, or discard it and record another.`);
   if (count >= GUIDANCE.maxTakes) return result("enough", similarTo ? `That’s enough takes. This sign is close to ${similarTo.text}, so try both and see if SignRelay tells them apart.` : "That’s enough takes. Save it, then try it.");
   if (similarTo) return result("more", `This sign is close to ${similarTo.text}. Another take helps SignRelay tell them apart.`);
   if (agreement < GUIDANCE.minAgreement) return result("more", "Your takes differ from each other. That’s fine if you sign it that way, but record one more so SignRelay learns the variation.");

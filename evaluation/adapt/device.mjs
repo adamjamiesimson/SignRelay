@@ -35,7 +35,7 @@ async function measure({ sizes, turns, model }) {
   const vector = () => { const v = Float32Array.from({ length: 384 }, () => Math.random() - .5), n = Math.hypot(...v); return v.map(x => x / n); };
   const middle = list => { const s = [...list].sort((a, b) => a - b); return { median: +s[s.length >> 1].toFixed(1), p95: +s[Math.floor(s.length * .95)].toFixed(1) }; };
   const open = () => { const worker = new Worker("/workers/adapt.worker.js", { type: "module" }), waiting = new Map(); let id = 0;
-    worker.onmessage = ({ data }) => { const w = waiting.get(data.id); waiting.delete(data.id); data.error ? w[1](new Error(data.error)) : w[0](data.result); };
+    worker.onmessage = ({ data }) => { const w = waiting.get(data.id); waiting.delete(data.id); if (data.error) w[1](new Error(data.error)); else w[0](data.result); };
     return { worker, call: (type, body) => new Promise((ok, no) => { waiting.set(++id, [ok, no]); worker.postMessage({ type, id, ...body }); }) }; };
   const config = (signs, examples) => ({ language: "asl", enabled: true, signs: Array.from({ length: signs }, (_, i) => ({ id: `s${i}`, profileId: "p", language: "asl", label: `S${i}`, text: `S${i}`, kind: "community", movement: "auto", createdAt: 0, updatedAt: 0 })),
     examples: Array.from({ length: signs * examples }, (_, i) => ({ id: String(i), signId: `s${i % signs}`, createdAt: i, source: "teach", clip: packed(i % 40), legacyRows: null, embedding: { model, values: vector() }, fingerprint: String(i), warnings: [] })) });

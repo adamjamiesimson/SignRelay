@@ -45,11 +45,12 @@ def fit(d, m, cols, mix={"taught": .5, "known": .25, "unknown": .25}):
     return lambda D: model.predict_proba((np.stack([D[c] for c in cols], 1) - mu) / sd)
 
 
-def outcomes(d, P, suggest, offer):
-    """right, wrong, offered, offered without the right answer, nothing."""
+def outcomes(d, P, suggest, offer, general=None):
+    """right, wrong, offered, offered without the right answer, nothing. `general` is the bar for a word V3.1 itself accepts."""
     lead, second = np.where(P[:, 0] >= P[:, 1], 0, 1), None
     name = np.where(lead == 0, d["best"], d["top"]); other = np.where(lead == 0, d["top"], d["best"]); p = P[:, :2].max(1)
-    ok, alt = name == d["truth"], other == d["truth"]; S = p >= suggest; O = ~S & (P[:, :2].sum(1) >= offer)
+    # A general word is only ever suggested when V3.1's own policy accepts it. Adapt may hold one back, never add one.
+    ok, alt = name == d["truth"], other == d["truth"]; S = np.where(lead == 0, p >= suggest, (p >= (suggest if general is None else general)) & (d["accepted"] != "")); O = ~S & (P[:, :2].sum(1) >= offer)
     return np.stack([S & ok, S & ~ok, O & (ok | alt), O & ~(ok | alt), ~S & ~O], 1)
 
 
@@ -74,14 +75,15 @@ def rates(d, O, m, mean=True):
 
 
 def pick(d, P, m, limit):
-    """Most right answers for taught signs and other known words, within the limits, on the signers in `m`."""
-    best = None
-    for s, o in itertools.product(np.arange(.4, .97, .025), np.arange(.2, .9, .05)):
-        O = outcomes(d, P, s, o); t, k, u = (rates(d, O, m & (d["group"] == g)) for g in ("taught", "known", "unknown"))
-        if u[0] + u[1] > limit["unknown"] or t[1] > limit["wrong"] or u[3] > limit["ask"]: continue
-        value = t[0] + .5 * t[2] + .5 * (k[0] + .5 * k[2])
-        if best is None or value > best[0]: best = (value, s, o)
-    return best[1:] if best else (.95, .85)
+    """Most right answers for taught signs and other known words on the signers in `m`, minus a price for exceeding each limit."""
+    best = None; people = [m & (d["signer"] == s) for s in C.signers if (m & (d["signer"] == s)).any()]
+    R = [[np.flatnonzero(x & (d["group"] == g)) for x in people] for g in ("taught", "known", "unknown")]
+    before = np.mean([general_only(d)[i, 0].mean() for i in R[1] if len(i)]) * 100  # what V3.1 alone gets right among other known words
+    for s, o, g in itertools.product(np.arange(.5, .97, .04), np.arange(.3, .95, .08), np.arange(.2, .95, .1)):
+        O = outcomes(d, P, s, o, g); t, k, u = (np.mean([O[i].mean(0) for i in r if len(i)], 0) * 100 for r in R)
+        value = t[0] + .4 * t[2] + k[0] + .4 * k[2] - 6 * max(0, u[1] - limit["unknown"]) - 6 * max(0, t[1] - limit["wrong"]) - 2 * max(0, u[3] - limit["ask"]) - 6 * max(0, limit.get("keep", 0) * before - k[0])
+        if best is None or value > best[0]: best = (value, s, o, g)
+    return best[1:]
 
 
 def report(name, d, O, each=False):
@@ -101,6 +103,5 @@ if __name__ == "__main__":
     sizes = [int(x) for x in (sys.argv[2] if len(sys.argv) > 2 else "20").split(",")]; ks = [int(x) for x in (sys.argv[3] if len(sys.argv) > 3 else "3").split(",")]
     d = trials(sizes, ks); print(len(d["truth"]), "trials", collections.Counter(d["group"]), "distinct unknown clips", len(set(d["clip"][d["group"] == "unknown"])))
     report("V3.1 alone", d, general_only(d), True); report("sprint 3 Adapt", d, sprint3(d), True)
-    limit = dict(unknown=4., wrong=1.5, ask=8.)
-    for name, cols in {"joint: all": FEATURES, "joint: without other-sign leads": [c for c in FEATURES if c not in ("next", "general")], "joint: similarity + general scores": ["sim", "agree", "g", "pu"], "joint: without agreement": [c for c in FEATURES if not c.startswith("agree")]}.items():
-        O, chosen = crossfit(d, cols, limit); report(name, d, O, True); print("      thresholds", collections.Counter(chosen).most_common(3))
+    for unknown in (3, 5, 7, 9):
+        O, chosen = crossfit(d, FEATURES, dict(unknown=unknown, wrong=1.5, ask=8., keep=.95 if unknown > 5 else 0)); report(f"joint, unknown limit {unknown}", d, O, unknown == 5); print("      suggest, ask, general:", collections.Counter(tuple(float(v) for v in c) for c in chosen).most_common(2))

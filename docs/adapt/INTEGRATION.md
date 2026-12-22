@@ -44,7 +44,7 @@ useEffect(() => session?.onResult(({ recognition }) => {
 | `outcome` | Meaning | What the UI should do |
 | --- | --- | --- |
 | `suggest` | One clear answer | Show `choice.text` for the user to add |
-| `choose` | Two plausible answers | Offer `choice` and `alternatives` |
+| `choose` | One or two plausible answers | Offer `choice` and `alternatives` |
 | `none` | Nothing reliable | Keep what you show today |
 
 - **Never add a word without the user.** V3.1 words are suggestions today, and personal ones are no more certain.
@@ -54,9 +54,17 @@ useEffect(() => session?.onResult(({ recognition }) => {
 
 `<CorrectPrediction onAccept={addWord} onCorrect={addWord} />` does all of this.
 
-### Avoid two personal matchers at once
+### Run one matcher and one model
 
-`recognition.worker.ts` still matches signs from the original panel and gives them priority. When Adapt is on, send that worker an empty list in its `templates` message, or both will answer. Adapt has already copied those signs. For ASL, also use Adapt's result in place of the worker's V3.1 suggestion: it runs the same model and the same policy on the same frames.
+`recognition.worker.ts` still matches signs from the original panel and gives them priority. When Adapt is on, send that worker an empty list in its `templates` message, or both will answer. Adapt has already copied those signs.
+
+For ASL, don't start `recognition.worker.ts` at all while Adapt is on. Adapt runs the same V3.1 model with the same policy on the same frames, and its result already contains the general answer. Running both loads the model twice. That costs a second download and, more importantly, up to about 300 MB of browser memory.
+
+If the user turns Adapt off, `session.status.state` becomes `"off"`: its worker stops, nothing is downloaded and `pushFrame` does nothing. Start `recognition.worker.ts` again at that point, exactly as today.
+
+```ts
+session.onStatus(() => session.status.state === "off" || session.status.state === "failed" ? startGeneralWorker() : stopGeneralWorker());
+```
 
 ### Languages other than ASL
 
@@ -78,6 +86,8 @@ Use `confidence: null`. Those scores are not calibrated against personal matches
   <DataControls />                            {/* on/off, corrections, profiles, backup, storage, delete */}
 </AdaptProvider>
 ```
+
+`TeachSign` tells the user when another take is likely to help, when a take looks like a different sign they taught, and when they have enough. To build your own screen, call `session.guide(target)` after each take and show `message`. `session.review()` lists saved examples worth a second look. Both return `null` or nothing when signs are compared by landmarks only. The values in `measured` are similarities, not chances of being right, so don't show them.
 
 Styles use the tokens in `globals.css` and the existing `.button`, `.tag` and `.notice` classes. To build your own UI, call the store:
 

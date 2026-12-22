@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { unpackClip, packClip, type LandmarkClip, type PackedClip } from "@/lib/adapt/clip";
+import type { Guidance } from "@/lib/adapt/guidance";
 import type { QualityReport } from "@/lib/adapt/quality";
 import { MOVEMENT_LABELS, type Embedding } from "@/lib/adapt/session";
 import { SIGN_KIND_LABELS, SIGN_KINDS, type Movement, type PersonalSign, type SignKind } from "@/lib/adapt/types";
@@ -13,7 +14,8 @@ import { TestSign } from "./test-sign";
 import styles from "./adapt.module.css";
 
 type Take = { id: number; packed: PackedClip; embedding: Embedding | null; report: QualityReport; included: boolean };
-const SUGGESTED_TAKES = 3;
+/** Used only when signs are compared by landmarks, where there is no measured basis for advice. */
+const USUAL_TAKES = 3;
 
 /**
  * Guided teaching: name the sign, record takes, fix weak ones, save, then test with a new take.
@@ -32,6 +34,7 @@ export function TeachSign({ sign, cameraReady, onClose }: { sign?: PersonalSign;
   const [notice, setNotice] = useState("");
   const [saved, setSaved] = useState<PersonalSign | null>(null);
   const [saving, setSaving] = useState(false);
+  const [guidance, setGuidance] = useState<Guidance | null>(null);
   const takesRef = useRef<Take[]>([]);
   const nextTake = useRef(1);
   const update = (next: Take[]) => { takesRef.current = next; setTakes(next); };
@@ -57,6 +60,16 @@ export function TeachSign({ sign, cameraReady, onClose }: { sign?: PersonalSign;
     const stop = session.captureTakes(clip => { queue = queue.then(() => assess(clip)); });
     return () => { active = false; stop(); };
   }, [session, recording, cameraReady, sign?.id, label, kind, movement]);
+
+  // Advice follows what is actually included, so discarding or restoring a take updates it.
+  useEffect(() => {
+    if (!session || !label.trim()) return;
+    let active = true;
+    const chosen = takes.filter(take => take.included);
+    session.guide({ signId: sign?.id, label, kind, movement, takes: chosen.map(take => ({ clip: take.packed, embedding: take.embedding })), names: chosen.map(take => `Take ${take.id}`) })
+      .then(next => { if (active) setGuidance(next); }, () => { if (active) setGuidance(null); });
+    return () => { active = false; };
+  }, [session, takes, sign?.id, label, kind, movement]);
 
   const save = async () => {
     setSaving(true);
@@ -111,7 +124,7 @@ export function TeachSign({ sign, cameraReady, onClose }: { sign?: PersonalSign;
           </label>
         </fieldset>
       )}
-      <p className={styles.muted}>Start with your hands lowered, sign once at your normal speed, then lower your hands. Repeat for each take. Three to five clear takes are a good start. Some signs need more.</p>
+      <p className={styles.muted}>Start with your hands lowered, sign once at your normal speed, then lower your hands. Repeat for each take. Two takes are enough for some signs. SignRelay tells you when another would help.</p>
       <div className={styles.row}>
         <button type="button" className={`button ${recording ? "danger" : "primary"}`} disabled={!cameraReady || !named || saving} onClick={() => { setNotice(""); setRecording(!recording); }}>
           {recording ? "Stop recording" : takes.length ? "Record more takes" : "Start recording"}
@@ -121,6 +134,11 @@ export function TeachSign({ sign, cameraReady, onClose }: { sign?: PersonalSign;
       <p className={styles.status} role="status">
         {checking ? "Checking that take…" : notice || (recording ? "Recording. Sign when you’re ready." : "")}
       </p>
+      {included.length > 0 && !saving && (
+        <p className={styles.guidance} data-next={guidance?.next ?? (included.length < USUAL_TAKES ? "more" : "enough")} role="status">
+          {guidance?.message ?? (included.length < USUAL_TAKES ? "Record another take. Three is a good start." : "That’s a good start. Save it, then try it.")}
+        </p>
+      )}
       {takes.length > 0 && (
         <ol className={styles.takes}>
           {takes.map(take => (
@@ -146,7 +164,6 @@ export function TeachSign({ sign, cameraReady, onClose }: { sign?: PersonalSign;
           Save {included.length === 1 ? "1 example" : `${included.length} examples`}
         </button>
         {onClose && <button type="button" className="button ghost" onClick={onClose}>Cancel</button>}
-        {included.length > 0 && included.length < SUGGESTED_TAKES && !sign && <span className={styles.muted}>{SUGGESTED_TAKES - included.length} more recommended.</span>}
       </div>
     </section>
   );

@@ -1,25 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { MemoryBackend } from "../lib/adapt/backend";
 import { packClip, type LandmarkClip } from "../lib/adapt/clip";
-import { AdaptEngine } from "../lib/adapt/engine";
-import { AdaptSession, type AdaptRequest } from "../lib/adapt/session";
+import { AdaptSession } from "../lib/adapt/session";
 import { AdaptStore } from "../lib/adapt/store";
 import type { VisionFrame } from "../lib/vision-types";
 import { syntheticClip } from "./fixtures/adapt-clips";
+import { adaptPort as port } from "./fixtures/adapt-port";
 
-/** The real engine behind a worker-shaped port, so messages are cloned as in a browser. */
-function port(options: { silent?: boolean } = {}) {
-  const engine = new AdaptEngine();
-  const self = { onmessage: null as ((event: MessageEvent) => void) | null, onerror: null as ((event: ErrorEvent) => void) | null, terminate: vi.fn(), sent: [] as AdaptRequest["type"][],
-    postMessage(raw: AdaptRequest) {
-      const request = structuredClone(raw); self.sent.push(request.type);
-      if (options.silent) return;
-      const run = request.type === "start" ? Promise.resolve({ network: false }) : request.type === "configure" ? engine.configure(request.config)
-        : request.type === "recognise" ? engine.recognise(request.clip, request.external) : engine.assess(request.clip, request.target, request.rawEnds);
-      void run.then(result => self.onmessage?.({ data: structuredClone({ id: request.id, result }) } as MessageEvent));
-    } };
-  return self;
-}
 const store = () => AdaptStore.open({ backend: new MemoryBackend(), legacy: null });
 const frames = (clip: LandmarkClip, start = 0): VisionFrame[] => clip.map((features, i) => ({ timestamp: start + i * 1000 / 15, hands: [], face: [], pose: [], aslV3Features: features }));
 const teach = async (target: AdaptStore, name: "circle" | "slide", language: "asl" | "bsl" = "asl") =>

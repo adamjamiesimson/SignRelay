@@ -4,30 +4,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryBackend } from "../lib/adapt/backend";
 import { createBackup, parseBackup } from "../lib/adapt/backup";
 import { packClip, type LandmarkClip } from "../lib/adapt/clip";
-import { AdaptEngine } from "../lib/adapt/engine";
 import type { LegacySource } from "../lib/adapt/legacy";
-import { AdaptSession, type AdaptRequest } from "../lib/adapt/session";
+import { AdaptSession } from "../lib/adapt/session";
 import { AdaptStore } from "../lib/adapt/store";
 import { recognizePersonalTemplate } from "../lib/personalized-recognition";
 import type { CalibrationTemplate, VisionFrame } from "../lib/vision-types";
 import { syntheticClip } from "./fixtures/adapt-clips";
+import { adaptPort as port } from "./fixtures/adapt-port";
 
 /** Everything a browser offers for sending data. Any use fails the test. */
 const network = vi.fn(() => { throw new Error("Adapt tried to use the network"); });
 beforeEach(() => { for (const name of ["fetch", "XMLHttpRequest", "WebSocket", "EventSource", "RTCPeerConnection"]) vi.stubGlobal(name, network); vi.stubGlobal("navigator", { sendBeacon: network, storage: undefined }); });
 afterEach(() => { vi.unstubAllGlobals(); expect(network).not.toHaveBeenCalled(); });
 
-function port() {
-  const engine = new AdaptEngine();
-  const self = { onmessage: null as ((event: MessageEvent) => void) | null, onerror: null, terminate: vi.fn(), sent: [] as string[],
-    postMessage(raw: AdaptRequest) {
-      const request = structuredClone(raw); self.sent.push(request.type);
-      const run = request.type === "start" ? Promise.resolve({ network: false }) : request.type === "configure" ? engine.configure(request.config)
-        : request.type === "recognise" ? engine.recognise(request.clip, request.external) : engine.assess(request.clip, request.target, request.rawEnds);
-      void run.then(result => self.onmessage?.({ data: structuredClone({ id: request.id, result }) } as MessageEvent));
-    } };
-  return self;
-}
 const open = (legacy: LegacySource | null = null) => AdaptStore.open({ backend: new MemoryBackend(), legacy });
 const takes = (name: "circle" | "slide" | "hold", from = 1) => [0, 1, 2].map(i => ({ clip: packClip(syntheticClip(name, from + i)) }));
 const start = (store: AdaptStore, language: "asl" | "bsl" = "asl") => { const ports: ReturnType<typeof port>[] = [];

@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import * as ort from "onnxruntime-web/wasm";
 import { createAslV31Embedder } from "../../lib/adapt/asl-v31-embedder";
 import type { VisionFrame } from "../../lib/vision-types";
 
@@ -20,4 +21,4 @@ export function openRecordings(prefix: string) {
 }
 
 const dir = "public/models/asl-v31/";
-export const openEmbedder = () => createAslV31Embedder({ model: readFileSync(dir + "model.onnx"), meta: readFileSync(dir + "meta.json", "utf8"), policy: readFileSync(dir + "policy-strict.json", "utf8") });
+export const openEmbedder = () => { ort.env.wasm.numThreads = 1; return createAslV31Embedder({ model: readFileSync(dir + "model.onnx"), meta: readFileSync(dir + "meta.json", "utf8"), policy: readFileSync(dir + "policy-strict.json", "utf8") }); };

@@ -1,4 +1,4 @@
-import * as ort from "onnxruntime-web";
+import * as ort from "onnxruntime-web/wasm";
 import { loadAslV31Embedder } from "../lib/adapt/asl-v31-embedder";
 import { AdaptEngine } from "../lib/adapt/engine";
 import type { AdaptReplies, AdaptRequest, AdaptResponse } from "../lib/adapt/session";
@@ -16,6 +16,8 @@ async function handle(request: AdaptRequest): Promise<AdaptReplies[keyof AdaptRe
     case "configure": return engine.configure(request.config);
     case "recognise": return engine.recognise(request.clip, request.external);
     case "assess": return engine.assess(request.clip, request.target, request.rawEnds);
+    case "guide": return engine.guide(request.target);
+    case "review": return engine.review();
   }
 }
 

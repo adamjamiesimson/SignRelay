@@ -1,21 +1,27 @@
 /**
  * Step 1: run every cohort clip through the shipped Adapt code once and cache its outputs.
- * node (bundled) embed.mjs PREFIX
+ * node (bundled) embed.mjs PREFIX   Recordings already in PREFIX.embedded.json are kept, so a growing export is quick to update.
  */
-import { writeFileSync } from "node:fs";
-import * as ort from "onnxruntime-web/wasm";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { clipFromFrames, packClip, unpackClip } from "../../lib/adapt/clip";
 import { calibrationFrames, prepareCalibrationSequence } from "../../lib/personalized-recognition";
 import { openEmbedder, openRecordings } from "./clips";
 
 const prefix = process.argv[2];
-ort.env.wasm.numThreads = 1;
 const { clips, visionFrames } = openRecordings(prefix);
 const embedder = await openEmbedder();
 
 const packed: object[] = [], embeddings: number[] = [];
 let ms = 0, drift = 1;
+const known = new Map<string, { row: Record<string, unknown>; embedding: number[] }>();
+if (existsSync(prefix + ".embedded.json")) {
+  const rows = JSON.parse(readFileSync(prefix + ".embedded.json", "utf8")), values = new Float32Array(new Uint8Array(readFileSync(prefix + ".emb.bin")).buffer);
+  rows.forEach((row: { key: string }, i: number) => known.set(row.key, { row, embedding: [...values.subarray(i * 384, (i + 1) * 384)] }));
+}
+let reused = 0;
 for (const [index, clip] of clips.entries()) {
+  const before = known.get(clip.key);
+  if (before && before.row.frames === clip.frames) { packed.push({ ...before.row, ...clip }); embeddings.push(...before.embedding); reused++; continue; }
   const frames = visionFrames(clip);
   // Personal examples are matched from their stored form, so measure that form.
   const live = clipFromFrames(frames, clip.width / clip.height);
@@ -35,5 +41,5 @@ for (const [index, clip] of clips.entries()) {
 }
 writeFileSync(prefix + ".embedded.json", JSON.stringify(packed));
 writeFileSync(prefix + ".emb.bin", Buffer.from(Float32Array.from(embeddings).buffer));
-console.log(JSON.stringify({ clips: clips.length, msPerClip: +(ms / clips.length).toFixed(1), minStoredVsLiveCosine: +drift.toFixed(5),
+console.log(JSON.stringify({ clips: clips.length, reused, msPerClip: +(ms / Math.max(1, clips.length - reused)).toFixed(1), minStoredVsLiveCosine: +drift.toFixed(5),
   norm: Math.hypot(...embeddings.slice(0, 384)) }));

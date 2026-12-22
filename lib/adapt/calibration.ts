@@ -6,34 +6,44 @@
 export type Logistic = { bias: number; weights: number[] };
 
 export const CALIBRATION = {
-  /** P(best personal sign is right) from [similarity, lead over the closest other word or personal sign]. */
-  personalEmbedding: { bias: -1.0557, weights: [3.5999, 6.1949] } as Logistic,
+  /**
+   * Your sign, the general word, or neither: log-odds of the first two against "neither", from [similarity, lead over your
+   * other signs, lead over other words, V3.1 names the same word, logit(V3.1's top probability), its unknown probability,
+   * its prototype similarity, that logit when both name the same word, log(examples)]. Similarities are in the personal space.
+   */
+  joint: {
+    own: { bias: 0.3868, weights: [9.0668, 7.5743, 1.1504, -0.7317, 0.6056, -2.3543, -8.3698, 0.2344, -0.4014] } as Logistic,
+    other: { bias: -3.5749, weights: [7.9298, -0.5323, -5.7845, -6.4239, 0.3512, -2.6442, -1.4370, -0.3802, 0.0337] } as Logistic,
+  },
+  /** P(best personal sign is right) where V3.1's words mean nothing (other languages): [similarity, both leads, log(examples)]. */
+  personalOnly: { bias: -2.2465, weights: [2.5169, 8.0597, 4.5355, -0.4160] } as Logistic,
   /** The same without general prototypes to compare with: [-distance, lead over next sign]. */
   personalLandmarks: { bias: 2.0261, weights: [5.7641, 6.0393] } as Logistic,
   /** P(V3.1's top word is right) from [logit(top probability), unknown probability, prototype similarity]. */
   general: { bias: -2.134, weights: [0.6567, -10.122, 1.402] } as Logistic,
 } as const;
 
-/**
- * Chosen by evaluation/adapt/sweep.ts. Results barely change between 0.6 and 0.9 for `suggest`;
- * 0.9 halves the wrong personal suggestions, and what it no longer suggests is still offered.
- */
+/** Chosen by evaluation/adapt/fit_decision.py. */
 export const ARBITRATION = {
-  /** Confidence needed to suggest one personal sign when the general model has no answer. */
-  suggest: 0.9,
-  /** Confidence needed to offer a personal sign as one of the choices. */
-  offer: 0.3,
-  /** How far personal confidence must exceed general confidence to replace an accepted word. */
-  override: 0.1,
+  /** Confidence needed to suggest one of the user's signs. */
+  suggest: 0.82,
+  /** Confidence needed to keep a word V3.1 accepts, once the user has personal signs. Below it, Adapt asks or stays silent. */
+  general: 0.60,
+  /** Combined confidence of the plausible answers needed to ask the user. */
+  ask: 0.70,
+  /** Confidence an answer needs to be listed as an option. */
+  option: 0.15,
 } as const;
 
 /** Distances for checks between recordings, from the same development clips. */
 export const PAIR_LIMITS = {
   /** Half the smallest distance between two real performances (0.066, mean DTW cost per step). */
   duplicateDistance: 0.033,
-  /** Similarity to the sign's other examples below which a take looks like a different sign (about 4 % of genuine takes). */
-  inconsistentSimilarity: 0.5,
+  /** Similarity to the sign's other examples below which a take shares almost nothing with them (about 1 to 2 % of genuine takes). */
+  inconsistentSimilarity: 0.3,
   inconsistentDistance: 1,
+  /** A first take this close to another taught sign, by landmarks, is probably that sign. */
+  sameSignDistance: 0.35,
 } as const;
 
 export function probability({ bias, weights }: Logistic, features: number[]) {

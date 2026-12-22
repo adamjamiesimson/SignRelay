@@ -4,9 +4,10 @@
  *   node evaluation/tracking/browser.mjs CLIPS_DIR CLIPS.json OUT.json [lockstep|realtime] [CONDITION...]
  *
  * lockstep  every frame waits for the previous result, so nothing is dropped: isolates WASM, options and tracker state.
- * realtime  frames arrive at 30 fps through AslV3Tracker, as from a camera: adds scheduling and dropped frames.
+ * realtime  frames arrive at 30 fps through AslV3Tracker, as from a camera: adds scheduling and dropped frames. Needs an
+ *           otherwise idle computer. Also saves the landmarks of every sign the app's segmenter hands to recognition.
  *
- * CLIPS_DIR holds NAME.mkv (30 fps, 720 px tall). Build workers first: npm run build:worker.
+ * TRACKER=PATH replaces the tracker worker with another build. CLIPS_DIR holds NAME.mkv (30 fps, 720 px tall). Build workers first: npm run build:worker.
  */
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -50,7 +51,8 @@ const server = createServer(async (request, response) => {
       const { W, H, data } = await pixels(url.searchParams.get("clip"), url.searchParams.get("condition"), url.searchParams.get("fps"));
       response.writeHead(200, { "x-width": W, "x-height": H }); return response.end(data);
     }
-    const file = join("public", normalize(url.pathname));
+    // TRACKER=PATH measures another build of the tracker worker, such as one with docs/adapt/handoff/landscape-tracking.patch applied.
+    const file = process.env.TRACKER && url.pathname === "/workers/asl-v3-tracker.worker.js" ? process.env.TRACKER : join("public", normalize(url.pathname));
     response.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" }); response.end(await readFile(file));
   } catch { response.writeHead(404); response.end(); }
 }).listen(0, "127.0.0.1");
@@ -63,6 +65,7 @@ async function lane() {
   const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
   for (let job; (job = jobs.shift());) {
     const page = await browser.newPage();
+    if (process.env.DEBUG) page.on("console", message => console.error("console:", message.text()));
     page.on("pageerror", error => console.error("page:", error.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.addScriptTag({ content: `${lockstep}\n${realtime}` });
@@ -111,6 +114,7 @@ async function lockstep({ condition, part }) {
 
 /** Frames drawn on a canvas and played through a real <video> element at 30 fps into AslV3Tracker and the app's segmenter. */
 async function realtime({ condition, part }) {
+  const base64 = frames => { const all = new Uint8Array(frames.length * frames[0].byteLength); frames.forEach((frame, i) => all.set(new Uint8Array(frame.buffer, frame.byteOffset, frame.byteLength), i * frame.byteLength)); let text = ""; for (const byte of all) text += String.fromCharCode(byte); return btoa(text); };
   const { AslV3Tracker, AslV31Segmenter } = await import("/tracking.mjs");
   const video = document.createElement("video"), canvas = document.createElement("canvas"); video.muted = true;
   const context = canvas.getContext("2d"), results = [];
@@ -121,11 +125,12 @@ async function realtime({ condition, part }) {
     const response = await fetch(`/frames?${new URLSearchParams({ clip: file.replace(/\.mp4$/, ".mkv"), condition, fps: 30 })}`);
     const width = +response.headers.get("x-width"), height = +response.headers.get("x-height"), bytes = new Uint8ClampedArray(await response.arrayBuffer());
     const size = width * height * 4, count = bytes.length / size;
-    if (canvas.width !== width || canvas.height !== height || !video.srcObject) { canvas.width = width; canvas.height = height; video.srcObject = canvas.captureStream(30); await video.play(); }
+    if (canvas.width !== width || canvas.height !== height || !video.srcObject) { canvas.width = width; canvas.height = height; video.srcObject = canvas.captureStream(30); void video.play(); } // resolves only once something is drawn
     context.fillStyle = "#808080"; context.fillRect(0, 0, width, height);
-    const segmenter = new AslV31Segmenter(), hands = [], times = [], tracking = []; let signs = 0, started = Infinity;
+    const segmenter = new AslV31Segmenter(), hands = [], times = [], tracking = []; let started = Infinity; const signs = [];
     sink = (frame, ms) => {
-      if (segmenter.observe(frame.timestamp, frame.aslV3Features).clip) signs++;
+      const { clip } = segmenter.observe(frame.timestamp, frame.aslV3Features);
+      if (clip) signs.push({ frames: clip.length, data: base64(clip) });
       if (frame.timestamp >= started && frame.timestamp < started + count * 1000 / 30) { hands.push(frame.hands.length); times.push(Math.round(frame.timestamp - started)); tracking.push(ms); }
     };
     let loop = true; const step = () => { if (!loop) return; tracker.schedule(video, performance.now()); requestAnimationFrame(step); }; step();

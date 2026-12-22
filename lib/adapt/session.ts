@@ -4,6 +4,7 @@ import type { VisionFrame } from "../vision-types";
 import type { GeneralSignal, Recognition } from "./arbitration";
 import { frameFeatures, packClip, type LandmarkClip, type PackedClip } from "./clip";
 import type { Assessment, AssessmentTarget, EngineConfig } from "./engine";
+import type { ExampleNote, Guidance } from "./guidance";
 import type { AdaptStore } from "./store";
 import { AdaptError, type Movement, type PersonalExample } from "./types";
 
@@ -17,12 +18,16 @@ export type AdaptRequest =
   | { type: "start"; id: number; loadNetwork: boolean }
   | { type: "configure"; id: number; config: EngineConfig }
   | { type: "recognise"; id: number; clip: LandmarkClip; external?: GeneralSignal | null }
-  | { type: "assess"; id: number; clip: LandmarkClip; target: AssessmentTarget; rawEnds: boolean };
+  | { type: "assess"; id: number; clip: LandmarkClip; target: AssessmentTarget; rawEnds: boolean }
+  | { type: "guide"; id: number; target: AssessmentTarget }
+  | { type: "review"; id: number };
 export type AdaptReplies = {
   start: { network: boolean; problem?: string };
   configure: { embeddings: { exampleId: string; embedding: Embedding }[] };
   recognise: { recognition: Recognition; embedding: Embedding | null };
   assess: Assessment;
+  guide: Guidance | null;
+  review: ExampleNote[];
 };
 export type AdaptResponse = { id: number; result?: AdaptReplies[keyof AdaptReplies]; error?: string };
 type Port = Pick<Worker, "postMessage" | "terminate" | "onmessage" | "onerror">;
@@ -96,6 +101,11 @@ export class AdaptSession {
     await this.configured;
     return this.call("assess", { clip, target, rawEnds });
   }
+
+  /** What to do next while teaching (lib/adapt/guidance.ts). Null when there is no measured basis for advice. */
+  async guide(target: AssessmentTarget) { await this.configured; return this.call("guide", { target }); }
+  /** Saved examples worth a second look. Changes nothing. */
+  async review() { await this.configured; return this.call("review", {}); }
 
   /** Call on camera stop, tracking loss or language change: a sign never spans a break. */
   reset() { this.segmenter.reset(); this.forget(); }

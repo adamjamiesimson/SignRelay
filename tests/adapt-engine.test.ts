@@ -5,7 +5,9 @@ import { packClip, unpackClip, type LandmarkClip } from "../lib/adapt/clip";
 import { describe as descriptorOf, describeLegacyRows, STEPS } from "../lib/adapt/descriptor";
 import { dtwDistance } from "../lib/adapt/dtw";
 import { AdaptEngine } from "../lib/adapt/engine";
+import { guide, reviewExamples } from "../lib/adapt/guidance";
 import { assessRecording } from "../lib/adapt/quality";
+import { prototypeOf, toPersonalSpace } from "../lib/adapt/space";
 import type { PersonalExample, PersonalSign, SignKind } from "../lib/adapt/types";
 import { syntheticClip, type SyntheticSign } from "./fixtures/adapt-clips";
 
@@ -133,30 +135,74 @@ describe("checks between recordings", () => {
   it("warns about a take that matches another taught sign instead", async () => {
     const { report } = await (await setup()).assess(syntheticClip("slide", 40, { frames: 28, noise: 0.02 }), target);
     expect(report.ok).toBe(true); // the user decides
-    expect(report.issues.map(issue => issue.code)).toEqual(expect.arrayContaining(["inconsistent", "conflict"]));
+    expect(report.issues.map(issue => issue.code)).toEqual(["conflict"]);
+  });
+});
+
+describe("teaching advice", () => {
+  const axis = (index: number, lean = 0) => vector([index, 1], [index + 1, lean]);
+  const take = (value: Float32Array, i: number) => ({ name: `Take ${i + 1}`, vector: value });
+  const slide = { text: "Slide", vector: axis(20), taught: true }, word = { text: "the ASL sign for house", vector: axis(40), taught: false };
+  it("asks for a second take, then accepts two that agree and stand apart", () => {
+    expect(guide([take(axis(0), 0)], [slide, word]).next).toBe("more");
+    expect(guide([axis(0), axis(0, 0.2)].map(take), [slide, word])).toMatchObject({ next: "enough", question: null, similarTo: null });
+  });
+  it("asks for another when the takes vary, but not without end", () => {
+    const varied = [axis(0), axis(2), axis(4), axis(6), axis(8)].map(take);
+    expect(guide(varied.slice(0, 2), [slide]).next).toBe("more"); expect(guide(varied, [slide]).next).toBe("enough");
+  });
+  it("names the take that belongs to another taught sign", () => {
+    const advice = guide([axis(0), axis(0, 0.1), axis(20)].map(take), [slide, word]);
+    expect(advice.question).toEqual({ index: 2, text: "Slide" }); expect(advice.message).toMatch(/^Take 3 looks like Slide/);
+  });
+  it("names an easily confused word instead of blaming a take", () => {
+    const advice = guide([axis(0), axis(1)].map(take), [{ ...word, vector: axis(0, 1) }]);
+    expect(advice).toMatchObject({ next: "more", question: null, similarTo: { text: "the ASL sign for house", taught: false } });
+  });
+  it("shows no number to the user", () => {
+    for (const items of [[axis(0)], [axis(0), axis(2)], [axis(0), axis(20)]]) expect(guide(items.map(take), [slide]).message).not.toMatch(/\d+\s*%|0\.\d/);
+  });
+  it("points out a misplaced and a near-identical saved example, and changes nothing", () => {
+    const saved = [axis(0), axis(0, 0.5), axis(0, 0.9), axis(1), axis(0, 0.01), axis(20)].map((item, i) => ({ id: `e${i}`, vector: item })), before = structuredClone(saved);
+    expect(reviewExamples(saved, [slide]).map(note => note.code)).toEqual(["looks-like-other", "near-copy"]); expect(saved).toEqual(before);
+  });
+});
+
+describe("the personal space", () => {
+  it("keeps length one and is the same every time", () => {
+    const a = toPersonalSpace(vector([3, 1], [7, 0.4])), b = toPersonalSpace(vector([3, 1], [7, 0.4])); expect(Math.hypot(...a)).toBeCloseTo(1, 5); expect(a).toEqual(b);
+  });
+  it("lets an odd example pull a sign less than the ones that agree", () => {
+    const good = [vector([0, 1]), vector([0, 1], [1, 0.1]), vector([0, 1], [2, 0.1])], odd = vector([9, 1]);
+    const plain = 1 / Math.hypot(3, 1); expect(prototypeOf([...good, odd])![9]).toBeLessThan(plain / 10); expect(prototypeOf([])).toBeNull();
   });
 });
 
 describe("arbitration", () => {
-  const limits = { suggest: 0.6, offer: 0.3, override: 0.1 };
+  const limits = { suggest: 0.6, general: 0.6, ask: 0.5, option: 0.15 };
   const general = (label: string | null, confidence: number | null, accepted = true): GeneralSignal => ({ label, confidence, accepted: accepted && !!label, alternatives: [] });
   const personal = (label: string, confidence: number, kind: SignKind = "established", id = label): PersonalMatch => ({ sign: sign(id, kind, label), confidence, method: "embedding", score: 0, margin: 0, examples: 3 });
   const run = (g: GeneralSignal | null, p: PersonalMatch[]) => { const { outcome, reason, choice } = arbitrate(g, p, limits); return [outcome, reason, choice?.label ?? null]; };
   it.each([
-    ["both agree", general("WATER", 0.9), [personal("WATER", 0.4)], ["suggest", "agree", "WATER"]],
-    ["agreement rescues a word the general policy rejected", general("WATER", 0.4, false), [personal("WATER", 0.4)], ["suggest", "agree", "WATER"]],
-    ["a weak personal match never replaces an accepted word", general("WATER", 0.9), [personal("HOUSE", 0.2)], ["suggest", "general", "WATER"]],
-    ["a comparable personal match asks the user", general("WATER", 0.9), [personal("HOUSE", 0.92)], ["choose", "conflict", "WATER"]],
-    ["a clearly stronger personal match wins", general("WATER", 0.6), [personal("HOUSE", 0.95)], ["suggest", "personal-over-general", "HOUSE"]],
+    ["both agree", general("WATER", 0), [personal("WATER", 0.7)], ["suggest", "agree", "WATER"]],
+    ["agreement counts even when the general policy rejected the word", general("WATER", 0, false), [personal("WATER", 0.7)], ["suggest", "agree", "WATER"]],
+    ["agreement that is still unlikely is only offered", general("WATER", 0, false), [personal("WATER", 0.55)], ["choose", "weak-personal", "WATER"]],
+    ["a likely general word stands", general("WATER", 0.7), [personal("HOUSE", 0.2)], ["suggest", "general", "WATER"]],
+    ["two plausible answers ask the user", general("WATER", 0.45), [personal("HOUSE", 0.4)], ["choose", "conflict", "WATER"]],
+    ["a likely personal match wins", general("WATER", 0.2), [personal("HOUSE", 0.75)], ["suggest", "personal-over-general", "HOUSE"]],
+    ["a general word that probably is neither is held back", general("WATER", 0.3), [personal("HOUSE", 0.05)], ["none", "no-match", null]],
+    ["a word the general policy rejected is never suggested", general("WATER", 0.9, false), [personal("HOUSE", 0.05)], ["choose", "weak-personal", "WATER"]],
     ["an uncalibrated recogniser is never overruled", general("WATER", null), [personal("HOUSE", 0.99)], ["choose", "conflict", "WATER"]],
-    ["personal alone", general("WATER", 0.2, false), [personal("HOUSE", 0.8)], ["suggest", "personal", "HOUSE"]],
-    ["two close personal signs", null, [personal("HOUSE", 0.8), personal("HOME", 0.7)], ["choose", "close-personal", "HOUSE"]],
-    ["a weak personal match alone", null, [personal("HOUSE", 0.4)], ["choose", "weak-personal", "HOUSE"]],
+    ["an uncalibrated recogniser stands against a weak match", general("WATER", null), [personal("HOUSE", 0.3)], ["suggest", "general", "WATER"]],
+    ["personal alone", general("WATER", 0.1, false), [personal("HOUSE", 0.8)], ["suggest", "personal", "HOUSE"]],
+    ["two close personal signs", null, [personal("HOUSE", 0.55), personal("HOME", 0.3)], ["choose", "close-personal", "HOUSE"]],
+    ["a weak personal match alone", null, [personal("HOUSE", 0.55)], ["choose", "weak-personal", "HOUSE"]],
     ["nothing reliable", general("WATER", 0.2, false), [personal("HOUSE", 0.1)], ["none", "no-match", null]],
+    ["without personal signs the general policy decides alone", general("WATER", 0.2), [], ["suggest", "general", "WATER"]],
     ["no input at all", null, [], ["none", "no-match", null]],
   ])("%s", (_, g, p, expected) => expect(run(g, p)).toEqual(expected));
   it("keeps a personal gesture separate from the word it is named after", () => {
-    const decision = arbitrate(general("WATER", 0.9), [personal("WATER", 0.9, "gesture", "mine")], limits);
+    const decision = arbitrate(general("WATER", 0.45), [personal("WATER", 0.4, "gesture", "mine")], limits);
     expect(decision.reason).toBe("conflict");
     expect(decision.alternatives[0]).toMatchObject({ kind: "gesture", signId: "mine" });
   });

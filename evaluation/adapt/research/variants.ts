@@ -6,7 +6,6 @@
  *   dtw    landmark distances from every tested recording to the same signer's teaching recordings
  */
 import { writeFileSync } from "node:fs";
-import * as ort from "onnxruntime-web/wasm";
 import { clipFromFrames, handSpan, packClip, unpackClip } from "../../../lib/adapt/clip";
 import { describe } from "../../../lib/adapt/descriptor";
 import { dtwDistance } from "../../../lib/adapt/dtw";
@@ -14,7 +13,6 @@ import type { VisionFrame } from "../../../lib/vision-types";
 import { openEmbedder, openRecordings } from "../clips";
 
 const [prefix, name, part = "0/1"] = process.argv.slice(2), [index, parts] = part.split("/").map(Number);
-ort.env.wasm.numThreads = 1;
 const { clips, visionFrames } = openRecordings(prefix);
 const flip = { Left: "Right", Right: "Left", Unknown: "Unknown" } as const;
 let agree = 0, lone = 0;

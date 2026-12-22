@@ -43,49 +43,41 @@ const fromPersonal = ({ sign, confidence }: PersonalMatch): Choice => ({ source:
 export const sameWord = (sign: PersonalSign, label: string | null) => !!label && sign.kind !== "gesture" && labelKey(sign.label) === labelKey(label);
 
 /**
- * Combine both recognisers. Only calibrated confidences are compared, never raw scores. The
- * rules are ordered, and each one names itself in `reason`, so a decision can be explained:
+ * Combine both recognisers. Confidences are the engine's estimates that each answer is right,
+ * made together, so they can be compared and added; what is left over is the chance that it is
+ * neither. One rule covers every case, and `reason` says which case it was:
  *
- * 1. Both name the same word: suggest it.
- * 2. The general model accepts a word and no personal sign comes close: keep the general word.
- * 3. They disagree: personal wins only by a clear calibrated lead, otherwise the user chooses.
- * 4. The general model has no answer: suggest a strong personal match, offer a weak one.
+ * 1. Suggest the likelier answer if it is likely enough on its own. Each source has its own bar.
+ * 2. Otherwise ask, if the right answer is probably among the two.
+ * 3. Otherwise say nothing. A sign neither side knows should end here.
  *
+ * The general word is only suggested when the general model's own policy accepts it: Adapt can
+ * hold back a general suggestion, never add one. Without personal signs nothing is held back.
  * `personal` is sorted by confidence. Nothing here is ever final: the user confirms.
  */
-export function arbitrate(general: GeneralSignal | null, personal: PersonalMatch[], limits: { suggest: number; offer: number; override: number } = ARBITRATION): Decision {
-  const word = general?.accepted ? general.label : null;
-  const [best, second] = personal;
-  const strong = !!best && best.confidence >= limits.suggest, possible = !!best && best.confidence >= limits.offer;
-  const examples = best ? `${best.examples} saved ${best.examples === 1 ? "example" : "examples"}` : "";
+export function arbitrate(general: GeneralSignal | null, personal: PersonalMatch[], limits: { suggest: number; general: number; ask: number; option: number } = ARBITRATION): Decision {
+  const word = general?.accepted ? general.label : null, [best, ...others] = personal;
   const decide = (outcome: Decision["outcome"], reason: DecisionReason, choice: Choice | null, alternatives: Choice[], explanation: string): Decision =>
     ({ outcome, reason, choice, alternatives, explanation });
+  if (!best) return word ? decide("suggest", "general", fromGeneral(word, general!.confidence), [], "Recognised from the general vocabulary.")
+    : decide("none", "no-match", null, [], "No reliable match in the general vocabulary.");
 
-  if (best && general?.label && sameWord(best.sign, general.label) && (word || possible)) {
-    return decide("suggest", "agree", { ...fromPersonal(best), source: "both", confidence: Math.max(best.confidence, general.confidence ?? 0) },
-      [], `The general model and your ${examples} agree.`);
+  const examples = `${best.examples} saved ${best.examples === 1 ? "example" : "examples"}`, same = sameWord(best.sign, general?.label ?? null);
+  const own = best.confidence, other = same ? 0 : general?.confidence ?? 0;
+  // Another recogniser's score says nothing about how it compares with a personal match, so its accepted word stands unless the user's sign is likely too.
+  if (word && !same && general!.confidence === null) return own < limits.ask ? decide("suggest", "general", fromGeneral(word, null), [], "Recognised from the general vocabulary.")
+    : decide("choose", "conflict", fromGeneral(word, null), [fromPersonal(best)], `This looks like ${titleCase(word)}, but also like your ${examples} of ${best.sign.text}.`);
+  if (same && (own >= limits.suggest || (word && general!.confidence === null))) return decide("suggest", "agree", { ...fromPersonal(best), source: "both" }, [], `The general model and your ${examples} agree.`);
+  if (own >= limits.suggest && own >= other) return word ? decide("suggest", "personal-over-general", fromPersonal(best), [fromGeneral(word, other)], `Much closer to your ${examples} than to ${titleCase(word)}.`)
+    : decide("suggest", "personal", fromPersonal(best), [], `Matches your ${examples}${best.sign.kind === "gesture" ? `. ${SIGN_KIND_LABELS.gesture}, not sign-language vocabulary` : ""}.`);
+  if (word && other >= limits.general && other >= own) return decide("suggest", "general", fromGeneral(word, other), [], "Recognised from the general vocabulary.");
+  if (own + other >= limits.ask) {
+    const options = [fromPersonal(best), ...(general?.label && !same && other >= limits.option ? [fromGeneral(general.label, other)] : []), ...others.filter(match => match.confidence >= limits.option).slice(0, 1).map(fromPersonal)]
+      .filter(option => (option.confidence ?? 0) >= limits.option).sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0));
+    if (options.length) return decide("choose", options.length > 1 ? options.some(option => option.source === "general") ? "conflict" : "close-personal" : "weak-personal", options[0], options.slice(1),
+      options.length > 1 ? `${options.map(option => option.text).join(" and ")} look alike here.` : `A weak match with ${options[0].source === "general" ? "the general vocabulary" : `your ${examples}`}.`);
   }
-  if (word) {
-    const generalChoice = fromGeneral(word, general!.confidence);
-    if (!possible) return decide("suggest", "general", generalChoice, [], "Recognised from the general vocabulary.");
-    // An uncalibrated recogniser gives no basis for overruling it, so the user decides.
-    if (strong && general!.confidence !== null && best.confidence - general!.confidence >= limits.override) {
-      return decide("suggest", "personal-over-general", fromPersonal(best), [generalChoice], `Much closer to your ${examples} than to ${titleCase(word)}.`);
-    }
-    return decide("choose", "conflict", generalChoice, [fromPersonal(best)], `This looks like ${titleCase(word)}, but also like your ${examples} of ${best.sign.text}.`);
-  }
-  if (strong) {
-    if (second && second.confidence >= limits.suggest) {
-      return decide("choose", "close-personal", fromPersonal(best), [fromPersonal(second)], `${best.sign.text} and ${second.sign.text} look alike here.`);
-    }
-    return decide("suggest", "personal", fromPersonal(best), [], `Matches your ${examples}${best.sign.kind === "gesture" ? `. ${SIGN_KIND_LABELS.gesture}, not sign-language vocabulary` : ""}.`);
-  }
-  if (possible) {
-    const others = [second && second.confidence >= limits.offer ? fromPersonal(second) : null,
-      general?.label && !personal.some(match => sameWord(match.sign, general.label)) && (general.confidence ?? 0) >= limits.offer ? fromGeneral(general.label, general.confidence) : null];
-    return decide("choose", "weak-personal", fromPersonal(best), others.filter(item => item !== null), `A weak match with your ${examples} of ${best.sign.text}.`);
-  }
-  return decide("none", "no-match", null, [], personal.length ? "No reliable match in the general vocabulary or your signs." : "No reliable match in the general vocabulary.");
+  return decide("none", "no-match", null, [], "No reliable match in the general vocabulary or your signs.");
 }
 
 /** What to show when personal recognition is off: exactly the general result. */

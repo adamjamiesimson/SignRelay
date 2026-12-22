@@ -1,6 +1,7 @@
 """Shared by the sprint 3.1 development experiments. Development signers only."""
 import base64, collections, json, os
 import numpy as np
+from scipy.stats import rankdata
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
 key = lambda s: "".join(c for c in s.upper() if c not in " -_'’")
@@ -60,6 +61,5 @@ class Cohort:
 
 
 def auc(pos, neg):
-    pos, neg = np.asarray(pos), np.asarray(neg); order = np.argsort(np.r_[neg, pos], kind="stable")
-    rank = np.empty(len(order)); rank[order] = np.arange(1, len(order) + 1)
+    pos, neg = np.asarray(pos), np.asarray(neg); rank = rankdata(np.r_[neg, pos])
     return (rank[len(neg):].sum() - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg))

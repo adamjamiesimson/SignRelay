@@ -50,3 +50,5 @@
   .takes > li > button { grid-column: 2; justify-self: start; }
   .preview { width: 52px; height: 52px; }
 }
+.guidance { border-inline-start: 3px solid var(--accent); padding-inline-start: 10px; font-size: 0.875rem; line-height: 1.5; }
+.guidance[data-next="more"] { border-color: var(--warn); }
