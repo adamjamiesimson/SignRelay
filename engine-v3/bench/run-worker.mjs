@@ -1,7 +1,7 @@
 // Replay landmark streams through the complete recognition worker (its message protocol, queue, expiry, segmenter and
 // decoder) on a virtual clock, with the real model and a chosen inference time.
 //   node engine-v3/bench/run-worker.mjs PREFIX OUT.json --native DIR [--root REPO] [--model DIR] [--ms PER_WINDOW] [--load MS]
-//        [--continuous true|false] [--stall PERIOD,LENGTH] [--both-hands] [--part K/N]   (streams with index % N == K, to run in parallel)
+//        [--continuous true|false] [--stall PERIOD,LENGTH] [--both-hands] [--fps N] [--part K/N]   (streams with index % N == K, to run in parallel)
 // --root points at another checkout (for example main) to compare worker versions on identical input.
 // Suggestions are written as score_streams.py events ("phrase" kind: the worker has already applied every gate).
 import { createRequire } from "node:module";
@@ -18,6 +18,7 @@ const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const [prefix, out] = args, root = resolve(option("--root", ".")), dir = option("--model", "public/models/asl-v31");
 const MS = Number(option("--ms", 20)), LOAD = Number(option("--load", 0)), STALL = option("--stall", "").split(",").map(Number);
+const FPS = Number(option("--fps", 0)); // analyse at most this many frames per second, as a slow device does
 const BOTH = args.includes("--both-hands"); // V3.1 before sprint 02: do not mask the hand that is not signing
 const [part, parts] = option("--part", "0/1").split("/").map(Number);
 const continuous = option("--continuous", "");
@@ -29,12 +30,19 @@ meta.prototypes = new Float32Array(Uint8Array.from(Buffer.from(meta.prototypes_b
 
 let clock = 0, due = [];
 const later = (ms, value) => new Promise(done => { due.push({ at: clock + ms, run: () => done(value) }); due.sort((a, b) => a.at - b.at); });
-const settle = () => new Promise(setImmediate);
+let computing = 0, idle = () => {};
+/** Let promise chains run, and let real inference finish before the virtual clock moves. */
+const settle = async () => { await new Promise(setImmediate); while (computing) { await new Promise(done => { idle = done; }); await new Promise(setImmediate); } };
 async function advance(t) {
+  await settle();
   while (due.length && due[0].at <= t) { const next = due.shift(); clock = Math.max(clock, next.at); next.run(); await settle(); }
   clock = t;
 }
 async function classify(clip) {
+  computing++;
+  try { return await infer(clip); } finally { if (!--computing) idle(); }
+}
+async function infer(clip) {
   const p = prepareClip(BOTH ? clip : signingHand(clip));
   if (!p) return null;
   const r = await session.run({ x: new ort.Tensor("float32", p.x, [1, TMAX, N_POINTS, 3]),
@@ -53,7 +61,7 @@ globalThis.__bench = {
   },
   async score(clips) {
     const at = clock, result = []; runs++;
-    for (const clip of clips) { const d = await classify(clip); result.push(d && { label: d.best, p: d.scores.p_top1, unknown: d.scores.p_unknown, proto: d.scores.proto_cos }); }
+    for (const d of await Promise.all(clips.map(classify))) { result.push(d && { label: d.best, p: d.scores.p_top1, unknown: d.scores.p_unknown, proto: d.scores.proto_cos }); }
     await later(at + MS * clips.length - clock);
     return result;
   },
@@ -92,7 +100,10 @@ for (const [index, stream] of spec.streams.entries()) {
   const blank = () => new Float32Array(W).fill(NaN);
   const frames = LOAD ? [] : Array.from({ length: 12 }, (_, k) => [k * 66 - 900, blank()]);
   for (let k = 0; k < stream.n; k++) frames.push([stream.t[k], new Float32Array(data.buffer, data.byteOffset + k * W * 4, W)]);
+  let analysed = -Infinity;
   for (const [t, f] of frames) {
+    if (FPS && t - analysed < 1000 / FPS - 34) continue;
+    analysed = t;
     if (STALL.length === 2 && (t + 1000) % STALL[0] < STALL[1]) continue;
     await advance(base + 1000 + t); drain();
     const hand = Number.isFinite(f[0]) || Number.isFinite(f[63]);
