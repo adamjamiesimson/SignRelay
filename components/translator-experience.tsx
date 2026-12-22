@@ -737,10 +737,6 @@ export function TranslatorExperience() {
 
   const finishedHere = useRef(false);
   const enterWorkspace = () => {
-    if (!finishedHere.current && onboardingState() !== "completed") {
-      openTour();
-      return;
-    }
     if (!entriesRef.current.length) sessionStartedRef.current = Date.now();
     setStep("workspace");
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -755,6 +751,11 @@ export function TranslatorExperience() {
     if (step === "workspace") stopCamera();
     setStep("onboarding");
     window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  const beginTranslation = () => {
+    if (finishedHere.current || onboardingState() === "completed") enterWorkspace();
+    else openTour();
   };
 
   const closeTour = () => {
@@ -780,7 +781,7 @@ export function TranslatorExperience() {
       }
       if (step === "onboarding") return;
       if (hash === "#tour") openTour();
-      else if (step !== "workspace") enterWorkspace();
+      else if (step !== "workspace") beginTranslation();
     };
   });
   useEffect(() => {
@@ -1350,7 +1351,7 @@ export function TranslatorExperience() {
         <Landing
           selected={selected}
           onSelect={selectLanguage}
-          onStart={enterWorkspace}
+          onStart={beginTranslation}
           onTour={openTour}
         />
       </main>
