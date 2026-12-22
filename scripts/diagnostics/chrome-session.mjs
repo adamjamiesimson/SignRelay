@@ -21,7 +21,8 @@ export async function startChrome(executable, { forwardAssets = false, proxy = p
   const close = async () => { socket?.close(); browser.kill(); await rm(profile, { recursive: true, force: true, maxRetries: 3 }); };
   try {
     let tabs;
-    for (let i = 0; i < 150; i++) {
+    // Up to 90 s: a busy CI runner once needed more than 30 s for a cold start. A Chrome that quits still fails at once.
+    for (let i = 0; i < 450; i++) {
       if (browser.exitCode !== null) throw new Error("Chrome could not start");
       try { tabs = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); if (tabs.length) break; } catch {}
       await delay(200);
