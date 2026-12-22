@@ -15533,7 +15533,7 @@ function model() {
   }));
   return modelPromise2;
 }
-async function run(session, clips, use) {
+async function run(session, clips, read) {
   const n = clips.length, frame = N_POINTS * TMAX;
   const x = new Float32Array(n * frame * 3), valid = new Float32Array(n * frame), fmask = new Float32Array(n * TMAX);
   clips.forEach((clip, i) => {
@@ -15553,7 +15553,7 @@ async function run(session, clips, use) {
     if (!(logits instanceof Float32Array) || logits.length !== n * (CLASSES + 1) || !logits.every(Number.isFinite) || !(embedding instanceof Float32Array) || embedding.length !== n * EMBEDDING_SIZE || !embedding.every(Number.isFinite)) {
       throw new Error("ASL V3.1 returned invalid inference outputs");
     }
-    return use(logits, embedding);
+    return read(logits, embedding);
   } finally {
     Object.values(inputs).forEach((tensor) => tensor.dispose());
     Object.values(results ?? {}).forEach((tensor) => tensor.dispose());
@@ -15635,13 +15635,13 @@ var PHRASE_DEFAULTS = {
   phraseMs: 2400,
   proof: 2,
   step: 4,
-  durations: [10, 14, 19, 25, 32, 40],
-  look: 4,
+  durations: [10, 19, 32],
+  look: 6,
   overlap: 0,
   agree: 1,
-  minTop1: 0.9,
+  minTop1: 0.97,
   minProto: 0.8,
-  maxUnknown: 0.3,
+  maxUnknown: 0.02,
   base: 0.5,
   power: 1
 };
@@ -15813,10 +15813,9 @@ var AslPhraseDecoder = class {
 // lib/asl-phrase-recognizer.ts
 var BUDGET = 0.5;
 var MAX_WAITING_STEPS = 2;
-var REDUCED = { 5: [0, 1, 2, 3, 5], 4: [0, 2, 3, 5], 3: [1, 2, 4] };
-function phraseCapacity(msPerWindow, options = PHRASE_DEFAULTS) {
-  const affordable = Math.floor(BUDGET * options.step * (1e3 / 15) / msPerWindow);
-  return affordable >= options.durations.length ? options.durations.length : affordable >= 3 ? affordable : 0;
+function affordableDurations(msPerWindow, { durations, step } = PHRASE_DEFAULTS) {
+  const affordable = Math.floor(BUDGET * step * (1e3 / 15) / msPerWindow);
+  return affordable >= durations.length ? durations : affordable >= 1 ? [durations[durations.length >> 1]] : [];
 }
 var AslPhraseRecognizer = class {
   constructor(msPerWindow, options = PHRASE_DEFAULTS) {
@@ -15836,7 +15835,7 @@ var AslPhraseRecognizer = class {
   }
   /** False once measured inference time no longer leaves room for tracking. */
   get capable() {
-    return phraseCapacity(this.msPerWindow, this.options) > 0;
+    return affordableDurations(this.msPerWindow, this.options).length > 0;
   }
   reset() {
     this.segmenter.reset();
@@ -15859,8 +15858,8 @@ var AslPhraseRecognizer = class {
     }
     if (seen.phrase === void 0) return { reason: seen.reason, signs };
     if (seen.windows) {
-      const kept = REDUCED[phraseCapacity(this.msPerWindow, this.options)];
-      const windows = kept ? seen.windows.filter((w) => kept.includes(this.options.durations.indexOf(w.frames))) : seen.windows;
+      const kept = affordableDurations(this.msPerWindow, this.options);
+      const windows = seen.windows.filter((w) => kept.includes(w.frames));
       if (windows.length) this.waiting.push({ epoch: this.epoch, phrase: seen.phrase, windows });
       if (this.waiting.length > MAX_WAITING_STEPS) {
         this.waiting.shift();
@@ -16117,7 +16116,7 @@ function submitV3(now) {
   } }) : warmAslV31Model().then((msPerWindow) => {
     if (pending.get("asl") !== request) return;
     v3ModelReady = true;
-    phrases = msPerWindow > 0 && phraseCapacity(msPerWindow) ? new AslPhraseRecognizer(msPerWindow) : null;
+    phrases = msPerWindow > 0 && affordableDurations(msPerWindow).length ? new AslPhraseRecognizer(msPerWindow) : null;
     diagnostics.model = "ready";
     diagnostics.modelError = "";
   });
