@@ -59,7 +59,7 @@ export function CorrectPrediction({ onCorrect, onAccept }: { onCorrect?: (text: 
       <h3 id={`${id}-title`}>Latest sign</h3>
       <div className={styles.result} role="status">
         {decision.choice && decision.outcome === "suggest" ? <p className={styles.word}>{decision.choice.text}</p>
-          : decision.outcome === "choose" ? <p className={styles.word}>Which one did you mean?</p> : <p className={styles.word}>Not recognised</p>}
+          : decision.outcome === "choose" ? <p className={styles.word}>{decision.alternatives.length ? "Which one did you mean?" : `Did you mean ${decision.choice?.text}?`}</p> : <p className={styles.word}>Not recognised</p>}
         {decision.choice?.kind && decision.outcome === "suggest" && <span className="tag">{SIGN_KIND_LABELS[decision.choice.kind]}</span>}
         <p className={styles.muted}>{decision.explanation}</p>
       </div>

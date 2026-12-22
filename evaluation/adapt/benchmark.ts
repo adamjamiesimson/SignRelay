@@ -29,11 +29,13 @@ const group = (row: Row) => row.role === "test" ? row.known_to_general ? "taught
 
 async function trial(i: number): Promise<Trial[]> {
   const row = rows[i], { recognition } = await engine.recognise(clips[i]);
-  const tags = [row.confusable ? "similar" : "", row.new_day ? "new day" : ""].filter(Boolean);
+  const tags = [row.confusable ? "similar" : "", row.new_day ? "new day" : "", NEVER_SEEN.has(labelKey(row.label)) ? "never seen by V3.1" : ""].filter(Boolean);
   return Object.entries({ general: arbitrate(recognition.general, []), personal: arbitrate(null, recognition.personal), combined: recognition.decision })
     .map(([system, decision]) => ({ signer: row.signer, group: group(row), tags, system, outcome: outcome(decision, row.label), personalWrong: personalWrong(decision, row.label) }));
 }
 
+/** PopSign words left out of every V3.1 set. It met the other unknown words as examples of "unknown". */
+const NEVER_SEEN = new Set(["CHIN", "CRIB", "GARAGE", "GUM", "HIGHCHAIR", "HUNGRY", "MILK", "SHOWER", "STAR", "TOAST"]);
 const OUTCOMES: Outcome[] = ["right", "wrong", "offered", "offered-wrong", "none"];
 let seed = 7;
 const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
@@ -58,12 +60,12 @@ function summarise(trials: Trial[]) {
   for (const name of new Set(trials.map(item => item.group))) add(name, trials.filter(item => item.group === name));
   const taught = trials.filter(item => item.group.startsWith("taught"));
   add("taught, all", taught);
-  for (const tag of ["similar", "new day"]) add(`taught, ${tag}`, taught.filter(item => item.tags.includes(tag)));
+  for (const tag of ["similar", "new day", "never seen by V3.1"]) add(`taught, ${tag}`, taught.filter(item => item.tags.includes(tag)));
   return table;
 }
 
 // ---------- 1. General alone, personal alone, combined and the original panel, by examples per sign ----------
-const byK: Record<string, object> = {};
+const byK: Record<string, object> = {}, perSigner: Record<string, object> = {};
 const harm: Record<string, { lost: number; gained: number; trials: number; examples: string[] }> = {};
 for (const [k, sets] of Object.entries(draws)) {
   const trials: Trial[] = [];
@@ -92,6 +94,10 @@ for (const [k, sets] of Object.entries(draws)) {
     }
   }
   byK[k] = summarise(trials);
+  perSigner[k] = Object.fromEntries(signers.map(signer => [signer, Object.fromEntries(["general", "personal", "combined"].map(system => {
+    const own = trials.filter(item => item.signer === signer && item.system === system && item.group.startsWith("taught"));
+    return [system, +(own.filter(item => item.outcome === "right").length / own.length * 100).toFixed(1)];
+  }))]));
 }
 
 // ---------- 2. Before and after corrections ----------
@@ -133,4 +139,4 @@ for (const signer of signers) {
   }
 }
 
-writeFileSync(out, JSON.stringify({ signers, clips: rows.length, examplesPerSign: byK, generalWordsNotTaught: harm, corrections: correctionResults, teachingChecks: { assessed, counts: checks } }, null, 1));
+writeFileSync(out, JSON.stringify({ signers, clips: rows.length, examplesPerSign: byK, taughtRightPerSigner: perSigner, generalWordsNotTaught: harm, corrections: correctionResults, teachingChecks: { assessed, counts: checks } }, null, 1));
