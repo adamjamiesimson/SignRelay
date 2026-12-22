@@ -1,12 +1,13 @@
 """Paired evaluation of exported models (the files the browser loads) on cached isolated clips.
 
-  python compare.py --cache CACHE --split val --out OUT.json NAME=MODEL_DIR:POLICY.json [NAME=...]     first = reference
+  python compare.py --cache CACHE --split val --out OUT.json NAME=MODEL_DIR:POLICY.json[:hand] [NAME=...]     first = reference; hand = signing-hand selection
 Top-1/3/5, macro F1 and recall, per-class precision/recall, calibration, accepts/rejects, risk-coverage and signer-clustered
 paired bootstrap intervals (B = 5000) of the differences. Sealed splits need --freeze FILE, are recorded there and run once."""
 import argparse, collections, hashlib, json, os, sys, time
 import numpy as np, onnxruntime as ort
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [f"{HERE}/../pipeline", f"{HERE}/../train"]
 import base64, labels  # noqa: E402,E401
+from hands import solo  # noqa: E402
 from v3model import prepare_clip  # noqa: E402
 SEALED = {"test", "aslc_h3", "ne_test"}
 
@@ -34,12 +35,14 @@ def main():
     z = np.load(f"{a.cache}/{a.split}.npz"); meta = json.load(open(f"{a.cache}/{a.split}.json")); o, p = z["offsets"], z["pts"]
     classes, mp = labels.build(json.load(open(f"{HERE}/../vocabulary/popsign_signs.json")), labels.load_policy()); C = len(classes)
     y = np.array([mp[m["sign"]] if isinstance(mp.get(m["sign"]), int) else -1 for m in meta]); K = y >= 0; sg = np.array([m["signer"] for m in meta])
-    X, ok = [], []
-    for i in range(len(meta)):
-        c = p[o[i]:o[i + 1]].astype(np.float32); c[:, 55:] = np.nan; q = prepare_clip(c); ok.append(q is not None); X += [q] if q is not None else []
-    ok = np.array(ok); hands = np.array([np.isfinite(p[o[i]:o[i + 1], :42, 0]).any(1).sum() for i in range(len(meta))]); rep, raw = {}, {}
+    def clips(hand):
+        X, ok = [], []
+        for i in range(len(meta)):
+            c = p[o[i]:o[i + 1]].astype(np.float32); c[:, 55:] = np.nan; q = prepare_clip(solo(c) if hand else c); ok.append(q is not None); X += [q] if q is not None else []
+        return X, np.array(ok)
+    inputs = {h: clips(h) for h in {m.endswith(":hand") for m in a.models}}; hands = np.array([np.isfinite(p[o[i]:o[i + 1], :42, 0]).any(1).sum() for i in range(len(meta))]); rep, raw = {}, {}
     for spec in a.models:
-        name, rest = spec.split("=", 1); d, pol = rest.split(":"); pol = json.load(open(pol)); mt = json.load(open(f"{d}/meta.json")); assert mt["classes"] == classes
+        name, rest = spec.split("=", 1); d, pol = rest.split(":")[:2]; X, ok = inputs[spec.endswith(":hand")]; pol = json.load(open(pol)); mt = json.load(open(f"{d}/meta.json")); assert mt["classes"] == classes
         P = np.frombuffer(base64.b64decode(mt["prototypes_b64"]), np.float32).reshape(C, -1); l, e = outputs(d, X); N = len(meta)
         q = np.exp((l - l.max(1, keepdims=True)) / pol["temperature"]); q /= q.sum(1, keepdims=True); Q = np.zeros((N, C + 1)); Q[ok] = q; b = np.where(ok, Q[:, :C].argmax(1), -1)
         cos = np.zeros(N); cos[ok] = (e * P[b[ok]]).sum(1); conf = Q[:, :C].max(1); rank = np.where(K, (Q[:, :C] > Q[np.arange(N), np.maximum(y, 0)][:, None]).sum(1), 999); rank[~ok] = 999

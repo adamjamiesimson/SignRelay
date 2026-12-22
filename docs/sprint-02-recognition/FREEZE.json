@@ -1,0 +1,26 @@
+{
+ "id": "sprint-02 freeze",
+ "date": "2026-12-22",
+ "rule": "docs/sprint-02-recognition/PROTOCOL.md, amendments 1-3",
+ "models": {
+  "B0 production (main 345a94d), V3.1 float": "b3e05424f4674d8235ac8bc51970cef6822e12ac629c4a02bca596bc7f5d3090",
+  "F-iso and F-cont, V3.1 INT8": "30bba4c01d33100c085d4ced73b0690705d12a79321b12e94d0afc6af7cd5ca2",
+  "exploratory ft7 (not adoptable)": "05927da33d8ac9214bb267c56c2ac5c6ad8297c77720b251577af2d8dff3b1f6"
+ },
+ "policies": {
+  "strict": "751fd950bde3ab3166653bb1dd4884a155fd831bb92bc4a7a16a6691c5fb48e0",
+  "ft7 strict": "fefbf946f19bf3111a3e440fe4b4285b55621b82254b55f78ea32e67daede326"
+ },
+ "pipeline": {
+  "recognition worker bundle, sprint": "55492cd75c79f18ae692fb926a44d810cb9af83f67c729ff908da2ecccf35b8f",
+  "recognition worker bundle, main": "6bc9dafcc6acc63e1a5fba5b5d416a8ada53a38afd52000f8d0f2f94218cf5c2"
+ },
+ "benchmark": {
+  "make_streams.py": "10e73cd6c8ebcf305e99042bf1c0447e6bcb1af42f6645ba201b4051ec7432d3",
+  "run-worker.mjs": "bedb9a24ada6ac8a8e15e8fe4a3c9119ed519f5dc65b1e64b723b4dbb2053d2b",
+  "score_streams.py": "00b687105bfdeee15a121ccc31ef220c25b276f40c115f0a3952b0dd4ffaf442",
+  "compare_streams.py": "7fb0ffbdc4e5c3b04fad202d5a15743bf1480f7eced2feaff7df796ffc7ee445",
+  "compare.py": "b6e4f2258a8f6f16b416a310ae58885d1a50ca5e93ce9c8be6fa1221383ac964"
+ },
+ "opened": {}
+}
