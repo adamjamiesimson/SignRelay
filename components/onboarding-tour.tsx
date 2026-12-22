@@ -84,7 +84,8 @@ export function OnboardingTour({ selected, onSelect, onClose, message }: Props) 
         if (event.defaultPrevented || event.target !== heading.current) return;
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
           event.preventDefault();
-          go(chapter + (event.key === "ArrowRight" ? 1 : -1));
+          if (event.key === "ArrowLeft") go(chapter - 1);
+          else if (chapter < furthest) go(chapter + 1);
         }
       }}>
       <div className="cine-introduction" aria-hidden="true"
