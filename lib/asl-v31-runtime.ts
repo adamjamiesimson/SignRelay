@@ -1,5 +1,6 @@
 import * as ort from "onnxruntime-web";
 import { decide } from "../engine-v3/web/decision.mjs";
+import { signingHand } from "../engine-v3/web/hands.mjs";
 import { hasHand, N_POINTS, prepareClip, TMAX } from "../engine-v3/web/preprocess.mjs";
 import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_POLICY } from "./asl-v31-assets.mjs";
 import { withLandmarkInference } from "./landmark-inference";
@@ -111,7 +112,7 @@ export async function warmAslV31Model() {
 
 /** Scores for the overlapping windows of a phrase, in one batch. No policy is applied here. */
 export async function scoreAslV31Windows(clips: Float32Array[][], options: InferenceOptions): Promise<(WindowScore | null)[]> {
-  const prepared = clips.map(clip => prepareClip(clip));
+  const prepared = clips.map(clip => prepareClip(signingHand(clip)));
   const present = prepared.filter((clip): clip is Prepared => clip !== null);
   if (!present.length) return prepared.map(() => null);
   const { session, meta } = await model();
@@ -129,7 +130,7 @@ export async function scoreAslV31Windows(clips: Float32Array[][], options: Infer
 /** `onDecision` receives every completed classification, accepted or not, for developer diagnostics. */
 export async function recognizeAslV31(frames: Float32Array[],
   options: InferenceOptions & { onDecision?: (decision: AslV31Decision) => void }): Promise<AslV31Suggestion | null> {
-  const prepared = prepareClip(frames);
+  const prepared = prepareClip(signingHand(frames));
   if (!prepared) return null;
   options.signal?.throwIfAborted();
   const { session, meta } = await model();

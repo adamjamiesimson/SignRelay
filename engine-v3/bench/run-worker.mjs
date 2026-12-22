@@ -1,7 +1,7 @@
 // Replay landmark streams through the complete recognition worker (its message protocol, queue, expiry, segmenter and
 // decoder) on a virtual clock, with the real model and a chosen inference time.
 //   node engine-v3/bench/run-worker.mjs PREFIX OUT.json --native DIR [--root REPO] [--model DIR] [--ms PER_WINDOW] [--load MS]
-//        [--continuous true|false] [--stall PERIOD,LENGTH] [--part K/N]   (streams with index % N == K, to run in parallel)
+//        [--continuous true|false] [--stall PERIOD,LENGTH] [--both-hands] [--part K/N]   (streams with index % N == K, to run in parallel)
 // --root points at another checkout (for example main) to compare worker versions on identical input.
 // Suggestions are written as score_streams.py events ("phrase" kind: the worker has already applied every gate).
 import { createRequire } from "node:module";
@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { signingHand } from "../web/hands.mjs";
 import { decide } from "../web/decision.mjs";
 import { N_POINTS, prepareClip, TMAX } from "../web/preprocess.mjs";
 
@@ -17,6 +18,7 @@ const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const [prefix, out] = args, root = resolve(option("--root", ".")), dir = option("--model", "public/models/asl-v31");
 const MS = Number(option("--ms", 20)), LOAD = Number(option("--load", 0)), STALL = option("--stall", "").split(",").map(Number);
+const BOTH = args.includes("--both-hands"); // V3.1 before sprint 02: do not mask the hand that is not signing
 const [part, parts] = option("--part", "0/1").split("/").map(Number);
 const continuous = option("--continuous", "");
 const ort = createRequire(`${resolve(option("--native", process.env.ORT_NATIVE))}/`)("onnxruntime-node");
@@ -33,7 +35,7 @@ async function advance(t) {
   clock = t;
 }
 async function classify(clip) {
-  const p = prepareClip(clip);
+  const p = prepareClip(BOTH ? clip : signingHand(clip));
   if (!p) return null;
   const r = await session.run({ x: new ort.Tensor("float32", p.x, [1, TMAX, N_POINTS, 3]),
     valid: new ort.Tensor("float32", p.valid, [1, TMAX, N_POINTS]), fmask: new ort.Tensor("float32", p.fmask, [1, TMAX]) });

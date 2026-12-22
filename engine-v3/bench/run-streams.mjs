@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync, openSync, readSync } from "nod
 import { createRequire } from "node:module";
 import * as web from "onnxruntime-web";
 import { softmax } from "../web/decision.mjs";
+import { signingHand } from "../web/hands.mjs";
 import { hasHand, N_POINTS, prepareClip, TMAX } from "../web/preprocess.mjs";
 import { MAX_TRACKING_GAP_MS, trackingGapLimit } from "../../lib/frame-timing.ts";
 import { AslV31Segmenter } from "../../lib/asl-v31-segmenter.ts";
@@ -22,6 +23,7 @@ const GAP_MS = Number(option("--gap", MAX_TRACKING_GAP_MS)); // 0 = the limit us
 const STALL = option("--stall", ""); // "PERIOD,LENGTH": lose LENGTH ms of frames every PERIOD ms, as when a device pauses
 const [stallEvery, stallFor] = STALL ? STALL.split(",").map(Number) : [Infinity, 0];
 const [part, parts] = option("--part", "0/1").split("/").map(Number); // streams with index % N == K, to run in parallel
+const BOTH = args.includes("--both-hands"); // V3.1 before sprint 02: do not mask the hand that is not signing
 const LATENCY_MS = Number(option("--latency", 50));
 const meta = JSON.parse(readFileSync(`${dir}/meta.json`, "utf8"));
 const C = meta.classes.length;
@@ -36,7 +38,7 @@ const session = await ort.InferenceSession.create(native ? `${dir}/model.onnx` :
 const latency = [];
 
 async function classify(clip) {
-  const p = prepareClip(clip);
+  const p = prepareClip(BOTH ? clip : signingHand(clip));
   if (!p) return null;
   const started = performance.now();
   const r = await session.run({ x: new ort.Tensor("float32", p.x, [1, TMAX, N_POINTS, 3]),
