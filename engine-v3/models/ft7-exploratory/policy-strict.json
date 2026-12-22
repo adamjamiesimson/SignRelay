@@ -1,0 +1,20 @@
+{
+ "temperature": 0.7908504267834419,
+ "max_unknown": 0.3,
+ "min_top1": 0.9101888537406921,
+ "min_margin": null,
+ "min_proto": 0.8246375322341919,
+ "min_hand_frames": 3,
+ "selection": {
+  "objective": "max(correct - wrong) s.t. unknown accept rate <= max_far",
+  "max_far": 0.1,
+  "fit_on": "validation signers (known) + calibration-only unknown signs (val+train clips)",
+  "val_point": {
+   "correct": 0.480530594779632,
+   "wrong": 0.011553273427471117,
+   "far": 0.0989399293286219
+  },
+  "n_known": 2337,
+  "n_unknown_cal": 283
+ }
+}

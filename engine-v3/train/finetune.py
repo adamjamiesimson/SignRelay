@@ -114,7 +114,7 @@ def main():
     if ini.get("recovered_from_onnx"):
         pick = rng.permutation(len(train))[:1024]; pp = [prepare_clip(train[i][0].astype(np.float32)) for i in pick]
         rebase_batchnorm(model, [batchify(pp[i:i + 128]) for i in range(0, 1024 if len(pp) >= 1024 else len(pp), 128)])
-    ema = copy.deepcopy(model); torch.save({"model": model.state_dict()}, f"{a.out}/init.pt")  # for weight interpolation (interpolate.py)
+    ema = copy.deepcopy(model); torch.save({"model": model.state_dict()}, f"{a.out}/init.pt")  # starting point, for averaging weights
     teachers = []
     for t in (a.teacher or [a.init]) if a.distill else []:
         m = SignModel(C + 1, shape=json.load(open(f"{t}/config.json")).get("shape", False)); m.load_state_dict(torch.load(f"{t}/best.pt", weights_only=False)["model"]); teachers.append(m.eval())
