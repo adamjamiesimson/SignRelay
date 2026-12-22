@@ -61,3 +61,13 @@ whether the pre-specified handling of a second hand is kept. The holdout-3 ASL C
 Pre-specified handling: (1) follow each physical hand by position instead of trusting per-frame handedness labels;
 (2) at inference give the one-handed model the hand that moves most, masking the other; (3) in training, add a
 synthetic second hand (mirrored copy, or a still base hand) with the label unchanged, since the dominant hand is.
+
+## Amendment 2 (2026-12-22, before holdout-3 was opened)
+
+Development results led to two additions. They change nothing above.
+
+1. *Late words.* A continuous decoder that waits for a second sign before showing the first one is necessarily later than
+   "sign end + 1.0 s". The continuous and isolated benchmarks therefore report a second credit window of 2.5 s (the
+   worker's own expiry limit) next to the registered 1.0 s, for every system including production.
+2. *Stalls.* A stream variant that loses 300 ms of frames every 1.7 s, or 450 ms every 2.3 s, measures robustness to
+   device pauses. The periods were chosen before any result on them was seen.

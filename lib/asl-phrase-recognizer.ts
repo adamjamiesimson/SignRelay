@@ -105,7 +105,7 @@ export class AslPhraseRecognizer {
     }
     if (step.epoch !== this.epoch) return [];
     const signs = scores ? this.decoder.offer(step.phrase, step.windows, scores, this.released === step.phrase) : [];
-    if (this.decoder.heldEnd !== undefined) this.segmenter.noteSign(step.phrase, this.decoder.heldEnd);
+    this.segmenter.noteSigns(step.phrase, this.decoder.pending);
     signs.push(...this.finishIfDone(step.phrase));
     this.stats.signs += signs.length;
     return signs;

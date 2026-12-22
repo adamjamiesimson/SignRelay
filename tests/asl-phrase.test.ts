@@ -115,7 +115,7 @@ describe("continuous ASL decoding", () => {
     const w = (start: number, end: number) => ({ start, end, frames: Math.round((end - start) / FRAME) });
     expect(decoder.offer(1, [w(0, 1000)], [good], false)).toEqual([]);
     expect(decoder.offer(1, [w(1000, 2000)], [bad], false)).toEqual([]);
-    expect(decoder.heldEnd).toBe(1000);
+    expect(decoder.pending.map(s => s.end)).toEqual([1000]);
     expect(decoder.offer(1, [], [], true).map(s => s.label)).toEqual(["A"]);
     expect(decoder.finish(1)).toEqual([]);
   });

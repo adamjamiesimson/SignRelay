@@ -13,7 +13,7 @@ import { recognizeLse300 } from "@/lib/lse300-runtime";
 import { TemplateMatchingClient, type TemplatePrediction } from "@/lib/template-matching-client";
 import { validHand } from "@/lib/asl-starter-recognition";
 import { MODEL_ADAPTERS, type LanguageId } from "@/lib/model-adapters";
-import { trackingGapLimit } from "@/lib/frame-timing";
+import { MAX_TRACKING_GAP_MS, trackingGapLimit } from "@/lib/frame-timing";
 import { AslV31Segmenter } from "@/lib/asl-v31-segmenter";
 import { aslV31Text, recognizeAslV31, scoreAslV31Windows, warmAslV31Model } from "@/lib/asl-v31-runtime";
 import { AslPhraseRecognizer, phraseCapacity } from "@/lib/asl-phrase-recognizer";
@@ -309,7 +309,9 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
     // Preserve the cooldown across a forward pause, but never combine motion
     // or prediction evidence from before that pause with fresh observations.
     if (gap < 0) resetSession();
-    else if (gap === 0 || gap > trackingGapLimit([...frames.slice(-12), event.data.frame])) {
+    // V3.1 interpolates over short gaps and needs 500 ms without a hand to end a sign, so a brief stall must not
+    // throw the whole sign away. The older recognizers, whose windows are shorter, keep the stricter limit.
+    else if (gap === 0 || gap > (useAslV31 ? MAX_TRACKING_GAP_MS : trackingGapLimit([...frames.slice(-12), event.data.frame]))) {
       if (useAslV31) diagnostics.trackingResets++;
       resetEvidence();
     }

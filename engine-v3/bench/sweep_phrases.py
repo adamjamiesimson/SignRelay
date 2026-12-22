@@ -19,7 +19,7 @@ def part(spec, events, h):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True); ap.add_argument("--isolated"); ap.add_argument("--continuous"); ap.add_argument("--motion")
-    ap.add_argument("--grid", required=True); ap.add_argument("--random", type=int, default=0); ap.add_argument("--policy", default="strict"); ap.add_argument("--out"); ap.add_argument("--top", type=int, default=25)
+    ap.add_argument("--grid", required=True); ap.add_argument("--random", type=int, default=0); ap.add_argument("--policy", default="strict"); ap.add_argument("--out"); ap.add_argument("--top", type=int, default=25); ap.add_argument("--late", type=int, default=1000)
     a = ap.parse_args(); grid = json.loads(a.grid); keys = list(grid)
     configs = [dict(zip(keys, v)) for v in itertools.product(*grid.values())]
     if a.random and len(configs) > a.random: configs = random.Random(1).sample(configs, a.random)
@@ -36,7 +36,7 @@ def main():
         spec = json.load(open(prefix + ".json"))
         for row, run in zip(rows, json.load(open(out))["runs"]):
             for name, h in (("all", None), ("tune", 0), ("check", 1)):
-                row[f"{kind}/{name}"] = score(*part(spec, run["events"], h), lambda e: accepted(e, policy))
+                row[f"{kind}/{name}"] = score(*part(spec, run["events"], h), lambda e: accepted(e, policy), late=a.late)
         os.unlink(out); os.unlink(out[:-4])
     if a.out: json.dump(rows, open(a.out, "w"))
     def utility(r, part="tune"):

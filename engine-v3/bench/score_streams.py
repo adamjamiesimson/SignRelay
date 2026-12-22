@@ -12,19 +12,20 @@ def accepted(e, pol):
         and (pol.get("min_proto") is None or e["proto"] >= pol["min_proto"]) and (pol.get("min_margin") is None or e["p"] - e["p2"] >= pol["min_margin"])
 
 
-def score(spec, events, accept, detail=None):
+def score(spec, events, accept, detail=None, late=1000):
+    """late: ms after a sign's end in which its word still counts (PROTOCOL: 1000; Amendment 2 also reports 2500)."""
     r = dict(signs=0, correct=0, wrong=0, duplicate=0, unknown=0, unknown_accepted=0, motion_items=0, motion_accepts=0, stray=0, wrong_signs=0)
     minutes = 0.0; delays = []
     by = {}
     for e in events: by.setdefault(e["stream"], []).append(e)
     for si, s in enumerate(spec["streams"]):
         T = s["truth"]; minutes += sum(t["clip"][1] - t["clip"][0] for t in T) / 60000
-        hi = [max(t["end"] + 1000, (T[i + 1]["start"] + 500) if i + 1 < len(T) else 0) for i, t in enumerate(T)]
+        hi = [max(t["end"] + late, (T[i + 1]["start"] + 500) if i + 1 < len(T) else 0) for i, t in enumerate(T)]
         hit, bad = [0] * len(T), [0] * len(T); starts = [t["start"] for t in T]
         for e in by.get(si, []):
             if not accept(e): continue
             j = bisect.bisect_right(starts, e["t"]) - 1
-            c = [i for i in range(max(0, j - 3), j + 1) if e["t"] <= hi[i]]
+            c = [i for i in range(max(0, j - 4), j + 1) if e["t"] <= hi[i]]
             m = [i for i in c if T[i]["label"] == e["best"]]
             f = [i for i in m if not hit[i]]
             if f: hit[f[0]] = 1; delays.append(e["t"] - T[f[0]]["end"])

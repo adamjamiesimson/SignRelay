@@ -64,6 +64,20 @@ describe("selected V3.1 ASL worker", () => {
     expect(messages("suggestion")).toEqual([expect.objectContaining({ session: 1, gloss: "THANK-YOU", text: "Thank You", source: "model" })]);
   });
 
+  it("keeps a sign that is interrupted by a short camera stall, and drops one interrupted by a long pause", async () => {
+    await configure();
+    await feed(5, true);
+    timestamp += 500;
+    await feed(5, true);
+    await feed(8, false);
+    expect(mock.recognize).toHaveBeenCalledOnce();
+    expect(mock.recognize.mock.calls[0][0].length).toBeGreaterThan(20); // both halves, on the 15 Hz grid
+    await feed(5, true);
+    timestamp += 1500;
+    await feed(12, false);
+    expect(mock.recognize).toHaveBeenCalledOnce();
+  });
+
   it("does not run the ASL model in another language even when V3.1 was requested", async () => {
     await configure(2, "csl");
     await feed(9, true, 2);

@@ -14,8 +14,8 @@ import { hasHand, N_POINTS, resampleTo15Hz, signingEvidence } from "../engine-v3
 export type PhraseOptions = {
   /** A movement longer than this is decoded as a phrase. */
   phraseMs: number;
-  /** ...or one that continues this long after the end of its first committed sign. */
-  continueMs: number;
+  /** ...or one with this many committed signs. One is not enough: many signs begin like a shorter one (BED, BEDROOM). */
+  proof: number;
   /** Windows end every `step` frames of the 15 Hz grid and last `durations` frames. */
   step: number;
   durations: readonly number[];
@@ -34,7 +34,7 @@ export type PhraseOptions = {
 };
 
 export const PHRASE_DEFAULTS: PhraseOptions = {
-  phraseMs: 2400, continueMs: 500, step: 4, durations: [10, 14, 19, 25, 32, 40], look: 4, overlap: 0, agree: 1,
+  phraseMs: 2400, proof: 2, step: 4, durations: [10, 14, 19, 25, 32, 40], look: 4, overlap: 0, agree: 1,
   minTop1: 0.9, minProto: 0.8, maxUnknown: 0.3, base: 0.5, power: 1,
 };
 
@@ -68,7 +68,7 @@ type Sample = { t: number; f: Float32Array; hand: boolean; signing: boolean };
 /** Splits the camera stream into isolated movements and phrase windows. */
 export class AslPhraseSegmenter {
   private samples: Sample[] = [];
-  private active: { id: number; start: number; lastHand: number; nextEnd: number; released: boolean; firstSignEnd?: number } | null = null;
+  private active: { id: number; start: number; lastHand: number; nextEnd: number; released: boolean; proven?: boolean } | null = null;
   private waiting = false;
   private ids = 0;
   readonly stats = { opened: 0, completed: 0, capped: 0, tooFewHands: 0, phrases: 0, windows: 0 };
@@ -90,9 +90,9 @@ export class AslPhraseSegmenter {
   }
   private restSince: number | null = null;
 
-  /** The first sign of the current movement was committed: if the hands keep signing, this is a phrase. */
-  noteSign(phrase: number, end: number) {
-    if (this.active?.id === phrase) this.active.firstSignEnd ??= end;
+  /** Tells the segmenter which signs of the current movement are committed but not shown yet. */
+  noteSigns(phrase: number, held: readonly PhraseSign[]) {
+    if (this.active?.id === phrase) this.active.proven ||= held.length >= this.options.proof;
   }
 
   observe(t: number, f: Float32Array | undefined): PhraseObservation {
@@ -129,8 +129,7 @@ export class AslPhraseSegmenter {
       return { reason: "ready", clip: resampleTo15Hz(segment), observedHands, phrase: active.id };
     }
 
-    if (!active.released && signing && (t - active.start > this.options.phraseMs
-      || t - (active.firstSignEnd ?? Infinity) > this.options.continueMs)) { active.released = true; this.stats.phrases++; }
+    if (!active.released && signing && (active.proven || t - active.start > this.options.phraseMs)) { active.released = true; this.stats.phrases++; }
     const windows: PhraseWindow[] = [];
     while (active.nextEnd <= t) {
       // After a long stall only recent windows are still useful.
@@ -196,8 +195,8 @@ export class AslPhraseDecoder {
 
   get current() { return this.phrase; }
 
-  /** End of the first committed sign that has not been released yet. */
-  get heldEnd() { return this.held[0]?.end; }
+  /** Committed signs that have not been released yet. */
+  get pending(): readonly PhraseSign[] { return this.held; }
 
   /** The phrase ended: commit the pending best window. */
   finish(phrase: number) {

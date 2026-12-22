@@ -1,12 +1,13 @@
 // Run landmark streams through the real segmenter, preprocessing, ONNX model and decision code.
 //   node --experimental-strip-types engine-v3/bench/run-streams.mjs PREFIX OUT.json [--model DIR] [--segmenter JSON] [--phrases JSON]
 // Every classification is recorded with its scores (not only accepts), so score_streams.py can apply any policy.
-// Emission time = boundary time + LATENCY_MS (measured classifier latency; queueing is tested separately).
+// Set --native DIR (or ORT_NATIVE) for speed. Emission time = boundary time + LATENCY_MS (measured classifier latency; queueing is tested separately).
 import { existsSync, readFileSync, writeFileSync, openSync, readSync } from "node:fs";
-import * as ort from "onnxruntime-web";
+import { createRequire } from "node:module";
+import * as web from "onnxruntime-web";
 import { softmax } from "../web/decision.mjs";
 import { hasHand, N_POINTS, prepareClip, TMAX } from "../web/preprocess.mjs";
-import { trackingGapLimit } from "../../lib/frame-timing.ts";
+import { MAX_TRACKING_GAP_MS, trackingGapLimit } from "../../lib/frame-timing.ts";
 import { AslV31Segmenter } from "../../lib/asl-v31-segmenter.ts";
 import { AslPhraseDecoder, AslPhraseSegmenter, PHRASE_DEFAULTS } from "../../lib/asl-phrase-decoder.ts";
 
@@ -17,13 +18,20 @@ const dir = option("--model", "public/models/asl-v31");
 const sweep = args.includes("--sweep") ? JSON.parse(readFileSync(option("--sweep"), "utf8")) : null; // [{...PhraseOptions}]
 const segmenterOptions = JSON.parse(option("--segmenter", "{}"));
 const phrases = args.includes("--phrases") ? { ...PHRASE_DEFAULTS, ...JSON.parse(option("--phrases")) } : null;
+const GAP_MS = Number(option("--gap", MAX_TRACKING_GAP_MS)); // 0 = the limit used before sprint 02
+const STALL = option("--stall", ""); // "PERIOD,LENGTH": lose LENGTH ms of frames every PERIOD ms, as when a device pauses
+const [stallEvery, stallFor] = STALL ? STALL.split(",").map(Number) : [Infinity, 0];
 const LATENCY_MS = Number(option("--latency", 50));
 const meta = JSON.parse(readFileSync(`${dir}/meta.json`, "utf8"));
 const C = meta.classes.length;
 const prototypes = new Float32Array(Uint8Array.from(Buffer.from(meta.prototypes_b64, "base64")).buffer);
 const T = meta.policy.temperature;
-ort.env.wasm.numThreads = 1;
-const session = await ort.InferenceSession.create(readFileSync(`${dir}/model.onnx`), { executionProviders: ["wasm"] });
+// Native ONNX Runtime (a directory holding onnxruntime-node) gives the same scores several times faster; latency needs WASM.
+const native = option("--native", process.env.ORT_NATIVE ?? "");
+const ort = native ? createRequire(`${native}/`)("onnxruntime-node") : web;
+if (!native) ort.env.wasm.numThreads = 1;
+const session = await ort.InferenceSession.create(native ? `${dir}/model.onnx` : readFileSync(`${dir}/model.onnx`),
+  native ? { intraOpNumThreads: 1, interOpNumThreads: 1 } : { executionProviders: ["wasm"] });
 const latency = [];
 
 async function classify(clip) {
@@ -66,7 +74,8 @@ for (const [index, stream] of spec.streams.entries()) {
   const recent = [];
   for (let k = 0; k < stream.n; k++) {
     const t = stream.t[k] + 1000;
-    if (recent.length && t - recent.at(-1).timestamp > trackingGapLimit([...recent.slice(-12), { timestamp: t }])) { segmenter.reset(); decoder?.reset(); stats.resets++; }
+    if (STALL && t % stallEvery < stallFor) continue;
+    if (recent.length && t - recent.at(-1).timestamp > (GAP_MS || trackingGapLimit([...recent.slice(-12), { timestamp: t }]))) { segmenter.reset(); decoder?.reset(); stats.resets++; }
     recent.push({ timestamp: t });
     if (recent.length > 120) recent.shift();
     const s = segmenter.observe(t, loaded[index][k]);
@@ -76,7 +85,7 @@ for (const [index, stream] of spec.streams.entries()) {
         const scores = [];
         for (const w of s.windows) { const d = await scored(`${index}:${Math.round(w.end)}:${w.frames}`, w.clip); scores.push(d && { label: d.best, p: d.p, unknown: d.unk, proto: d.proto }); }
         signs.push(...decoder.offer(s.phrase, s.windows, scores, s.release));
-        if (decoder.heldEnd !== undefined) segmenter.noteSign(s.phrase, decoder.heldEnd);
+        segmenter.noteSigns(s.phrase, decoder.pending);
       } else if (s.release) signs.push(...decoder.offer(s.phrase, [], [], true));
       if (s.ended) signs.push(...decoder.finish(s.phrase));
       for (const sign of signs) events.push({ stream: index, t: t - 1000 + LATENCY_MS, kind: "phrase", best: sign.label, p: sign.confidence, start: sign.start - 1000, end: sign.end - 1000, support: sign.support });
