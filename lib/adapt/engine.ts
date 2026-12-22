@@ -194,9 +194,11 @@ export class AdaptEngine {
   /** Another taught sign this take clearly belongs to instead, or null. */
   private otherSign(clip: LandmarkClip, vector: Float32Array | null, target: AssessmentTarget, similarity: number | null, distance: number | null): string | null {
     const others = this.entries.filter(entry => entry.sign.id !== target.signId);
-    if (vector && similarity !== null) {
-      const scores = others.filter(entry => entry.prototype).map(entry => ({ entry, score: dot(vector, entry.prototype!) })).sort((a, b) => b.score - a.score);
-      return scores.length && scores[0].score - similarity > GUIDANCE.otherSignLead ? scores[0].entry.sign.text : null;
+    const embedded = vector ? others.filter(entry => entry.prototype) : [];
+    if (vector && embedded.length) {
+      const [first] = embedded.map(entry => ({ entry, score: dot(vector, entry.prototype!) })).sort((a, b) => b.score - a.score);
+      if (similarity === null ? first.score > PAIR_LIMITS.sameSignSimilarity : first.score - similarity > GUIDANCE.otherSignLead) return first.entry.sign.text;
+      return null;
     }
     const query = describe(clip), scores = query ? others.filter(entry => entry.descriptors.length).map(entry => ({ entry, score: nearest(query, entry.descriptors) })).sort((a, b) => a.score - b.score) : [];
     return scores.length && scores[0].score < (distance ?? PAIR_LIMITS.sameSignDistance) ? scores[0].entry.sign.text : null;

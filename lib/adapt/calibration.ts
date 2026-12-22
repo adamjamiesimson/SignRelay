@@ -42,8 +42,12 @@ export const PAIR_LIMITS = {
   /** Similarity to the sign's other examples below which a take shares almost nothing with them (about 1 to 2 % of genuine takes). */
   inconsistentSimilarity: 0.3,
   inconsistentDistance: 1,
-  /** A first take this close to another taught sign, by landmarks, is probably that sign. */
-  sameSignDistance: 0.35,
+  /**
+   * A first take this similar to another taught sign is probably that sign (evaluation/adapt/research/first_take.py, 19 other
+   * signs): finds 60 % of mix-ups and questions 4 % of genuine takes. By landmarks alone only 12 % are found, for 1 %.
+   */
+  sameSignSimilarity: 0.75,
+  sameSignDistance: 0.3,
 } as const;
 
 export function probability({ bias, weights }: Logistic, features: number[]) {
