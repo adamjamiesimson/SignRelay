@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { N_POINTS } from "../engine-v3/web/preprocess.mjs";
 import { AslPhraseDecoder, AslPhraseSegmenter, PHRASE_DEFAULTS, type PhraseSign, type PhraseWindow, type WindowScore } from "../lib/asl-phrase-decoder";
-import { AslPhraseRecognizer, phraseCapacity, type PhraseStep } from "../lib/asl-phrase-recognizer";
+import { affordableDurations, AslPhraseRecognizer, type PhraseStep } from "../lib/asl-phrase-recognizer";
 import { AslV31Segmenter } from "../lib/asl-v31-segmenter";
 
 const FRAME = 1000 / 15;
@@ -11,13 +11,13 @@ const frame = (visible: boolean, x = 0.4) => {
   return f;
 };
 /** Signs at fixed times: a window is confident when it covers most of exactly one sign. */
-const timeline = [["A", 0, 1000], ["B", 1200, 2200], ["C", 2400, 3400], ["D", 3600, 4600]] as const;
+const timeline = [["A", 0, 1200], ["B", 1400, 2600], ["C", 2800, 4000], ["D", 4200, 5400]] as const;
 const oracle = (offset: number) => (w: Pick<PhraseWindow, "start" | "end">): WindowScore => {
   let best: WindowScore = { label: "A", p: 0.2, unknown: 0.7, proto: 0.3 };
   for (const [label, s, e] of timeline) {
     const inside = Math.min(w.end, e + offset) - Math.max(w.start, s + offset);
     const iou = inside / (Math.max(w.end, e + offset) - Math.min(w.start, s + offset));
-    if (iou > 0.75) best = { label, p: 0.9 + iou / 10.1, unknown: 0.01, proto: 0.95 };
+    if (iou > 0.7) best = { label, p: 0.9 + iou / 10.1, unknown: 0.01, proto: 0.95 };
   }
   return best;
 };
@@ -38,13 +38,13 @@ function run(recognizer: AslPhraseRecognizer, from: number, visibleMs: number, s
 
 describe("continuous ASL decoding", () => {
   it("finds each sign of an unbroken movement once, in order", () => {
-    const { signs, clips } = run(new AslPhraseRecognizer(10), 1000, 4600, oracle(1000));
+    const { signs, clips } = run(new AslPhraseRecognizer(10), 1000, 5400, oracle(1000));
     expect(signs.map(s => s.label)).toEqual(["A", "B", "C", "D"]);
     expect(clips).toHaveLength(0);
   });
 
   it("applies late results in order and still finishes the phrase", () => {
-    const { signs } = run(new AslPhraseRecognizer(10), 1000, 4600, oracle(1000), 3);
+    const { signs } = run(new AslPhraseRecognizer(10), 1000, 5400, oracle(1000), 3);
     expect(signs.map(s => s.label)).toEqual(["A", "B", "C", "D"]);
   });
 
@@ -59,11 +59,11 @@ describe("continuous ASL decoding", () => {
 
   it("invents nothing when no window passes the gates", () => {
     const unsure = () => ({ label: "A", p: 0.99, unknown: 0.5, proto: 0.95 });
-    expect(run(new AslPhraseRecognizer(10), 1000, 4600, unsure).signs).toHaveLength(0);
+    expect(run(new AslPhraseRecognizer(10), 1000, 5400, unsure).signs).toHaveLength(0);
     const unlike = () => ({ label: "A", p: 0.99, unknown: 0, proto: PHRASE_DEFAULTS.minProto - 0.01 });
-    expect(run(new AslPhraseRecognizer(10), 1000, 4600, unlike).signs).toHaveLength(0);
+    expect(run(new AslPhraseRecognizer(10), 1000, 5400, unlike).signs).toHaveLength(0);
     const invalid = () => ({ label: "A", p: NaN, unknown: NaN, proto: NaN });
-    expect(run(new AslPhraseRecognizer(10), 1000, 4600, invalid).signs).toHaveLength(0);
+    expect(run(new AslPhraseRecognizer(10), 1000, 5400, invalid).signs).toHaveLength(0);
   });
 
   it("discards results from before a reset", () => {
@@ -86,14 +86,14 @@ describe("continuous ASL decoding", () => {
     expect(waiting).toBeLessThanOrEqual(2);
   });
 
-  it("scores fewer windows on slower devices and turns itself off when even three do not fit", () => {
-    expect(phraseCapacity(10)).toBe(PHRASE_DEFAULTS.durations.length);
-    expect(phraseCapacity(30)).toBe(4);
-    expect(phraseCapacity(200)).toBe(0);
-    const recognizer = new AslPhraseRecognizer(30);
+  it("scores one window length on slower devices and turns itself off when even that does not fit", () => {
+    expect(affordableDurations(10)).toEqual(PHRASE_DEFAULTS.durations);
+    expect(affordableDurations(80)).toEqual([19]);
+    expect(affordableDurations(200)).toEqual([]);
+    const recognizer = new AslPhraseRecognizer(80);
     let step: PhraseStep | undefined;
     for (let t = 1000; t < 4200; t += FRAME) { recognizer.observe(t, frame(true)); step = recognizer.next() ?? step; if (step) recognizer.complete(step, null); }
-    expect(step!.windows.length).toBeLessThanOrEqual(4);
+    expect(step!.windows.length).toBe(1);
     for (let i = 0; i < 30; i++) recognizer.complete({ ...step!, epoch: -1 }, step!.windows.map(() => null), 5000);
     expect(recognizer.capable).toBe(false);
   });

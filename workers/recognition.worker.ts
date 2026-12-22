@@ -16,7 +16,7 @@ import { MODEL_ADAPTERS, type LanguageId } from "@/lib/model-adapters";
 import { MAX_TRACKING_GAP_MS, trackingGapLimit } from "@/lib/frame-timing";
 import { AslV31Segmenter } from "@/lib/asl-v31-segmenter";
 import { aslV31Text, recognizeAslV31, scoreAslV31Windows, warmAslV31Model } from "@/lib/asl-v31-runtime";
-import { AslPhraseRecognizer, phraseCapacity } from "@/lib/asl-phrase-recognizer";
+import { affordableDurations, AslPhraseRecognizer } from "@/lib/asl-phrase-recognizer";
 import type { PhraseSign } from "@/lib/asl-phrase-decoder";
 import { ASL_CONTINUOUS_DEFAULT, ASL_V31_MODEL_VERSION } from "@/lib/asl-v31-assets.mjs";
 import { emptyAslV31Diagnostics, type AslV31Diagnostics } from "@/lib/asl-v31-diagnostics";
@@ -224,7 +224,7 @@ function submitV3(now: number) {
     : warmAslV31Model().then(msPerWindow => {
       if (pending.get("asl") !== request) return;
       v3ModelReady = true;
-      phrases = msPerWindow > 0 && phraseCapacity(msPerWindow) ? new AslPhraseRecognizer(msPerWindow) : null;
+      phrases = msPerWindow > 0 && affordableDurations(msPerWindow).length ? new AslPhraseRecognizer(msPerWindow) : null;
       diagnostics.model = "ready";
       diagnostics.modelError = "";
     });

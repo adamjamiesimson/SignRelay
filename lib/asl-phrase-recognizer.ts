@@ -9,13 +9,10 @@ export type PhraseUpdate = { reason: "hands" | "idle" | "moving" | "ready"; clip
 /** Share of real time that window scoring may use, leaving the rest for tracking and isolated signs. */
 const BUDGET = 0.5;
 const MAX_WAITING_STEPS = 2;
-/** Window lengths kept when a device cannot score all of them. Fewer than three is not worth running. */
-const REDUCED: Record<number, readonly number[]> = { 5: [0, 1, 2, 3, 5], 4: [0, 2, 3, 5], 3: [1, 2, 4] };
-
-/** How many window lengths this device can score per step, or 0 when phrases must stay off. */
-export function phraseCapacity(msPerWindow: number, options: PhraseOptions = PHRASE_DEFAULTS) {
-  const affordable = Math.floor(BUDGET * options.step * (1000 / 15) / msPerWindow);
-  return affordable >= options.durations.length ? options.durations.length : affordable >= 3 ? affordable : 0;
+/** The window lengths this device can score per step: all, only the middle one, or none (phrases stay off). */
+export function affordableDurations(msPerWindow: number, { durations, step }: PhraseOptions = PHRASE_DEFAULTS) {
+  const affordable = Math.floor(BUDGET * step * (1000 / 15) / msPerWindow);
+  return affordable >= durations.length ? durations : affordable >= 1 ? [durations[durations.length >> 1]] : [];
 }
 
 /**
@@ -43,7 +40,7 @@ export class AslPhraseRecognizer {
 
   get segmentStats() { return this.segmenter.stats; }
   /** False once measured inference time no longer leaves room for tracking. */
-  get capable() { return phraseCapacity(this.msPerWindow, this.options) > 0; }
+  get capable() { return affordableDurations(this.msPerWindow, this.options).length > 0; }
 
   reset() {
     this.segmenter.reset();
@@ -70,8 +67,8 @@ export class AslPhraseRecognizer {
     }
     if (seen.phrase === undefined) return { reason: seen.reason, signs };
     if (seen.windows) {
-      const kept = REDUCED[phraseCapacity(this.msPerWindow, this.options)];
-      const windows = kept ? seen.windows.filter(w => kept.includes(this.options.durations.indexOf(w.frames))) : seen.windows;
+      const kept = affordableDurations(this.msPerWindow, this.options);
+      const windows = seen.windows.filter(w => kept.includes(w.frames));
       if (windows.length) this.waiting.push({ epoch: this.epoch, phrase: seen.phrase, windows });
       if (this.waiting.length > MAX_WAITING_STEPS) { this.waiting.shift(); this.stats.droppedBatches++; }
     }

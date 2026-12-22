@@ -34,7 +34,7 @@ export type PhraseOptions = {
 };
 
 export const PHRASE_DEFAULTS: PhraseOptions = {
-  phraseMs: 2400, proof: 2, step: 4, durations: [10, 14, 19, 25, 32, 40], look: 4, overlap: 0, agree: 1,
+  phraseMs: 2400, proof: 2, step: 4, durations: [10, 19, 32], look: 4, overlap: 0, agree: 1,
   minTop1: 0.9, minProto: 0.8, maxUnknown: 0.3, base: 0.5, power: 1,
 };
 

@@ -64,8 +64,8 @@ function model() {
 
 type Prepared = NonNullable<ReturnType<typeof prepareClip>>;
 
-/** One forward pass over `clips`; `use` reads the outputs before they are released. */
-async function run<T>(session: ort.InferenceSession, clips: Prepared[], use: (logits: Float32Array, embeddings: Float32Array) => T) {
+/** One forward pass over `clips`; `read` receives the outputs before they are released. */
+async function run<T>(session: ort.InferenceSession, clips: Prepared[], read: (logits: Float32Array, embeddings: Float32Array) => T) {
   const n = clips.length, frame = N_POINTS * TMAX;
   const x = new Float32Array(n * frame * 3), valid = new Float32Array(n * frame), fmask = new Float32Array(n * TMAX);
   clips.forEach((clip, i) => { x.set(clip.x, i * frame * 3); valid.set(clip.valid, i * frame); fmask.set(clip.fmask, i * TMAX); });
@@ -82,7 +82,7 @@ async function run<T>(session: ort.InferenceSession, clips: Prepared[], use: (lo
       || !(embedding instanceof Float32Array) || embedding.length !== n * EMBEDDING_SIZE || !embedding.every(Number.isFinite)) {
       throw new Error("ASL V3.1 returned invalid inference outputs");
     }
-    return use(logits, embedding);
+    return read(logits, embedding);
   } finally {
     Object.values(inputs).forEach(tensor => tensor.dispose());
     Object.values(results ?? {}).forEach(tensor => tensor.dispose());
