@@ -26,7 +26,7 @@ export async function openBenchmark(prefix: string, language: PersonalSign["lang
   const template = (i: number): CalibrationTemplate | null => rows[i].legacy && { id: String(i), language, gloss: rows[i].label, text: rows[i].label, createdAt: rows[i].order, frames: rows[i].legacy! };
   /** Deterministic example sets from each sign's ten earliest recordings. */
   const draws: Record<number, number[][]> = { 1: [[0], [4], [9]], 3: [[0, 1, 2], [3, 4, 5], [7, 8, 9]], 5: [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]], 10: [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]] };
-  return { rows, clips, packed, engine, real, recordings, draws, sign, example, template, signers: [...new Set(rows.map(row => row.signer))],
+  return { rows, clips, packed, engine, engineEmbedder: replay, real, recordings, draws, sign, example, template, signers: [...new Set(rows.map(row => row.signer))],
     of: (signer: string) => rows.map((_, i) => i).filter(i => rows[i].signer === signer),
     /** Teach exactly these recordings. `target` defaults to the replaying engine. */
     async enrol(examples: number[], target = engine) {

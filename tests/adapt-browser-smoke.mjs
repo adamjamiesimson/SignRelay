@@ -77,7 +77,8 @@ try {
   assert.equal(await page.getByLabel(/Also learn from this example/).count(), 0, "learning must be off by default");
   await page.getByRole("button", { name: "Cancel" }).click();
   await tab("Settings");
-  await page.getByLabel(/Let me add corrections as examples/).check();
+  await page.getByLabel(/Let me add corrections as examples/).click();
+  await page.getByText("You can now choose to learn from a correction.").waitFor(); // saved
   await tab("Try");
   await perform("circle", 32, { frames: 26, noise: 0.012 });
   await page.getByRole("button", { name: /Correct it|Tell SignRelay what it was/ }).click();
@@ -118,7 +119,7 @@ try {
   await page.getByRole("button", { name: "Add to my signs" }).click();
   await page.getByText(/Imported 5 examples: 2 new signs/).waitFor();
   // Another language starts empty.
-  await page.getByLabel("Sign language", { exact: true }).selectOption("bsl");
+  await page.locator("header select").selectOption("bsl");
   await tab("My signs");
   await page.getByText("No personal signs yet").waitFor();
 
