@@ -11,7 +11,9 @@ With three examples per sign, four people whose recordings we had never used saw
 
 Brackets are 95 % intervals. Four people are too few to call any target safely met.
 
-The cost falls on the general vocabulary. For words V3.1 knows and the user has not taught, right suggestions fell from 53.4 to 50.3 %, and wrong ones rose from 1.5 to 3.1 %.
+**The unknown-sign figure depends on what is taught.** With 25 signs drawn at random it was 10.4 %, and with 250 it was 21.2 % (see [Vocabulary size](#vocabulary-size)).
+
+There is also a cost to the general vocabulary. For words V3.1 knows and the user has not taught, right suggestions fell from 53.4 to 50.3 %, and wrong ones rose from 1.5 to 3.1 %.
 
 This is replayed-recording evidence. It is not live-camera accuracy. The rules were committed first, in [PROTOCOL-3.1.md](../../evaluation/adapt/PROTOCOL-3.1.md).
 
@@ -108,7 +110,26 @@ This is a comparison, not independent evidence: we had seen how sprint 3 failed 
 | 6 | 12 % | 19 % | 41 % | 48 % | 1.2 % | 0.0 % |
 
 
-<!-- SIZE -->
+## Vocabulary size
+
+The four fresh signers, three examples per sign, the same frozen version. The taught signs are drawn at random from all their signs, unlike the main test, which includes pairs chosen because V3.1 confuses them. The unknown signs are the same as in the main test. V3.1 alone gives 5.9 % of them a wrong word at every size.
+
+| Taught signs | Taught: right | Taught: offered | Taught: wrong | Unknown: wrong word | Unknown: pointless question | Sprint 3: taught right | Sprint 3: unknown, wrong word |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | 96.5 % (90 to 100) | 0.0 % | 0.0 % | 7.0 % (3 to 13) | 5.5 % | 93.5 % | 8.4 % |
+| 10 | 86.5 % (79 to 93) | 7.3 % | 0.0 % | 7.6 % (4 to 13) | 7.2 % | 84.4 % | 10.4 % |
+| 25 | 90.5 % (85 to 95) | 4.4 % | 0.2 % | 10.4 % (6 to 17) | 8.4 % | 87.1 % | 14.0 % |
+| 50 | 89.6 % (84 to 95) | 4.4 % | 0.2 % | 15.5 % (9 to 22) | 8.1 % | 85.9 % | 22.3 % |
+| 100 | 83.4 % (77 to 90) | 6.5 % | 1.2 % | 17.5 % (10 to 26) | 12.1 % | 85.9 % | 33.0 % |
+| 250 | 73.7 % (67 to 80) | 13.8 % | 3.0 % | 21.2 % (13 to 31) | 18.9 % | 80.7 % | 48.4 % |
+
+<!-- SCALE -->
+
+- **Unknown signs are the limit.** Every taught sign is one more thing an unknown sign can resemble. Wrong words rise steadily from 7 % with 5 signs to 21 % with 250. Version 3.1 halves sprint 3's error at 100 signs or more, but does not solve it.
+- **The main result is on the favourable side.** With 20 selected signs, unknown signs got a wrong word 5.4 % of the time. With 25 random signs it was 10.4 %. The rate depends on which signs are taught, so **5.4 % should not be read as what every user will see**.
+- **Taught signs hold up well** to about 100 signs, then more of them become a question. Above 50 signs, sprint 3 suggests more right words, at the price of two to three times as many wrong ones.
+- **A practical limit today is about 25 signs.** That is also close to the 5 to 30 signs the decision was fitted on. Speed, memory and storage are no obstacle up to 500 (see [Slow devices](#slow-devices)).
+
 
 ## Why sprint 3 was wrong on unknown signs
 
@@ -256,12 +277,14 @@ See the [handoff document](handoff/TRACKING.md).
 
 **Not for general release. Keep it off by default.** It is ready for a small opt-in trial with people who sign and know it is experimental.
 
-- **For:** on people it had never seen, it beats V3.1 alone, the original panel and sprint 3 on right and wrong answers with three examples per sign. Every word is still confirmed by the user, and everything can be undone.
-- **Against:** the unknown-sign target is missed, teaching signs costs about 3 points on other general words, similar signs are suggested correctly less than half the time, and four or six people are too few to rely on. Live tracking loses more signs than these recordings show. Nobody has tested it on a phone or with fluent signers.
+- **For:** on people it had never seen, it beats V3.1 alone, the original panel and sprint 3 on right and wrong answers for taught signs, with three examples each. Every word is still confirmed by the user, and everything can be undone.
+- **Against:** the unknown-sign target is missed, and by more as the vocabulary grows, teaching signs costs about 3 points on other general words, similar signs are suggested correctly less than half the time, and four or six people are too few to rely on. Live tracking loses more signs than these recordings show. Nobody has tested it on a phone or with fluent signers.
+
+Until that is solved, a trial should stay at about 25 signs per person.
 
 Before a release:
 
 1. A live trial with signers, on their own phones and computers.
 2. A review of the wording and workflow by fluent signers.
 3. The landscape tracking fix from the [handoff](handoff/TRACKING.md), measured by the team that owns tracking.
-4. A better decision when a sign has more than three examples, tested on new people.
+4. A better decision for large vocabularies and for signs with more than three examples, tested on new people.
