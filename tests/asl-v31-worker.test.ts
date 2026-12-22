@@ -129,3 +129,69 @@ describe("selected V3.1 ASL worker", () => {
     expect(messages("suggestion")).toHaveLength(1); // only the earlier, accepted session
   });
 });
+
+describe("completed V3.1 segments under backpressure", () => {
+  async function isolated() {
+    await feed(3, true);
+    await feed(6, false);
+  }
+  async function flush() {
+    for (let i = 0; i < 30; i++) await Promise.resolve();
+  }
+  it.each(["load", "inference"])("drains three fresh boundaries without another frame after stalled %s", async phase => {
+    let release!: () => void;
+    const pause = new Promise<void>(resolve => { release = resolve; });
+    if (phase === "load") mock.warm.mockReturnValueOnce(pause);
+    else mock.recognize.mockReturnValueOnce(pause.then(() => suggestion));
+    await configure();
+    await isolated();
+    await isolated();
+    await isolated();
+    expect(messages("analysis")).toHaveLength(27);
+    expect(mock.recognize).toHaveBeenCalledTimes(phase === "load" ? 0 : 1);
+    release();
+    await flush();
+    const withoutFrame = messages("suggestion").length;
+    await feed(3, false);
+    await flush();
+    expect({ withoutFrame, afterFrames: messages("suggestion").length }).toEqual({ withoutFrame: 3, afterFrames: 3 });
+    expect(mock.recognize).toHaveBeenCalledTimes(3);
+    expect(messages("confirmed")).toHaveLength(0);
+  });
+  it("discards an expired prefix on camera time, preserving fresh repeats", async () => {
+    let release!: () => void;
+    mock.warm.mockReturnValueOnce(new Promise<void>(resolve => { release = resolve; }));
+    await configure();
+    for (let i = 0; i < 5; i++) await isolated();
+    release();
+    await flush();
+    expect(messages("suggestion")).toHaveLength(3);
+    expect(mock.recognize).toHaveBeenCalledTimes(3);
+  });
+  it("expires queued work by wall time even when capture freezes", async () => {
+    const clock = vi.spyOn(performance, "now").mockReturnValue(1);
+    try {
+      let release!: () => void;
+      mock.warm.mockReturnValueOnce(new Promise<void>(resolve => { release = resolve; }));
+      await configure();
+      await isolated();
+      clock.mockReturnValue(2502);
+      release();
+      await flush();
+      await feed(1, false);
+      expect(mock.recognize).not.toHaveBeenCalled();
+    } finally { clock.mockRestore(); }
+  });
+  it("never carries a queue or old decisions across a session change", async () => {
+    let release!: () => void;
+    mock.recognize.mockReturnValueOnce(new Promise<void>(resolve => { release = resolve; }).then(() => suggestion));
+    await configure();
+    await isolated();
+    await isolated();
+    await configure(2, "csl");
+    release();
+    await flush();
+    expect(messages("suggestion")).toHaveLength(0);
+    expect(mock.recognize).toHaveBeenCalledOnce();
+  });
+});

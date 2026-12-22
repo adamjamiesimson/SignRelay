@@ -31,7 +31,10 @@ let activeLanguage: LanguageId = "asl";
 let useAslV31 = false;
 const v3Segmenter = new AslV31Segmenter();
 let v3ModelReady = false;
-let queuedV3: { clip: Float32Array[]; closedAt: number; receivedAt: number; session?: number } | undefined;
+// One inference at a time. At >500 ms rest per boundary at most five fresh
+// completions fit inside 2.5 s, even before accounting for the sign itself.
+const V3_QUEUE_LIMIT = 5;
+const queuedV3: { clip: Float32Array[]; observedHands?: number; closedAt: number; receivedAt: number; session?: number }[] = [];
 // Developer diagnostics (?perf only): stage counters for the V3.1 path, kept in memory.
 let diagnosticsEnabled = false;
 let diagnostics: AslV31Diagnostics = emptyAslV31Diagnostics();
@@ -98,7 +101,7 @@ function invalidatePrediction() {
 
 function resetEvidence() {
   v3Segmenter.reset();
-  queuedV3 = undefined;
+  clearV3Queue();
   invalidatePersonal();
   frames.length = 0;
   receivedFrames = 0;
@@ -117,6 +120,7 @@ function resetEvidence() {
 }
 
 function resetSession() {
+  queuedV3.length = 0;
   diagnostics = { ...emptyAslV31Diagnostics(), model: v3ModelReady ? "ready" : "not-started" };
   v3Segmenter.resetStats();
   for (const request of pending.values()) request.controller.abort();
@@ -128,16 +132,26 @@ function resetSession() {
   personalProblem = false;
 }
 
+function clearV3Queue() {
+  diagnostics.segmentsSkipped += queuedV3.length;
+  queuedV3.length = 0;
+}
+
+function expireV3(now: number) {
+  const wall = performance.now();
+  while (queuedV3.length && (now - queuedV3[0].closedAt > MAX_PREDICTION_AGE_MS
+    || wall - queuedV3[0].receivedAt > MAX_PREDICTION_AGE_MS)) {
+    queuedV3.shift();
+    diagnostics.segmentsSkipped++;
+    diagnostics.queueExpired++;
+  }
+}
+
 function submitV3(now: number) {
   if (pending.has("asl") || now < retryAfter) return;
-  if (queuedV3 && (now - queuedV3.closedAt > MAX_PREDICTION_AGE_MS
-    || performance.now() - queuedV3.receivedAt > MAX_PREDICTION_AGE_MS)) {
-    queuedV3 = undefined;
-    diagnostics.segmentsSkipped++;
-  }
-  const segment = v3ModelReady ? queuedV3 : undefined;
+  expireV3(now);
+  const segment = v3ModelReady ? queuedV3.shift() : undefined;
   if (v3ModelReady && !segment) return;
-  if (segment) queuedV3 = undefined;
 
   const request = { started: now, phase: (segment ? "inference" : "loading") as "inference" | "loading", controller: new AbortController() };
   pending.set("asl", request);
@@ -146,13 +160,20 @@ function submitV3(now: number) {
   if (!segment) diagnostics.model = "loading";
   const task = segment
     ? recognizeAslV31(segment.clip, { signal: request.controller.signal, onDecision: decision => {
+      if (generation !== modelGeneration || request.controller.signal.aborted) return;
       diagnostics.inferences++;
+      diagnostics.lastObservedHands = segment.observedHands ?? null;
       diagnostics.lastInferenceMs = performance.now() - startedAt;
       diagnostics.decisions[decision.status]++;
       diagnostics.lastDecision = { ...decision, ageMs: 0 };
       lastDecisionAt = performance.now();
     } })
-    : warmAslV31Model().then(() => { v3ModelReady = true; diagnostics.model = "ready"; });
+    : warmAslV31Model().then(() => {
+      if (pending.get("asl") !== request) return;
+      v3ModelReady = true;
+      diagnostics.model = "ready";
+      diagnostics.modelError = "";
+    });
 
   task.then(prediction => {
     if (generation !== modelGeneration || request.controller.signal.aborted) return;
@@ -176,13 +197,20 @@ function submitV3(now: number) {
     }
     modelProblem = true;
     retryAfter = (frames.at(-1)?.timestamp ?? now) + 5000;
-  }).finally(() => { if (pending.get("asl") === request) pending.delete("asl"); });
+  }).finally(() => {
+    // Session resets and timeouts detach the request. A tracking gap may
+    // invalidate its prediction but leave newer work in the same session.
+    if (pending.get("asl") !== request) return;
+    pending.delete("asl");
+    const latest = frames.at(-1);
+    if (useAslV31 && latest && queuedV3.length) submitV3(latest.timestamp);
+  });
 }
 
 function diagnosticsSnapshot(): AslV31Diagnostics {
   const { opened, completed, capped, tooFewHands } = v3Segmenter.stats;
   return { ...diagnostics, segmentsOpened: opened, segmentsCompleted: completed, segmentsCapped: capped, segmentsTooFewHands: tooFewHands,
-    decisions: { ...diagnostics.decisions },
+    queueDepth: queuedV3.length, decisions: { ...diagnostics.decisions },
     lastDecision: diagnostics.lastDecision && { ...diagnostics.lastDecision, ageMs: performance.now() - lastDecisionAt } };
 }
 
@@ -205,7 +233,10 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
     // Preserve the cooldown across a forward pause, but never combine motion
     // or prediction evidence from before that pause with fresh observations.
     if (gap < 0) resetSession();
-    else if (gap === 0 || gap > trackingGapLimit([...frames.slice(-12), event.data.frame])) resetEvidence();
+    else if (gap === 0 || gap > trackingGapLimit([...frames.slice(-12), event.data.frame])) {
+      if (useAslV31) diagnostics.trackingResets++;
+      resetEvidence();
+    }
   }
   for (const [language, request] of pending) {
     const deadline = request.phase === "loading" ? MODEL_LOAD_TIMEOUT_MS : NORMAL_INFERENCE_TIMEOUT_MS;
@@ -262,11 +293,17 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
     ? observed.sequence.at(-1)?.timestamp : undefined;
 
   if (v3Motion) {
-    // Limit the pipeline to one inference and one queued completed segment.
-    // Camera analyses still receive their acknowledgement during model loading.
+    // Keep acknowledging frames during loading and inference.
     if (v3Motion.clip) {
-      if (queuedV3) diagnostics.segmentsSkipped++;
-      queuedV3 = { clip: v3Motion.clip, closedAt: now, receivedAt: performance.now(), session: event.data.session };
+      expireV3(now);
+      if (queuedV3.length >= V3_QUEUE_LIMIT) {
+        queuedV3.shift();
+        diagnostics.segmentsSkipped++;
+        diagnostics.queueOverflow++;
+      }
+      queuedV3.push({ clip: v3Motion.clip, observedHands: v3Motion.observedHands,
+        closedAt: now, receivedAt: performance.now(), session: event.data.session });
+      diagnostics.queuePeak = Math.max(diagnostics.queuePeak, queuedV3.length);
     }
     submitV3(now);
   } else if (!motion.ready || starterAnalysis?.ambiguousOpenPalm) invalidatePrediction();
@@ -376,7 +413,7 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
     handReturnedAfterConfirmation = false;
     if (useAslV31) {
       v3Segmenter.suppressCurrentSegment();
-      queuedV3 = undefined;
+      clearV3Queue();
     }
     if (activeLanguage === "asl" && !candidateIsModel) {
       blockedStarter = result.label;
