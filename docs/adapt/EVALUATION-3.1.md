@@ -11,6 +11,8 @@ With three examples per sign, four people whose recordings we had never used saw
 
 Brackets are 95 % intervals. Four people are too few to call any target safely met.
 
+The cost falls on the general vocabulary. For words V3.1 knows and the user has not taught, right suggestions fell from 53.4 to 50.3 %, and wrong ones rose from 1.5 to 3.1 %.
+
 This is replayed-recording evidence. It is not live-camera accuracy. The rules were committed first, in [PROTOCOL-3.1.md](../../evaluation/adapt/PROTOCOL-3.1.md).
 
 ## Fresh signers: the independent result
@@ -25,9 +27,17 @@ Four PopSign test signers, 1,156 recordings. Methods and numbers were frozen in 
 | Unknown signs: wrong word suggested | 5.9 % (2 to 12) | 22.1 % (15 to 31) | 12.8 % (7 to 20) | 5.4 % (1 to 11) |
 | Unknown signs: pointless question | 0.0 % (0 to 0) | 0.0 % (0 to 0) | 24.8 % (16 to 35) | 5.8 % (2 to 11) |
 
-Words V3.1 knows but the user has not taught were not in this first set. They are scored next with the same version.
+**Words V3.1 knows that the user has not taught** (230 words per signer, 920 recordings). They were scored later with the same frozen version. The numbers above came out identical in that run.
 
-<!-- KNOWN -->
+| | V3.1 alone | Original panel with V3.1 | Sprint 3 Adapt | **Sprint 3.1 Adapt** |
+| --- | --- | --- | --- | --- |
+| Right word suggested | 53.4 % (43 to 66) | 45.2 % (38 to 54) | 53.0 % (43 to 66) | 50.3 % (40 to 64) |
+| Right word offered in a choice | 0.0 % (0 to 0) | 0.0 % (0 to 0) | 1.4 % (0 to 2) | 5.9 % (4 to 8) |
+| Wrong word suggested | 1.5 % (1 to 3) | 15.1 % (10 to 20) | 2.5 % (2 to 4) | 3.1 % (2 to 5) |
+| Pointless question | 0.0 % (0 to 0) | 0.0 % (0 to 0) | 2.3 % (1 to 4) | 2.2 % (1 to 3) |
+
+**This is the price of teaching signs.** Adapt keeps 94 % of the general words V3.1 gets right, just under the 95 % we set as our own limit on development signers. Over 1840 tests it lost 57 right words, and only 14 of those are still offered. It also added 35 wrong suggestions and removed 6. Sprint 3 cost less here: 53 % right and 2.5 % wrong. All of this happens only once a user has taught signs. Without any, the answer is exactly V3.1's.
+
 
 | Signer | V3.1 alone | Original panel with V3.1 | Sprint 3 Adapt | **Sprint 3.1 Adapt** | 3.1: taught, wrong | 3.1: unknown, wrong word |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -124,7 +134,7 @@ This is a comparison, not independent evidence: we had seen how sprint 3 failed 
 | 80 % | 79.4 % | 38.6 % | 11.0 % |
 | 60 % | 81.4 % | 36.2 % | 9.1 % |
 
-These rows used 64 directions. The shipped version uses 32 and gave 82.7 %, 44.4 % and 14.9 %. We chose to protect the general vocabulary. The missing words mostly become a question instead of a suggestion.
+These rows used 64 directions. The shipped version uses 32 and gave 82.7 %, 44.4 % and 14.9 %. We chose to protect the general vocabulary. On the fresh signers it kept slightly less, 94 %.
 
 ## Why signers differ
 
@@ -247,7 +257,7 @@ See the [handoff document](handoff/TRACKING.md).
 **Not for general release. Keep it off by default.** It is ready for a small opt-in trial with people who sign and know it is experimental.
 
 - **For:** on people it had never seen, it beats V3.1 alone, the original panel and sprint 3 on right and wrong answers with three examples per sign. Every word is still confirmed by the user, and everything can be undone.
-- **Against:** the unknown-sign target is missed, similar signs are suggested correctly less than half the time, and four or six people are too few to rely on. Live tracking loses more signs than these recordings show. Nobody has tested it on a phone or with fluent signers.
+- **Against:** the unknown-sign target is missed, teaching signs costs about 3 points on other general words, similar signs are suggested correctly less than half the time, and four or six people are too few to rely on. Live tracking loses more signs than these recordings show. Nobody has tested it on a phone or with fluent signers.
 
 Before a release:
 
