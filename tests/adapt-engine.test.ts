@@ -159,6 +159,10 @@ describe("teaching advice", () => {
     const advice = guide([axis(0), axis(1)].map(take), [{ ...word, vector: axis(0, 1) }]);
     expect(advice).toMatchObject({ next: "more", question: null, similarTo: { text: "the ASL sign for house", taught: false } });
   });
+  it("asks for a take of both signs when two taught signs are alike", () => {
+    const near = [vector([0, 1], [1, 0.8]), vector([0, 1], [2, 0.8])].map(take), rival = vector([0, 1], [50, 0.63]);
+    expect(guide(near, [{ ...slide, vector: rival }])).toMatchObject({ next: "more", question: null, similarTo: { text: "Slide", taught: true }, message: expect.stringContaining("add one to Slide too") });
+  });
   it("shows no number to the user", () => {
     for (const items of [[axis(0)], [axis(0), axis(2)], [axis(0), axis(20)]]) expect(guide(items.map(take), [slide]).message).not.toMatch(/\d+\s*%|0\.\d/);
   });

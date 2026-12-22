@@ -54,7 +54,9 @@ export function guide(items: Take[], rivals: Rival[]): Guidance {
 
   if (question) return result("more", `${items[question.index].name} looks like ${question.text}, which you already taught. Check that it’s the right sign, or discard it and record another.`);
   if (count >= GUIDANCE.maxTakes) return result("enough", similarTo ? `That’s enough takes. This sign is close to ${similarTo.text}, so try both and see if SignRelay tells them apart.` : "That’s enough takes. Save it, then try it.");
-  if (similarTo) return result("more", `This sign is close to ${similarTo.text}. Another take helps SignRelay tell them apart.`);
+  // More takes of only one of two similar signs pull the other one's answers towards it (evaluation/adapt/research/similar.py).
+  if (similarTo) return result("more", similarTo.taught ? `This sign is close to ${similarTo.text}. Record another take, and later add one to ${similarTo.text} too, so that neither is favoured.`
+    : `This sign is close to ${similarTo.text}. Another take helps SignRelay tell them apart.`);
   if (agreement < GUIDANCE.minAgreement) return result("more", "Your takes differ from each other. That’s fine if you sign it that way, but record one more so SignRelay learns the variation.");
   return result("enough", "These takes agree and don’t look like anything else. You can save now. More takes still help a little.");
 }

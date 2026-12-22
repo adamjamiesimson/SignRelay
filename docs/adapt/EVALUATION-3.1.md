@@ -37,6 +37,8 @@ All on development signers, always leaving out the signer being scored. "Right a
 | Keeping a lone hand on one side for the whole sign | No gain |
 | Checking that a trimmed copy of the sign gives the same embedding | No gain |
 | Adding landmark distance (dynamic time warping) to the embedding | No gain |
+| Conformal thresholds, which promise a fixed error rate | The promise does not carry over to a new person. 5 % promised gave 0 to 12.5 % depending on the signer |
+| A bank of negative examples: averages of unknown signs by other people | No gain (AUC 0.981 with and without). The 523 general words already do this job |
 | Asking for a replacement of the least typical take | Harmful: 77.5 % right, against 81.2 % when kept. Adding a take instead gave 83.8 % |
 
 ## Teaching
@@ -50,6 +52,7 @@ Measured on four development signers with ten takes per sign.
 - **Stopping when the takes agree** gave 82.5 % with 2.75 takes per sign on average, about as good as always recording 4 or 5.
 - **Wrong labels.** With one wrong take among three, the right word fell to 65.4 %. Giving odd takes less weight brought it back to 74.6 %.
 - **Spotting wrong labels.** "Clearly closer to another sign you taught" found 98 to 99 % of planted wrong labels and questioned 1 to 2 % of genuine takes. It can only find mix-ups between signs the user has taught.
+- **Similar signs need balance.** Among the quarter of signs with the closest rival, two extra takes of one sign raised it from 87.1 to 90.6 % but lowered its rival from 86.2 to 83.5 %. One extra take of each helped both by about one point. The app therefore suggests adding a take to both.
 - **Unusual takes are kept.** They are how the person really signs, and dropping them hurt. The app only questions a take that looks like something else.
 
 - **Teaching a sign twice under two names.** With 19 other signs taught, the first take is recognised as an existing sign 60 % of the time, and 4 % of genuinely new signs are questioned. This is only a warning. Without the embedding it finds just 12 %.
