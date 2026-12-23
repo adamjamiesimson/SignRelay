@@ -9,6 +9,8 @@ What did improve:
 
 3.1 could also ask less often, so fewer questions are not evidence of better recognition. The price is that 4.2 offers the right word in a choice less often: 2 % of taught signs instead of 12 %.
 
+A second test with up to 500 signs agrees: 4.2 gives fewer wrong words with 250 signs or more, but mostly because it says less.
+
 **Recommendation:** don't adopt 4.2 for its recognition. What is worth keeping is the support for several general models, the move of saved signs to a new model, the teaching advice and the trial draft. The limit now is the general model's embedding, so the next real gain has to come from V4. [V4-HANDOFF.md](V4-HANDOFF.md) says what it needs.
 
 All of this is replayed-recording evidence, not live-camera accuracy. The rules, and every change to them, are in [PROTOCOL-4.0.md](../../evaluation/adapt/PROTOCOL-4.0.md).
@@ -25,7 +27,7 @@ Adapt 4.2 on test C, one example per sign. Brackets are 95 % intervals.
 | Unknown: pointless question, below 10 % | **1.4 %** (1 to 2) | **2.0 %** (1 to 3) | **2.5 %** (2 to 3) | **3.2 %** (2 to 4) |
 | Worst signer, better than 3.1 | **68 %**, was 63 | **58 %**, was 53 | **52 %**, was 51 | 47 %, was 49 |
 
-Bold means met, though the intervals of the first two rows reach past the target. The target of below 10 % at 250 signs was missed too, at 12.7 %, but only one person in test C had enough signs. V3.1 alone already gives a wrong word for 6.7 % of these unknown signs, so 7 % was barely within reach.
+Bold means met, though the intervals of the first two rows reach past the target. The target of below 10 % at 250 signs was missed too, at 12.7 %, but only one person in test C had enough signs (17.8 % for the eight people in test B). V3.1 alone already gives a wrong word for 6.7 % of these unknown signs, so 7 % was barely within reach.
 
 ## Test C: 14 new people, 4.2
 
@@ -83,9 +85,48 @@ Same kind of recordings, frozen in commit `55018db`, scored once. This test led 
 
 At the same share of taught signs right, 4.0 gives 2.5 points more wrong words than 3.1 with 100 signs (+1.5 to +3.6).
 
-## Test B: up to 500 signs
+## Test B: up to 500 signs, 4.2
 
-**Not scored yet.** Its recordings are still being processed. It has three examples per sign, and it is the only test with 500 signs from one person. V3.1's network was trained on one recording of each sign from these people, so its absolute numbers will flatter every version.
+8 PopSign signers Adapt had never used, 15,039 recordings (53 without usable hands), three examples per sign. Same frozen version, scored once. Four of them have 500 signs.
+
+**The absolute numbers are too good.** V3.1's network was trained on one recording of each sign from these people. That recording is left out, but V3.1 alone still gets 57 to 67 % of their taught signs right, against 41 to 50 % on development signers and about 4 % on test C, where most taught signs are new to it. Only the comparison between versions is meaningful.
+
+| | Taught signs | V3.1 alone | Adapt 3.1 | Adapt 4.0 | **Adapt 4.2** | 4.2 minus 3.1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Taught: right word | 10 | 57.3 % | 94.7 % | 96.8 % | 96.9 % | +2.3 (+0 to +5) |
+| | 25 | 56.4 % | 91.7 % | 93.1 % | 93.9 % | +2.2 (+1 to +4) |
+| | 50 | 58.2 % | 90.3 % | 91.0 % | 92.4 % | +2.1 (+0 to +4) |
+| | 100 | 60.0 % | 87.5 % | 85.3 % | 87.8 % | +0.3 (-1 to +2) |
+| | 250 | 59.3 % | 79.8 % | 72.4 % | 75.8 % | -4.0 (-6 to -2) |
+| | 500 | 66.9 % | 81.2 % | 71.8 % | 71.8 % | -9.4 (-12 to -7) |
+| Signs V3.1 never met: wrong word | 10 | 11.7 % | 12.2 % | 14.1 % | 13.9 % | +1.7 (+0 to +3) |
+| | 25 | 11.7 % | 13.8 % | 16.7 % | 17.9 % | +4.1 (+2 to +6) |
+| | 50 | 11.8 % | 18.3 % | 18.9 % | 20.8 % | +2.6 (+1 to +4) |
+| | 100 | 11.8 % | 21.3 % | 19.2 % | 22.0 % | +0.7 (-2 to +4) |
+| | 250 | 11.6 % | 28.8 % | 17.5 % | 20.3 % | -8.5 (-13 to -4) |
+| | 500 | 17.7 % | 36.5 % | 18.0 % | 20.0 % | -16.5 (-27 to -9) |
+| Signs V3.1 never met: pointless question | 100 | 0 % | 17.6 % | 8.1 % | 5.2 % | -12.5 (-18 to -7) |
+| | 250 | 0 % | 17.8 % | 8.4 % | 3.3 % | -14.5 (-20 to -9) |
+| | 500 | 0 % | 25.2 % | 2.1 % | 2.3 % | -23.0 (-32 to -11) |
+| General words not taught: right | 100 | 62.1 % | 57.0 % | 59.5 % | 59.5 % | +2.4 (+1 to +4) |
+| | 250 | 61.6 % | 53.8 % | 59.3 % | 59.1 % | +5.3 (+2 to +9) |
+
+**With many signs, 4.2 holds back instead of guessing.** Its wrong words level off near 20 %, where those of 3.1 keep rising to 36 %. It pays with right words. Counting all unknown signs, including those V3.1 was trained to reject, the wrong words with 100, 250 and 500 signs are 17.4, 17.8 and 19.8 % with 4.2, and 15.5, 21.6 and 29.8 % with 3.1.
+
+At the same share of taught signs right as 3.1:
+
+| Taught signs | All unknown signs: 3.1 → 4.2 | Difference | Only signs V3.1 never met: 3.1 → 4.2 | Difference |
+| --- | --- | --- | --- | --- |
+| 25 | 10.2 → 11.7 % | +1.5 (+0.6 to +2.4) | 13.8 → 15.1 % | +1.3 (+0.5 to +2.4) |
+| 100 | 15.5 → 17.1 % | +1.6 (-0.2 to +3.2) | 21.3 → 21.7 % | +0.4 (-1.8 to +2.7) |
+| 250 | 21.6 → 22.9 % | +1.4 (-1.6 to +4.0) | 28.8 → 26.5 % | -2.3 (-5.3 to +0.4) |
+| 500 | 29.8 → 33.1 % | +3.3 (+0.2 to +7.2) | 36.5 → 33.9 % | -2.6 (-4.8 to +1.3) |
+
+The right half was added after scoring, because the 10 signs V3.1 was trained to reject favour 3.1. It hints at a small advantage for 4.2 from 250 signs on, but the intervals include none.
+
+**Similar signs get worse with size.** With 500 signs, 4.2 gets 38 % of them right and offers another 7 %. 3.1 gets 56 % right and offers 30 %. Here the questions of 3.1 were useful. Frequent mix-ups are ASLEEP shown as SLEEP, HUNGRY as WISH and OTHER as ANOTHER.
+
+The worst signer is better off with 4.2 up to 100 signs (71 against 69 %), and worse off with 250 (57 against 59 %) and 500 (68 against 79 %).
 
 ## Development signers
 
@@ -182,7 +223,7 @@ Tested by moving 40 signs with three examples each from V3.0 to V3.1. 119 of 120
 - **No live test.** All recordings were made for datasets. No participant was recruited, and no phone was tested.
 - **Isolated signs only.** Nothing here covers continuous signing.
 - **ASL only.** Other languages use landmark matching, which has not changed.
-- **One example per sign in the independent tests.** ASL Citizen has at most two takes. More examples help on development signers, but that is not yet confirmed independently.
-- **Large vocabularies are thin.** Only three people in tests A and C had 250 signs.
+- **One example per sign in the independent tests.** ASL Citizen has at most two takes. Test B has three, but V3.1 had met its signers.
+- **Large vocabularies are thin.** 250 signs were tested with three people in tests A and C and eight in test B, and 500 signs with four in test B.
 
 Commands to repeat all of this are in [V4-HANDOFF.md](V4-HANDOFF.md) and `evaluation/adapt/v4/run_cohort.sh`.

@@ -1,7 +1,8 @@
 """Is Adapt better than 3.1, or only more careful?   python curve.py TRIALS.json OUT.json ANSWERS.json...
+With NEVER_MET=1, unknown signs are only those V3.1 was not trained to reject. Added after test B was scored, to describe it.
 Moves the current version's limit for suggesting until it gets as many taught signs right as 3.1, then compares wrong words for unknown signs; and the other way
 round. A description of the two methods, never used to choose a limit. Means over signers; intervals resample signers and move the limit each time."""
-import sys, json, collections
+import sys, os, json, collections
 import numpy as np
 R, rng = 2000, np.random.default_rng(4)
 
@@ -12,9 +13,11 @@ def cross(x, y, at):
 
 
 def main(plan, out, files):
-    P = json.load(open(plan)); A = {(r["signer"], r["size"], r["turn"]): r for f in files for r in json.load(open(f))}; C = {}; limits = sorted(next(iter(A.values()))["curve"], key=float)
+    P = json.load(open(plan)); A = {(r["signer"], r["size"], r["turn"]): r for f in files for r in json.load(open(f))}; C = {}; rejected = np.array([x.get("oov_group") == "train_as_unknown" for x in json.load(open(os.path.join(P["cache"], "rows.json")))]) if os.environ.get("NEVER_MET") else None; limits = sorted(next(iter(A.values()))["curve"], key=float)
     for t in P["trials"]:
-        r = A[t["signer"], t["size"], t["turn"]]; tr = np.array(t["truth"]); c = np.array([np.frombuffer(r["answers"]["old"].encode(), np.uint8)] + [np.frombuffer(r["curve"][l].encode(), np.uint8) for l in limits]) - 48
+        r = A[t["signer"], t["size"], t["turn"]]; tr = np.array(t["truth"]);
+        if rejected is not None: tr = np.where((tr == -2) & rejected[t["queries"]], -9, tr)
+        c = np.array([np.frombuffer(r["answers"]["old"].encode(), np.uint8)] + [np.frombuffer(r["curve"][l].encode(), np.uint8) for l in limits]) - 48
         n = C.setdefault(t["size"], collections.defaultdict(lambda: np.zeros((len(limits) + 1, 3, 2))))[t["signer"]]      # system; taught right, unknown wrong, unknown pointless question; hit and total
         for g, (m, codes) in enumerate(((tr >= 0, (0,)), (tr == -2, (1, 2)), (tr == -2, (3, 4)))): n[:, g, 0] += np.isin(c[:, m], codes).sum(1); n[:, g, 1] += m.sum()
     result = {}

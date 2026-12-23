@@ -111,3 +111,8 @@ This also means that **all earlier development figures for unknown signs, from s
 
 **This is the last revision.** Whatever C and B show is reported, and nothing is changed afterwards. C and B are scored with V3.1 alone, 3.1, 4.0 and 4.2. For B, unknown signs V3.1 never met are also shown on their own.
 
+### After C and B were scored
+
+- Both were scored once with 4.2 as frozen in `ca4dd04`. Nothing about the method changed afterwards.
+- **One comparison was added after B was scored.** The comparison at equal coverage counts all unknown signs, including the 10 V3.1 was trained to reject, which favours 3.1. `curve.py` can now leave them out (`NEVER_MET=1`). Both versions are reported, and the original one stays the main result.
+- In C, 36 of 8,400 recordings had no usable hands, and in B 53 of 15,039.
