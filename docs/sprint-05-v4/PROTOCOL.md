@@ -87,3 +87,23 @@ Landmarks of the holdout were being extracted, unscored, when this was written.
 * Motion in rule 3 is measured on Slovo `ne_test`, which earlier sprints opened. It counts in the total and is labelled as already seen.
 * The first pilots were trained with a fault in the input step (`engine-v4/bench/slots.md`). It was found and fixed on development and
   training clips.
+
+## Amendment 2 (2026-12-23, before any holdout-4 clip was scored)
+
+**How thresholds were fitted.** The clip-level fit described above met its limits on separate clips but not in the live worker. On
+PopSign development streams both candidates then showed more false words than S2 (1.35 and 1.15 per minute against 0.96). A second
+clip-level fit that also capped false words on cut-off signs (`partials.py`, `policy4.py`) was too strict. The thresholds are
+therefore chosen in the real worker on development streams (`live_policy.sh`):
+
+* most correct minus wrong suggestions,
+* no more wrong words than S2 **and** no more accepted unknown signs than S2, on each development set separately.
+
+Track R uses PopSign `val` and ASL Citizen `val`. Track L uses PopSign `val` only, so that no ASL Citizen clip sets its thresholds.
+About 30 (R) and 55 (L) settings were tried, so the development numbers are optimistic. Temperature stays as fitted on clips.
+
+| Model | Temperature | max unknown | min top-1 | min prototype similarity |
+| --- | --- | --- | --- | --- |
+| R `v4.0-r1` | 0.70 | 0.05 | 0.93 | 0.725 |
+| L `v4.0-l1` | 0.75 | 0.03 | 0.90 | 0.775 |
+
+The recommendation rule, the targets and the cohorts are unchanged.
