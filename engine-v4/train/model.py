@@ -124,7 +124,8 @@ class V4(nn.Module):
         self.blocks = nn.ModuleList(B); self.score = nn.Linear(d, 1); self.norm = nn.LayerNorm(2 * d); self.emb = nn.Linear(2 * d, d); self.hdp = head_drop
         self.head = nn.Linear(d, n_out, bias=not scale); self.aux = nn.Linear(d, n_aux, bias=not scale) if n_aux else None
 
-    def embed(self, x, v, m):
+    def frames(self, x, v, m):
+        """Per-frame features before pooling, and their mask."""
         H, P, Bd = self.feat(x, v, m); mm = m.unsqueeze(-1)
         if self.kind == "gcn":
             h, m = self.gcn(*self.joints(x, v, m), m); h = self.fuse(h); mm = m.unsqueeze(-1)
@@ -138,7 +139,10 @@ class V4(nn.Module):
             h = self.fuse(torch.cat([hh[:, :, 0], hh[:, :, 1], r], -1))
         h = h * mm
         for b in self.blocks: h = b(h, m) if isinstance(b, Conv) else b(h, m[:, None, None]) * mm
-        w = (self.score(h) - (1 - mm) * 1e4).softmax(1); e = torch.cat([(h * mm).sum(1) / mm.sum(1).clamp(min=1), (h * w).sum(1)], -1); return self.emb(self.norm(e))
+        return h, m
+
+    def embed(self, x, v, m):
+        h, m = self.frames(x, v, m); mm = m.unsqueeze(-1); w = (self.score(h) - (1 - mm) * 1e4).softmax(1); e = torch.cat([(h * mm).sum(1) / mm.sum(1).clamp(min=1), (h * w).sum(1)], -1); return self.emb(self.norm(e))
 
     def joints(self, x, v, m):
         """Per-joint inputs of the graph model: body-frame position, velocity, wrist-relative shape."""

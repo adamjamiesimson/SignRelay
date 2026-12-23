@@ -1,10 +1,22 @@
 // V4 input step. Line-for-line mirror of engine-v4/train/clip4.py: follow each physical hand, give it the slot of its body side,
 // trim to the sign and pad to 48 frames. Feature computation happens inside the ONNX graph.
 import { track } from "../../engine-v3/web/hands.mjs";
+import { gatherFrame } from "../../engine-v3/web/preprocess.mjs";
 
 export const N_POINTS4 = 55, TMAX4 = 48, PAD4 = 2, WIDTH3 = 86 * 3;
 const WRIST = [53, 54];
 const seen = (f, i) => Number.isFinite(f[i * 3]);
+
+/** gatherFrame, but a second hand that MediaPipe gave the same left/right label is kept in the free slot instead of dropped
+ * (same rule as clip4.py:gather). assignHands then finds its true side. */
+export function gatherFrame4(hands, pose, face, width, height) {
+  const out = gatherFrame(hands, pose, face, width, height), found = hands?.landmarks ?? [];
+  if (found.length < 2 || seen(out, 0) === seen(out, 21)) return out;
+  const cat = k => hands.handedness?.[k]?.[0] ?? hands.handednesses?.[k]?.[0], slot = seen(out, 0) ? 0 : 1;
+  const extra = (cat(0)?.score ?? 0) >= (cat(1)?.score ?? 0) ? 1 : 0, L = Math.max(width, height);
+  found[extra].forEach((p, j) => out.set([p.x * width / L, p.y * height / L, p.z], ((1 - slot) * 21 + j) * 3));
+  return out;
+}
 
 /** frames: Float32Array(86*3 or 55*3)[] with NaN for missing points -> the same frames cut to 55 points with hands in body-side slots. */
 export function assignHands(frames) {
