@@ -120,7 +120,8 @@ function validSession(value: unknown): value is TranscriptSession {
   if (!value || typeof value !== "object") return false;
   const s = value as TranscriptSession;
   return typeof s.id === "string" && s.id.length <= 100 && isLanguageId(s.language)
-    && Number.isFinite(s.createdAt) && Array.isArray(s.entries) && s.entries.length <= 5000
+    // Later than this is not a date, and showing it would throw.
+    && Number.isFinite(s.createdAt) && Math.abs(s.createdAt) <= 8.64e15 && Array.isArray(s.entries) && s.entries.length <= 5000
     && s.entries.every(e => e && typeof e.id === "string" && e.id.length <= 100
       && typeof e.text === "string" && e.text.length <= 500 && typeof e.gloss === "string" && e.gloss.length <= 500
       && Number.isFinite(e.timestamp) && Number.isFinite(e.confidence) && e.confidence >= 0 && e.confidence <= 1);

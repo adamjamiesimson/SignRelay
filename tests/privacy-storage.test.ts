@@ -18,6 +18,11 @@ describe("untrusted and unavailable browser storage", () => {
     storage({ "signrelay.history.v1": JSON.stringify([null, {}, { entries: [{ text: {} }] }]) });
     expect(loadHistory()).toEqual([]);
   });
+  it("rejects a session whose time is not a date, which the history could not show", () => {
+    const session = (createdAt: number) => ({ id: "1", language: "asl", createdAt, entries: [] });
+    storage({ "signrelay.history.v1": JSON.stringify([session(9e15), session(-9e15), session(1)]) });
+    expect(loadHistory().map(s => s.createdAt)).toEqual([1]);
+  });
   it("handles browser storage denial without crashing", () => {
     vi.stubGlobal("window", {});
     vi.stubGlobal("localStorage", { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); } });
