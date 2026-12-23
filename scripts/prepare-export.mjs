@@ -1,6 +1,6 @@
 import { readdir, readFile, rm } from "node:fs/promises";
 
-const publicKeys = new Set(["NEXT_PUBLIC_GA_MEASUREMENT_ID", "NEXT_PUBLIC_SIGNRELAY_PROFILE", "NEXT_PUBLIC_SIGNRELAY_ADAPT"]);
+const publicKeys = new Set(["NEXT_PUBLIC_GA_MEASUREMENT_ID", "NEXT_PUBLIC_SIGNRELAY_PROFILE", "NEXT_PUBLIC_SIGNRELAY_ADAPT", "NEXT_PUBLIC_SIGNRELAY_ADAPT_TRIAL"]);
 const PROFILES = new Set(["full", "asl-demo", "rehearsal"]);
 function validate(key, value) {
   if (!key.startsWith("NEXT_PUBLIC_")) return;
@@ -11,6 +11,12 @@ function validate(key, value) {
   }
   if (key === "NEXT_PUBLIC_SIGNRELAY_ADAPT") {
     if (value && value !== "0" && value !== "1") throw new Error("NEXT_PUBLIC_SIGNRELAY_ADAPT must be 1 (on) or 0 (off).");
+    return;
+  }
+  if (key === "NEXT_PUBLIC_SIGNRELAY_ADAPT_TRIAL") {
+    if (value && value !== "0" && value !== "1") throw new Error("NEXT_PUBLIC_SIGNRELAY_ADAPT_TRIAL must be 1 (on) or 0 (off).");
+    // Not approved for use with participants (docs/adapt/trial/README.md), so it can only be built for local rehearsal.
+    if (value === "1" && process.env.SIGNRELAY_INCLUDE_PRIVATE_CAPTURE !== "1") throw new Error("The signer trial is a draft and cannot be part of a public export. For a local rehearsal, also set SIGNRELAY_INCLUDE_PRIVATE_CAPTURE=1.");
     return;
   }
   if (value && !/^G-[A-Z0-9]{6,20}$/.test(value)) throw new Error("Invalid Google Analytics measurement ID (value omitted).");

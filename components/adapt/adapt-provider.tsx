@@ -12,16 +12,16 @@ const Context = createContext<AdaptContext | null>(null);
  * Opens local storage and runs one recognition session for `language`. Everything in
  * components/adapt must be inside it. Feed camera frames to `useAdapt().session.pushFrame`.
  */
-export function AdaptProvider({ language, children, fallback = null }: { language: LanguageId; children: ReactNode; fallback?: ReactNode }) {
+export function AdaptProvider({ language, children, fallback = null, open = AdaptStore.open }: { language: LanguageId; children: ReactNode; fallback?: ReactNode; /** Another database, for the trial. Must not change. */ open?: () => Promise<AdaptStore> }) {
   const [store, setStore] = useState<AdaptStore | null>(null);
   const [error, setError] = useState("");
   const [session, setSession] = useState<AdaptSession | null>(null);
 
   useEffect(() => {
     let current = true;
-    AdaptStore.open().then(opened => { if (current) setStore(opened); }, reason => { if (current) setError(reason instanceof Error ? reason.message : String(reason)); });
+    open().then(opened => { if (current) setStore(opened); }, reason => { if (current) setError(reason instanceof Error ? reason.message : String(reason)); });
     return () => { current = false; };
-  }, []);
+  }, [open]);
 
   useEffect(() => {
     if (!store) return;

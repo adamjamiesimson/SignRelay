@@ -34,7 +34,8 @@ def _patched(self):
 extract.Tracker.__init__ = _patched
 SLOVO_URL = "https://rndml-team-cv.obs.ru-moscow-1.hc.sbercloud.ru/datasets/slovo/slovo.zip"
 _fetch = extract.fetch_zip_member
-extract.fetch_zip_member = lambda member, dest: _fetch(member, dest, url=SLOVO_URL)
+# ASL Citizen files come from their own archive, everything else in a zip from Slovo.
+extract.fetch_zip_member = lambda member, dest: _fetch(member, dest) if member.startswith("ASL_Citizen/") else _fetch(member, dest, url=SLOVO_URL)
 
 if __name__ == "__main__":
     extract.main()

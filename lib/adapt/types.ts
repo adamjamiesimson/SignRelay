@@ -32,6 +32,10 @@ export type PersonalSign = {
   updatedAt: number;
 };
 
+/** Only comparable with embeddings of the same model. */
+export type StoredEmbedding = { model: string; values: Float32Array };
+export const embeddingFor = ({ embedding, previous }: Pick<PersonalExample, "embedding" | "previous">, model: string) => embedding?.model === model ? embedding : previous?.model === model ? previous : null;
+
 /** One approved recording. Coordinates only: no image, audio or face mesh. */
 export type PersonalExample = {
   id: string;
@@ -44,7 +48,9 @@ export type PersonalExample = {
   legacyRows: Float32Array | null;
   legacyId?: string;
   /** Cached network embedding. Recomputed when `model` no longer matches. */
-  embedding: { model: string; values: Float32Array } | null;
+  embedding: StoredEmbedding | null;
+  /** The embedding of the model used before, so that going back to it costs nothing. */
+  previous?: StoredEmbedding;
   /** Content hash used to refuse learning the same recording twice. */
   fingerprint: string;
   /** For corrections: what SignRelay had proposed (null = nothing). */
@@ -94,3 +100,6 @@ export class AdaptError extends Error {
 
 /** Compare labels typed by people with model labels: "thank you", "THANK-YOU" and "Thankyou" match. */
 export const labelKey = (label: string) => label.normalize("NFC").toUpperCase().replace(/[\s\-_'’]+/g, "");
+
+/** Names the way answers are decided, in reports. Raise it when rules or limits change. */
+export const ADAPT_VERSION = "4.2";

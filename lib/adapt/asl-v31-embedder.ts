@@ -5,6 +5,8 @@ import { hasHand, N_POINTS, prepareClip, TMAX } from "../../engine-v3/web/prepro
 import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_POLICY } from "../asl-v31-assets.mjs";
 import { downloadModelBytes } from "../model-download";
 import type { LandmarkClip } from "./clip";
+import type { EmbeddingProvider, ProviderOutput, ProviderSource } from "./provider";
+import { v31Tuning } from "./tuning-v31";
 
 /**
  * Runs the frozen V3.1 network once per clip and keeps both outputs: the general class
@@ -12,31 +14,14 @@ import type { LandmarkClip } from "./clip";
  * only ever read. lib/asl-v31-runtime.ts returns accepted labels only, and changing it would
  * change the committed, evaluated recognition worker, so Adapt has this small runner.
  */
-export const EMBEDDING_SIZE = 384;
+const EMBEDDING_SIZE = 384;
 export const EMBEDDING_MODEL = `asl-v3.1:${ASL_V31_ASSET_PINS["model.onnx"].sha256.slice(0, 12)}`;
 const CLASSES = 523;
-
-export type GeneralOutput = {
-  /** Label V3.1's own strict policy accepts, or null when it abstains. */
-  accepted: string | null;
-  top: { label: string; p: number }[];
-  pUnknown: number;
-  proto: number;
-};
-export type ModelOutput = { embedding: Float32Array; general: GeneralOutput };
-export interface Embedder {
-  readonly model: string;
-  /** Class words, in the order of `prototypes`. */
-  readonly labels: readonly string[];
-  /** One EMBEDDING_SIZE vector per class. */
-  readonly prototypes: Float32Array;
-  embed(clip: LandmarkClip): Promise<ModelOutput | null>;
-}
 
 type Policy = { temperature: number; max_unknown: number; min_top1: number; min_margin: number | null; min_proto: number; min_hand_frames: number };
 type Assets = { model: Uint8Array | ArrayBuffer; meta: string; policy: string };
 
-export async function createAslV31Embedder(assets: Assets): Promise<Embedder> {
+export async function createAslV31Embedder(assets: Assets): Promise<EmbeddingProvider> {
   const meta = JSON.parse(assets.meta) as { classes: string[]; prototypes_b64: string };
   const policy = JSON.parse(assets.policy) as Policy;
   const prototypes = new Float32Array(Uint8Array.from(atob(meta.prototypes_b64), byte => byte.charCodeAt(0)).buffer);
@@ -44,7 +29,7 @@ export async function createAslV31Embedder(assets: Assets): Promise<Embedder> {
   const session = await ort.InferenceSession.create(assets.model as Uint8Array, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
   let queue: Promise<unknown> = Promise.resolve();
 
-  async function run(clip: LandmarkClip): Promise<ModelOutput | null> {
+  async function run(clip: LandmarkClip): Promise<ProviderOutput | null> {
     const prepared = prepareClip(clip);
     if (!prepared || clip.filter(hasHand).length < policy.min_hand_frames) return null;
     const inputs = {
@@ -67,13 +52,14 @@ export async function createAslV31Embedder(assets: Assets): Promise<Embedder> {
       for (const tensor of [...Object.values(inputs), ...Object.values(results)]) tensor.dispose();
     }
   }
-  return { model: EMBEDDING_MODEL, labels: meta.classes, prototypes,
+  return { model: EMBEDDING_MODEL, name: "ASL V3.1", size: EMBEDDING_SIZE, vocabulary: "asl", labels: meta.classes, prototypes, tuning: v31Tuning(EMBEDDING_MODEL),
+    close: () => { void session.release(); },
     // One session: serialise calls, and never let one failure poison the queue.
     embed: clip => { const next = queue.then(() => run(clip)); queue = next.catch(() => {}); return next; } };
 }
 
 /** Browser loader: same-origin files only, checked against the repository's pinned hashes. */
-export async function loadAslV31Embedder(signal = new AbortController().signal): Promise<Embedder> {
+export async function loadAslV31Embedder(signal = new AbortController().signal): Promise<EmbeddingProvider> {
   const fetchPinned = async (file: keyof typeof ASL_V31_ASSET_PINS) => {
     const pin = ASL_V31_ASSET_PINS[file];
     const bytes = await downloadModelBytes(`${ASL_V31_ASSET_PATH}/${file}`, { maxBytes: pin.bytes, signal });
@@ -86,3 +72,5 @@ export async function loadAslV31Embedder(signal = new AbortController().signal):
   const text = new TextDecoder();
   return createAslV31Embedder({ model, meta: text.decode(meta), policy: text.decode(policy) });
 }
+
+export const ASL_V31_SOURCE: ProviderSource = { model: EMBEDDING_MODEL, load: () => loadAslV31Embedder() };

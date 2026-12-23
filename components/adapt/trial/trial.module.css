@@ -1,0 +1,23 @@
+.page { width: min(1080px, 100% - 40px); margin: 0 auto; padding: 24px 0 80px; }
+.draft { margin-bottom: 24px; padding: 12px 16px; border: 1px solid var(--warn); border-radius: var(--radius); font-size: 0.9375rem; }
+.header { display: grid; gap: 6px; margin-bottom: 28px; }
+.header h1 { font-family: var(--font-display); font-size: clamp(1.75rem, 4vw, 2.25rem); line-height: 1.15; }
+.muted { color: var(--text-2); font-size: 0.9375rem; line-height: 1.6; }
+.text { display: grid; gap: 14px; max-width: 65ch; line-height: 1.6; }
+.text h2 { margin-top: 10px; font-size: 1.125rem; }
+.text ul { margin: 0; padding-inline-start: 22px; list-style: disc; }
+.text li + li { margin-top: 6px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); gap: 36px; align-items: start; }
+.panel { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.prompt { font-family: var(--font-display); font-size: 1.75rem; font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+.check { display: flex; gap: 12px; align-items: flex-start; line-height: 1.55; }
+.check input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
+.scale { display: grid; gap: 8px; margin: 0; padding: 6px 0; border: 0; }
+.scale legend { padding: 0; font-weight: 500; }
+.scale label { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; min-height: 44px; }
+.comment { display: grid; gap: 6px; }
+.comment textarea { min-height: 96px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
+.file { max-height: 360px; overflow: auto; padding: 14px; border-radius: var(--radius); background: var(--surface); font-size: 0.8125rem; line-height: 1.5; white-space: pre-wrap; }
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } }

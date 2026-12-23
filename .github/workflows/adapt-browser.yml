@@ -1,0 +1,53 @@
+name: SignRelay Adapt Browser Smoke
+# Synthetic movements only. The build includes private routes and is never deployed or uploaded.
+on:
+  pull_request:
+    paths:
+      - 'app/adapt-lab/**'
+      - 'app/adapt-trial/**'
+      - 'components/adapt/**'
+      - 'lib/adapt/**'
+      - 'workers/adapt.worker.ts'
+      - 'scripts/prepare-export.mjs'
+      - 'scripts/exclude-private-routes.mjs'
+      - 'tests/adapt-*.mjs'
+      - 'tests/fixtures/adapt-*'
+      - '.github/workflows/adapt-browser.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  adapt-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0'
+          cache: npm
+      - name: Install exact lockfile dependencies and the browser driver
+        run: |
+          npm ci
+          npm install --no-save playwright-core@1.56.1
+      - name: A public export refuses the draft trial
+        run: |
+          if NEXT_PUBLIC_SIGNRELAY_ADAPT_TRIAL=1 node scripts/prepare-export.mjs; then exit 1; fi
+      - name: Build a local export with the lab and the draft trial
+        env:
+          SIGNRELAY_INCLUDE_PRIVATE_CAPTURE: "1"
+          NEXT_PUBLIC_SIGNRELAY_ADAPT: "1"
+          NEXT_PUBLIC_SIGNRELAY_ADAPT_TRIAL: "1"
+        run: npm run build:firebase
+      - name: Teaching, correction, backup, trial and complete deletion
+        env:
+          PLAYWRIGHT: playwright-core
+        run: |
+          CHROME="$(command -v google-chrome || command -v chromium)"; export CHROME
+          node scripts/serve-export.mjs --port 3100 & sleep 2
+          node tests/adapt-browser-smoke.mjs http://localhost:3100
+          node tests/adapt-trial-smoke.mjs http://localhost:3100

@@ -7,13 +7,14 @@ export interface Backend {
   apply(change: Change): Promise<void>;
   /** Remove the whole database, including settings. */
   destroy(): Promise<void>;
+  /** Let go of the database and of other tabs' messages. */
+  close?(): void;
   /** Called when another tab changed the data. */
   onExternalChange?(listener: () => void): () => void;
 }
 
 export const DATABASE_NAME = "signrelay-adapt";
 export const SCHEMA_VERSION = 1;
-const CHANNEL = "signrelay-adapt";
 
 export class MemoryBackend implements Backend {
   readonly persistent = false;
@@ -42,13 +43,15 @@ function storageError(error: unknown): AdaptError {
 export class IndexedDbBackend implements Backend {
   readonly persistent = true;
   private database: IDBDatabase | null = null;
-  private channel = typeof BroadcastChannel === "function" ? new BroadcastChannel(CHANNEL) : null;
+  private channel: BroadcastChannel | null;
+
+  constructor(private name = DATABASE_NAME) { this.channel = typeof BroadcastChannel === "function" ? new BroadcastChannel(name) : null; }
 
   private open() {
     if (this.database) return Promise.resolve(this.database);
     return new Promise<IDBDatabase>((resolve, reject) => {
       let request: IDBOpenDBRequest;
-      try { request = indexedDB.open(DATABASE_NAME, SCHEMA_VERSION); } catch (error) { reject(storageError(error)); return; }
+      try { request = indexedDB.open(this.name, SCHEMA_VERSION); } catch (error) { reject(storageError(error)); return; }
       request.onupgradeneeded = event => {
         // Add one `if (event.oldVersion < N)` step per schema change. Never rewrite old steps.
         if (event.oldVersion < 1) for (const name of STORE_NAMES) request.result.createObjectStore(name, { keyPath: "id" });
@@ -94,10 +97,15 @@ export class IndexedDbBackend implements Backend {
     this.channel?.postMessage("changed");
   }
 
+  close() {
+    this.database?.close(); this.database = null;
+    this.channel?.close(); this.channel = null;
+  }
+
   async destroy() {
     this.database?.close();
     this.database = null;
-    await deleteAdaptDatabase();
+    await deleteAdaptDatabase(this.name);
   }
 
   onExternalChange(listener: () => void) {
@@ -108,12 +116,12 @@ export class IndexedDbBackend implements Backend {
 }
 
 /** Also used by the app-wide "Clear local data" control. Open stores release their handle and reload empty. */
-export function deleteAdaptDatabase() {
+export function deleteAdaptDatabase(name = DATABASE_NAME) {
   return new Promise<void>((resolve, reject) => {
     let request: IDBOpenDBRequest;
-    try { request = indexedDB.deleteDatabase(DATABASE_NAME); } catch (error) { reject(storageError(error)); return; }
+    try { request = indexedDB.deleteDatabase(name); } catch (error) { reject(storageError(error)); return; }
     request.onsuccess = () => {
-      if (typeof BroadcastChannel === "function") { const channel = new BroadcastChannel(CHANNEL); channel.postMessage("changed"); channel.close(); }
+      if (typeof BroadcastChannel === "function") { const channel = new BroadcastChannel(name); channel.postMessage("changed"); channel.close(); }
       resolve();
     };
     request.onerror = () => reject(storageError(request.error));

@@ -87,7 +87,7 @@ Use `confidence: null`. Those scores are not calibrated against personal matches
 </AdaptProvider>
 ```
 
-`TeachSign` tells the user when another take is likely to help, when a take looks like a different sign they taught, and when they have enough. To build your own screen, call `session.guide(target)` after each take and show `message`. `session.review()` lists saved examples worth a second look. Both return `null` or nothing when signs are compared by landmarks only. The values in `measured` are similarities, not chances of being right, so don't show them.
+`TeachSign` tells the user when another take is likely to help, when a take looks like a different sign they taught, and when they have enough. To build your own screen, call `session.guide(target)` after each take and show `message`. `session.review()` lists saved examples worth a second look. `session.insights()` says which signs are easily mixed up, which have the same movement, and whether one more example would help. All of these return `null` or nothing when signs are compared by landmarks only. The values in `measured` are similarities, not chances of being right, so don't show them.
 
 Styles use the tokens in `globals.css` and the existing `.button`, `.tag` and `.notice` classes. To build your own UI, call the store:
 
@@ -100,6 +100,18 @@ await store.deleteExample(id); await store.deleteSign(id); await store.resetProf
 await store.updateSettings({ enabled: false });
 ```
 
+### When signs are mixed up
+
+- `guide(...).affects` lists other signs that would become harder to recognise if these takes were saved. Say so before the user saves.
+- When a user corrects one of their signs to another, call `session.noteConfusion({ meantId, shownId })`. It is kept in memory for this visit only and nothing is learned. After the second time, `insights().confusions` has one thing to do: record one more example, or nothing, because both signs are the same movement.
+- A decision with `reason: "same-movement"` offers two taught signs that look alike. Show both.
+
+`CorrectPrediction`, `TeachSign` and `VocabularyManager` do this already.
+
+### When the global model changes
+
+While `session.status.updating` is a number, a new model is reading that many saved recordings. Matching goes on with the older one. See [V4-HANDOFF.md](V4-HANDOFF.md).
+
 Call `learn` only from a button the user pressed for that recording. A prediction the user has not corrected is not a label, and pressing "add word" is not permission to learn.
 
 Failures throw `AdaptError` with a `code` (`quota`, `unavailable`, `newer-version`, `invalid`, `disabled`, `limit`, `duplicate`, `passphrase`, `not-found`) and a message you can show. If the matching worker fails twice, `session.status.state` is `"failed"` and `recognise` rejects; keep using your general recogniser.
@@ -108,7 +120,11 @@ Failures throw `AdaptError` with a `code` (`quota`, `unavailable`, `newer-versio
 
 `clearCalibrationTemplates()` now also deletes Adapt's database, so the app's existing "Clear local data" control covers it.
 
+## Merging with the integration branch
+
+[PR #76](https://github.com/adamjamiesimson/SignRelay/pull/76) already contains Adapt 3.1 with small changes. A trial merge gives four conflicts: `components/adapt/index.ts`, `lib/adapt/session.ts` (both sides added a field to `Observation`: keep `took` and `endedAt`), `next.config.ts` and `scripts/prepare-export.mjs` (both added a flag). Keep both sides in each.
+
 ## Before you ship it
 
-- Update the privacy page. Personal signs are stored as hand and upper-body coordinates in the browser until the user deletes them.
-- Read the limits in [EVALUATION.md](EVALUATION.md), and test with signers of the languages you turn it on for.
+- Update the privacy page. Personal signs are stored in the browser until the user deletes them, as coordinates of the hands, arms, shoulders and seven points on the head.
+- Read the limits in [EVALUATION-4.md](EVALUATION-4.md), and test with signers of the languages you turn it on for.

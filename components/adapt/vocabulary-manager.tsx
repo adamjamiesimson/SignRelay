@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { unpackClip } from "@/lib/adapt/clip";
+import type { Insights } from "@/lib/adapt/engine";
 import type { ExampleNote } from "@/lib/adapt/guidance";
 import { MODEL_ADAPTERS } from "@/lib/model-adapters";
 import { SIGN_KIND_LABELS, SIGN_KINDS, type ExampleSource, type PersonalSign, type SignKind } from "@/lib/adapt/types";
@@ -17,10 +18,12 @@ const SOURCE_LABELS: Record<ExampleSource, string> = { teach: "Taught", correcti
 export function VocabularyManager({ onAddExamples }: { onAddExamples?: (sign: PersonalSign) => void }) {
   const { store, session, language } = useAdapt();
   const [notes, setNotes] = useState<Map<string, ExampleNote>>(new Map());
+  const [insights, setInsights] = useState<Insights>({ signs: [], confusions: [] });
   const revision = store.getRevision();
   useEffect(() => {
     let active = true;
     session?.review().then(found => { if (active) setNotes(new Map(found.map(note => [note.exampleId, note]))); }, () => { /* advice only */ });
+    session?.insights().then(found => { if (active) setInsights(found); }, () => { /* advice only */ });
     return () => { active = false; };
   }, [session, revision]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -32,18 +35,28 @@ export function VocabularyManager({ onAddExamples }: { onAddExamples?: (sign: Pe
     <section className={styles.panel}>
       <h3>Your {MODEL_ADAPTERS[language].shortName} signs</h3>
       {signs.length === 0 && <p className={styles.muted}>No personal signs yet. Teach one to get started.</p>}
+      {insights.confusions.map(({ meant, shown, next, message: text }) => {
+        const sign = store.sign(meant.signId);
+        return (
+          <div key={`${meant.signId}-${shown.signId}`} className={styles.guidance} data-next={next === "record" ? "more" : "enough"}>
+            <p>{text}</p>
+            {next === "record" && sign && onAddExamples && <button type="button" className="button secondary small" onClick={() => onAddExamples(sign)}>Record {sign.text} once more</button>}
+          </div>
+        );
+      })}
       <ul className={styles.signs}>
         {signs.map(sign => {
-          const examples = store.examples(sign.id), open = openId === sign.id, check = examples.some(example => notes.get(example.id)?.code === "looks-like-other");
+          const examples = store.examples(sign.id), open = openId === sign.id, report = insights.signs.find(item => item.signId === sign.id), check = examples.some(example => notes.get(example.id)?.code === "looks-like-other");
           return (
             <li key={sign.id}>
               <button type="button" className={styles.signRow} aria-expanded={open} onClick={() => setOpenId(open ? null : sign.id)}>
                 <span>{sign.text}</span>
-                <span className={styles.muted}>{SIGN_KIND_LABELS[sign.kind]} · {examples.length} {examples.length === 1 ? "example" : "examples"}{check && " · Check one example"}</span>
+                <span className={styles.muted}>{SIGN_KIND_LABELS[sign.kind]} · {examples.length} {examples.length === 1 ? "example" : "examples"}{check ? " · Check one example" : report?.strength === "weak" && !report.sameAs ? " · Easily mixed up" : ""}</span>
               </button>
               {open && (
                 <div className={styles.signBody}>
                   <EditSign key={sign.updatedAt} sign={sign} onSave={changes => run(store.editSign(sign.id, changes), "Changes saved.")} />
+                  {report && <Report report={report} />}
                   <ul className={styles.takes}>
                     {examples.map((example, index) => (
                       <li key={example.id}>
@@ -75,6 +88,13 @@ export function VocabularyManager({ onAddExamples }: { onAddExamples?: (sign: Pe
       <p className={styles.status} role="status">{notice}</p>
     </section>
   );
+}
+
+function Report({ report }: { report: Insights["signs"][number] }) {
+  const text = report.sameAs ? `You sign this the same way as ${report.sameAs.text}. SignRelay can’t tell them apart, so it will offer both.`
+    : report.strength === "weak" ? `Easily mixed up${report.rival ? ` with ${report.rival.text}` : " with other signs"}. ${report.record ? "One more example may help." : "SignRelay will ask when it isn’t sure."}`
+      : report.record && report.strength !== "untested" ? "Your examples differ from each other. One more would help SignRelay learn how the sign varies." : null;
+  return text && <p className={styles.guidance} data-next={report.record ? "more" : "enough"}>{text}</p>;
 }
 
 function Note({ note }: { note?: ExampleNote }) {

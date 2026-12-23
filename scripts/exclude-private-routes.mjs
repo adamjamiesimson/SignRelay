@@ -7,7 +7,7 @@ import { readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const PRIVATE_ROUTES = ["field-test", "adapt-lab"];
+export const PRIVATE_ROUTES = ["field-test", "adapt-lab", "adapt-trial"];
 // Personal recognition is experimental: its worker and that worker's runtime ship only when the feature flag is on.
 export const ADAPT_FILES = ["workers/adapt.worker.js", "workers/ort-wasm-simd-threaded.wasm", "workers/ort-wasm-simd-threaded.mjs"];
 export const PRIVATE_EXPORT_MARKER = ".signrelay-private-capture-included";
@@ -57,8 +57,8 @@ export async function excludePrivateRoutes(root = "out", routes = PRIVATE_ROUTES
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.env.SIGNRELAY_INCLUDE_PRIVATE_CAPTURE === "1") {
-    await writeFile(join("out", PRIVATE_EXPORT_MARKER), "This export includes /field-test and /adapt-lab for local synthetic tests. Do not deploy.\n");
-    console.warn("Development export: /field-test and /adapt-lab included and marked. Do not deploy this out/ directory.");
+    await writeFile(join("out", PRIVATE_EXPORT_MARKER), "This export includes /field-test, /adapt-lab and /adapt-trial for local synthetic tests. Do not deploy.\n");
+    console.warn("Development export: /field-test, /adapt-lab and /adapt-trial included and marked. Do not deploy this out/ directory.");
   } else {
     await rm(join("out", PRIVATE_EXPORT_MARKER), { force: true });
     const result = await excludePrivateRoutes();

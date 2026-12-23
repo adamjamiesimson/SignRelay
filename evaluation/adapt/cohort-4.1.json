@@ -1,0 +1,92 @@
+{
+ "aslc2": {
+  "clips": 8400,
+  "sha256_of_files": "2df3bca308a3d269b61cbd208d33369b1c0281036b460341ea496f7f92208961",
+  "signers": {
+   "citizen-9": {
+    "clips": 574,
+    "taught": 187,
+    "taught_new_to_V3.1": 166,
+    "unknown_signs": 120
+   },
+   "citizen-10": {
+    "clips": 808,
+    "taught": 304,
+    "taught_new_to_V3.1": 262,
+    "unknown_signs": 120
+   },
+   "citizen-11": {
+    "clips": 602,
+    "taught": 201,
+    "taught_new_to_V3.1": 179,
+    "unknown_signs": 120
+   },
+   "citizen-12": {
+    "clips": 564,
+    "taught": 182,
+    "taught_new_to_V3.1": 155,
+    "unknown_signs": 120
+   },
+   "citizen-13": {
+    "clips": 556,
+    "taught": 178,
+    "taught_new_to_V3.1": 156,
+    "unknown_signs": 120
+   },
+   "citizen-14": {
+    "clips": 596,
+    "taught": 198,
+    "taught_new_to_V3.1": 174,
+    "unknown_signs": 120
+   },
+   "citizen-15": {
+    "clips": 648,
+    "taught": 224,
+    "taught_new_to_V3.1": 193,
+    "unknown_signs": 120
+   },
+   "citizen-16": {
+    "clips": 574,
+    "taught": 187,
+    "taught_new_to_V3.1": 166,
+    "unknown_signs": 120
+   },
+   "citizen-17": {
+    "clips": 596,
+    "taught": 198,
+    "taught_new_to_V3.1": 168,
+    "unknown_signs": 120
+   },
+   "citizen-18": {
+    "clips": 594,
+    "taught": 197,
+    "taught_new_to_V3.1": 179,
+    "unknown_signs": 120
+   },
+   "citizen-19": {
+    "clips": 612,
+    "taught": 206,
+    "taught_new_to_V3.1": 171,
+    "unknown_signs": 120
+   },
+   "citizen-20": {
+    "clips": 540,
+    "taught": 170,
+    "taught_new_to_V3.1": 152,
+    "unknown_signs": 120
+   },
+   "citizen-21": {
+    "clips": 544,
+    "taught": 172,
+    "taught_new_to_V3.1": 157,
+    "unknown_signs": 120
+   },
+   "citizen-22": {
+    "clips": 592,
+    "taught": 196,
+    "taught_new_to_V3.1": 161,
+    "unknown_signs": 120
+   }
+  }
+ }
+}

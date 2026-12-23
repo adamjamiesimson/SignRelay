@@ -51,6 +51,9 @@ export class AdaptStore {
     return store;
   }
 
+  /** The store can't be used afterwards. Finishes writes that were already started. */
+  async close() { await this.queue; this.listeners.clear(); this.backend.close?.(); }
+
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   /** Changes on every update. Suits useSyncExternalStore. */
   getRevision = () => this.revision;
@@ -190,11 +193,12 @@ export class AdaptStore {
     this.changed();
   }
 
-  /** Cache embeddings computed after saving. Not a learning action: nothing new is learned. */
+  /** Cache embeddings computed after saving. Not a learning action: nothing new is learned. The last model's are kept beside a new model's. */
   cacheEmbeddings(entries: { exampleId: string; embedding: NonNullable<PersonalExample["embedding"]> }[]) {
     return this.write(() => ({ examples: { put: entries.flatMap(({ exampleId, embedding }) => {
       const example = this.state.examples.get(exampleId);
-      return example ? [{ ...example, embedding }] : [];
+      if (!example || example.embedding?.model === embedding.model) return example ? [{ ...example, embedding }] : [];
+      return [{ ...example, embedding, ...(example.embedding ? { previous: example.embedding } : {}) }];
     }) } }));
   }
 
@@ -382,5 +386,5 @@ const sameIdentity = (a: { language: LanguageId; label: string; kind: SignKind }
 const cleanText = (value: string, max: number) => value.normalize("NFC").replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, " ").replace(/\s+/g, " ").trim().slice(0, max);
 
 export function exampleBytes(example: PersonalExample) {
-  return (example.clip?.data.byteLength ?? 0) + (example.legacyRows?.byteLength ?? 0) + (example.embedding?.values.byteLength ?? 0) + 300;
+  return (example.clip?.data.byteLength ?? 0) + (example.legacyRows?.byteLength ?? 0) + (example.previous?.values.byteLength ?? 0) + (example.embedding?.values.byteLength ?? 0) + 300;
 }

@@ -1,0 +1,51 @@
+{
+ "synthetic": true,
+ "note": "Random embeddings. Speed and storage only, on one server CPU core. Not evidence about recognition or phones.",
+ "rows": [
+  {
+   "signs": 10,
+   "examplesEach": 3,
+   "loadMs": 8.67,
+   "matchMs": 0.4,
+   "adviceMs": 10.64,
+   "reviewMs": 0.57,
+   "storageMb": 0.4
+  },
+  {
+   "signs": 100,
+   "examplesEach": 3,
+   "loadMs": 58.27,
+   "matchMs": 0.86,
+   "adviceMs": 127.36,
+   "reviewMs": 19.08,
+   "storageMb": 3.5
+  },
+  {
+   "signs": 250,
+   "examplesEach": 3,
+   "loadMs": 173.57,
+   "matchMs": 2.1,
+   "adviceMs": 423.26,
+   "reviewMs": 103.36,
+   "storageMb": 8.8
+  },
+  {
+   "signs": 500,
+   "examplesEach": 3,
+   "loadMs": 481.32,
+   "matchMs": 3.95,
+   "adviceMs": 1205.27,
+   "reviewMs": 393.69,
+   "storageMb": 17.6
+  },
+  {
+   "signs": 500,
+   "examplesEach": 20,
+   "loadMs": 3054.24,
+   "matchMs": 3.55,
+   "adviceMs": 20028.32,
+   "reviewMs": 3707.15,
+   "storageMb": 117.4
+  }
+ ]
+}
