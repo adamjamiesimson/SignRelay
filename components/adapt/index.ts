@@ -1,4 +1,4 @@
-export { AdaptProvider, useAdapt, useEngineStatus, useObservation } from "./adapt-provider";
+export { AdaptProvider, AdaptScope, useAdapt, useEngineStatus, useObservation } from "./adapt-provider";
 export { ClipPreview } from "./clip-preview";
 export { CorrectPrediction, UndoLearning } from "./correct-prediction";
 export { DataControls } from "./data-controls";

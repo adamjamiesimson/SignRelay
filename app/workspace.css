@@ -86,6 +86,25 @@
 .relay-decision .button { min-height: 56px; }
 .relay-decision .button.primary { min-width: 116px; padding: 0 24px; font-size: 1.1875rem; }
 
+/* Several words waiting: the same dashed words, small, in signing order. */
+.relay-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
+.relay-reading:has(.relay-correct) { flex-basis: 100%; }
+.text-button { min-height: 24px; padding: 0 4px; border: 0; background: none; color: var(--accent); font-size: 1rem; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.relay-words { display: flex; align-items: end; gap: 0 20px; margin: 0; padding: 0; overflow-x: auto; list-style: none; scrollbar-width: none; }
+.relay-words li { flex: none; }
+.relay-words button:not(.relay-option) { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text-2); font-size: 1.25rem; font-weight: 500; white-space: nowrap; }
+.relay-words button:hover { color: var(--text); }
+.candidate-bar .relay-words span.relay-word { font-size: inherit; font-weight: inherit; letter-spacing: -0.01em; animation: none; }
+.relay-options { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.relay-option { min-height: 48px; padding: 0; border: 0; background: none; color: inherit; text-align: start; }
+.relay-correct { display: grid; gap: 4px; }
+.relay-correct label { color: var(--text-2); }
+.relay-field { display: flex; gap: 8px; }
+.relay-field input { flex: 1 1 120px; min-width: 0; }
+.relay-learn { display: flex; gap: 10px; align-items: center; min-height: 32px; font-size: 1rem; }
+.relay-learn input { flex: none; width: 20px; height: 20px; }
+.relay-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; color: var(--text-2); font-size: 1rem; }
+
 .relay-word { position: relative; display: inline-block; padding-bottom: 0.12em; }
 .relay-word::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; border-radius: 2px; background: currentColor; transform-origin: left; }
 .relay-word[data-state="suggested"]::after, .relay-word[data-state="tentative"]::after { background: repeating-linear-gradient(90deg, var(--signal-2) 0 9px, transparent 9px 16px); }
@@ -158,6 +177,12 @@
 .calibration-message { color: var(--text-2); font-size: 1rem; }
 .calibration-message.error { color: var(--danger); }
 .sign-library { display: grid; gap: 16px; }
+.personal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.personal-head > div { flex: 1 1 200px; }
+.personal-head strong { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; }
+.personal-more { border-top: 1px solid var(--line); }
+.personal-more summary { min-height: 48px; align-content: center; font-weight: 600; cursor: pointer; }
+.personal-more p { margin-bottom: 12px; color: var(--text-2); }
 .sign-list { display: grid; gap: 6px; }
 .sign-list h3 { font-size: 1rem; letter-spacing: 0; }
 .vocabulary-grid { display: flex; flex-wrap: wrap; gap: 0 4px; margin: 0 -8px; padding: 0; list-style: none; }
@@ -188,6 +213,11 @@
 .readings dt { color: var(--text-2); }
 .readings dd { margin: 0; text-align: right; }
 .perf-readout { font-size: 0.875rem !important; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.recognition-choice > label { display: flex; gap: 12px; align-items: start; min-height: 44px; padding: 4px 0; cursor: pointer; }
+.recognition-choice input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--action); }
+.recognition-choice label > span, .recognition-choice label > span > span { display: grid; gap: 2px; color: var(--text-2); font-size: 1rem; }
+.recognition-choice label strong { color: var(--text); font-size: 1.0625rem; font-weight: 600; }
 
 .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); clear: both; padding: 4px; border-radius: 12px; background: var(--surface-3); }
 .segmented label { position: relative; display: grid; cursor: pointer; }

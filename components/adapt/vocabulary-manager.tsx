@@ -14,7 +14,7 @@ import styles from "./adapt.module.css";
 const SOURCE_LABELS: Record<ExampleSource, string> = { teach: "Taught", correction: "From a correction", import: "Imported", legacy: "From your earlier signs" };
 
 /** Review, edit and delete learned signs and their individual examples. */
-export function VocabularyManager({ onAddExamples }: { onAddExamples?: (sign: PersonalSign) => void }) {
+export function VocabularyManager({ onAddExamples, onTest, titled = true }: { onAddExamples?: (sign: PersonalSign) => void; onTest?: (sign: PersonalSign) => void; titled?: boolean }) {
   const { store, session, language } = useAdapt();
   const [notes, setNotes] = useState<Map<string, ExampleNote>>(new Map());
   const revision = store.getRevision();
@@ -30,7 +30,7 @@ export function VocabularyManager({ onAddExamples }: { onAddExamples?: (sign: Pe
 
   return (
     <section className={styles.panel}>
-      <h3>Your {MODEL_ADAPTERS[language].shortName} signs</h3>
+      {titled && <h3>Your {MODEL_ADAPTERS[language].shortName} signs</h3>}
       {signs.length === 0 && <p className={styles.muted}>No personal signs yet. Teach one to get started.</p>}
       <ul className={styles.signs}>
         {signs.map(sign => {
@@ -61,6 +61,7 @@ export function VocabularyManager({ onAddExamples }: { onAddExamples?: (sign: Pe
                   </ul>
                   <div className={styles.row}>
                     {onAddExamples && <button type="button" className="button secondary small" onClick={() => onAddExamples(sign)}>Add examples</button>}
+                    {onTest && <button type="button" className="button secondary small" onClick={() => onTest(sign)}>Test</button>}
                     <button type="button" className="button danger small" onClick={() => {
                       if (window.confirm(`Delete ${sign.text} and its ${examples.length} examples? This cannot be undone.`)) run(store.deleteSign(sign.id), `${sign.text} deleted.`);
                     }}>Delete sign</button>

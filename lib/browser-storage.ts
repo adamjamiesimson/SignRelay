@@ -1,5 +1,6 @@
 import { isLanguageId, type LanguageId } from "./model-adapters";
 import { GUIDE_KEY } from "./onboarding";
+import { RECOGNITION_KEY } from "./recognition-mode";
 import { THEME_KEY } from "./theme";
 
 export type TranscriptEntry = {
@@ -9,6 +10,8 @@ export type TranscriptEntry = {
   confidence: number;
   timestamp: number;
   source?: "personal" | "starter" | "model";
+  /** Signing order within this visit (lib/suggestion-queue.ts). */
+  order?: number;
 };
 
 export type TranscriptSession = {
@@ -109,7 +112,7 @@ function validSession(value: unknown): value is TranscriptSession {
 
 export function clearLocalSignRelayData() {
   let cleared = true;
-  for (const key of [SETTINGS_KEY, HISTORY_KEY, LANGUAGE_KEY, GUIDE_KEY, THEME_KEY, OLD_TOUR_KEY]) {
+  for (const key of [SETTINGS_KEY, HISTORY_KEY, LANGUAGE_KEY, GUIDE_KEY, THEME_KEY, RECOGNITION_KEY, OLD_TOUR_KEY]) {
     try { localStorage.removeItem(key); } catch { cleared = false; }
   }
   return cleared;

@@ -1,6 +1,7 @@
 import { AslV31Segmenter } from "../asl-v31-segmenter";
 import type { LanguageId } from "../model-adapters";
 import type { VisionFrame } from "../vision-types";
+import { MAX_TRACKING_GAP_MS } from "../frame-timing";
 import type { GeneralSignal, Recognition } from "./arbitration";
 import { frameFeatures, packClip, type LandmarkClip, type PackedClip } from "./clip";
 import type { Assessment, AssessmentTarget, EngineConfig } from "./engine";
@@ -10,7 +11,9 @@ import { AdaptError, type Movement, type PersonalExample } from "./types";
 
 export type Embedding = NonNullable<PersonalExample["embedding"]>;
 /** The sign that was just performed. Held in memory only, until the next one or `forget`. */
-export type Observation = { clip: LandmarkClip; packed: PackedClip; embedding: Embedding | null; recognition: Recognition; at: number };
+export type Observation = { clip: LandmarkClip; packed: PackedClip; embedding: Embedding | null; recognition: Recognition; at: number;
+  /** When the movement ended (Date.now clock), so a caller can drop answers that came too late. */
+  endedAt: number };
 /** "off": the user turned personal recognition off, so no worker runs and no model is downloaded. */
 export type EngineStatus = { state: "off" | "starting" | "ready" | "failed"; network: boolean; problem?: string };
 
@@ -48,6 +51,7 @@ export class AdaptSession {
   private takes: ((clip: LandmarkClip) => void) | null = null;
   private external: (() => GeneralSignal | null) | null = null;
   private segmenter = new AslV31Segmenter();
+  private lastFrame = -Infinity;
   private worker: Port | null = null;
   private pending = new Map<number, { resolve: (value: never) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>();
   private nextId = 0;
@@ -77,6 +81,9 @@ export class AdaptSession {
   /** @param aspect video width / height, only used when the frame has no V3.1 features. */
   pushFrame(frame: VisionFrame, aspect?: number) {
     if (this.closed || this.status.state === "off") return { reason: "hands" as const };
+    // A sign never spans a break in the picture.
+    if (frame.timestamp - this.lastFrame > MAX_TRACKING_GAP_MS) this.segmenter.reset();
+    this.lastFrame = frame.timestamp;
     const { reason, clip } = this.segmenter.observe(frame.timestamp, frameFeatures(frame, aspect));
     if (clip) {
       if (this.takes) this.takes(clip);
@@ -86,10 +93,10 @@ export class AdaptSession {
   }
 
   async recognise(clip: LandmarkClip, external = this.external?.() ?? null): Promise<Observation> {
-    const generation = this.generation;
+    const generation = this.generation, endedAt = Date.now();
     await this.configured;
     const { recognition, embedding } = await this.call("recognise", { clip, external });
-    const observation = { clip, packed: packClip(clip), embedding, recognition, at: Date.now() };
+    const observation = { clip, packed: packClip(clip), embedding, recognition, at: Date.now(), endedAt };
     if (generation === this.generation) {
       this.observation = observation;
       for (const listener of this.listeners) listener(observation);

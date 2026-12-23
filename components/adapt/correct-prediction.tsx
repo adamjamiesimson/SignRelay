@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { SIGN_KIND_LABELS, type PersonalSign } from "@/lib/adapt/types";
+import { learnCorrection, signNamed } from "@/lib/adapt/correction";
+import { SIGN_KIND_LABELS } from "@/lib/adapt/types";
 import { LIMITS } from "@/lib/adapt/validate";
 import type { QualityReport } from "@/lib/adapt/quality";
 import { message, useAdapt, useObservation } from "./adapt-provider";
@@ -35,16 +36,11 @@ export function CorrectPrediction({ onCorrect, onAccept }: { onCorrect?: (text: 
     if (!word.trim()) return;
     setBusy(true);
     try {
-      // Match by what the user sees: a gesture called "Water" stays separate from the sign.
-      const existing: PersonalSign | undefined = signs.find(sign => sign.text.toLocaleLowerCase() === word.trim().toLocaleLowerCase());
+      const existing = session ? signNamed(store, session, word) : undefined;
       if (learn && session) {
-        if (!accepted) {
-          const assessment = await session.assess(observation.clip, { signId: existing?.id, label: word, kind: existing?.kind ?? "established", movement: existing?.movement ?? "auto", takes: [] });
-          if (assessment.report.issues.length) { setReport(assessment.report); return; }
-        }
-        const { sign } = await store.learn(existing ? { signId: existing.id } : { language, label: word, kind: "established" },
-          [{ clip: observation.packed, embedding: observation.embedding, warnings: report?.issues.map(issue => issue.code) }], "correction", decision.choice?.text ?? null);
-        setNotice(`Corrected to ${sign.text}. This example was added to your personal signs.`);
+        const result = await learnCorrection(store, session, observation, word, accepted ? report : null);
+        if ("report" in result) { setReport(result.report); return; }
+        setNotice(`Corrected to ${result.learned.text}. This example was added to your personal signs.`);
         setUndoable(true);
       } else setNotice(`Corrected to ${word.trim()}. Nothing was learned.`);
       onCorrect?.(existing?.text ?? word.trim());

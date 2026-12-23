@@ -23,6 +23,35 @@ function fakeLegacy(templates: CalibrationTemplate[]): LegacySource & { template
     async remove(ids) { this.templates = this.templates.filter(item => !ids.includes(item.id)); }, async clear() { this.templates = []; } };
 }
 
+describe("the trial limit on signs", () => {
+  const limited = (backend: Backend = new MemoryBackend(), legacy: LegacySource | null = null) => AdaptStore.open({ backend, legacy, signLimit: 2 });
+  it("stops new signs in one language, not more examples or other languages", async () => {
+    const store = await limited();
+    const { sign } = await store.learn(water, [take(1)], "teach");
+    await store.learn({ ...water, label: "milk" }, [take(2)], "teach");
+    expect(store.atSignLimit("asl")).toBe(true);
+    await expect(store.learn({ ...water, label: "bread" }, [take(3)], "teach")).rejects.toMatchObject({ code: "limit", message: expect.stringContaining("2 signs per language") });
+    await store.learn({ signId: sign.id }, [take(4)], "teach");
+    await store.learn({ ...water, language: "bsl" }, [take(5)], "teach");
+    expect(store.signs()).toHaveLength(3);
+  });
+  it("applies to a restored backup, and says how many signs were left out", async () => {
+    const full = await open();
+    for (const [index, label] of ["water", "milk", "bread", "tea"].entries()) await full.learn({ ...water, label }, [take(index)], "teach");
+    const { signs } = await parseBackup(await createBackup(full));
+    const store = await limited();
+    expect(await store.importSigns(signs)).toMatchObject({ signsAdded: 2, signsOverLimit: 2 });
+    expect(await store.importSigns(signs)).toMatchObject({ signsAdded: 0, signsMerged: 2, signsOverLimit: 2 });
+    expect(await store.importSigns(signs, "replace")).toMatchObject({ signsAdded: 2, signsOverLimit: 2 });
+    expect(store.signs()).toHaveLength(2);
+  });
+  it("never removes signs taught before the trial", async () => {
+    const store = await limited(undefined, fakeLegacy(["WATER", "MILK", "BREAD"].map((gloss, n) => legacyTemplate(gloss, n))));
+    expect(store.signs()).toHaveLength(3);
+    expect(store.atSignLimit("asl")).toBe(true);
+  });
+});
+
 describe("learning and forgetting", () => {
   it("saves approved examples and survives a reload", async () => {
     const backend = new MemoryBackend(), store = await open(backend);

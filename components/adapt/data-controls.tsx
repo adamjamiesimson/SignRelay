@@ -10,7 +10,7 @@ import styles from "./adapt.module.css";
 const megabytes = (bytes: number) => bytes < 100_000 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1e6).toFixed(1)} MB`;
 
 /** On/off switches, profiles, backup, storage use and deletion. */
-export function DataControls() {
+export function DataControls({ showSwitch = true }: { showSwitch?: boolean }) {
   const { store } = useAdapt();
   const status = useEngineStatus();
   const id = useId();
@@ -41,7 +41,7 @@ export function DataControls() {
     return { report, rejected: backup.rejected };
   };
   const describe = ({ report, rejected }: { report: ImportReport; rejected: number }) => [`Imported ${report.examplesAdded} examples: ${report.signsAdded} new signs, ${report.signsMerged} already here.`,
-    report.duplicatesSkipped && `${report.duplicatesSkipped} duplicates skipped.`, report.overLimit && `${report.overLimit} skipped because the sign was full.`, rejected && `${rejected} damaged entries ignored.`].filter(Boolean).join(" ");
+    report.duplicatesSkipped && `${report.duplicatesSkipped} duplicates skipped.`, report.overLimit && `${report.overLimit} skipped because the sign was full.`, report.signsOverLimit && `${report.signsOverLimit} signs left out, because this trial holds ${store.signLimit} per language.`, rejected && `${rejected} damaged entries ignored.`].filter(Boolean).join(" ");
 
   return (
     <section className={styles.panel}>
@@ -49,8 +49,8 @@ export function DataControls() {
       {status.state === "failed" && <p className={styles.muted} role="alert">Personal matching isn’t running: {status.problem} General recognition is unaffected.</p>}
       {!store.status.persistent && <p className={styles.muted} role="alert">This browser is blocking storage, so signs you teach will be lost when this page closes. Private windows often do this.</p>}
       {store.status.damagedRecords > 0 && <p className={styles.muted} role="alert">{store.status.damagedRecords} saved items are damaged and were skipped. The rest still work.</p>}
-      <label className={styles.check}><input type="checkbox" checked={store.settings.enabled} onChange={event => run(store.updateSettings({ enabled: event.target.checked }), event.target.checked ? "Personal recognition is on." : "Personal recognition is off. Your signs are kept.")} />
-        Use my personal signs</label>
+      {showSwitch && <label className={styles.check}><input type="checkbox" checked={store.settings.enabled} onChange={event => run(store.updateSettings({ enabled: event.target.checked }), event.target.checked ? "Personal recognition is on." : "Personal recognition is off. Your signs are kept.")} />
+        Use my personal signs</label>}
       <label className={styles.check}><input type="checkbox" checked={store.settings.correctionLearning} onChange={event => run(store.updateSettings({ correctionLearning: event.target.checked }), event.target.checked ? "You can now choose to learn from a correction." : "Learning from corrections is off.")} />
         Let me add corrections as examples. SignRelay asks each time.</label>
 

@@ -5,7 +5,7 @@ import type { LanguageId } from "@/lib/model-adapters";
 import { AdaptSession, type Observation } from "@/lib/adapt/session";
 import { AdaptStore } from "@/lib/adapt/store";
 
-type AdaptContext = { store: AdaptStore; session: AdaptSession | null; language: LanguageId };
+export type AdaptContext = { store: AdaptStore; session: AdaptSession | null; language: LanguageId };
 const Context = createContext<AdaptContext | null>(null);
 
 /**
@@ -33,6 +33,11 @@ export function AdaptProvider({ language, children, fallback = null }: { languag
   if (error) return <p role="alert" className="notice error">{error}</p>;
   if (!store) return fallback;
   return <Context.Provider value={{ store, session, language }}>{children}</Context.Provider>;
+}
+
+/** For an app that already opened the store and owns the session (components/workspace/personal.tsx). */
+export function AdaptScope({ children, ...value }: AdaptContext & { children: ReactNode }) {
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
 /** Re-renders when stored signs or settings change. */

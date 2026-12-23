@@ -9,7 +9,9 @@ import { fingerprint, LIMITS, validEvent, validExample, validProfile, validSetti
 
 export type NewSign = { language: LanguageId; label: string; text?: string; kind: SignKind; movement?: Movement };
 export type NewExample = { clip: PackedClip; embedding?: PersonalExample["embedding"]; warnings?: QualityCode[] };
-export type ImportReport = { signsAdded: number; signsMerged: number; examplesAdded: number; duplicatesSkipped: number; overLimit: number };
+export type ImportReport = { signsAdded: number; signsMerged: number; examplesAdded: number; duplicatesSkipped: number; overLimit: number;
+  /** New signs left out because of `signLimit`. */
+  signsOverLimit: number };
 export type StoreStatus = { persistent: boolean; damagedRecords: number; legacy: "synced" | "unavailable"; problem?: string };
 export type StorageUsage = { signs: number; examples: number; bytes: number; quotaBytes: number | null; usedBytes: number | null; persisted: boolean | null };
 
@@ -32,17 +34,19 @@ export class AdaptStore {
   private revision = 0;
   status: StoreStatus = { persistent: false, damagedRecords: 0, legacy: "unavailable" };
 
-  private constructor(private backend: Backend, private legacy: LegacySource | null) {}
+  private constructor(private backend: Backend, private legacy: LegacySource | null,
+    /** Signs per language in one profile that can be taught or imported. Signs already stored are never removed because of it. */
+    readonly signLimit: number | null) {}
 
   /** Falls back to memory for this visit when IndexedDB is blocked, and says so in `status`. */
-  static async open(options: { backend?: Backend; legacy?: LegacySource | null } = {}) {
-    const legacy = options.legacy === undefined ? legacySource : options.legacy;
-    let store = new AdaptStore(options.backend ?? new IndexedDbBackend(), legacy);
+  static async open(options: { backend?: Backend; legacy?: LegacySource | null; signLimit?: number } = {}) {
+    const legacy = options.legacy === undefined ? legacySource : options.legacy, signLimit = options.signLimit ?? null;
+    let store = new AdaptStore(options.backend ?? new IndexedDbBackend(), legacy, signLimit);
     try { await store.reload(); }
     catch (error) {
       // Newer data must not look like an empty vocabulary that is safe to replace.
       if (error instanceof AdaptError && error.code === "newer-version") throw error;
-      store = new AdaptStore(new MemoryBackend(), legacy);
+      store = new AdaptStore(new MemoryBackend(), legacy, signLimit);
       await store.reload();
       store.status.problem = error instanceof Error ? error.message : String(error);
     }
@@ -201,7 +205,7 @@ export class AdaptStore {
   // ---------- Backup ----------
   /** Add a validated backup to the active profile. Existing signs are merged and repeated recordings skipped. */
   async importSigns(signs: BackupSign[], mode: "merge" | "replace" = "merge"): Promise<ImportReport> {
-    const report: ImportReport = { signsAdded: 0, signsMerged: 0, examplesAdded: 0, duplicatesSkipped: 0, overLimit: 0 };
+    const report: ImportReport = { signsAdded: 0, signsMerged: 0, examplesAdded: 0, duplicatesSkipped: 0, overLimit: 0, signsOverLimit: 0 };
     const replaced = mode === "replace" ? this.signs() : [];
     const replacedExamples = replaced.flatMap(sign => this.examples(sign.id));
     await this.write(() => {
@@ -209,7 +213,9 @@ export class AdaptStore {
       for (const incoming of signs) {
         const pending = putSigns.find(sign => sameIdentity(sign, incoming));
         const existing = pending ?? (mode === "merge" ? this.findSign(incoming.language, incoming.label, incoming.kind) : undefined);
-        const sign = existing ?? this.buildSign(incoming, undefined, putSigns.length);
+        if (!existing && this.signLimit !== null && putSigns.filter(sign => sign.language === incoming.language).length
+          + (mode === "merge" ? this.signs({ language: incoming.language }).length : 0) >= this.signLimit) { report.signsOverLimit++; continue; }
+        const sign = existing ?? this.buildSign(incoming, undefined, putSigns.length, true);
         const siblings = [...(existing && mode === "merge" ? this.examples(existing.id) : []), ...putExamples.filter(example => example.signId === sign.id)];
         const known = new Set(siblings.map(example => example.fingerprint));
         let room = LIMITS.examplesPerSign - siblings.length;
@@ -292,15 +298,19 @@ export class AdaptStore {
     }).catch(error => { this.status.problem ??= error instanceof Error ? error.message : String(error); });
   }
 
+  /** True when no new sign can be taught in this language. Existing ones can still get examples. */
+  atSignLimit(language: LanguageId) { return this.signLimit !== null && this.signs({ language }).length >= this.signLimit; }
+
   // ---------- Internals ----------
   private findSign(language: LanguageId, label: string, kind: SignKind, profileId = this.activeProfile.id) {
     return [...this.state.signs.values()].find(sign => sign.profileId === profileId && sameIdentity(sign, { language, label, kind }));
   }
 
-  private buildSign(input: NewSign, current?: PersonalSign, pending = 0): PersonalSign {
+  private buildSign(input: NewSign, current?: PersonalSign, pending = 0, limitChecked = false): PersonalSign {
     const entry = createCustomVocabularyEntry(input.label);
     if (!entry) throw new AdaptError("invalid", "Use letters or numbers for the sign's name, up to 48 characters.");
     if (!current && this.signs().length + pending >= LIMITS.signs) throw new AdaptError("limit", `A profile can hold ${LIMITS.signs} signs.`);
+    if (!current && !limitChecked && this.atSignLimit(input.language)) throw new AdaptError("limit", `This trial holds ${this.signLimit} signs per language. Delete one to teach another.`);
     const now = Date.now();
     const sign: PersonalSign = { id: current?.id ?? newId(), profileId: current?.profileId ?? this.activeProfile.id, language: input.language, label: entry.gloss,
       text: cleanText(input.text ?? "", LIMITS.text) || entry.text, kind: input.kind, movement: input.movement ?? "auto", createdAt: current?.createdAt ?? now, updatedAt: now };

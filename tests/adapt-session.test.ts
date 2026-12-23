@@ -32,6 +32,21 @@ describe("AdaptSession", () => {
     expect(results).not.toHaveBeenCalled(); expect(data.signs()).toEqual([]);
     session.close();
   });
+  it("never joins movement from before and after a break in the picture", async () => {
+    const data = await store(), session = new AdaptSession(data, "asl", () => port() as unknown as Worker), takes: LandmarkClip[] = [];
+    session.captureTakes(clip => takes.push(clip));
+    const all = frames(syntheticClip("circle", 1, { rest: 14 })), half = Math.floor(all.length / 4);
+    all.forEach((frame, i) => session.pushFrame(i < half ? frame : { ...frame, timestamp: frame.timestamp + 5000 }));
+    for (const clip of takes) expect(clip.length).toBeLessThan(all.length);
+    expect(takes.length).toBeLessThanOrEqual(1);
+    session.close();
+  });
+  it("says when the movement ended, so an app can drop a late answer", async () => {
+    const data = await store(), session = new AdaptSession(data, "asl", () => port() as unknown as Worker);
+    const { at, endedAt } = await session.recognise(syntheticClip("circle", 9));
+    expect(endedAt).toBeLessThanOrEqual(at); expect(at - endedAt).toBeLessThan(2500);
+    session.close();
+  });
   it("uses a newly taught sign at once and only in its own language", async () => {
     const data = await store(), asl = new AdaptSession(data, "asl", () => port() as unknown as Worker), bsl = new AdaptSession(data, "bsl", () => port() as unknown as Worker);
     await teach(data, "circle", "bsl");

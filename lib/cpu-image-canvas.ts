@@ -22,6 +22,7 @@ const newCanvas = (width: number, height: number): AnyCanvas => typeof Offscreen
   : Object.assign(document.createElement("canvas"), { width, height });
 
 export function webGlAvailable() {
+  if (typeof OffscreenCanvas !== "function" && typeof document === "undefined") return true; // not a browser: nothing to replace
   try {
     const canvas = newCanvas(1, 1);
     const context = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as WebGLRenderingContext | null;
