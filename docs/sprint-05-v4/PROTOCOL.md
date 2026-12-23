@@ -74,3 +74,16 @@ A V4 model is recommended over S2 only if, on holdout-4:
 
 The sprint's targets are reported as met or missed: ≥ 60 % correct suggestions on unfamiliar webcam signers, ≥ 70 % on isolated
 PopSign, ≥ 30 % fewer false activations, ≥ 20 % fewer two-handed errors. Holdout-4 is opened once. Nothing is tuned afterwards.
+
+## Amendment 1 (2026-12-23, before any holdout-4 clip was scored)
+
+Landmarks of the holdout were being extracted, unscored, when this was written.
+
+* **Stress versions** of 330 known H4-aslc clips (30 per signer, `engine-v4/bench/robust_plan.py`): the signer at half size, and a
+  dim, noisy camera. Applied to the pixels before tracking. File-list hashes: far and dark share `5fdc0770ab4268d8`.
+* **Stream conditions** on 1,100 H4-aslc clips: a 0.7 s camera stall every 5 s, at most 8 analysed frames per second, and both
+  hands lost for 250 ms in every sign. These show robustness. They do not enter the recommendation rule.
+* `engine-v4/bench/final.sh` runs the whole test. It refuses to start unless the models' hashes and the code are committed.
+* Motion in rule 3 is measured on Slovo `ne_test`, which earlier sprints opened. It counts in the total and is labelled as already seen.
+* The first pilots were trained with a fault in the input step (`engine-v4/bench/slots.md`). It was found and fixed on development and
+  training clips.

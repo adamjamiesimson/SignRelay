@@ -12,7 +12,7 @@ from evaluate4 import truth  # noqa: E402
 
 ap = argparse.ArgumentParser()
 for k in ("cache", "split", "out"): ap.add_argument(f"--{k}", required=True)
-ap.add_argument("--limit", type=int, default=0); a = ap.parse_args()
+ap.add_argument("--limit", type=int, default=0); ap.add_argument("--loss", type=float, default=0., help="share of signs in which tracking loses both hands for 250 ms"); a = ap.parse_args()
 z = np.load(f"{a.cache}/{a.split}.npz"); o, raw, dr = z["offsets"], z["raw"], z["dropped"]; meta = json.load(open(f"{a.cache}/{a.split}.json")); y = truth(a.split, meta); classes = vocabulary()[0]
 flores = a.split.startswith("flores"); motion = a.split.startswith(("fs", "ne")); rng = np.random.default_rng(20261223); by = collections.defaultdict(list); I = sorted(range(len(meta)), key=lambda i: hashlib.sha256(("v4-stream|" + meta[i]["key"]).encode()).hexdigest())
 for i in I[:a.limit or None]: by[meta[i]["key"] if flores else meta[i]["signer"]].append(i)
@@ -21,6 +21,7 @@ for signer in sorted(by):
     F, D, T, n = [], [], [], 0
     for i in by[signer]:
         p = np.full((o[i + 1] - o[i], 86, 3), np.nan, np.float32); p[:, :55] = raw[o[i]:o[i + 1]]; h = np.nonzero(np.isfinite(p[:, [0, 21], 0]).any(1))[0]; s, e = (h[0], h[-1]) if len(h) else (0, len(p) - 1)
+        if a.loss and len(h) > 8 and rng.random() < a.loss: q = int(rng.integers(h[0] + 2, h[-1] - 4)); p[q:q + 4, :42] = np.nan
         T.append({"key": meta[i]["key"], "label": classes[y[i]] if y[i] >= 0 else None, "role": "motion" if motion or flores else "known" if y[i] >= 0 else "unknown", "hands": int(len(h)), "start": (n + int(s)) * STEP, "end": (n + int(e)) * STEP, "clip": [n * STEP, (n + len(p)) * STEP]})
         F += [p, rest(p[-1], 15)]; D += [dr[o[i]:o[i + 1]], np.zeros(15, np.int8)]; n += len(p) + 15
     F, D = np.concatenate(F), np.concatenate(D); k = rng.random(len(F)) >= .1; k[0] = True; t = np.arange(len(F))[k] * STEP + rng.uniform(-8, 8, k.sum()); F, D = F[k], D[k]
