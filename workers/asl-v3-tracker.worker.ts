@@ -1,4 +1,5 @@
 import { FaceLandmarker, FilesetResolver, HandLandmarker, PoseLandmarker, type HandLandmarkerResult, type PoseLandmarkerResult } from "@mediapipe/tasks-vision";
+import { cpuTaskCanvas, webGlAvailable } from "../lib/cpu-image-canvas";
 import { gatherFrame } from "../engine-v3/web/preprocess.mjs";
 import { POSE_SLOTS, type AslV3TrackerInput, type AslV3TrackerOutput, type AslV3TrackerTimings } from "../lib/asl-v3-tracker";
 import { MAX_TRACKING_GAP_MS } from "../lib/frame-timing";
@@ -47,13 +48,14 @@ async function initialize(preferred?: Delegate) {
     loadTask(VISION_MODELS.pose),
     loadTask(VISION_MODELS.face),
   ]);
+  const webGl = webGlAvailable();
   async function start(delegate: Delegate) {
     const results = await Promise.allSettled([
       HandLandmarker.createFromOptions(files, {
-        baseOptions: { modelAssetBuffer: handBuffer, delegate }, runningMode: "VIDEO", numHands: 2,
+        baseOptions: { modelAssetBuffer: handBuffer, delegate }, canvas: cpuTaskCanvas(webGl), runningMode: "VIDEO", numHands: 2,
       }),
       PoseLandmarker.createFromOptions(files, {
-        baseOptions: { modelAssetBuffer: poseBuffer, delegate }, runningMode: "VIDEO", numPoses: 1,
+        baseOptions: { modelAssetBuffer: poseBuffer, delegate }, canvas: cpuTaskCanvas(webGl), runningMode: "VIDEO", numPoses: 1,
       }),
     ]);
     const [hand, pose] = results;
@@ -62,7 +64,7 @@ async function initialize(preferred?: Delegate) {
     throw hand.status === "rejected" ? hand.reason : pose.status === "rejected" ? pose.reason : new Error("Tracking models could not start");
   }
 
-  let delegate = preferred ?? await probeDelegate(start);
+  let delegate = webGl ? preferred ?? await probeDelegate(start) : "CPU";
   try {
     tasks = await start(delegate);
   } catch (error) {
@@ -74,6 +76,7 @@ async function initialize(preferred?: Delegate) {
   try {
     faceTask = await FaceLandmarker.createFromOptions(files, {
       baseOptions: { modelAssetBuffer: faceBuffer, delegate: "CPU" },
+      canvas: cpuTaskCanvas(webGl),
       runningMode: "VIDEO",
       numFaces: 1,
       minFaceDetectionConfidence: 0.55,
@@ -164,7 +167,7 @@ async function initializePoseOnly(delegate: Delegate) {
     loadTask(VISION_MODELS.pose),
   ]);
   poseOnly = await PoseLandmarker.createFromOptions(files, {
-    baseOptions: { modelAssetBuffer: poseBuffer, delegate }, runningMode: "VIDEO", numPoses: 1,
+    baseOptions: { modelAssetBuffer: poseBuffer, delegate }, canvas: cpuTaskCanvas(), runningMode: "VIDEO", numPoses: 1,
   });
 }
 

@@ -1,4 +1,5 @@
 import type { FaceLandmarker, GestureRecognizer, PoseLandmarker } from "@mediapipe/tasks-vision";
+import { cpuTaskCanvas, webGlAvailable } from "./cpu-image-canvas";
 import { MAX_TRACKING_GAP_MS } from "./frame-timing";
 import type { Point, VisionFrame } from "./vision-types";
 import { VISION_ASSET_SOURCES } from "./vision-runtime.mjs";
@@ -53,10 +54,12 @@ export class VisionEngine {
   private static async load(vision: typeof import("@mediapipe/tasks-vision"), source: AssetSource, onProgress?: (message: string) => void) {
     const files = await vision.FilesetResolver.forVisionTasks(source.wasm);
 
+    const webGl = webGlAvailable();
     onProgress?.("Loading hand, face and pose models");
     const results = await Promise.allSettled([
       vision.GestureRecognizer.createFromOptions(files, {
         baseOptions: { modelAssetPath: source.models.gesture, delegate: "CPU" },
+        canvas: cpuTaskCanvas(webGl),
         runningMode: "VIDEO",
         numHands: 2,
         minHandDetectionConfidence: 0.55,
@@ -66,6 +69,7 @@ export class VisionEngine {
       }),
       vision.FaceLandmarker.createFromOptions(files, {
         baseOptions: { modelAssetPath: source.models.face, delegate: "CPU" },
+        canvas: cpuTaskCanvas(webGl),
         runningMode: "VIDEO",
         numFaces: 1,
         minFaceDetectionConfidence: 0.55,
@@ -75,6 +79,7 @@ export class VisionEngine {
       }),
       vision.PoseLandmarker.createFromOptions(files, {
         baseOptions: { modelAssetPath: source.models.pose, delegate: "CPU" },
+        canvas: cpuTaskCanvas(webGl),
         runningMode: "VIDEO",
         numPoses: 1,
         minPoseDetectionConfidence: 0.55,
