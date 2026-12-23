@@ -11,13 +11,13 @@ export const v31Tuning = (model: string): Tuning => ({ model, version: "asl-v3.1
   wordAsExample: { weight: 1, from: 0.2, to: 0.5 },
   joint: {
     features: ["similarity", "leadOverSigns", "leadOverWords", "agrees", "top", "pUnknown", "proto", "agrees*top", "logExamples", "logSigns", "logSigns*similarity", "logSigns*leadOverSigns", "signDensity"],
-    own: { bias: 0.4204, weights: [8.3023, 8.3552, 1.9216, -0.5879, 0.4139, -0.9920, -7.1966, 0.1522, -0.4663, -0.4195, -0.0460, -1.1229, 2.5625] },
-    other: { bias: -3.7413, weights: [6.9883, 1.3553, -6.2608, -6.7731, 0.4216, -3.8551, -2.7809, -0.4154, -0.0616, 0.0571, -0.0777, -0.4465, 0.2954] },
+    own: { bias: 0.5503, weights: [8.8297, 7.5307, 1.6963, -0.6503, 0.3749, -1.4342, -7.3331, 0.1936, -0.4413, -0.4756, -0.0676, -0.9947, 2.5932] },
+    other: { bias: -3.6425, weights: [5.5952, 1.4649, -5.5043, -6.8454, 0.4422, -3.6339, -2.0776, -0.4621, -0.0481, 0.0348, 0.1038, -0.5067, 0.2520] },
   },
   personalOnly: { features: ["similarity", "leadOverSigns", "leadOverWords", "logExamples", "logSigns", "logSigns*similarity", "logSigns*leadOverSigns", "signDensity"],
-    bias: -3.2940, weights: [4.0339, 7.9750, 5.3475, -0.4732, -0.3328, -0.2551, -0.8923, 6.2661] },
+    bias: -3.1087, weights: [4.2138, 7.5261, 5.1851, -0.4560, -0.4106, -0.2107, -0.8925, 6.1667] },
   general: { bias: -2.134, weights: [0.6567, -10.122, 1.402] },
-  limits: { suggest: 0.70, general: 0.60, ask: 0.60, option: 0.15 },
+  limits: { suggest: 0.60, general: 0.60, ask: 0.60, option: 0.15 },
   advice: { minTakes: 2, maxTakes: 5, minAgreement: 0.7, minLead: 0, otherSignLead: 0.1, nearCopy: 0.85, inconsistentSimilarity: 0.3, sameSignSimilarity: 0.7,
     sameMovement: 0.8, weakLead: 0.1, harmfulChange: 0.03 },
 });

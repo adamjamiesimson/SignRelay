@@ -59,4 +59,9 @@ Synthetic data is used only for speed, memory, storage and migration tests, and 
 
 ## Changes after registration
 
-None.
+All of these were made before any recording of `aslc` or `new` was scored.
+
+- **Fewer development recordings.** 18,420 usable recordings of the 23,678 planned for `dev4`, from all 18 signers. Processing the rest would have delayed the independent tests. Nine signers have enough signs for 100 and 250.
+- **How careful to be** was chosen on `dev4` by a rule written into `v4/limits.py` before the last fit: the highest limit at which at least as many taught signs are right as with 3.1 at 10, 25 and 50 signs, and at most 3 points fewer at 100. It gives 0.60. The rule puts no floor under 250 signs, where 4.0 gets clearly fewer taught signs right than 3.1 on `dev4`.
+- **Similar signs** are defined in `v4/score.py`: two taught signs whose averages are at least 0.6 alike in Adapt's matching space. Results are also given without the 16 pairs in `v4/twins.json`, which were found on `dev4`. Headline numbers always include them.
+- **A failed first extraction of `aslc`.** The extractor looked for the files in the wrong archive, so all 5,448 failed without producing data. The address was corrected and the run repeated. The list of recordings is unchanged.

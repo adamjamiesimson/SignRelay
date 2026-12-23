@@ -4,7 +4,7 @@ import re, sys
 from fast import *
 from points import show, COLS
 from sklearn.linear_model import LogisticRegression
-LIMITS = (.70, .60, .60)
+LIMITS = (.60, .60, .60)      # limits.py
 NAMES = {"sim": "similarity", "next": "leadOverSigns", "general": "leadOverWords", "agree": "agrees", "g": "top", "pu": "pUnknown", "pcos": "proto", "agree_g": "agrees*top", "logk": "logExamples", "logn": "logSigns", "logn_sim": "logSigns*similarity", "logn_next": "logSigns*leadOverSigns", "density": "signDensity"}
 ALONE = ["sim", "next", "general", "logk", "logn", "logn_sim", "logn_next", "density"]
 
