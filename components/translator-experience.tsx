@@ -275,8 +275,12 @@ export function TranslatorExperience() {
       aslEngine: useAslV3 ? "v3.1" : undefined, diagnostics: perfMode });
   }, [calibrationTemplates, selected, useAslV3, perfMode]);
 
+  // Nobody can react to a new word this fast: a press that lands sooner was meant for the word before it.
+  const replacedAtRef = useRef(-Infinity);
+  const justReplaced = () => performance.now() - replacedAtRef.current < 400;
   const updateSuggestion = useCallback((next: WorkerSuggestion | null) => {
     if (next) stageCountsRef.current.shown++;
+    if (next && suggestionRef.current) replacedAtRef.current = performance.now();
     suggestionRef.current = next;
     setSuggestion(next);
   }, []);
@@ -418,7 +422,7 @@ export function TranslatorExperience() {
   }, [appendWord, perfMode, updateSuggestion, useAslV3]);
 
   const addSuggestedWord = () => {
-    if (!suggestion || suggestion !== suggestionRef.current || document.hidden) return;
+    if (!suggestion || suggestion !== suggestionRef.current || document.hidden || justReplaced()) return;
     flightRef.current = markFlight(document.querySelector<HTMLElement>(".candidate-bar .relay-word"));
     updateSuggestion(null);
     if (panel !== "transcript") setPanel("transcript");
@@ -429,7 +433,7 @@ export function TranslatorExperience() {
     transcriptHeadingRef.current?.focus({ preventScroll: true });
   };
   const dismissSuggestion = () => {
-    if (!suggestionRef.current) return;
+    if (!suggestionRef.current || justReplaced()) return;
     updateSuggestion(null);
     cameraHeadingRef.current?.focus({ preventScroll: true });
   };
