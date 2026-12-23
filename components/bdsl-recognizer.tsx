@@ -136,22 +136,22 @@ export function BdslRecognizer({ onBack }: { onBack: () => void }) {
     animation.current = requestAnimationFrame(tick);
   }
 
-  return <section className="rsl-workspace" aria-labelledby="bdsl-title">
-    <button className="button secondary small" onClick={() => { release(); onBack(); }}>Back to languages</button>
-    <p className="eyebrow">Bangla Sign Language · experimental</p>
-    <h1 id="bdsl-title">Recognize one Bangla sign.</h1>
-    <p>401 trained sign classes, mapped to 398 distinct English glosses. No personal teaching required.</p>
-    <p>First load: 97 MB. This research model processes one sign at a time. Camera frames stay on your device and are discarded after use.</p>
-    <video ref={video} autoPlay playsInline muted aria-label="Unmirrored camera preview; keep your face, torso and hands visible" style={{ width: "100%", maxWidth: 640, aspectRatio: "4 / 3", background: "#111", borderRadius: 16 }} />
-    <p role="status" aria-live="polite">{message}</p>
-    <div className="rsl-actions">
-      {(state === "idle" || state === "error") && <button className="button primary" onClick={start}>Start camera &amp; load model</button>}
-      {state === "ready" && <button className="button primary" onClick={recognize}>Recognize one sign</button>}
-      {state === "recording" && <button className="button primary" onClick={() => { finishRequested.current = true; }}>Finish sign</button>}
-      {state !== "idle" && state !== "error" && <button className="button secondary" onClick={stop}>Stop / cancel</button>}
+  return <section className="clip-layout" aria-labelledby="bdsl-title">
+    <div className="clip-stage"><video ref={video} autoPlay playsInline muted aria-label="Unmirrored camera preview; keep your face, torso and hands visible" /></div>
+    <div className="clip-copy">
+      <h1 id="bdsl-title">One Bangla sign at a time</h1>
+      <p>Wait for the countdown, make one complete sign, then choose Finish sign. The first start downloads 97 MB.</p>
+      <p className="clip-status" role="status" aria-live="polite">{message}</p>
+      <div className="rsl-actions">
+        {(state === "idle" || state === "error") && <button className="button primary" onClick={start}>Start camera &amp; load model</button>}
+        {state === "ready" && <button className="button primary" onClick={recognize}>Recognize one sign</button>}
+        {state === "recording" && <button className="button primary" onClick={() => { finishRequested.current = true; }}>Finish sign</button>}
+        {state !== "idle" && state !== "error" && <button className="button secondary" onClick={stop}>Stop / cancel</button>}
+        <button className="button quiet" onClick={() => { release(); onBack(); }}>Back to languages</button>
+      </div>
+      {result && <div className="rsl-result"><h2>{result.label}</h2><p>Class {result.code} · Model score: {Math.round(result.confidence * 100)}%. A score is not measured accuracy.</p></div>}
+      <p><strong>Research preview.</strong> It has 401 trained classes, mapped to 398 English glosses. Results are suggestions and are never spoken or added to a transcript. Camera frames stay on your device and are discarded after use.</p>
+      <p className="sheet-links"><a href="/models">Evaluation and limitations</a><a href="/models/bdsl401-videomae/ATTRIBUTION.md">Model attribution</a></p>
     </div>
-    {result && <div className="rsl-result"><h2>{result.label}</h2><p>Class {result.code} · Model score: {Math.round(result.confidence * 100)}%. A score is not measured accuracy.</p></div>}
-    <p>After the countdown, make one complete sign and choose Finish sign. Results are suggestions; they are never automatically spoken or added to a transcript.</p>
-    <p><a href="/models">Evaluation and limitations</a> · <a href="/models/bdsl401-videomae/ATTRIBUTION.md">Model attribution</a></p>
   </section>;
 }
