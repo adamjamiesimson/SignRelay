@@ -9,7 +9,7 @@ export default area("recognition", check => {
     const old = await app.evaluate("window.__qa.workers.find(w => w.url.includes('recognition')).session");
     await app.click("Pause camera"); await app.click("Start camera"); await app.active();
     await app.evaluate(`window.__qa.emit('Late', { session: ${old} })`); await pause(150);
-    assert.equal(await app.evaluate("!!document.querySelector('.relay-decision')"), false);
+    assert.deepEqual(await app.waiting(), ["Old"], "Only the word that was already waiting may still be there");
   });
 
   check("results after the camera stops are ignored", async app => {
@@ -22,15 +22,37 @@ export default area("recognition", check => {
   });
 
   for (const [language, source, what] of [["asl", "personal", "a personal sign"], ["bsl", "model", "a BSL model word"], ["isl", "model", "an ISL model word"], ["lse", "model", "an LSE model word"], ["psl", "model", "a PSL model word"]])
-    check(`${what} waits for the person before it is added or spoken`, { app: { tracking: language === "asl" ? "controlled" : "real" }, defect: "QA-003" }, async app => {
+    check(`${what} waits for the person before it is added or spoken`, { app: { tracking: language === "asl" ? "controlled" : "real" } }, async app => {
       await app.start({ language }); await app.autoSpeak(true);
       await app.evaluate(`window.__qa.emit('Hospital', { type: 'confirmed', source: '${source}' })`); await pause(400);
       assert.deepEqual({ transcript: await app.words(), heard: await app.heard() }, { transcript: [], heard: [] }, "Added and spoken with no decision by the person signing");
     });
 
-  check("a second sign does not silently replace an undecided one", { defect: "QA-008" }, async app => {
-    await app.start(); await app.suggest("Yes"); await app.suggest("No");
-    assert.ok(await app.sees("/\\bYes\\b/"), "“Yes” disappeared without being added or rejected");
+  check("a second sign does not silently replace an undecided one", async app => {
+    await app.start(); await app.suggest("Yes"); await app.emit("No"); await app.emit("Yes"); await pause(200);
+    assert.deepEqual(await app.waiting(), ["Yes", "No", "Yes"], "A word disappeared without being added or rejected");
+    await app.click("Add to transcript: Yes"); await pause(150); assert.deepEqual([await app.words(), await app.waiting()], [["Yes"], ["No", "Yes"]]);
+  });
+
+  check("words stay in signing order however they are decided", async app => {
+    await app.start(); await app.autoSpeak(true); for (const word of ["One", "Two", "Three", "Four"]) await app.emit(word);
+    await until(async () => (await app.waiting()).length === 4, "Not all words are waiting");
+    await app.click("Review Three"); await app.click("Add to transcript: Three"); await app.click("Not this"); // One
+    await until(async () => (await app.waiting()).join() === "Two,Four", "The wrong words are waiting"); await pause(600); // a double click must not decide twice
+    await app.click("Add all 2"); assert.deepEqual(await app.words(), ["Two", "Three", "Four"]);
+    await until(async () => (await app.heard()).join(" ") === "Three Two Four", "Not every added word was spoken", 8000).catch(async e => { throw new Error(`${e.message} Heard: ${await app.heard()}`); }); assert.ok(!(await app.heard()).includes("One"), "A rejected word was spoken");
+  });
+
+  check("new words go after the ones kept from an earlier visit", async app => {
+    await app.start(); for (const word of ["One", "Two", "Three"]) await app.add(word);
+    await app.reload(); await app.click("Start signing"); await app.active(); await app.add("Four");
+    assert.deepEqual(await app.words(), ["One", "Two", "Three", "Four"]);
+  });
+
+  check("a flood of suggestions is limited, and the page says so", async app => {
+    await app.start(); for (let i = 0; i < 40; i++) await app.emit(`W${i}`); await pause(500);
+    const waiting = await app.waiting(); assert.ok(waiting.length > 1 && waiting.length <= 24 && waiting[0] === "W0", waiting.join());
+    assert.ok(await app.sees("/Decide on these words first/"), "Words were dropped without a message");
   });
 
   check("a stalled worker is restarted and says so", { limitMs: 40000 }, async app => {

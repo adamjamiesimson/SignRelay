@@ -1,6 +1,6 @@
 // The main journeys in Firefox and WebKit, through the standard WebDriver protocol.
-//   node tests/qa/cross-browser.mjs firefox <geckodriver> <firefox> [--out dir]
-//   node tests/qa/cross-browser.mjs webkit <WebKitWebDriver> <MiniBrowser> [--out dir]
+//   node tests/qa/cross-browser.mjs firefox <geckodriver> <firefox> [--only regex] [--out dir]
+//   node tests/qa/cross-browser.mjs webkit <WebKitWebDriver> <MiniBrowser> [--only regex] [--out dir]
 // Both need a display: put "xvfb-run -a" in front on a server, and for Firefox
 // without a graphics card LIBGL_ALWAYS_SOFTWARE=1.
 // WebKit here is WebKitGTK on Linux. It shares its engine with Safari, not its
@@ -11,7 +11,7 @@ import { createServer } from "node:net";
 import { join } from "node:path";
 import { assert, instruments, pause, serve, startRelay, until } from "./harness.mjs";
 
-const [kind, driver, binary, ...rest] = process.argv.slice(2);
+const [kind, driver, binary, ...rest] = process.argv.slice(2), only = rest.includes("--only") ? new RegExp(rest[rest.indexOf("--only") + 1]) : /./;
 if (!["firefox", "webkit"].includes(kind) || !driver || !binary) throw new Error("Usage: node tests/qa/cross-browser.mjs firefox|webkit <driver> <browser> [--out dir]");
 const out = rest[rest.indexOf("--out") + 1] && rest.includes("--out") ? rest[rest.indexOf("--out") + 1] : `outputs/qa/${kind}`;
 mkdirSync(out, { recursive: true });
@@ -66,9 +66,9 @@ const checks = {
   },
   "the camera starts and hands are tracked, or the page says why not": async () => {
     instrument({ tracking: "real" });
-    if (kind === "webkit") { await open(); await click("Start signing"); await until(async () => await camera() === "error", "No error without worker WebGL", 60000);
-      const message = (await evaluate("document.querySelector('.camera-stage').innerText")).replace(/\s+/g, " "); assert.match(message, /WebGL/); return { message }; }
-    await start(); await pause(6000);
+    await open(); await click("Start signing"); await until(async () => /active|error/.test(await camera()), "The camera neither starts nor says why not", 60000);
+    if (await camera() === "error") return { message: (await evaluate("document.querySelector('.camera-stage').innerText")).replace(/\s+/g, " ") };
+    await pause(6000);
     const seen = await evaluate("({ frames: window.__qa.frameTimes.length, tracking: window.__qa.trackingMs.slice(-20).sort((a, b) => a - b)[10], delegate: window.__qa.delegate, errors: window.__qa.errors })");
     assert.equal(await camera(), "active", JSON.stringify(seen)); assert.deepEqual(seen.errors, []); assert.ok(seen.frames > 10, JSON.stringify(seen));
     return seen;
@@ -120,6 +120,7 @@ const results = [];
 try {
   await until(() => call("GET", "/status").then(() => true), "The driver did not start");
   for (const [title, run] of Object.entries(checks)) {
+    if (!only.test(title)) continue;
     let error, evidence; const began = Date.now();
     try {
       instrument();

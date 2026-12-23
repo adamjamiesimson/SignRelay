@@ -31,13 +31,13 @@ export default area("offline", check => {
   });
 
   const status = app => app.evaluate("({ text: document.querySelector('.relay-strip').innerText.replace(/\\s+/g, ' ').trim(), status: document.querySelector('.recognition-state').dataset.status })");
-  check("while the recognition model downloads, the page does not say it is ready", { defect: "QA-006", app: { relay: true, recognition: "real", tracking: "real" }, limitMs: 90000 }, async app => {
+  check("while the recognition model downloads, the page does not say it is ready", { app: { relay: true, recognition: "real", tracking: "real" }, limitMs: 90000 }, async app => {
     app.server.rules.push({ match: /onnx|ort-wasm.*\.wasm/, delayMs: 15000 });
     await app.start(); await pause(3000);
     const seen = await status(app); assert.notEqual(seen.status, "waiting-for-hands", `Signs made now are lost, and the page says: ${seen.text}`);
     await until(async () => (await status(app)).status === "waiting-for-hands", "Never became ready", 40000);
   });
-  check("a recognition model that can't load is reported, not shown as ready", { defect: "QA-006", app: { relay: true, recognition: "real", tracking: "real" }, limitMs: 60000 }, async app => {
+  check("a recognition model that can't load is reported, not shown as ready", { app: { relay: true, recognition: "real", tracking: "real" }, limitMs: 60000 }, async app => {
     app.server.rules.push({ match: /onnx/, status: 503 });
     await app.start(); await until(async () => /could not/.test((await status(app)).text), "Nothing says that the model failed", 20000);
     assert.notEqual((await status(app)).status, "waiting-for-hands", (await status(app)).text);

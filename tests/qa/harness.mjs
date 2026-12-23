@@ -141,6 +141,10 @@ export async function openApp(executable, options = {}) {
     active: () => until(() => evaluate("document.querySelector('.camera-stage')?.dataset.camera === 'active'"), "The camera did not become active", 60000),
     camera: () => evaluate("document.querySelector('.camera-stage')?.dataset.camera ?? null"),
     words: () => evaluate("[...document.querySelectorAll('.transcript-entry .word, .transcript-entry p')].filter(e => e.tagName !== 'P' || !e.querySelector('.word')).map(e => e.textContent)"),
+    /** What the controlled worker reports, without waiting for the page. */
+    emit: (text, extra = {}) => evaluate(`window.__qa.emit(${quoted(text)}, ${quoted(extra)})`),
+    /** Words that wait for a decision, in the order shown. */
+    waiting: () => evaluate("(() => { const list = [...document.querySelectorAll('.relay-words li .relay-word')]; return (list.length ? list : [...document.querySelectorAll('.relay-strip[data-suggestion] .candidate-bar .relay-word')]).map(e => e.textContent); })()"),
     /** A suggestion from the controlled worker, once it is on screen. */
     async suggest(text, extra = {}) {
       await evaluate(`window.__qa.emit(${quoted(text)}, ${quoted(extra)})`);
