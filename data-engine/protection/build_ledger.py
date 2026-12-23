@@ -52,6 +52,11 @@ USES = {
     "holdout-4-fs": (V4 + "H4-fs.json", "fsboard-daun-v3", "test", "V4", [], "v4:H4-fs"),
 }
 
+# Still measured or tuned on, so nobody may train on it. All other tests and development sets are finished: their results are
+# published, and training on them is allowed if the new model is never scored on them again.
+LIVE = {"v4-dev-aslc", "v4-dev-flores", "holdout-4-aslc", "holdout-4-pop", "holdout-4-wlasl", "holdout-4-flores", "holdout-4-fs", "adapt4-dev4", "adapt4-new", "adapt4-aslc",
+        "pop-val", "pop-val-neg", "fs-cal", "slovo-noevent", "replay-s2-calibration", "replay-s2-holdout"}
+
 
 def old_popsign():
     """October and November manifests: PopSign v1.0 participants, and sprint 2's replay cohorts if exported next to the plans."""
@@ -83,6 +88,7 @@ def main(plans):
         rows = [{"file": os.path.basename(r["source"]), "signer": r["signer"]} for r in json.load(open(os.path.join(plans, code + ".json")))]
         uses[code] = {"dataset": "popsign-v2.1", "role": role, "sprint": "November 2026 replay", "models": [], "recordings": len(rows), "signers": len({r["signer"] for r in rows}), "matches_committed_hash": None}; put(code, "popsign-v2.1", rows)
     manifest.write(os.path.join(HERE, "ledger.jsonl.gz"), [led[k] for k in sorted(led)])
+    for code, u in uses.items(): u["live"] = code in LIVE
     json.dump(uses, open(os.path.join(HERE, "uses.json"), "w"), indent=1)
     print(len(led), "recordings,", len(uses), "uses;", collections.Counter(k[0] for k in led))
 

@@ -82,7 +82,7 @@
    "sprint": "Sprint 02",
    "recordings": 120,
    "signers": 15,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "pop-val",
@@ -90,7 +90,7 @@
    "sprint": "V3.0 to V4",
    "recordings": 2458,
    "signers": 8,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "pop-val-neg",
@@ -98,7 +98,7 @@
    "sprint": "Sprint 02",
    "recordings": 132,
    "signers": 7,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "aslc-dev-s2",
@@ -106,7 +106,7 @@
    "sprint": "Sprint 02",
    "recordings": 752,
    "signers": 5,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "v4-dev-aslc",
@@ -114,7 +114,7 @@
    "sprint": "V4",
    "recordings": 1585,
    "signers": 5,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "v4-dev-flores",
@@ -122,7 +122,7 @@
    "sprint": "V4",
    "recordings": 60,
    "signers": 1,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "oct-development",
@@ -130,7 +130,7 @@
    "sprint": "October 2026",
    "recordings": 5,
    "signers": 4,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "replay-s2-calibration",
@@ -138,7 +138,7 @@
    "sprint": "November 2026 replay",
    "recordings": 52,
    "signers": 8,
-   "state": "used"
+   "state": "live"
   }
  ],
  "final_test": [
@@ -148,7 +148,7 @@
    "sprint": "V3.0",
    "recordings": 3111,
    "signers": 10,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "holdout-2-pop",
@@ -156,7 +156,7 @@
    "sprint": "V3.1",
    "recordings": 3043,
    "signers": 10,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "holdout-3-pop",
@@ -164,7 +164,7 @@
    "sprint": "Sprint 02",
    "recordings": 3010,
    "signers": 10,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "holdout-3-aslc",
@@ -172,7 +172,7 @@
    "sprint": "Sprint 02",
    "recordings": 1604,
    "signers": 34,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "slovo-noevent",
@@ -180,7 +180,7 @@
    "sprint": "Sprint 02",
    "recordings": 400,
    "signers": 56,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "holdout-4-aslc",
@@ -188,7 +188,7 @@
    "sprint": "V4",
    "recordings": 4084,
    "signers": 11,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "holdout-4-pop",
@@ -196,7 +196,7 @@
    "sprint": "V4",
    "recordings": 2826,
    "signers": 10,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "holdout-4-wlasl",
@@ -204,7 +204,7 @@
    "sprint": "V4",
    "recordings": 2940,
    "signers": 70,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "holdout-4-flores",
@@ -212,7 +212,7 @@
    "sprint": "V4",
    "recordings": 100,
    "signers": 1,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "holdout-4-fs",
@@ -220,7 +220,7 @@
    "sprint": "V4",
    "recordings": 240,
    "signers": 15,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "oct-project",
@@ -228,7 +228,7 @@
    "sprint": "October 2026",
    "recordings": 6,
    "signers": 2,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "oct-reserved",
@@ -236,7 +236,7 @@
    "sprint": "October 2026",
    "recordings": 5,
    "signers": 4,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "replay-s2-holdout",
@@ -244,7 +244,7 @@
    "sprint": "November 2026 replay",
    "recordings": 74,
    "signers": 16,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "sem-lex-test",
@@ -260,7 +260,7 @@
    "sprint": "V4",
    "recordings": 2940,
    "signers": 70,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "holdout-4-flores",
@@ -268,7 +268,7 @@
    "sprint": "V4",
    "recordings": 100,
    "signers": 1,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "slovo-reserved-signers",
@@ -296,7 +296,7 @@
    "sprint": "Adapt 3",
    "recordings": 1287,
    "signers": 4,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "adapt3-eval",
@@ -304,7 +304,7 @@
    "sprint": "Adapt 3",
    "recordings": 1881,
    "signers": 6,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "adapt31-dev2",
@@ -312,7 +312,7 @@
    "sprint": "Adapt 3.1",
    "recordings": 3498,
    "signers": 8,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "adapt31-fresh",
@@ -320,7 +320,7 @@
    "sprint": "Adapt 3.1",
    "recordings": 4836,
    "signers": 4,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "adapt31-scale",
@@ -328,7 +328,7 @@
    "sprint": "Adapt 3.1",
    "recordings": 1930,
    "signers": 1,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "adapt3-slovo",
@@ -336,7 +336,7 @@
    "sprint": "Adapt 3",
    "recordings": 360,
    "signers": 4,
-   "state": "used"
+   "state": "finished"
   },
   {
    "cohort": "adapt4-dev4",
@@ -344,7 +344,7 @@
    "sprint": "Adapt 4",
    "recordings": 23678,
    "signers": 18,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "adapt4-new",
@@ -352,7 +352,7 @@
    "sprint": "Adapt 4",
    "recordings": 15039,
    "signers": 8,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "adapt4-aslc",
@@ -360,7 +360,7 @@
    "sprint": "Adapt 4",
    "recordings": 5448,
    "signers": 8,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "slovo-reserved-repeaters",
@@ -386,7 +386,7 @@
    "sprint": "Sprint 02",
    "recordings": 120,
    "signers": 15,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "holdout-4-fs",
@@ -394,7 +394,7 @@
    "sprint": "V4",
    "recordings": 240,
    "signers": 15,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "slovo-noevent",
@@ -402,7 +402,7 @@
    "sprint": "Sprint 02",
    "recordings": 400,
    "signers": 56,
-   "state": "used"
+   "state": "live"
   },
   {
    "cohort": "fsboard-heldout-signers",
@@ -417,8 +417,8 @@
    "cohort": "slovo-train-candidates",
    "dataset": "slovo",
    "sprint": "Sprint 07",
-   "recordings": 146,
-   "signers": 13,
+   "recordings": 1140,
+   "signers": 69,
    "state": "released",
    "licence_track": "SA",
    "manifest": "manifests/slovo-train-candidates.jsonl.gz"

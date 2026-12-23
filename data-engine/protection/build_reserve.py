@@ -31,7 +31,7 @@ def main(slovo, fsb, flores):
                         {"dataset": "sem-lex", "reason": "41 signers nobody has used. Once access is granted, its publisher test split becomes the next final test and this entry is narrowed to that split"}]}
     json.dump(out, open(os.path.join(HERE, "reserve.json"), "w"), indent=1)
 
-    def cohort(code, **k): u = uses[code]; return {"cohort": code, "dataset": u["dataset"], "sprint": u["sprint"], "recordings": u["recordings"], "signers": u["signers"], "state": "used", **k}
+    def cohort(code, **k): u = uses[code]; return {"cohort": code, "dataset": u["dataset"], "sprint": u["sprint"], "recordings": u["recordings"], "signers": u["signers"], "state": "live" if u["live"] else "finished" if u["role"] != "train" else "used", **k}
     pick = lambda *roles: [cohort(c) for c, u in uses.items() if u["role"] in roles]; new = {}
     for n in ("slma-synthetic", "slovo-train-candidates"):
         f = os.path.join(os.path.dirname(HERE), "manifests", n + ".jsonl.gz")

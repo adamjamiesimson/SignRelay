@@ -6,12 +6,17 @@ from . import REPO, ROOT, data_home
 TIERS = {1: "public and explicitly usable", 2: "usable under research conditions", 3: "needs an application, account or agreement", 4: "reachable, licence unclear", 5: "unavailable or unsuitable"}
 STAGES = ("discovered", "accessible", "downloaded", "processed", "training_ready")
 LEVELS = {"read": "licence or terms page read", "card": "dataset card read", "repo": "recorded by an earlier SignRelay sprint", "search": "search result only", "none": "not checked"}
+# ISO 639-3, checked against the code table. x- codes are ours, for languages that have none.
+LANGUAGES = {"aed": "Argentine", "ase": "American", "asf": "Auslan", "bfi": "British", "bzs": "Brazilian (Libras)", "csl": "Chinese", "dse": "Dutch", "fsl": "French", "gse": "Ghanaian", "gsg": "German", "icl": "Icelandic", "ins": "Indian", "ise": "Italian", "jsl": "Japanese", "kvk": "Korean",
+             "nsp": "Nepalese", "pks": "Pakistan", "rsl": "Russian", "sdl": "Saudi Arabian", "sfb": "French Belgian", "ssp": "Spanish", "tsm": "Turkish", "tsq": "Thai", "xml": "Malaysian", "xms": "Moroccan", "x-emirati": "Emirati", "x-bangla": "Bangla", "x-arabic": "Arabic, country not stated",
+             "mul": "several", "zxx": "none (gesture)"}
 FIELDS = ("id", "name", "languages", "kind", "owner", "url", "publication", "facts", "signers", "setting", "both_hands", "licence_id", "licence_evidence", "tier", "access", "stage", "identifiable_people", "consent", "overlap", "use", "next_step")
 
 # Files that need no login and no accepted terms. sha256 is checked where it is known; otherwise the first download records it.
 SOURCES = {
     "slma": [("https://github.com/StudioGalt/Sign-Language-Mocap-Archive/releases/download/2026-12-01/SLMA-2026-12-01-json.zip", "slma/json.zip", "5c775c941d31710fcccaa69743451b94ff0de09641a398615f3465cef61aaff3")],
     "slovo": [("https://rndml-team-cv.obs.ru-moscow-1.hc.sbercloud.ru/datasets/slovo/annotations.csv", "slovo/annotations.csv", None)],
+    "fsboard-dmk-v3": [("https://signdata.cc.gatech.edu/data/fsboard/dmk_v3/metadata/dmk_v3-train.json", "fsboard/dmk_v3-train.json", None)],
 }
 NOTES = {"slovo": "Clips are read one at a time from the 16 GB archive by `signdata extract`, so the archive itself is never downloaded."}
 
@@ -29,6 +34,7 @@ def problems(rows, lic):
         if set(r) != set(FIELDS): bad(f"fields differ: {sorted(set(r) ^ set(FIELDS))}"); continue
         if ids[r["id"]] > 1: bad("duplicate id")
         if r["licence_id"] not in lic: bad("unknown licence"); continue
+        if not r["languages"] or set(r["languages"]) - set(LANGUAGES): bad("unknown language code")
         if r["tier"] not in TIERS: bad("unknown tier")
         if r["stage"] not in STAGES: bad("unknown stage")
         if r["licence_evidence"]["level"] not in LEVELS: bad("unknown evidence level")
@@ -42,7 +48,7 @@ def problems(rows, lic):
 
 
 def find(rows, lic, words=(), language=None, tier=None, track=None, status=None):
-    text = lambda r: json.dumps(r, ensure_ascii=False).lower()
+    text = lambda r: (json.dumps(r, ensure_ascii=False) + " ".join(LANGUAGES[l] for l in r["languages"])).lower()
     return [r for r in rows if all(w.lower() in text(r) for w in words) and (not language or language in r["languages"]) and (not tier or r["tier"] == tier)
             and (not track or lic[r["licence_id"]]["track"] == track) and (not status or r["stage"] == status)]
 
@@ -52,7 +58,7 @@ def cli(a):
     if a.check: bad = problems(rows, lic); print("\n".join(bad) or f"{len(rows)} entries, no problem"); return int(bool(bad))
     hit = find(rows, lic, a.query, a.language, a.tier, a.track, a.status)
     if a.json: print(json.dumps(hit, indent=1, ensure_ascii=False)); return 0
-    for r in hit: print(f"{r['id']:26} tier {r['tier']}  {lic[r['licence_id']]['track']:4} {r['stage']:14} {','.join(r['languages']):8} {r['name']}")
+    for r in hit: print(f"{r['id']:26} tier {r['tier']}  {lic[r['licence_id']]['track']:4} {r['stage']:14} {','.join(r['languages']):10} {r['name']}")
     print(len(hit), "of", len(rows)); return 0
 
 
@@ -76,7 +82,7 @@ def tables(rows, lic):
            "Figures come from the publishers. They were checked against files only for the datasets marked `training_ready`. A licence whose evidence is \"search\" or \"none\" must be read at the source before anyone downloads.", ""]
     for t in TIERS:
         rr = sorted((r for r in rows if r["tier"] == t), key=lambda r: (r["languages"], r["id"])); reg += [f"## Tier {t}: {TIERS[t]} ({len(rr)})", "", "| Dataset | Language | Contents | Signers | Both hands | Stage | Next step |", "|---|---|---|---|---|---|---|"]
-        reg += [f"| [{cell(r['name'])}]({r['url']}) | {' '.join(r['languages'])} | {cell(r['facts'])} | {cell(r['signers'] or '')} | {cell(r['both_hands'])} | {r['stage']} | {cell(r['next_step'])} |" for r in rr] + [""]
+        reg += [f"| [{cell(r['name'])}]({r['url']}) | {', '.join(LANGUAGES[l] for l in r['languages'])} | {cell(r['facts'])} | {cell(r['signers'] or '')} | {cell(r['both_hands'])} | {r['stage']} | {cell(r['next_step'])} |" for r in rr] + [""]
     m = ["# Licence matrix", "", "Written by `python -m signdata render-docs`. This is an engineering reading of each licence, not legal advice. \"Unknown\" is treated as \"no\" by the pipeline.", "",
          "Tracks: **L** may ship with attribution. **SA** share-alike, the owner decides before weights ship. **R** research only, weights never ship. **none** no training.", "",
          "| Dataset | Owner | Licence | Track | Research | Commercial | Redistribute | Derivatives | Attribution | People identifiable | Consent | Evidence |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]

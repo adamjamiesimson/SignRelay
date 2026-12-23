@@ -105,8 +105,8 @@ class Manifest(unittest.TestCase):
 
 
 class Protection(unittest.TestCase):
-    use = {"t1": {"role": "train", "models": ["m1"]}, "e1": {"role": "test", "models": []}, "p1": {"role": "personalisation", "models": []}}
-    led = [{"dataset": "popsign-v2.1", "recording": "a", "signer": "google:s1", "uses": ["t1"]}, {"dataset": "popsign-v2.1", "recording": "b", "signer": "google:s2", "uses": ["e1"]}, {"dataset": "popsign-v2.1", "recording": "c", "signer": "google:s1", "uses": ["p1"]}]
+    use = {"t1": {"role": "train", "models": ["m1"]}, "e1": {"role": "test", "models": []}, "p1": {"role": "personalisation", "models": []}, "old": {"role": "test", "models": [], "live": False}}
+    led = [{"dataset": "popsign-v2.1", "recording": "a", "signer": "google:s1", "uses": ["t1"]}, {"dataset": "popsign-v2.1", "recording": "b", "signer": "google:s2", "uses": ["e1"]}, {"dataset": "popsign-v2.1", "recording": "c", "signer": "google:s1", "uses": ["p1"]}, {"dataset": "popsign-v2.1", "recording": "d", "signer": "google:s4", "uses": ["old"]}]
     held = {"signers": [{"ids": ["google:s9"]}], "recordings": [{"dataset": "popsign-v2.1", "ids": ["z"]}], "datasets": [{"dataset": "sem-lex", "reason": "next test"}]}
 
     def go(self, purpose, f, signer, dataset="popsign-v2.1", model=None):
@@ -115,6 +115,9 @@ class Protection(unittest.TestCase):
     def test_training_plan(self):
         self.assertIn(("error", "recording belongs to an evaluation or development set"), self.go("train", "c", "s1")); self.assertIn(("error", "signer is in a test set"), self.go("train", "new", "s2")); self.assertIn(("error", "signer is reserved"), self.go("train", "new", "s9"))
         self.assertIn(("error", "recording is reserved"), self.go("train", "z", "s7")); self.assertIn(("error", "dataset is reserved"), self.go("train", "q", "1", "sem-lex")); self.assertEqual(self.go("train", "new", "s7"), set())
+
+    def test_finished_tests_only_warn(self):
+        self.assertEqual(self.go("train", "d", "s4"), {("warning", "recording was in a finished evaluation or development set"), ("warning", "signer was in a finished test set")})
 
     def test_same_person_across_google_datasets(self): self.assertIn(("error", "signer is in a test set"), self.go("train", "phrase", "s2", "fsboard-daun-v3"))
 
@@ -154,6 +157,25 @@ class SlovoPlan(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(protect, "reserve", lambda: {"signers": [{"dataset": "slovo", "ids": [me]}]}):
             f = os.path.join(d, "a.csv"); open(f, "w").write("\n".join(lines)); rows = plans.slovo(f)
         self.assertEqual({r["signer"] for r in rows}, {"u2"}); self.assertEqual(sorted(r["label_original"] for r in rows), ["x", "y"]); self.assertTrue(held)
+
+
+class OtherPlans(unittest.TestCase):
+    def test_fsboard_windows_stay_inside_the_clip(self):
+        c = lambda n, who, **k: {"clipFilename": f"{who}_0_{n}.mp4", "signerId": who, "phrase": "p", "clipFileSize": 5, "clipStartTimeS": 10., "clipEndTimeS": 20., **k}; held = next(i for p in protect.reserve()["signers"] if p["dataset"].startswith("fsboard") for i in p["ids"]).split(":")[1]
+        with tempfile.TemporaryDirectory() as d:
+            f = os.path.join(d, "m.json"); json.dump([c(i, "zz01") for i in range(9)] + [c(1, held), c(1, "zz02", clipFileSize=1e8), c(1, "zz03", clipEndTimeS=12.)], open(f, "w")); rows = plans.fsboard(f, per_signer=4); self.assertEqual(rows, plans.fsboard(f, per_signer=4))
+        self.assertEqual([r["signer"] for r in rows], ["zz01"] * 4)
+        for r in rows: self.assertTrue(1 <= r["window_dur"] <= 3 and 0 <= r["window_start"] and r["window_start"] + r["window_dur"] <= 10)
+
+    def test_popsign_offers_only_unused_recordings(self):
+        used = next(e for e in protect.ledger() if e["dataset"] == "popsign-v2.1" and e["uses"] == ["v4-train-pop"]); who = used["signer"].split(":")[1]; r = lambda f, sign="car", split="train": {"split": split, "sign": sign, "file": f + ".mp4", "signer": who, "url": "u"}; held = next(s for g in vocab.policy()["unknown_signs"].values() for s in g)
+        with tempfile.TemporaryDirectory() as d:
+            f = os.path.join(d, "i.json"); json.dump([r(used["recording"]), r("new1"), r("new2"), r("new3"), r("x", held), r("y", split="test")], open(f, "w")); rows = plans.popsign(f)
+        self.assertEqual(len(rows), 2); self.assertTrue({x["file"] for x in rows} <= {"new1.mp4", "new2.mp4", "new3.mp4"})
+
+    def test_clean_reports_what_it_removes(self):
+        e = next(e for e in protect.ledger() if "adapt4-new" in e["uses"] and "v4-train-pop" in e["uses"]); rows = [{"dataset": "popsign-v2.1", "file": e["recording"] + ".mp4", "signer": e["signer"]}, {"dataset": "popsign-v2.1", "file": "fresh.mp4", "signer": e["signer"]}]
+        keep, drop = plans.clean(rows); self.assertEqual([r["file"] for r in keep], ["fresh.mp4"]); self.assertTrue(drop[0]["removed_because"])
 
 
 def rig(frames=60, fps=60, scale=1., drop=()):

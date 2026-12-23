@@ -58,8 +58,9 @@ TESTS = ("test", "personalisation", "personalisation-dev")
 def check(rows, purpose, model=None, led=None, use=None, held=None):
     """rows: plan rows or manifest rows. Returns a list of {level, rule, recording, signer, uses}; level error or warning.
 
-    purpose train: error for a recording that any test, development or personalisation set uses, a signer of any test set, or a
-                   reserved recording or signer.
+    purpose train: error for a recording in any live test, development or personalisation set, a signer of a live test set, or a
+                   reserved recording or signer. Finished sets (uses.json: live false) give a warning: the trained model may
+                   never be scored on them again, which purpose test enforces once the model is registered in uses.json.
     purpose test:  error if `model` was trained on the recording or on the signer; warning if the recording or the signer has
                    been scored before, so the result is not a first look.
     """
@@ -75,9 +76,13 @@ def check(rows, purpose, model=None, led=None, use=None, held=None):
         add = lambda level, rule, u=(): out.append({"level": level, "rule": rule, "dataset": d, "recording": rid, "signer": who, "uses": sorted(u)})
         ru, pu = rec.get((d, rid), []), people.get(who, set())
         if purpose == "train":
-            if u := [x for x in ru if use[x]["role"] != "train"]: add("error", "recording belongs to an evaluation or development set", u)
-            if u := [x for x in pu if use[x]["role"] == "test"]: add("error" if d not in ("popsign-v1.0",) or u else "warning", "signer is in a test set", u)
-            elif u := [x for x in pu if use[x]["role"] in ("development", "personalisation", "personalisation-dev")]: add("warning", "signer is in a development or personalisation set", u)
+            live = lambda us, roles: [x for x in us if use[x]["role"] in roles and use[x].get("live", True)]
+            done = lambda us, roles: [x for x in us if use[x]["role"] in roles and not use[x].get("live", True)]
+            if u := live(ru, TESTS + ("development",)): add("error", "recording belongs to an evaluation or development set", u)
+            elif u := done(ru, TESTS + ("development",)): add("warning", "recording was in a finished evaluation or development set", u)
+            if u := live(pu, ("test",)): add("error", "signer is in a test set", u)
+            elif u := live(pu, ("development", "personalisation", "personalisation-dev")): add("warning", "signer is in a development or personalisation set", u)
+            elif u := done(pu, ("test",)): add("warning", "signer was in a finished test set", u)
             if who in hs: add("error", "signer is reserved")
             if (d, rid) in hr: add("error", "recording is reserved")
             if d in whole: add("error", "dataset is reserved: " + whole[d])

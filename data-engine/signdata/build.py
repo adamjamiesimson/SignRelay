@@ -1,7 +1,7 @@
 """Extracted clips -> standard manifest, quality report and exclusion list, with licence and leakage rules applied."""
 import csv, io, json, os, re, time, zipfile
 
-from . import ROOT, extract as X, manifest, protect, quality
+from . import ROOT, extract as X, manifest, plans, protect, quality
 
 norm = lambda s: re.sub("[^A-Z]", "", s.upper())
 
@@ -44,6 +44,14 @@ def slovo(lmdir, outdir=ROOT):
     row = lambda r: {"recording_id": os.path.splitext(r["file"])[0], "signer_id": protect.identity("slovo", r["signer"]), "sign_language": "rsl", "label_original": r["label_original"], "environment": "own phone or webcam at home (crowdsourced)",
                      "provenance": {"zip_url": r["zip_url"], "zip_member": r["zip_member"], "sha256": r.get("sha256"), "version": "slovo.zip (2023)"}}
     return assemble("slovo", "sber-by-sa", recs, load, outdir, "slovo-train-candidates", row, "negative")
+
+
+# ---------------------------------------------------------------- FSBoard dmk_v3
+def fsboard(lmdir, outdir=ROOT):
+    recs = sorted(X.statuses(lmdir).values(), key=lambda r: r["key"]); load = lambda r: X.load(os.path.join(lmdir, r["key"] + ".npz"))
+    row = lambda r: {"recording_id": os.path.splitext(r["file"])[0], "signer_id": protect.identity("fsboard-dmk-v3", r["signer"]), "session_id": "_".join(r["file"].split("_")[:4]), "kind": "segment", "sign_language": "ase", "label_original": r["label_original"], "environment": "phone selfie, portrait",
+                     "segment": {"start_s": r["window_start"], "end_s": round(r["window_start"] + r["window_dur"], 3)}, "duration_s": r["window_dur"], "provenance": {"url": f"{plans.FSB}/video_clips/dmk_v3-train/{r['file']}", "sha256": r.get("sha256"), "version": "dmk_v3"}}
+    return assemble("fsboard-dmk-v3", "cc-by-4.0", recs, load, outdir, "fsboard-dmk-train", row, "negative")
 
 
 # ---------------------------------------------------------------- Studio Galt mocap archive
