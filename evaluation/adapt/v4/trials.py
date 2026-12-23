@@ -53,4 +53,4 @@ def load():
 
 if __name__ == "__main__":
     import warnings; warnings.filterwarnings("ignore"); t0 = time.time(); D = load(); print(len(D.twins), "twin pairs:", ", ".join(sorted("/".join(sorted(p)) for p in D.twins)))
-    d = build(D, blend=float(sys.argv[2]), lam=float(sys.argv[3])); np.savez(sys.argv[1], **d); print(len(d["truth"]), "trials", collections.Counter(d["group"]), round(time.time() - t0), "s")
+    d = build(D, blend=float(sys.argv[2]), lam=float(sys.argv[3]), ks=tuple(map(int, (sys.argv[4] if len(sys.argv) > 4 else "3,1,5,2").split(",")))); np.savez(sys.argv[1], **d); print(len(d["truth"]), "trials", collections.Counter(d["group"]), round(time.time() - t0), "s")
