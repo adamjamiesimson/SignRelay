@@ -1,0 +1,6 @@
+# Tests, manifests, registry and leakage checks need numpy only.
+numpy==2.5.5
+# Landmark extraction (also needs ffmpeg and ffprobe, and on a bare Linux server: apt-get install libgles2 libegl1)
+mediapipe==0.10.35
+# Only for signdata/v31.py, which runs the shipped model on converted data
+onnxruntime==1.32.0

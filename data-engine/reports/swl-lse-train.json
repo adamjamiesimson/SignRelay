@@ -1,0 +1,339 @@
+{
+ "dataset": "swl-lse-train",
+ "clips": 6930,
+ "usable": 6628,
+ "excluded": 302,
+ "flags": {
+  "ends_moving": {
+   "clips": 1808,
+   "effect": "review",
+   "meaning": "a hand is still moving in the last frame: the end may be cut"
+  },
+  "label_flips": {
+   "clips": 1513,
+   "effect": "review",
+   "meaning": "MediaPipe's left/right label disagrees with the resolved hand in over 20 % of frames"
+  },
+  "identity_uncertain": {
+   "clips": 1344,
+   "effect": "review",
+   "meaning": "left and right could not be told apart from the body"
+  },
+  "starts_moving": {
+   "clips": 1116,
+   "effect": "review",
+   "meaning": "a hand is already moving in the first frame: the start may be cut"
+  },
+  "duplicate_motion": {
+   "clips": 252,
+   "effect": "excluded",
+   "meaning": "same movement as another clip of the same signer to within tracking noise"
+  },
+  "body_incomplete": {
+   "clips": 141,
+   "effect": "review",
+   "meaning": "shoulders, elbows or wrists missing in over half of the frames"
+  },
+  "hands_rarely_seen": {
+   "clips": 92,
+   "effect": "review",
+   "meaning": "a hand is visible in under 30 % of the frames"
+  },
+  "few_hand_frames": {
+   "clips": 43,
+   "effect": "excluded",
+   "meaning": "fewer than 5 frames show a hand"
+  },
+  "very_short": {
+   "clips": 5,
+   "effect": "review",
+   "meaning": "under 0.5 s"
+  },
+  "label_conflict": {
+   "clips": 4,
+   "effect": "excluded",
+   "meaning": "same movement published under two different labels"
+  },
+  "no_hands": {
+   "clips": 3,
+   "effect": "excluded",
+   "meaning": "no hand in any frame"
+  }
+ },
+ "near_duplicate_pairs": 432,
+ "signers": {
+  "values": 2,
+  "largest_share": 0.9547,
+  "values_holding_half": 1,
+  "median_clips": 3314,
+  "min_clips": 300,
+  "max_clips": 6328
+ },
+ "labels": {
+  "values": 300,
+  "largest_share": 0.0072,
+  "values_holding_half": 93,
+  "median_clips": 19,
+  "min_clips": 7,
+  "max_clips": 48
+ },
+ "two_handed_clips": 4101,
+ "median_duration_s": 1.533,
+ "median_hand_visibility": 0.731,
+ "median_landmark_completeness": 0.806,
+ "orientation": {},
+ "source_fps": {},
+ "manifest_sha256": "4263b5749247ec28af29548550e7906a7c19f5bfe9d844bfe6cf614df3649336",
+ "pairs": [
+  {
+   "a": "swl_train/001/1704050716868000",
+   "b": "swl_train/001/1704050719265000",
+   "distance": 0.0039
+  },
+  {
+   "a": "swl_train/005/1702990386773000",
+   "b": "swl_train/005/1702990387789000",
+   "distance": 0.0075
+  },
+  {
+   "a": "swl_train/008/1702986856745000",
+   "b": "swl_train/008/1702986860784000",
+   "distance": 0.0015
+  },
+  {
+   "a": "swl_train/008/1703269238214000",
+   "b": "swl_train/008/1703269238403000",
+   "distance": 0.0032
+  },
+  {
+   "a": "swl_train/008/1704050507195000",
+   "b": "swl_train/008/1704050507747000",
+   "distance": 0.0061
+  },
+  {
+   "a": "swl_train/009/1702986434744000",
+   "b": "swl_train/009/1702986435538000",
+   "distance": 0.0012
+  },
+  {
+   "a": "swl_train/009/1702992662242000",
+   "b": "swl_train/009/1702992667062000",
+   "distance": 0.0024
+  },
+  {
+   "a": "swl_train/013/1672286381357088",
+   "b": "swl_train/013/1672286425168144",
+   "distance": 0.0128
+  },
+  {
+   "a": "swl_train/013/1672286381357088",
+   "b": "swl_train/013/1672286442759825",
+   "distance": 0.0079
+  },
+  {
+   "a": "swl_train/013/1672286381357088",
+   "b": "swl_train/013/1672755460940606",
+   "distance": 0.0072
+  },
+  {
+   "a": "swl_train/013/1672286381357088",
+   "b": "swl_train/013/1672755476817871",
+   "distance": 0.0027
+  },
+  {
+   "a": "swl_train/013/1672286381357088",
+   "b": "swl_train/013/1672819323368470",
+   "distance": 0.0069
+  },
+  {
+   "a": "swl_train/013/1672286425168144",
+   "b": "swl_train/013/1672286442759825",
+   "distance": 0.0108
+  },
+  {
+   "a": "swl_train/013/1672286425168144",
+   "b": "swl_train/013/1672755460940606",
+   "distance": 0.0131
+  },
+  {
+   "a": "swl_train/013/1672286425168144",
+   "b": "swl_train/013/1672755476817871",
+   "distance": 0.0136
+  },
+  {
+   "a": "swl_train/013/1672286425168144",
+   "b": "swl_train/013/1672819323368470",
+   "distance": 0.0111
+  },
+  {
+   "a": "swl_train/013/1672286442759825",
+   "b": "swl_train/013/1672755460940606",
+   "distance": 0.0054
+  },
+  {
+   "a": "swl_train/013/1672286442759825",
+   "b": "swl_train/013/1672755476817871",
+   "distance": 0.0099
+  },
+  {
+   "a": "swl_train/013/1672286442759825",
+   "b": "swl_train/013/1672819323368470",
+   "distance": 0.0055
+  },
+  {
+   "a": "swl_train/013/1672755460940606",
+   "b": "swl_train/013/1672755476817871",
+   "distance": 0.0098
+  },
+  {
+   "a": "swl_train/013/1672755460940606",
+   "b": "swl_train/013/1672819323368470",
+   "distance": 0.0105
+  },
+  {
+   "a": "swl_train/013/1672755476817871",
+   "b": "swl_train/013/1672819323368470",
+   "distance": 0.009
+  },
+  {
+   "a": "swl_train/016/1704050910220000",
+   "b": "swl_train/016/1704050912198000",
+   "distance": 0.0048
+  },
+  {
+   "a": "swl_train/018/1703877117412000",
+   "b": "swl_train/018/1703877126578000",
+   "distance": 0.0011
+  },
+  {
+   "a": "swl_train/018/1703877117412000",
+   "b": "swl_train/018/1703877132001000",
+   "distance": 0.0025
+  },
+  {
+   "a": "swl_train/018/1703877126578000",
+   "b": "swl_train/018/1703877132001000",
+   "distance": 0.0023
+  },
+  {
+   "a": "swl_train/019/1685733412585000",
+   "b": "swl_train/019/1685733418706000",
+   "distance": 0.0095
+  },
+  {
+   "a": "swl_train/019/1703876755738000",
+   "b": "swl_train/019/1703876765906000",
+   "distance": 0.003
+  },
+  {
+   "a": "swl_train/019/1709467988706000",
+   "b": "swl_train/019/1709467989729000",
+   "distance": 0.0066
+  },
+  {
+   "a": "swl_train/020/1703846186372000",
+   "b": "swl_train/020/1703846187663000",
+   "distance": 0.0032
+  },
+  {
+   "a": "swl_train/023/1704051151909000",
+   "b": "swl_train/023/1704051151912000",
+   "distance": 0.0072
+  },
+  {
+   "a": "swl_train/024/1704051479001000",
+   "b": "swl_train/024/1704051482611000",
+   "distance": 0.009
+  },
+  {
+   "a": "swl_train/024/1704051479001000",
+   "b": "swl_train/024/1704051487062000",
+   "distance": 0.0111
+  },
+  {
+   "a": "swl_train/024/1704051482611000",
+   "b": "swl_train/024/1704051487062000",
+   "distance": 0.0022
+  },
+  {
+   "a": "swl_train/024/1704051566356000",
+   "b": "swl_train/024/1704051568505000",
+   "distance": 0.0067
+  },
+  {
+   "a": "swl_train/025/1632819863479172",
+   "b": "swl_train/025/1632820164320090",
+   "distance": 0.0024
+  },
+  {
+   "a": "swl_train/025/1700743620023000",
+   "b": "swl_train/025/1700743622727000",
+   "distance": 0.0024
+  },
+  {
+   "a": "swl_train/025/1704050991180000",
+   "b": "swl_train/025/1704050992170000",
+   "distance": 0.0052
+  },
+  {
+   "a": "swl_train/026/1704051677750000",
+   "b": "swl_train/026/1704051678379000",
+   "distance": 0.0026
+  },
+  {
+   "a": "swl_train/028/1703878504984000",
+   "b": "swl_train/028/1703878505306000",
+   "distance": 0.0039
+  },
+  {
+   "a": "swl_train/030/1702986901314000",
+   "b": "swl_train/030/1702986905487000",
+   "distance": 0.0054
+  },
+  {
+   "a": "swl_train/030/1702993439462000",
+   "b": "swl_train/030/1702993442345000",
+   "distance": 0.0029
+  },
+  {
+   "a": "swl_train/030/1703266322400000",
+   "b": "swl_train/030/1703266322450000",
+   "distance": 0.0067
+  },
+  {
+   "a": "swl_train/032/1704964949684000",
+   "b": "swl_train/032/1704964966399000",
+   "distance": 0.0028
+  },
+  {
+   "a": "swl_train/032/1705061707579000",
+   "b": "swl_train/032/1705061709126000",
+   "distance": 0.0006
+  },
+  {
+   "a": "swl_train/033/1702991739129000",
+   "b": "swl_train/033/1702991741977000",
+   "distance": 0.0005
+  },
+  {
+   "a": "swl_train/039/1702899721700000",
+   "b": "swl_train/039/1702899722837000",
+   "distance": 0.0025
+  },
+  {
+   "a": "swl_train/039/1704965458701000",
+   "b": "swl_train/039/1704965462241000",
+   "distance": 0.0016
+  },
+  {
+   "a": "swl_train/039/1704965458701000",
+   "b": "swl_train/039/1704965477820000",
+   "distance": 0.0028
+  },
+  {
+   "a": "swl_train/039/1704965462241000",
+   "b": "swl_train/039/1704965477820000",
+   "distance": 0.0037
+  }
+ ]
+}

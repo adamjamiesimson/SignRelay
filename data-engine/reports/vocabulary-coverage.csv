@@ -1,0 +1,524 @@
+class,popsign_folders,popsign_train_clips,popsign_train_signers,aslc_status,aslc_train_clips,aslc_train_signers,mocap_status,mocap_clips,mocap_two_handed,enough_popsign,needs_signer_review,notes
+A,a,384,39,none,0,0,candidate,1,no,True,True,
+ABOUT,about,398,39,ambiguous,27,14,none,0,,True,True,2 ASL Citizen variants
+AFTER,after,479,30,candidate,15,15,none,0,,True,True,
+AIRPLANE,airplane,358,30,candidate,12,12,none,0,,True,True,
+ALL,all,388,27,candidate,15,14,none,0,,False,True,
+ALLGONE,allgone,369,38,candidate,15,15,none,0,,True,True,
+ALLIGATOR,alligator,624,35,none,0,0,none,0,,True,False,
+ALOT,alot,384,39,none,0,0,none,0,,True,False,
+AM,am,380,39,none,0,0,none,0,,True,False,
+AN,an,379,38,none,0,0,none,0,,True,False,
+AND,and,407,39,candidate,15,15,candidate,1,no,True,True,
+ANIMAL,animal,611,34,candidate,14,14,candidate,1,yes,True,True,
+ANOTHER,another,626,34,none,0,0,ambiguous,2,no,True,True,2 mocap variants
+ANT,ant,405,39,none,0,0,candidate,1,yes,True,True,
+ANY,any,589,33,candidate,15,13,ambiguous,2,no,True,True,2 mocap variants
+APPLE,apple,583,35,candidate,17,16,candidate,1,no,True,True,
+ARE,are,298,36,none,0,0,none,0,,True,False,
+ARM,arm,329,25,ambiguous,41,13,candidate,1,no,False,True,3 ASL Citizen variants
+AROUND,around,389,39,none,0,0,ambiguous,2,yes,True,True,2 mocap variants
+AUNT,aunt,639,35,candidate,15,14,ambiguous,2,no,True,True,2 mocap variants
+AWAKE,awake,608,35,candidate,13,12,none,0,,True,True,
+BAABAA,baabaa,409,39,none,0,0,none,0,,True,False,
+BABY,baby,417,39,ambiguous,31,15,candidate,1,yes,True,True,2 ASL Citizen variants
+BABYSITTER,babysitter,320,34,candidate,14,13,candidate,1,yes,True,True,
+BACKYARD,backyard,388,24,candidate,14,13,candidate,1,no,False,True,
+BAD,bad,312,18,candidate,13,13,ambiguous,2,no,False,True,2 mocap variants
+BALL,ball,405,39,candidate,14,13,ambiguous,2,yes,True,True,2 mocap variants
+BALLOON,balloon,471,26,candidate,14,14,ambiguous,2,yes,False,True,2 mocap variants
+BASEMENT,basement,421,39,candidate,15,15,ambiguous,2,varies,True,True,2 mocap variants
+BASKET,basket,374,37,ambiguous,31,15,ambiguous,2,yes,True,True,2 ASL Citizen variants; 2 mocap variants
+BAT,bat,391,38,ambiguous,41,13,none,0,,True,True,3 ASL Citizen variants
+BATH,bath,636,35,candidate,14,14,candidate,1,yes,True,True,
+BATHROOM,bathroom,403,38,candidate,14,14,ambiguous,2,varies,True,True,2 mocap variants
+BATHTUB,bathtub,372,36,candidate,14,13,none,0,,True,True,
+BE,be,365,39,none,0,0,none,0,,True,False,
+BEADS,beads,390,38,none,0,0,none,0,,True,False,
+BEAR,bear,416,39,candidate,13,13,ambiguous,2,no,True,True,2 mocap variants
+BECAUSE,because,494,31,candidate,14,14,ambiguous,2,no,True,True,2 mocap variants
+BED,bed,634,34,ambiguous,30,14,candidate,1,yes,True,True,2 ASL Citizen variants
+BEDROOM,bedroom,502,30,candidate,14,13,ambiguous,2,yes,True,True,2 mocap variants
+BEE,bee,339,22,ambiguous,28,16,ambiguous,2,no,False,True,2 ASL Citizen variants; 2 mocap variants
+BEFORE,before,341,22,candidate,14,13,ambiguous,2,yes,False,True,2 mocap variants
+BELLYBUTTON,bellybutton,333,36,none,0,0,none,0,,True,False,
+BELT,belt,369,38,ambiguous,29,16,candidate,1,,True,True,2 ASL Citizen variants
+BENCH,bench,405,39,none,0,0,candidate,1,yes,True,True,
+BESIDE,beside,454,30,none,0,0,ambiguous,2,yes,True,True,2 mocap variants
+BIB,bib,325,35,candidate,15,13,none,0,,True,True,
+BICYCLE,bicycle,415,39,candidate,15,14,candidate,1,yes,True,True,
+BIG,big,349,37,candidate,15,15,none,0,,True,True,
+BIRD,bird,648,35,candidate,14,14,candidate,1,no,True,True,
+BITE,bite,364,38,ambiguous,31,15,ambiguous,2,varies,True,True,2 ASL Citizen variants; 2 mocap variants
+BLACK,black,420,27,candidate,15,15,ambiguous,2,no,False,True,2 mocap variants
+BLOCK,block,398,39,none,0,0,none,0,,True,False,
+BLOW,blow,577,35,candidate,15,15,none,0,,True,True,
+BLUE,blue,534,35,candidate,15,13,none,0,,True,True,
+BOAT,boat,625,35,candidate,16,16,candidate,1,yes,True,True,
+BOOK,book,645,35,candidate,15,15,candidate,1,yes,True,True,
+BOOTS,boots,392,39,ambiguous,29,14,ambiguous,2,varies,True,True,2 ASL Citizen variants; 2 mocap variants
+BOY,boy,635,35,candidate,14,14,none,0,,True,True,
+BREAK,break,392,39,candidate,13,13,candidate,1,yes,True,True,
+BREAKFAST,breakfast,357,36,ambiguous,31,17,candidate,1,yes,True,True,2 ASL Citizen variants
+BRING,bring,392,39,candidate,13,12,candidate,1,yes,True,True,
+BROKEN,broken,382,39,none,0,0,none,0,,True,False,
+BROTHER,brother,284,23,candidate,16,15,candidate,1,yes,False,True,
+BROWN,brown,624,35,candidate,13,13,ambiguous,2,no,True,True,2 mocap variants
+BUBBLES,bubbles,371,38,candidate,16,15,none,0,,True,True,
+BUG,bug,613,35,candidate,13,13,none,0,,True,True,
+BUILD,build,252,31,none,0,0,none,0,,True,False,
+BUMP,bump,366,39,none,0,0,candidate,1,yes,True,True,
+BUS,bus,324,35,candidate,13,12,candidate,1,yes,True,True,
+BUT,but,367,38,candidate,15,13,candidate,1,yes,True,True,
+BUTTERFLY,butterfly,408,39,candidate,14,14,candidate,1,yes,True,True,
+BUTTON,button,411,39,none,0,0,ambiguous,2,no,True,True,2 mocap variants
+BUY,buy,385,39,candidate,16,13,candidate,1,yes,True,True,
+BYE,bye,485,32,candidate,15,13,ambiguous,2,no,True,True,2 mocap variants
+CALLONPHONE,callonphone,484,32,none,0,0,none,0,,True,False,
+CAMERA,camera,382,39,candidate,15,15,candidate,1,yes,True,True,
+CAN,can,620,35,ambiguous,30,15,none,0,,True,True,2 ASL Citizen variants
+CANDY,candy,357,38,ambiguous,31,14,none,0,,True,True,2 ASL Citizen variants
+CAR,car,271,16,candidate,15,15,none,0,,False,True,
+CAREFUL,careful,400,39,candidate,15,15,none,0,,True,True,
+CARROT,carrot,390,25,ambiguous,43,15,candidate,1,no,False,True,3 ASL Citizen variants
+CARRY,carry,390,39,candidate,15,14,none,0,,True,True,
+CARTCARRIAGE,cartcarriage,364,36,none,0,0,none,0,,True,False,
+CAT,cat/kitty,845,35,ambiguous,44,15,none,0,,True,True,3 ASL Citizen variants
+CATCH,catch,370,38,ambiguous,45,15,none,0,,True,True,3 ASL Citizen variants
+CEREAL,cereal,334,21,candidate,15,14,none,0,,False,True,
+CHAIR,chair,431,28,candidate,14,14,none,0,,False,True,
+CHALK,chalk,371,37,none,0,0,candidate,1,no,True,True,
+CHASE,chase,398,39,candidate,16,14,none,0,,True,True,
+CHEEK,cheek,383,25,candidate,17,16,candidate,1,no,False,True,
+CHEESE,cheese,359,38,candidate,14,13,none,0,,True,True,
+CHICKEN,chicken,400,39,none,0,0,candidate,1,yes,True,True,
+CHILD,child,548,32,candidate,16,14,ambiguous,2,no,True,True,PopSign prompt words may share a sign: child/children; 2 mocap variants
+CHILDREN,children,396,39,candidate,15,15,none,0,,True,True,PopSign prompt words may share a sign: child/children
+CHOCOLATE,chocolate,607,33,candidate,14,14,candidate,1,yes,True,True,
+CHOOSE,choose,359,36,none,0,0,none,0,,True,False,
+CLAP,clap,407,39,candidate,13,12,candidate,1,yes,True,True,
+CLEAN,clean,569,34,candidate,15,14,candidate,1,yes,True,True,
+CLIMB,climb,367,38,none,0,0,none,0,,True,False,
+CLOSE,close,296,27,candidate,17,16,candidate,1,yes,False,True,
+CLOSET,closet,441,29,ambiguous,28,15,ambiguous,2,yes,False,True,2 ASL Citizen variants; 2 mocap variants
+CLOUD,cloud,504,28,ambiguous,56,15,ambiguous,2,yes,False,True,4 ASL Citizen variants; 2 mocap variants
+CLOWN,clown,613,34,candidate,15,15,candidate,1,no,True,True,
+COATS,coats,405,39,none,0,0,none,0,,True,False,
+COFFEE,coffee,421,39,candidate,15,14,candidate,1,yes,True,True,
+COLD,cold,408,39,candidate,15,13,candidate,1,yes,True,True,
+COOK,cook,393,39,candidate,14,12,candidate,1,yes,True,True,
+COUCH,couch/sofa,794,39,candidate,16,14,ambiguous,2,yes,True,True,2 mocap variants
+COULD,could,268,29,none,0,0,candidate,1,yes,False,True,
+COVER,cover,380,39,none,0,0,none,0,,True,False,
+COW,cow,567,33,candidate,13,13,none,0,,True,True,
+COWBOY,cowboy,579,33,candidate,15,14,candidate,1,no,True,True,
+CRAYON,crayon,325,30,none,0,0,none,0,,True,False,
+CRY,cry,481,31,ambiguous,60,15,candidate,1,yes,True,True,4 ASL Citizen variants
+CUT,cut,905,56,candidate,16,14,ambiguous,2,yes,True,True,2 mocap variants
+CUTE,cute,652,35,ambiguous,29,14,ambiguous,2,no,True,True,2 ASL Citizen variants; 2 mocap variants
+DAD,dad/daddy,1034,58,none,0,0,none,0,,True,False,
+DANCE,dance,631,35,candidate,15,15,none,0,,True,True,
+DARK,dark,403,39,ambiguous,32,15,none,0,,True,True,2 ASL Citizen variants
+DAY,day,394,39,candidate,16,16,none,0,,True,True,
+DEER,deer,396,39,candidate,14,14,candidate,1,yes,True,True,
+DIAPER,diaper,379,38,candidate,15,14,candidate,1,yes,True,True,
+DID,did,382,39,none,0,0,candidate,1,,True,True,
+DIME,dime,402,39,none,0,0,none,0,,True,False,
+DINNER,dinner,389,38,ambiguous,29,13,none,0,,True,True,2 ASL Citizen variants
+DINOSAUR,dinosaur,364,37,ambiguous,28,14,none,0,,True,True,2 ASL Citizen variants
+DIRTY,dirty,624,34,candidate,16,16,none,0,,True,True,
+DO,do,319,39,none,0,0,none,0,,True,False,
+DOCTOR,doctor,328,37,ambiguous,28,13,none,0,,True,True,2 ASL Citizen variants
+DOES,does,370,38,none,0,0,none,0,,True,False,
+DOG,dog,225,19,ambiguous,62,16,none,0,,False,True,PopSign prompt words may share a sign: dog/puppy; 4 ASL Citizen variants
+DOLL,doll,644,35,candidate,15,14,none,0,,True,True,
+DONKEY,donkey,593,33,candidate,14,13,none,0,,True,True,
+DONT,dont,342,39,none,0,0,none,0,,True,False,
+DOOR,door,390,39,candidate,14,14,none,0,,True,True,
+DOWN,down,591,34,candidate,15,14,none,0,,True,True,
+DOWNTOWN,downtown,343,37,none,0,0,none,0,,True,False,
+DRAW,draw,396,38,candidate,15,15,none,0,,True,True,
+DRAWER,drawer,579,34,candidate,14,14,none,0,,True,True,
+DRESS,dress,389,39,candidate,14,14,none,0,,True,True,
+DRINK,drink,634,35,ambiguous,28,14,none,0,,True,True,2 ASL Citizen variants
+DRIVE,drive,328,36,candidate,15,13,none,0,,True,True,
+DROP,drop,637,35,candidate,15,15,none,0,,True,True,
+DRY,dry,649,35,candidate,15,13,none,0,,True,True,
+DRYER,dryer,313,22,candidate,14,14,none,0,,False,True,
+DUCK,duck,577,33,ambiguous,31,16,none,0,,True,True,2 ASL Citizen variants
+DUMP,dump,366,38,none,0,0,none,0,,True,False,
+EACH,each,374,37,candidate,16,14,none,0,,True,True,
+EAR,ear,329,25,candidate,16,14,none,0,,False,True,
+EAT,eat,367,39,ambiguous,30,14,candidate,1,yes,True,True,2 ASL Citizen variants
+ELEPHANT,elephant,549,33,candidate,14,13,none,0,,True,True,
+EMPTY,empty,563,32,ambiguous,31,17,none,0,,True,True,2 ASL Citizen variants
+ENTER,enter,390,39,candidate,16,14,none,0,,True,True,
+EVERY,every,251,20,none,0,0,none,0,,False,False,
+EYE,eye,331,24,none,0,0,none,0,,False,False,
+FACE,face,600,33,candidate,16,14,none,0,,True,True,
+FALL,fall,607,35,ambiguous,29,15,none,0,,True,True,2 ASL Citizen variants
+FARM,farm,541,31,candidate,15,15,none,0,,True,True,
+FAST,fast,362,25,candidate,16,13,none,0,,False,True,
+FEED,feed,375,39,ambiguous,31,13,none,0,,True,True,2 ASL Citizen variants
+FEET,feet,447,28,none,0,0,none,0,,False,False,
+FIND,find,266,17,candidate,14,14,none,0,,False,True,
+FINE,fine,480,31,ambiguous,31,15,none,0,,True,True,2 ASL Citizen variants
+FINGER,finger,437,31,candidate,14,13,none,0,,True,True,
+FINISH,finish,585,35,candidate,15,15,none,0,,True,True,
+FIREMAN,fireman,474,31,ambiguous,28,14,none,0,,True,True,2 ASL Citizen variants
+FIRETRUCK,firetruck,276,32,candidate,14,13,none,0,,True,True,
+FIRST,first,615,34,candidate,14,14,none,0,,True,True,
+FISH,fish,359,23,candidate,14,14,none,0,,False,True,
+FIT,fit,372,39,candidate,13,12,none,0,,True,True,
+FIX,fix,392,39,candidate,14,13,none,0,,True,True,
+FLAG,flag,444,30,ambiguous,29,14,none,0,,True,True,2 ASL Citizen variants
+FLIPFLOP,flipflop,245,26,none,0,0,none,0,,False,False,
+FLOWER,flower,630,34,candidate,15,15,none,0,,True,True,
+FOOD,food,649,35,none,0,0,none,0,,True,False,
+FOR,for,638,35,candidate,15,15,none,0,,True,True,
+FRENCHFRIES,frenchfries,652,35,candidate,14,14,none,0,,True,True,
+FRIEND,friend,399,39,candidate,15,15,none,0,,True,True,
+FROG,frog,644,35,candidate,15,12,none,0,,True,True,
+FULL,full,376,39,candidate,15,15,none,0,,True,True,PopSign prompt words may share a sign: full/fullfood
+FULLFOOD,fullfood,397,39,none,0,0,none,0,,True,True,PopSign prompt words may share a sign: full/fullfood
+GAME,game,396,39,candidate,15,15,none,0,,True,True,
+GARBAGE,garbage,379,25,none,0,0,none,0,,False,False,
+GARDEN,garden,354,37,none,0,0,none,0,,True,False,
+GENTLE,gentle,405,39,none,0,0,none,0,,True,False,
+GET,get,395,39,candidate,14,14,none,0,,True,True,
+GIFT,gift,632,35,candidate,16,15,none,0,,True,True,
+GIRAFFE,giraffe,597,33,candidate,15,15,none,0,,True,True,
+GIRL,girl,582,35,candidate,16,16,none,0,,True,True,
+GIVE,give,395,27,candidate,15,14,none,0,,False,True,
+GIVEMEFIVE,givemefive,398,39,none,0,0,none,0,,True,False,
+GLASSES,glasses,390,39,candidate,14,14,none,0,,True,True,
+GLASSWINDOW,glasswindow,405,27,none,0,0,none,0,,False,True,PopSign prompt words may share a sign: glasswindow/window
+GLOVES,gloves,365,38,ambiguous,58,15,none,0,,True,True,4 ASL Citizen variants
+GLUE,glue,376,36,ambiguous,28,14,none,0,,True,True,2 ASL Citizen variants
+GO,go,342,28,candidate,15,14,none,0,,False,True,
+GOINGTO,goingto,375,39,none,0,0,none,0,,True,False,
+GOOD,good,386,39,candidate,15,15,none,0,,True,True,
+GOOSE,goose,444,30,none,0,0,none,0,,True,False,
+GOPOTTY,gopotty,362,38,none,0,0,none,0,,True,True,PopSign prompt words may share a sign: gopotty/potty/toilet
+GOTTO,gotto,334,39,none,0,0,none,0,,True,False,
+GRANDMA,grandma,584,34,none,0,0,none,0,,True,False,
+GRANDPA,grandpa,607,34,none,0,0,none,0,,True,False,
+GRASS,grass,616,34,candidate,14,14,none,0,,True,True,
+GREEN,green,548,35,candidate,14,14,none,0,,True,True,
+HAIR,hair,621,34,ambiguous,28,14,none,0,,True,True,2 ASL Citizen variants
+HAMMER,hammer,401,39,candidate,14,14,none,0,,True,True,
+HAND,hand,350,36,none,0,0,none,0,,True,False,
+HARD,hard,397,39,candidate,15,15,none,0,,True,True,
+HAT,hat,597,33,ambiguous,29,14,none,0,,True,True,2 ASL Citizen variants
+HATE,hate,609,35,candidate,16,13,none,0,,True,True,
+HAVE,have,637,35,candidate,14,14,none,0,,True,True,
+HAVETO,haveto,590,33,none,0,0,none,0,,True,False,
+HEAD,head,424,27,candidate,16,15,none,0,,False,True,
+HEAR,hear,390,28,ambiguous,29,13,none,0,,False,True,2 ASL Citizen variants
+HEAVY,heavy,418,39,candidate,16,15,none,0,,True,True,
+HELLO,hello/hi,1009,57,candidate,14,14,ambiguous,2,no,True,True,2 mocap variants
+HELP,help,397,39,candidate,13,12,none,0,,True,True,
+HEN,hen,507,28,candidate,15,14,none,0,,False,True,
+HESHEIT,hesheit,549,32,none,0,0,none,0,,True,False,
+HIDE,hide,397,26,candidate,15,15,none,0,,False,True,
+HIGH,high,630,35,candidate,12,12,none,0,,True,True,
+HOLD,hold,411,39,ambiguous,29,13,none,0,,True,True,2 ASL Citizen variants
+HOME,home,636,35,candidate,14,14,none,0,,True,True,
+HORSE,horse,646,35,candidate,14,13,none,0,,True,True,PopSign prompt words may share a sign: horse/pony
+HOSE,hose,360,38,candidate,16,13,none,0,,True,True,PopSign prompt words may share a sign: hose/waterhose
+HOT,hot,579,34,candidate,16,13,none,0,,True,True,
+HOW,how,326,38,ambiguous,31,15,none,0,,True,True,2 ASL Citizen variants
+HUG,hug,388,39,candidate,16,16,none,0,,True,True,
+HURRY,hurry,410,39,candidate,16,15,none,0,,True,True,
+HURT,hurt,392,39,candidate,14,14,none,0,,True,True,
+IF,if,548,34,candidate,15,13,none,0,,True,True,
+INSIDEIN,insidein,335,31,none,0,0,none,0,,True,True,PopSign prompt words may share a sign: insidein/into
+INTO,into,546,33,none,0,0,none,0,,True,True,PopSign prompt words may share a sign: insidein/into
+IS,is,322,36,none,0,0,none,0,,True,False,
+JACKET,jacket,553,34,ambiguous,58,16,none,0,,True,True,4 ASL Citizen variants
+JAR,jar,388,38,candidate,15,15,none,0,,True,True,
+JEANS,jeans,243,22,none,0,0,none,0,,False,False,
+JELLY,jelly,367,35,candidate,13,13,none,0,,True,True,
+JUICE,juice,363,36,ambiguous,30,16,none,0,,True,True,2 ASL Citizen variants
+JUMP,jump,549,33,candidate,16,13,none,0,,True,True,
+KICK,kick,380,39,ambiguous,30,15,none,0,,True,True,2 ASL Citizen variants
+KISS,kiss,438,27,ambiguous,46,15,none,0,,False,True,3 ASL Citizen variants
+KITCHEN,kitchen,335,38,candidate,15,15,none,0,,True,True,
+KNIFE,knife,328,34,ambiguous,30,15,none,0,,True,True,2 ASL Citizen variants
+KNOCK,knock,409,39,candidate,14,12,none,0,,True,True,
+LADDER,ladder,408,39,none,0,0,none,0,,True,False,
+LADY,lady,376,38,none,0,0,none,0,,True,False,
+LAMP,lamp,250,19,ambiguous,29,14,none,0,,False,True,2 ASL Citizen variants
+LAST,last,401,39,candidate,14,14,none,0,,True,True,
+LATER,later,632,35,candidate,16,16,none,0,,True,True,
+LAWNMOWER,lawnmower,373,39,candidate,14,14,none,0,,True,True,
+LETME,letme,362,38,none,0,0,none,0,,True,False,
+LICK,lick,372,39,ambiguous,29,14,none,0,,True,True,2 ASL Citizen variants
+LIGHTBULB,lightbulb,390,38,none,0,0,none,0,,True,False,
+LIKE,like,626,35,candidate,15,13,none,0,,True,True,
+LION,lion,658,35,candidate,14,14,none,0,,True,True,
+LIPS,lips,604,35,candidate,14,13,none,0,,True,True,
+LISTEN,listen,301,21,candidate,12,11,none,0,,False,True,
+LITTLE,little,371,39,none,0,0,none,0,,True,False,
+LIVINGROOM,livingroom,376,38,candidate,15,14,none,0,,True,True,
+LONG,long,390,39,candidate,16,15,none,0,,True,True,
+LOOK,look,482,33,none,0,0,none,0,,True,False,
+LOUD,loud,463,30,candidate,13,13,none,0,,True,True,
+LOVE,love,357,39,candidate,13,12,none,0,,True,True,
+LUNCH,lunch,378,39,ambiguous,31,13,none,0,,True,True,2 ASL Citizen variants
+MAD,mad,461,33,candidate,14,13,none,0,,True,True,
+MAILMAN,mailman,407,38,candidate,15,13,none,0,,True,True,
+MAKE,make,650,35,candidate,14,14,none,0,,True,True,
+MAN,man,597,35,candidate,15,15,none,0,,True,True,
+MANY,many,640,35,candidate,13,13,none,0,,True,True,
+MINEMY,minemy,649,35,none,0,0,none,0,,True,False,
+MITTEN,mitten,238,24,none,0,0,none,0,,False,False,
+MOM,mom/mommy,1018,58,none,0,0,none,0,,True,False,
+MONKEY,monkey,396,39,candidate,14,14,none,0,,True,True,
+MOON,moon,630,35,candidate,14,13,none,0,,True,True,
+MOOSE,moose,408,39,candidate,14,13,none,0,,True,True,
+MORE,more,395,39,candidate,15,15,none,0,,True,True,
+MORNING,morning,635,35,candidate,14,14,none,0,,True,True,
+MOTORCYCLE,motorcycle,414,39,candidate,14,14,none,0,,True,True,
+MOUSE,mouse,669,35,candidate,14,14,none,0,,True,True,
+MOUTH,mouth,620,35,candidate,17,16,none,0,,True,True,
+MUCH,much,368,39,candidate,15,15,none,0,,True,True,
+MUST,must,370,39,candidate,15,14,none,0,,True,True,
+NAP,nap,195,20,none,0,0,none,0,,False,True,PopSign prompt words may share a sign: nap/sleep/sleepy
+NAUGHTY,naughty,348,37,none,0,0,none,0,,True,False,
+NECKLACE,necklace,393,37,ambiguous,57,14,none,0,,True,True,4 ASL Citizen variants
+NEEDNEEDTO,needneedto,285,30,none,0,0,none,0,,True,False,
+NEW,new,389,39,candidate,14,14,none,0,,True,True,
+NIGHT,night,631,35,ambiguous,27,14,none,0,,True,True,PopSign prompt words may share a sign: night/nightnight; 2 ASL Citizen variants
+NIGHTNIGHT,nightnight,384,39,none,0,0,none,0,,True,True,PopSign prompt words may share a sign: night/nightnight
+NO,no,649,35,candidate,16,16,none,0,,True,True,
+NOISY,noisy,489,30,none,0,0,none,0,,True,False,
+NONE,none,340,39,candidate,15,13,none,0,,True,True,
+NOSE,nose,658,35,candidate,16,16,none,0,,True,True,
+NOT,not,645,35,candidate,14,14,none,0,,True,True,
+NOW,now,634,35,candidate,15,15,none,0,,True,True,
+NURSE,nurse,380,39,candidate,15,14,none,0,,True,True,
+NUTS,nuts,442,28,none,0,0,none,0,,False,False,
+OF,of,358,38,none,0,0,none,0,,True,False,
+OFF,off,354,37,candidate,16,15,none,0,,True,True,
+OLD,old,625,34,candidate,13,13,none,0,,True,True,
+ON,on,546,34,candidate,16,14,none,0,,True,True,
+OPEN,open,609,33,candidate,15,13,none,0,,True,True,
+ORANGE,orange,638,35,candidate,14,14,none,0,,True,True,
+OUTSIDE,outside,377,25,candidate,15,13,none,0,,False,True,
+OVEN,oven,382,39,none,0,0,none,0,,True,False,
+OWIE,owie,515,33,none,0,0,none,0,,True,False,
+OWL,owl,618,34,candidate,12,12,none,0,,True,True,
+PAINT,paint,405,39,candidate,15,14,none,0,,True,True,
+PAJAMAS,pajamas,467,28,none,0,0,none,0,,False,False,
+PANTS,pants,389,39,ambiguous,31,15,none,0,,True,True,2 ASL Citizen variants
+PARTY,party,354,37,ambiguous,31,15,none,0,,True,True,2 ASL Citizen variants
+PEAS,peas,352,36,ambiguous,30,13,none,0,,True,True,2 ASL Citizen variants
+PEEKABOO,peekaboo,392,38,candidate,17,15,none,0,,True,True,
+PEN,pen,394,28,candidate,15,15,none,0,,False,True,
+PENCIL,pencil,490,34,candidate,14,14,none,0,,True,True,
+PENGUIN,penguin,388,39,candidate,14,13,none,0,,True,True,
+PENIS,penis,387,39,candidate,14,13,none,0,,True,True,
+PENNY,penny,519,30,candidate,17,16,none,0,,True,True,
+PEOPLE,people,420,39,candidate,16,16,none,0,,True,True,PopSign prompt words may share a sign: people/person
+PERSON,person,493,33,candidate,15,15,none,0,,True,True,PopSign prompt words may share a sign: people/person
+PETSNAME,petsname,413,39,none,0,0,none,0,,True,False,
+PICK,pick,343,37,candidate,16,13,none,0,,True,True,
+PIG,pig,472,29,candidate,15,15,none,0,,False,True,
+PILLOW,pillow,388,39,ambiguous,44,15,none,0,,True,True,3 ASL Citizen variants
+PIZZA,pizza,400,25,ambiguous,31,15,none,0,,False,True,2 ASL Citizen variants
+PLANTS,plants,355,39,none,0,0,none,0,,True,False,
+PLATE,plate,391,39,candidate,15,13,none,0,,True,True,
+PLAY,play,426,39,candidate,14,14,none,0,,True,True,
+PLAYDOUGH,playdough,393,38,none,0,0,none,0,,True,False,
+PLAYGROUNDSCHOOL,playgroundschool,370,38,none,0,0,none,0,,True,False,
+PLAYPEN,playpen,399,39,none,0,0,none,0,,True,False,
+PLEASE,please,660,35,candidate,14,14,candidate,1,no,True,True,
+POLICE,police,126,10,none,0,0,none,0,,False,False,
+PONY,pony,373,36,none,0,0,none,0,,True,True,PopSign prompt words may share a sign: horse/pony
+POOL,pool,474,31,none,0,0,none,0,,True,False,
+POOR,poor,326,39,candidate,15,14,none,0,,True,True,
+POPSICLE,popsicle,385,38,none,0,0,none,0,,True,False,
+POTATO,potato,409,39,candidate,15,14,none,0,,True,True,
+POTATOCHIP,potatochip,327,36,none,0,0,none,0,,True,False,
+POUR,pour,355,39,ambiguous,31,13,none,0,,True,True,2 ASL Citizen variants
+PRESENT,present,364,38,none,0,0,none,0,,True,False,
+PRETEND,pretend,540,31,candidate,16,15,none,0,,True,True,
+PRETTY,pretty,646,35,candidate,14,14,none,0,,True,True,
+PULL,pull,366,38,candidate,12,12,none,0,,True,True,
+PUMPKIN,pumpkin,405,39,candidate,15,13,none,0,,True,True,
+PUPPY,puppy,326,27,none,0,0,none,0,,False,True,PopSign prompt words may share a sign: dog/puppy
+PUSH,push,400,39,candidate,13,12,none,0,,True,True,
+PUT,put,403,39,candidate,14,12,none,0,,True,True,
+PUZZLE,puzzle,530,31,none,0,0,none,0,,True,False,
+QUIET,quiet,587,35,candidate,15,14,none,0,,True,True,
+RABBIT,bunny/rabbit,833,39,ambiguous,33,16,none,0,,True,True,2 ASL Citizen variants
+RADIO,radio,533,31,candidate,14,14,none,0,,True,True,
+RAIN,rain,650,35,candidate,14,14,none,0,,True,True,
+READ,read,657,35,candidate,14,14,none,0,,True,True,
+RED,red,633,35,candidate,14,14,none,0,,True,True,
+REFRIGERATOR,refrigerator,308,21,candidate,14,13,none,0,,False,True,
+RIDE,ride,629,35,ambiguous,30,15,none,0,,True,True,2 ASL Citizen variants
+RIP,rip,369,39,none,0,0,none,0,,True,False,
+ROCK,rock/stone,796,39,candidate,14,14,none,0,,True,True,
+ROCKINGCHAIR,rockingchair,366,35,ambiguous,31,16,none,0,,True,True,2 ASL Citizen variants
+ROOF,roof,400,39,candidate,15,13,none,0,,True,True,
+ROOM,room,439,27,candidate,15,14,none,0,,False,True,
+ROOSTER,rooster,378,38,candidate,13,13,none,0,,True,True,
+RUN,run,396,39,ambiguous,31,15,none,0,,True,True,2 ASL Citizen variants
+SAD,sad,635,35,candidate,14,14,none,0,,True,True,
+SAME,same,574,34,ambiguous,27,14,none,0,,True,True,2 ASL Citizen variants
+SANDBOX,sandbox,378,39,none,0,0,none,0,,True,False,
+SAY,say,517,31,none,0,0,none,0,,True,False,
+SCARED,scared,397,39,candidate,14,14,none,0,,True,True,
+SCARF,scarf,398,39,ambiguous,58,16,none,0,,True,True,4 ASL Citizen variants
+SCISSORS,scissors,654,35,candidate,14,14,none,0,,True,True,
+SEE,see,579,34,candidate,15,13,none,0,,True,True,
+SHAKE,shake,384,38,ambiguous,31,14,none,0,,True,True,2 ASL Citizen variants
+SHARE,share,417,39,candidate,16,14,none,0,,True,True,
+SHEEP,sheep,378,38,candidate,14,14,none,0,,True,True,
+SHHH,shhh,672,35,none,0,0,none,0,,True,False,
+SHIRT,shirt,558,34,ambiguous,29,14,none,0,,True,True,2 ASL Citizen variants
+SHOE,shoe,641,35,none,0,0,none,0,,True,True,PopSign prompt words may share a sign: shoe/sneaker
+SHOPPING,shopping,387,38,none,0,0,none,0,,True,False,
+SHORTS,shorts,374,39,candidate,15,15,none,0,,True,True,
+SHOULD,should,408,39,candidate,14,13,none,0,,True,True,
+SHOULDER,shoulder,398,39,ambiguous,43,14,none,0,,True,True,3 ASL Citizen variants
+SHOVEL,shovel,415,39,ambiguous,30,15,none,0,,True,True,2 ASL Citizen variants
+SHOW,show,388,39,candidate,15,15,none,0,,True,True,
+SICK,sick,627,35,candidate,14,14,none,0,,True,True,
+SIDEWALK,sidewalk,351,37,none,0,0,none,0,,True,False,
+SING,sing,417,39,candidate,15,15,none,0,,True,True,
+SINK,sink,383,39,candidate,18,15,none,0,,True,True,
+SISTER,sister,354,38,candidate,14,14,none,0,,True,True,
+SIT,sit,368,39,candidate,13,12,none,0,,True,True,
+SKATE,skate,377,38,candidate,14,14,none,0,,True,True,
+SKIRT,skirt,357,38,candidate,16,16,none,0,,True,True,
+SKY,sky,374,37,none,0,0,none,0,,True,False,
+SLED,sled,311,31,ambiguous,26,12,none,0,,True,True,2 ASL Citizen variants
+SLEEP,sleep,634,34,candidate,13,13,none,0,,True,True,PopSign prompt words may share a sign: nap/sleep/sleepy
+SLEEPY,sleepy,142,11,none,0,0,none,0,,False,True,PopSign prompt words may share a sign: nap/sleep/sleepy
+SLIDE,slide,240,34,ambiguous,31,15,none,0,,True,True,PopSign prompt words may share a sign: slide/slidenoun/slideverb; 2 ASL Citizen variants
+SLIDENOUN,slidenoun,260,34,none,0,0,none,0,,True,True,PopSign prompt words may share a sign: slide/slidenoun/slideverb
+SLIDEVERB,slideverb,352,37,none,0,0,none,0,,True,True,PopSign prompt words may share a sign: slide/slidenoun/slideverb
+SLIPPER,slipper,373,39,candidate,16,15,none,0,,True,True,
+SLOW,slow,401,39,candidate,15,15,none,0,,True,True,
+SMILE,smile,388,27,ambiguous,30,15,none,0,,False,True,2 ASL Citizen variants
+SNACK,snack,268,22,none,0,0,none,0,,False,False,
+SNEAKER,sneaker,377,37,none,0,0,none,0,,True,True,PopSign prompt words may share a sign: shoe/sneaker
+SNOW,snow,564,35,ambiguous,28,16,none,0,,True,True,2 ASL Citizen variants
+SNOWMAN,snowman,388,39,candidate,14,12,none,0,,True,True,
+SNOWSUIT,snowsuit,330,35,candidate,14,13,none,0,,True,True,
+SO,so,403,39,candidate,15,13,none,0,,True,True,
+SOBIG,sobig,323,37,none,0,0,none,0,,True,False,
+SOCK,sock,304,30,none,0,0,none,0,,True,False,
+SODAPOP,sodapop,392,38,none,0,0,none,0,,True,False,
+SOFT,soft,414,39,candidate,14,13,none,0,,True,True,
+SOME,some,385,39,candidate,14,14,none,0,,True,True,
+SPILL,spill,353,37,ambiguous,30,14,none,0,,True,True,2 ASL Citizen variants
+SPLASH,splash,372,38,none,0,0,none,0,,True,False,
+SPRINKLER,sprinkler,339,38,none,0,0,none,0,,True,False,
+SQUIRREL,squirrel,390,39,candidate,13,13,none,0,,True,True,
+STAIRS,stairs,566,33,candidate,14,14,none,0,,True,True,
+STAY,stay,666,35,candidate,14,13,none,0,,True,True,
+STICK,stick,382,39,none,0,0,none,0,,True,False,
+STICKY,sticky,495,32,candidate,16,14,none,0,,True,True,
+STOP,stop,391,39,candidate,16,13,none,0,,True,True,
+STORE,store,605,34,none,0,0,none,0,,True,False,
+STORY,story,284,21,ambiguous,46,16,none,0,,False,True,3 ASL Citizen variants
+STREET,street,376,39,candidate,14,14,none,0,,True,True,
+STROLLER,stroller,373,38,none,0,0,none,0,,True,False,
+STUCK,stuck,640,35,candidate,15,14,none,0,,True,True,
+SUN,sun,582,33,candidate,12,12,none,0,,True,True,
+SWEATER,sweater,377,38,ambiguous,45,15,none,0,,True,True,3 ASL Citizen variants
+SWEEP,sweep,400,39,candidate,15,13,none,0,,True,True,
+SWIM,swim,400,39,ambiguous,31,14,none,0,,True,True,2 ASL Citizen variants
+SWING,swing,387,38,ambiguous,29,15,none,0,,True,True,2 ASL Citizen variants
+TABLE,table,645,35,candidate,15,14,none,0,,True,True,
+TAKEN,taken,396,39,none,0,0,none,0,,True,False,
+TALK,talk,612,35,ambiguous,28,14,none,0,,True,True,2 ASL Citizen variants
+TALL,tall,373,38,ambiguous,26,14,none,0,,True,True,2 ASL Citizen variants
+TASTE,taste,639,35,candidate,13,12,none,0,,True,True,
+TEACHER,teacher,392,39,candidate,14,14,none,0,,True,True,
+TEAR,tear,370,39,candidate,15,14,none,0,,True,True,
+TEDDY-BEAR,teddy/teddybear,773,39,none,0,0,none,0,,True,False,
+THANK-YOU,thankyou,652,35,candidate,16,16,none,0,,True,True,
+THAT,that,660,35,candidate,14,14,none,0,,True,True,
+THE,the,344,37,none,0,0,none,0,,True,False,
+THEN,then,289,30,candidate,15,14,none,0,,True,True,
+THERE,there,301,21,candidate,14,14,none,0,,False,True,
+THINK,think,221,20,candidate,16,13,none,0,,False,True,
+THIRSTY,thirsty,649,35,candidate,14,13,none,0,,True,True,
+THROW,throw,253,33,ambiguous,29,13,none,0,,True,True,2 ASL Citizen variants
+TICKLE,tickle,370,38,candidate,17,16,none,0,,True,True,
+TIGER,tiger,648,35,candidate,14,14,none,0,,True,True,
+TIGHTS,tights,368,39,none,0,0,none,0,,True,False,
+TIME,time,630,35,candidate,15,15,none,0,,True,True,
+TINY,tiny,387,39,candidate,15,14,none,0,,True,True,
+TIRED,tired,410,39,candidate,13,13,none,0,,True,True,
+TO,to,350,37,candidate,13,12,none,0,,True,True,
+TODAY,today,398,39,candidate,15,14,none,0,,True,True,
+TOILET,potty/toilet,1005,56,candidate,13,13,none,0,,True,True,PopSign prompt words may share a sign: gopotty/potty/toilet
+TOMORROW,tomorrow,653,35,candidate,16,15,none,0,,True,True,
+TONGUE,tongue,210,18,candidate,16,16,none,0,,False,True,
+TONIGHT,tonight,381,38,none,0,0,none,0,,True,False,
+TOO,too,391,38,none,0,0,none,0,,True,False,
+TOOTH,tooth,596,33,none,0,0,none,0,,True,True,PopSign prompt words may share a sign: tooth/toothbrush
+TOOTHBRUSH,toothbrush,532,31,candidate,16,15,none,0,,True,True,PopSign prompt words may share a sign: tooth/toothbrush
+TOUCH,touch,644,35,candidate,16,14,none,0,,True,True,
+TOY,toy,583,33,ambiguous,45,16,none,0,,True,True,3 ASL Citizen variants
+TRACTOR,tractor,375,38,candidate,17,15,none,0,,True,True,
+TRAIN,train,410,39,candidate,14,14,none,0,,True,True,
+TRASH,trash,356,36,candidate,14,14,none,0,,True,True,
+TREE,tree,647,35,candidate,12,12,none,0,,True,True,
+TRUCK,truck,327,35,ambiguous,27,13,none,0,,True,True,2 ASL Citizen variants
+TRYTRYTO,trytryto,319,37,none,0,0,none,0,,True,False,
+TURKEY,turkey,358,39,ambiguous,28,13,none,0,,True,True,2 ASL Citizen variants
+TURNAROUND,turnaround,404,39,candidate,14,13,none,0,,True,True,
+TV,TV,588,35,candidate,15,14,none,0,,True,True,
+UHOH,uhoh,382,38,none,0,0,none,0,,True,False,
+UNCLE,uncle,592,33,candidate,17,15,none,0,,True,True,
+UNDERWEAR,underwear,484,30,ambiguous,30,16,none,0,,True,True,2 ASL Citizen variants
+UP,up,624,35,candidate,14,14,none,0,,True,True,
+VACUUM,vacuum,596,35,candidate,16,13,none,0,,True,True,
+VAGINA,vagina,387,38,candidate,14,13,none,0,,True,True,
+VITAMINS,vitamins,403,39,candidate,15,14,none,0,,True,True,
+WAIT,wait,624,34,candidate,13,13,none,0,,True,True,
+WAKE,wake,648,35,none,0,0,none,0,,True,False,
+WALK,walk,407,39,ambiguous,27,13,none,0,,True,True,2 ASL Citizen variants
+WANTTO,wantto,374,38,none,0,0,none,0,,True,False,
+WAS,was,333,38,none,0,0,none,0,,True,False,
+WASH,wash,414,39,ambiguous,32,15,none,0,,True,True,2 ASL Citizen variants
+WASHINGMACHINE,washingmachine,393,39,none,0,0,none,0,,True,False,
+WATCH,watch,320,37,candidate,15,15,none,0,,True,True,
+WATER,water,450,27,candidate,14,14,none,0,,False,True,
+WATERHOSE,waterhose,395,39,none,0,0,none,0,,True,True,PopSign prompt words may share a sign: hose/waterhose
+WERE,were,369,38,none,0,0,none,0,,True,False,
+WET,wet,630,34,candidate,13,13,none,0,,True,True,
+WEUS,weus,586,33,none,0,0,none,0,,True,False,
+WHAT,what,383,38,ambiguous,46,14,none,0,,True,True,3 ASL Citizen variants
+WHEN,when,397,39,candidate,14,14,none,0,,True,True,
+WHERE,where,642,35,candidate,14,14,candidate,1,no,True,True,
+WHITE,white,639,34,candidate,14,13,none,0,,True,True,
+WHO,who,623,35,candidate,14,14,none,0,,True,True,
+WHY,why,336,27,candidate,14,14,none,0,,False,True,
+WILL,will,610,33,candidate,15,13,none,0,,True,True,
+WIND,wind,415,39,candidate,14,13,none,0,,True,True,
+WINDOW,window,421,39,candidate,15,15,none,0,,True,True,PopSign prompt words may share a sign: glasswindow/window
+WINDY,windy,420,39,candidate,14,13,none,0,,True,True,
+WIPE,wipe,393,38,none,0,0,none,0,,True,False,
+WISH,wish,412,39,candidate,15,15,none,0,,True,True,
+WOLF,wolf,654,35,candidate,14,14,none,0,,True,True,
+WORK,work,403,39,candidate,14,14,none,0,,True,True,
+WOULD,would,309,31,none,0,0,none,0,,True,False,
+WRITE,write,339,31,candidate,16,13,none,0,,True,True,
+YARD,yard,299,31,none,0,0,none,0,,True,False,
+YELLOW,yellow,630,35,candidate,16,13,none,0,,True,True,
+YES,yes,637,35,candidate,15,13,none,0,,True,True,
+YESTERDAY,yesterday,363,23,candidate,16,16,none,0,,False,True,
+YOGURT,yogurt,301,30,none,0,0,none,0,,True,False,
+YOURSELF,yourself,654,35,candidate,16,15,none,0,,True,True,
+YUCKY,yucky,440,28,candidate,16,14,none,0,,False,True,
+YUMYUM,yumyum,313,31,none,0,0,none,0,,True,False,
+ZEBRA,zebra,316,17,candidate,17,16,none,0,,False,True,
+ZIPPER,zipper,627,35,candidate,16,16,none,0,,True,True,

@@ -1,0 +1,79 @@
+{
+ "dataset": "slovo-train-candidates",
+ "clips": 1143,
+ "usable": 1140,
+ "excluded": 3,
+ "flags": {
+  "starts_moving": {
+   "clips": 458,
+   "effect": "review",
+   "meaning": "a hand is already moving in the first frame: the start may be cut"
+  },
+  "ends_moving": {
+   "clips": 432,
+   "effect": "review",
+   "meaning": "a hand is still moving in the last frame: the end may be cut"
+  },
+  "label_flips": {
+   "clips": 177,
+   "effect": "review",
+   "meaning": "MediaPipe's left/right label disagrees with the resolved hand in over 20 % of frames"
+  },
+  "identity_uncertain": {
+   "clips": 108,
+   "effect": "review",
+   "meaning": "left and right could not be told apart from the body"
+  },
+  "hands_rarely_seen": {
+   "clips": 4,
+   "effect": "review",
+   "meaning": "a hand is visible in under 30 % of the frames"
+  },
+  "few_hand_frames": {
+   "clips": 2,
+   "effect": "excluded",
+   "meaning": "fewer than 5 frames show a hand"
+  },
+  "body_incomplete": {
+   "clips": 1,
+   "effect": "review",
+   "meaning": "shoulders, elbows or wrists missing in over half of the frames"
+  },
+  "no_hands": {
+   "clips": 1,
+   "effect": "excluded",
+   "meaning": "no hand in any frame"
+  }
+ },
+ "near_duplicate_pairs": 0,
+ "signers": {
+  "values": 69,
+  "largest_share": 0.0526,
+  "values_holding_half": 10,
+  "median_clips": 8,
+  "min_clips": 1,
+  "max_clips": 60
+ },
+ "labels": {
+  "values": 647,
+  "largest_share": 0.0079,
+  "values_holding_half": 185,
+  "median_clips": 1,
+  "min_clips": 1,
+  "max_clips": 9
+ },
+ "two_handed_clips": 767,
+ "median_duration_s": 1.567,
+ "median_hand_visibility": 0.964,
+ "median_landmark_completeness": 1.0,
+ "orientation": {
+  "portrait": 897,
+  "landscape": 229,
+  "square": 14
+ },
+ "source_fps": {
+  "30": 1140
+ },
+ "manifest_sha256": "ac05087cc699c4789abf826a8761b36e206df3a8ddd78df4a5e2bc73d46514f4",
+ "pairs": []
+}

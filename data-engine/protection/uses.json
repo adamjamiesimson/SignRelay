@@ -1,0 +1,415 @@
+{
+ "v31-train-A": {
+  "dataset": "popsign-v2.1",
+  "role": "train",
+  "sprint": "V3.0/V3.1",
+  "models": [
+   "v3.1",
+   "s2",
+   "v4-l",
+   "v4-r"
+  ],
+  "recordings": 5616,
+  "signers": 58,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "v31-train-B": {
+  "dataset": "popsign-v2.1",
+  "role": "train",
+  "sprint": "V3.0/V3.1",
+  "models": [
+   "v3.1",
+   "s2",
+   "v4-l",
+   "v4-r"
+  ],
+  "recordings": 8260,
+  "signers": 58,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "v31-train-D": {
+  "dataset": "popsign-v2.1",
+  "role": "train",
+  "sprint": "V3.1",
+  "models": [
+   "v3.1",
+   "s2",
+   "v4-l",
+   "v4-r"
+  ],
+  "recordings": 5711,
+  "signers": 58,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "s2-train-E": {
+  "dataset": "popsign-v2.1",
+  "role": "train",
+  "sprint": "Sprint 02",
+  "models": [
+   "s2",
+   "v4-l",
+   "v4-r"
+  ],
+  "recordings": 7120,
+  "signers": 58,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "fs-train": {
+  "dataset": "fsboard-daun-v3",
+  "role": "train",
+  "sprint": "Sprint 02",
+  "models": [
+   "v3.1",
+   "s2",
+   "v4-l",
+   "v4-r"
+  ],
+  "recordings": 740,
+  "signers": 94,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "fs-cal": {
+  "dataset": "fsboard-daun-v3",
+  "role": "development",
+  "sprint": "Sprint 02",
+  "models": [],
+  "recordings": 120,
+  "signers": 15,
+  "matches_committed_hash": null,
+  "live": true
+ },
+ "pop-val": {
+  "dataset": "popsign-v2.1",
+  "role": "development",
+  "sprint": "V3.0 to V4",
+  "models": [],
+  "recordings": 2458,
+  "signers": 8,
+  "matches_committed_hash": true,
+  "live": true
+ },
+ "pop-val-neg": {
+  "dataset": "popsign-v2.1",
+  "role": "development",
+  "sprint": "Sprint 02",
+  "models": [],
+  "recordings": 132,
+  "signers": 7,
+  "matches_committed_hash": null,
+  "live": true
+ },
+ "holdout-1": {
+  "dataset": "popsign-v2.1",
+  "role": "test",
+  "sprint": "V3.0",
+  "models": [],
+  "recordings": 3111,
+  "signers": 10,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "holdout-2-pop": {
+  "dataset": "popsign-v2.1",
+  "role": "test",
+  "sprint": "V3.1",
+  "models": [],
+  "recordings": 3043,
+  "signers": 10,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "holdout-3-pop": {
+  "dataset": "popsign-v2.1",
+  "role": "test",
+  "sprint": "Sprint 02",
+  "models": [],
+  "recordings": 3010,
+  "signers": 10,
+  "matches_committed_hash": true,
+  "live": false
+ },
+ "holdout-3-aslc": {
+  "dataset": "asl-citizen",
+  "role": "test",
+  "sprint": "Sprint 02",
+  "models": [],
+  "recordings": 1604,
+  "signers": 34,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "aslc-dev-s2": {
+  "dataset": "asl-citizen",
+  "role": "development",
+  "sprint": "Sprint 02",
+  "models": [],
+  "recordings": 752,
+  "signers": 5,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "slovo-noevent": {
+  "dataset": "slovo",
+  "role": "test",
+  "sprint": "Sprint 02",
+  "models": [],
+  "recordings": 400,
+  "signers": 56,
+  "matches_committed_hash": null,
+  "live": true
+ },
+ "adapt3-dev": {
+  "dataset": "popsign-v2.1",
+  "role": "personalisation",
+  "sprint": "Adapt 3",
+  "models": [],
+  "recordings": 1287,
+  "signers": 4,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "adapt3-eval": {
+  "dataset": "popsign-v2.1",
+  "role": "personalisation",
+  "sprint": "Adapt 3",
+  "models": [],
+  "recordings": 1881,
+  "signers": 6,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "adapt31-dev2": {
+  "dataset": "popsign-v2.1",
+  "role": "personalisation",
+  "sprint": "Adapt 3.1",
+  "models": [],
+  "recordings": 3498,
+  "signers": 8,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "adapt31-fresh": {
+  "dataset": "popsign-v2.1",
+  "role": "personalisation",
+  "sprint": "Adapt 3.1",
+  "models": [],
+  "recordings": 4836,
+  "signers": 4,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "adapt31-scale": {
+  "dataset": "popsign-v2.1",
+  "role": "personalisation",
+  "sprint": "Adapt 3.1",
+  "models": [],
+  "recordings": 1930,
+  "signers": 1,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "adapt3-slovo": {
+  "dataset": "slovo",
+  "role": "personalisation",
+  "sprint": "Adapt 3",
+  "models": [],
+  "recordings": 360,
+  "signers": 4,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "adapt4-dev4": {
+  "dataset": "popsign-v2.1",
+  "role": "personalisation-dev",
+  "sprint": "Adapt 4",
+  "models": [
+   "adapt-4"
+  ],
+  "recordings": 23678,
+  "signers": 18,
+  "matches_committed_hash": true,
+  "live": true
+ },
+ "adapt4-new": {
+  "dataset": "popsign-v2.1",
+  "role": "personalisation",
+  "sprint": "Adapt 4",
+  "models": [],
+  "recordings": 15039,
+  "signers": 8,
+  "matches_committed_hash": true,
+  "live": true
+ },
+ "adapt4-aslc": {
+  "dataset": "asl-citizen",
+  "role": "personalisation",
+  "sprint": "Adapt 4",
+  "models": [],
+  "recordings": 5448,
+  "signers": 8,
+  "matches_committed_hash": true,
+  "live": true
+ },
+ "v4-train-pop": {
+  "dataset": "popsign-v2.1",
+  "role": "train",
+  "sprint": "V4",
+  "models": [
+   "v4-l",
+   "v4-r"
+  ],
+  "recordings": 31777,
+  "signers": 58,
+  "matches_committed_hash": true,
+  "live": false
+ },
+ "v4-train-aslc": {
+  "dataset": "asl-citizen",
+  "role": "train",
+  "sprint": "V4 track R",
+  "models": [
+   "v4-r"
+  ],
+  "recordings": 7323,
+  "signers": 35,
+  "matches_committed_hash": true,
+  "live": false
+ },
+ "v4-train-aslc-rest": {
+  "dataset": "asl-citizen",
+  "role": "train",
+  "sprint": "V4 track R",
+  "models": [
+   "v4-r"
+  ],
+  "recordings": 24460,
+  "signers": 35,
+  "matches_committed_hash": true,
+  "live": false
+ },
+ "v4-dev-aslc": {
+  "dataset": "asl-citizen",
+  "role": "development",
+  "sprint": "V4",
+  "models": [],
+  "recordings": 1585,
+  "signers": 5,
+  "matches_committed_hash": true,
+  "live": true
+ },
+ "v4-dev-flores": {
+  "dataset": "2m-flores-asl",
+  "role": "development",
+  "sprint": "V4",
+  "models": [],
+  "recordings": 60,
+  "signers": 1,
+  "matches_committed_hash": true,
+  "live": true
+ },
+ "holdout-4-aslc": {
+  "dataset": "asl-citizen",
+  "role": "test",
+  "sprint": "V4",
+  "models": [],
+  "recordings": 4084,
+  "signers": 11,
+  "matches_committed_hash": true,
+  "live": true
+ },
+ "holdout-4-pop": {
+  "dataset": "popsign-v2.1",
+  "role": "test",
+  "sprint": "V4",
+  "models": [],
+  "recordings": 2826,
+  "signers": 10,
+  "matches_committed_hash": true,
+  "live": true
+ },
+ "holdout-4-wlasl": {
+  "dataset": "wlasl",
+  "role": "test",
+  "sprint": "V4",
+  "models": [],
+  "recordings": 2940,
+  "signers": 70,
+  "matches_committed_hash": true,
+  "live": true
+ },
+ "holdout-4-flores": {
+  "dataset": "2m-flores-asl",
+  "role": "test",
+  "sprint": "V4",
+  "models": [],
+  "recordings": 100,
+  "signers": 1,
+  "matches_committed_hash": true,
+  "live": true
+ },
+ "holdout-4-fs": {
+  "dataset": "fsboard-daun-v3",
+  "role": "test",
+  "sprint": "V4",
+  "models": [],
+  "recordings": 240,
+  "signers": 15,
+  "matches_committed_hash": true,
+  "live": true
+ },
+ "oct-project": {
+  "dataset": "popsign-v1.0",
+  "role": "test",
+  "sprint": "October 2026",
+  "models": [],
+  "recordings": 6,
+  "signers": 2,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "oct-development": {
+  "dataset": "popsign-v1.0",
+  "role": "development",
+  "sprint": "October 2026",
+  "models": [],
+  "recordings": 5,
+  "signers": 4,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "oct-reserved": {
+  "dataset": "popsign-v1.0",
+  "role": "test",
+  "sprint": "October 2026",
+  "models": [],
+  "recordings": 5,
+  "signers": 4,
+  "matches_committed_hash": null,
+  "live": false
+ },
+ "replay-s2-calibration": {
+  "dataset": "popsign-v2.1",
+  "role": "development",
+  "sprint": "November 2026 replay",
+  "models": [],
+  "recordings": 52,
+  "signers": 8,
+  "matches_committed_hash": null,
+  "live": true
+ },
+ "replay-s2-holdout": {
+  "dataset": "popsign-v2.1",
+  "role": "test",
+  "sprint": "November 2026 replay",
+  "models": [],
+  "recordings": 74,
+  "signers": 16,
+  "matches_committed_hash": null,
+  "live": true
+ }
+}

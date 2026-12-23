@@ -1,0 +1,465 @@
+{
+ "training": [
+  {
+   "cohort": "v31-train-A",
+   "dataset": "popsign-v2.1",
+   "sprint": "V3.0/V3.1",
+   "recordings": 5616,
+   "signers": 58,
+   "state": "used"
+  },
+  {
+   "cohort": "v31-train-B",
+   "dataset": "popsign-v2.1",
+   "sprint": "V3.0/V3.1",
+   "recordings": 8260,
+   "signers": 58,
+   "state": "used"
+  },
+  {
+   "cohort": "v31-train-D",
+   "dataset": "popsign-v2.1",
+   "sprint": "V3.1",
+   "recordings": 5711,
+   "signers": 58,
+   "state": "used"
+  },
+  {
+   "cohort": "s2-train-E",
+   "dataset": "popsign-v2.1",
+   "sprint": "Sprint 02",
+   "recordings": 7120,
+   "signers": 58,
+   "state": "used"
+  },
+  {
+   "cohort": "fs-train",
+   "dataset": "fsboard-daun-v3",
+   "sprint": "Sprint 02",
+   "recordings": 740,
+   "signers": 94,
+   "state": "used"
+  },
+  {
+   "cohort": "v4-train-pop",
+   "dataset": "popsign-v2.1",
+   "sprint": "V4",
+   "recordings": 31777,
+   "signers": 58,
+   "state": "used"
+  },
+  {
+   "cohort": "v4-train-aslc",
+   "dataset": "asl-citizen",
+   "sprint": "V4 track R",
+   "recordings": 7323,
+   "signers": 35,
+   "state": "used"
+  },
+  {
+   "cohort": "v4-train-aslc-rest",
+   "dataset": "asl-citizen",
+   "sprint": "V4 track R",
+   "recordings": 24460,
+   "signers": 35,
+   "state": "used"
+  },
+  {
+   "cohort": "slma-synthetic",
+   "dataset": "slma",
+   "sprint": "Sprint 07",
+   "recordings": 4959,
+   "signers": 1,
+   "state": "released",
+   "licence_track": "L",
+   "manifest": "manifests/slma-synthetic.jsonl.gz"
+  }
+ ],
+ "development": [
+  {
+   "cohort": "fs-cal",
+   "dataset": "fsboard-daun-v3",
+   "sprint": "Sprint 02",
+   "recordings": 120,
+   "signers": 15,
+   "state": "live"
+  },
+  {
+   "cohort": "pop-val",
+   "dataset": "popsign-v2.1",
+   "sprint": "V3.0 to V4",
+   "recordings": 2458,
+   "signers": 8,
+   "state": "live"
+  },
+  {
+   "cohort": "pop-val-neg",
+   "dataset": "popsign-v2.1",
+   "sprint": "Sprint 02",
+   "recordings": 132,
+   "signers": 7,
+   "state": "live"
+  },
+  {
+   "cohort": "aslc-dev-s2",
+   "dataset": "asl-citizen",
+   "sprint": "Sprint 02",
+   "recordings": 752,
+   "signers": 5,
+   "state": "finished"
+  },
+  {
+   "cohort": "v4-dev-aslc",
+   "dataset": "asl-citizen",
+   "sprint": "V4",
+   "recordings": 1585,
+   "signers": 5,
+   "state": "live"
+  },
+  {
+   "cohort": "v4-dev-flores",
+   "dataset": "2m-flores-asl",
+   "sprint": "V4",
+   "recordings": 60,
+   "signers": 1,
+   "state": "live"
+  },
+  {
+   "cohort": "oct-development",
+   "dataset": "popsign-v1.0",
+   "sprint": "October 2026",
+   "recordings": 5,
+   "signers": 4,
+   "state": "finished"
+  },
+  {
+   "cohort": "replay-s2-calibration",
+   "dataset": "popsign-v2.1",
+   "sprint": "November 2026 replay",
+   "recordings": 52,
+   "signers": 8,
+   "state": "live"
+  }
+ ],
+ "final_test": [
+  {
+   "cohort": "holdout-1",
+   "dataset": "popsign-v2.1",
+   "sprint": "V3.0",
+   "recordings": 3111,
+   "signers": 10,
+   "state": "finished"
+  },
+  {
+   "cohort": "holdout-2-pop",
+   "dataset": "popsign-v2.1",
+   "sprint": "V3.1",
+   "recordings": 3043,
+   "signers": 10,
+   "state": "finished"
+  },
+  {
+   "cohort": "holdout-3-pop",
+   "dataset": "popsign-v2.1",
+   "sprint": "Sprint 02",
+   "recordings": 3010,
+   "signers": 10,
+   "state": "finished"
+  },
+  {
+   "cohort": "holdout-3-aslc",
+   "dataset": "asl-citizen",
+   "sprint": "Sprint 02",
+   "recordings": 1604,
+   "signers": 34,
+   "state": "finished"
+  },
+  {
+   "cohort": "slovo-noevent",
+   "dataset": "slovo",
+   "sprint": "Sprint 02",
+   "recordings": 400,
+   "signers": 56,
+   "state": "live"
+  },
+  {
+   "cohort": "holdout-4-aslc",
+   "dataset": "asl-citizen",
+   "sprint": "V4",
+   "recordings": 4084,
+   "signers": 11,
+   "state": "live"
+  },
+  {
+   "cohort": "holdout-4-pop",
+   "dataset": "popsign-v2.1",
+   "sprint": "V4",
+   "recordings": 2826,
+   "signers": 10,
+   "state": "live"
+  },
+  {
+   "cohort": "holdout-4-wlasl",
+   "dataset": "wlasl",
+   "sprint": "V4",
+   "recordings": 2940,
+   "signers": 70,
+   "state": "live"
+  },
+  {
+   "cohort": "holdout-4-flores",
+   "dataset": "2m-flores-asl",
+   "sprint": "V4",
+   "recordings": 100,
+   "signers": 1,
+   "state": "live"
+  },
+  {
+   "cohort": "holdout-4-fs",
+   "dataset": "fsboard-daun-v3",
+   "sprint": "V4",
+   "recordings": 240,
+   "signers": 15,
+   "state": "live"
+  },
+  {
+   "cohort": "oct-project",
+   "dataset": "popsign-v1.0",
+   "sprint": "October 2026",
+   "recordings": 6,
+   "signers": 2,
+   "state": "finished"
+  },
+  {
+   "cohort": "oct-reserved",
+   "dataset": "popsign-v1.0",
+   "sprint": "October 2026",
+   "recordings": 5,
+   "signers": 4,
+   "state": "finished"
+  },
+  {
+   "cohort": "replay-s2-holdout",
+   "dataset": "popsign-v2.1",
+   "sprint": "November 2026 replay",
+   "recordings": 74,
+   "signers": 16,
+   "state": "live"
+  },
+  {
+   "cohort": "sem-lex-test",
+   "dataset": "sem-lex",
+   "state": "planned",
+   "note": "needs the owner to accept the dataset's terms first. The only identified pool of ASL webcam signers that no SignRelay sprint has touched"
+  }
+ ],
+ "cross_dataset": [
+  {
+   "cohort": "holdout-4-wlasl",
+   "dataset": "wlasl",
+   "sprint": "V4",
+   "recordings": 2940,
+   "signers": 70,
+   "state": "live"
+  },
+  {
+   "cohort": "holdout-4-flores",
+   "dataset": "2m-flores-asl",
+   "sprint": "V4",
+   "recordings": 100,
+   "signers": 1,
+   "state": "live"
+  },
+  {
+   "cohort": "slovo-reserved-signers",
+   "dataset": "slovo",
+   "sprint": "Sprint 07",
+   "recordings": 1825,
+   "signers": 69,
+   "state": "reserved",
+   "purpose": "cross-dataset and unsupported-sign evaluation"
+  },
+  {
+   "cohort": "swl-lse-sessions",
+   "dataset": "swl-lse",
+   "sprint": "Sprint 07",
+   "recordings": 1070,
+   "signers": null,
+   "state": "reserved",
+   "purpose": "unsupported-sign and unknown-sign evaluation. Whole recording sessions, but signers are not published, so a person may also appear in the training part"
+  },
+  {
+   "cohort": "flores-devtest-remainder",
+   "dataset": "2m-flores-asl",
+   "sprint": "Sprint 07",
+   "recordings": 916,
+   "signers": null,
+   "state": "reserved",
+   "purpose": "a later continuous-signing test. Same people as V4's holdout-4 sample"
+  }
+ ],
+ "personalisation": [
+  {
+   "cohort": "adapt3-dev",
+   "dataset": "popsign-v2.1",
+   "sprint": "Adapt 3",
+   "recordings": 1287,
+   "signers": 4,
+   "state": "finished"
+  },
+  {
+   "cohort": "adapt3-eval",
+   "dataset": "popsign-v2.1",
+   "sprint": "Adapt 3",
+   "recordings": 1881,
+   "signers": 6,
+   "state": "finished"
+  },
+  {
+   "cohort": "adapt31-dev2",
+   "dataset": "popsign-v2.1",
+   "sprint": "Adapt 3.1",
+   "recordings": 3498,
+   "signers": 8,
+   "state": "finished"
+  },
+  {
+   "cohort": "adapt31-fresh",
+   "dataset": "popsign-v2.1",
+   "sprint": "Adapt 3.1",
+   "recordings": 4836,
+   "signers": 4,
+   "state": "finished"
+  },
+  {
+   "cohort": "adapt31-scale",
+   "dataset": "popsign-v2.1",
+   "sprint": "Adapt 3.1",
+   "recordings": 1930,
+   "signers": 1,
+   "state": "finished"
+  },
+  {
+   "cohort": "adapt3-slovo",
+   "dataset": "slovo",
+   "sprint": "Adapt 3",
+   "recordings": 360,
+   "signers": 4,
+   "state": "finished"
+  },
+  {
+   "cohort": "adapt4-dev4",
+   "dataset": "popsign-v2.1",
+   "sprint": "Adapt 4",
+   "recordings": 23678,
+   "signers": 18,
+   "state": "live"
+  },
+  {
+   "cohort": "adapt4-new",
+   "dataset": "popsign-v2.1",
+   "sprint": "Adapt 4",
+   "recordings": 15039,
+   "signers": 8,
+   "state": "live"
+  },
+  {
+   "cohort": "adapt4-aslc",
+   "dataset": "asl-citizen",
+   "sprint": "Adapt 4",
+   "recordings": 5448,
+   "signers": 8,
+   "state": "live"
+  },
+  {
+   "cohort": "minds-libras",
+   "dataset": "minds-libras",
+   "sprint": "Sprint 07",
+   "state": "reserved",
+   "recordings": 1200,
+   "signers": 12,
+   "note": "publisher's figures; nothing opened. 65 GB of video"
+  },
+  {
+   "cohort": "slovo-reserved-repeaters",
+   "dataset": "slovo",
+   "sprint": "Sprint 07",
+   "state": "reserved",
+   "signers": 2,
+   "note": "signers in slovo-reserved-signers with 5 or more signs recorded at least twice; 96 repeated signs in all. RSL, no dates"
+  }
+ ],
+ "negative": [
+  {
+   "cohort": "fs-train",
+   "dataset": "fsboard-daun-v3",
+   "sprint": "Sprint 02",
+   "recordings": 740,
+   "signers": 94,
+   "state": "used"
+  },
+  {
+   "cohort": "fs-cal",
+   "dataset": "fsboard-daun-v3",
+   "sprint": "Sprint 02",
+   "recordings": 120,
+   "signers": 15,
+   "state": "live"
+  },
+  {
+   "cohort": "holdout-4-fs",
+   "dataset": "fsboard-daun-v3",
+   "sprint": "V4",
+   "recordings": 240,
+   "signers": 15,
+   "state": "live"
+  },
+  {
+   "cohort": "slovo-noevent",
+   "dataset": "slovo",
+   "sprint": "Sprint 02",
+   "recordings": 400,
+   "signers": 56,
+   "state": "live"
+  },
+  {
+   "cohort": "fsboard-heldout-signers",
+   "dataset": "fsboard-daun-v3",
+   "sprint": "Sprint 07",
+   "recordings": 15372,
+   "signers": 19,
+   "state": "reserved",
+   "purpose": "fingerspelling as negative movement. Not in PopSign. Sprint 02 calibrated on the validation half and V4 tests on the test half; nobody may train on either"
+  },
+  {
+   "cohort": "slovo-train-candidates",
+   "dataset": "slovo",
+   "sprint": "Sprint 07",
+   "recordings": 1140,
+   "signers": 69,
+   "state": "released",
+   "licence_track": "SA",
+   "manifest": "manifests/slovo-train-candidates.jsonl.gz"
+  },
+  {
+   "cohort": "fsboard-dmk-train",
+   "dataset": "fsboard-dmk-v3",
+   "sprint": "Sprint 07",
+   "recordings": 410,
+   "signers": 71,
+   "state": "released",
+   "licence_track": "L",
+   "manifest": "manifests/fsboard-dmk-train.jsonl.gz"
+  },
+  {
+   "cohort": "swl-lse-train",
+   "dataset": "swl-lse",
+   "sprint": "Sprint 07",
+   "recordings": 6628,
+   "signers": 2,
+   "state": "released",
+   "licence_track": "L",
+   "manifest": "manifests/swl-lse-train.jsonl.gz"
+  }
+ ]
+}

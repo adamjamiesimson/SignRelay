@@ -1,0 +1,85 @@
+{
+ "dataset": "slma-synthetic",
+ "clips": 5068,
+ "usable": 4959,
+ "excluded": 109,
+ "flags": {
+  "starts_moving": {
+   "clips": 437,
+   "effect": "review",
+   "meaning": "a hand is already moving in the first frame: the start may be cut"
+  },
+  "ends_moving": {
+   "clips": 386,
+   "effect": "review",
+   "meaning": "a hand is still moving in the last frame: the end may be cut"
+  },
+  "hands_rarely_seen": {
+   "clips": 114,
+   "effect": "review",
+   "meaning": "a hand is visible in under 30 % of the frames"
+  },
+  "identity_uncertain": {
+   "clips": 88,
+   "effect": "review",
+   "meaning": "left and right could not be told apart from the body"
+  },
+  "no_hands": {
+   "clips": 45,
+   "effect": "excluded",
+   "meaning": "no hand in any frame"
+  },
+  "few_hand_frames": {
+   "clips": 45,
+   "effect": "excluded",
+   "meaning": "fewer than 5 frames show a hand"
+  },
+  "decode_error": {
+   "clips": 18,
+   "effect": "excluded",
+   "meaning": "could not be read or tracked"
+  },
+  "duplicate_motion": {
+   "clips": 1,
+   "effect": "excluded",
+   "meaning": "same movement as another clip of the same signer to within tracking noise"
+  }
+ },
+ "near_duplicate_pairs": 1,
+ "signers": {
+  "values": 1,
+  "largest_share": 1.0,
+  "values_holding_half": 1,
+  "median_clips": 4959,
+  "min_clips": 4959,
+  "max_clips": 4959
+ },
+ "labels": {
+  "values": 2511,
+  "largest_share": 0.0004,
+  "values_holding_half": 1240,
+  "median_clips": 2,
+  "min_clips": 1,
+  "max_clips": 2
+ },
+ "two_handed_clips": 3541,
+ "median_duration_s": 2.333,
+ "median_hand_visibility": 0.757,
+ "median_landmark_completeness": 0.927,
+ "orientation": {
+  "landscape": 4959
+ },
+ "source_fps": {
+  "60": 3219,
+  "25": 1163,
+  "30": 577
+ },
+ "manifest_sha256": "0b04bee467723c84256d3d116493c94306ff762acf988fb0d660ec0cc9424c91",
+ "pairs": [
+  {
+   "a": "slma/SG_ASL_Cute_Alt_2025_12_14/v0",
+   "b": "slma/SG_ASL_Cute_Alt_2025_12_14/v1",
+   "distance": 0.0142
+  }
+ ]
+}

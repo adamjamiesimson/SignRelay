@@ -1,0 +1,79 @@
+{
+ "dataset": "fsboard-dmk-train",
+ "clips": 417,
+ "usable": 410,
+ "excluded": 7,
+ "flags": {
+  "starts_moving": {
+   "clips": 77,
+   "effect": "review",
+   "meaning": "a hand is already moving in the first frame: the start may be cut"
+  },
+  "identity_uncertain": {
+   "clips": 71,
+   "effect": "review",
+   "meaning": "left and right could not be told apart from the body"
+  },
+  "label_flips": {
+   "clips": 70,
+   "effect": "review",
+   "meaning": "MediaPipe's left/right label disagrees with the resolved hand in over 20 % of frames"
+  },
+  "ends_moving": {
+   "clips": 46,
+   "effect": "review",
+   "meaning": "a hand is still moving in the last frame: the end may be cut"
+  },
+  "hands_rarely_seen": {
+   "clips": 7,
+   "effect": "review",
+   "meaning": "a hand is visible in under 30 % of the frames"
+  },
+  "few_hand_frames": {
+   "clips": 4,
+   "effect": "excluded",
+   "meaning": "fewer than 5 frames show a hand"
+  },
+  "no_hands": {
+   "clips": 3,
+   "effect": "excluded",
+   "meaning": "no hand in any frame"
+  },
+  "body_incomplete": {
+   "clips": 3,
+   "effect": "review",
+   "meaning": "shoulders, elbows or wrists missing in over half of the frames"
+  }
+ },
+ "near_duplicate_pairs": 0,
+ "signers": {
+  "values": 71,
+  "largest_share": 0.0146,
+  "values_holding_half": 35,
+  "median_clips": 6,
+  "min_clips": 1,
+  "max_clips": 6
+ },
+ "labels": {
+  "values": 254,
+  "largest_share": 0.0146,
+  "values_holding_half": 76,
+  "median_clips": 1,
+  "min_clips": 1,
+  "max_clips": 6
+ },
+ "two_handed_clips": 11,
+ "median_duration_s": 2.007,
+ "median_hand_visibility": 1.0,
+ "median_landmark_completeness": 0.943,
+ "orientation": {
+  "portrait": 410
+ },
+ "source_fps": {
+  "30": 398,
+  "120": 11,
+  "24": 1
+ },
+ "manifest_sha256": "414f7089ccf0e388219a7bfb25443244c3ea7da8a5b8d2688dcf485b810d61f5",
+ "pairs": []
+}

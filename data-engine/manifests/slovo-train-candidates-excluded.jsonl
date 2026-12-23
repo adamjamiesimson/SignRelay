@@ -1,0 +1,3 @@
+{"dataset_id":"slovo","recording_id":"4fd73b00-0350-4dee-8d81-f1dc7ecea344","signer_id":"slovo:aaea9b7c54","label_original":"восемь","reasons":["few_hand_frames"]}
+{"dataset_id":"slovo","recording_id":"84b4e463-d555-4534-9c90-f6ca4a635a28","signer_id":"slovo:3c2dc1ec1a","label_original":"Обладать","reasons":["no_hands"]}
+{"dataset_id":"slovo","recording_id":"8d42e25f-2350-44a2-bb89-744d6ffb6c63","signer_id":"slovo:cb7eabba2a","label_original":"Соль","reasons":["few_hand_frames"]}
