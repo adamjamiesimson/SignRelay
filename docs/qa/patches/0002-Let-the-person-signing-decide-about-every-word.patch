@@ -1,0 +1,74 @@
+From 78b498d9f4fc39bd22d782f14f39ed4a1f20eb31 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:32:37 +0000
+Subject: [PATCH 2/2] Let the person signing decide about every word
+
+Personal signs and the BSL, ISL, LSE and PSL models added words to the
+transcript, and spoke them with automatic speech on, without a decision. The
+introduction promises the opposite. They now appear as suggestions, as the ASL
+model's words already do. Checks that expect these words to be added at once
+(workspace, rehearsal and transcript smokes) have to press Add.
+---
+ components/translator-experience.tsx | 14 ++++++--------
+ lib/vision-types.ts                  |  2 +-
+ 2 files changed, 7 insertions(+), 9 deletions(-)
+
+diff --git a/components/translator-experience.tsx b/components/translator-experience.tsx
+index 9581542..d042bbc 100644
+--- a/components/translator-experience.tsx
++++ b/components/translator-experience.tsx
+@@ -58,7 +58,6 @@ import type {
+   CalibrationTemplate,
+   DetectionStatus,
+   VisionFrame,
+-  WorkerConfirmation,
+   WorkerMessage,
+   WorkerSuggestion,
+ } from "@/lib/vision-types";
+@@ -378,7 +377,7 @@ export function TranslatorExperience() {
+     if (replaceQueue) speech.replace(words, voice); else speech.add(words, voice);
+   }, [model.speechLocale, model.shortName, speech]);
+ 
+-  const appendWord = useCallback((message: WorkerConfirmation | WorkerSuggestion) => {
++  const appendWord = useCallback((message: WorkerSuggestion) => {
+     const entry: TranscriptEntry = {
+       id: `${message.timestamp}-${message.gloss}`,
+       text: message.text,
+@@ -388,7 +387,7 @@ export function TranslatorExperience() {
+       source: message.source,
+     };
+     const previous = entriesRef.current.at(-1);
+-    if (previous?.id === entry.id || (message.type === "confirmed" && isRecentDuplicate(previous, entry))) return;
++    if (previous?.id === entry.id) return;
+     rememberForUndo(entriesRef.current);
+     updateEntries([...entriesRef.current, entry]);
+     setTranscriptMessage("");
+@@ -422,11 +421,10 @@ export function TranslatorExperience() {
+       if (useAslV3 && engineRef.current && !document.hidden) updateSuggestion(message);
+       else stageCountsRef.current.ignored++;
+     }
+-    if (message.type === "confirmed" && (!useAslV3 || message.source === "personal")) {
+-      updateSuggestion(null);
+-      appendWord(message);
+-    }
+-  }, [appendWord, perfMode, updateSuggestion, useAslV3]);
++    // The worker is sure, but only the person signing decides what joins their sentence and is spoken.
++    if (message.type === "confirmed" && (!useAslV3 || message.source === "personal") && engineRef.current && !document.hidden
++      && !isRecentDuplicate(entriesRef.current.at(-1), message)) updateSuggestion({ ...message, type: "suggestion" });
++  }, [perfMode, updateSuggestion, useAslV3]);
+ 
+   const addSuggestedWord = () => {
+     if (!suggestion || suggestion !== suggestionRef.current || document.hidden || justReplaced()) return;
+diff --git a/lib/vision-types.ts b/lib/vision-types.ts
+index 1fb0550..2bca03c 100644
+--- a/lib/vision-types.ts
++++ b/lib/vision-types.ts
+@@ -53,7 +53,7 @@ export type WorkerConfirmation = {
+ 
+ export type WorkerSuggestion = Omit<WorkerConfirmation, "type" | "source"> & {
+   type: "suggestion";
+-  source: "model";
++  source?: "personal" | "starter" | "model";
+   /** Optional evidence. Consumers may ignore every field below. */
+   modelVersion?: string;
+   /** Next-best labels of an isolated sign, best first (the accepted label included). */

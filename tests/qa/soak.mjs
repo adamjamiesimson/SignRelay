@@ -19,7 +19,7 @@ const slope = (rows, key) => { const n = rows.length, x = rows.reduce((s, r) => 
   return rows.reduce((s, r) => s + (r.minute - x) * (r[key] - y), 0) / (rows.reduce((s, r) => s + (r.minute - x) ** 2, 0) || 1); };
 
 export default area("soak", check => {
-  check(`${minutes} minutes of continuous recognition`, { app: { recognition: "real", tracking: "real", chromeArgs: camera }, limitMs: minutes * 60000 + 120000 }, async (app, { out }) => {
+  check(`${minutes} minutes of continuous recognition`, { app: { recognition: "real", tracking: "real", chromeArgs: camera, cores: 2 }, limitMs: minutes * 60000 + 120000 }, async (app, { out }) => {
     await app.start(); await app.autoSpeak(true);
     const rows = [], started = Date.now(), step = Math.max(10, minutes) * 1000;
     while (Date.now() - started < minutes * 60000) {

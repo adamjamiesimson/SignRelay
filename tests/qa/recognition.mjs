@@ -22,13 +22,13 @@ export default area("recognition", check => {
   });
 
   for (const [language, source, what] of [["asl", "personal", "a personal sign"], ["bsl", "model", "a BSL model word"], ["isl", "model", "an ISL model word"], ["lse", "model", "an LSE model word"], ["psl", "model", "a PSL model word"]])
-    check(`${what} waits for the person before it is added or spoken`, { app: { tracking: language === "asl" ? "controlled" : "real" } }, async app => {
+    check(`${what} waits for the person before it is added or spoken`, { app: { tracking: language === "asl" ? "controlled" : "real" }, defect: "QA-003" }, async app => {
       await app.start({ language }); await app.autoSpeak(true);
       await app.evaluate(`window.__qa.emit('Hospital', { type: 'confirmed', source: '${source}' })`); await pause(400);
       assert.deepEqual({ transcript: await app.words(), heard: await app.heard() }, { transcript: [], heard: [] }, "Added and spoken with no decision by the person signing");
     });
 
-  check("a second sign does not silently replace an undecided one", async app => {
+  check("a second sign does not silently replace an undecided one", { defect: "QA-008" }, async app => {
     await app.start(); await app.suggest("Yes"); await app.suggest("No");
     assert.ok(await app.sees("/\\bYes\\b/"), "“Yes” disappeared without being added or rejected");
   });

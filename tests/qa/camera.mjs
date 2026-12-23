@@ -96,7 +96,7 @@ export default area("camera", check => {
     assert.match(text, /webgl|graphics|hardware acceleration/i, `The page only says: ${text.replace(/\s+/g, " ")}`);
   });
 
-  check("a second camera can be chosen", { app: { chromeArgs: ["--use-fake-device-for-media-stream=device-count=2"] } }, async app => {
+  check("a second camera can be chosen", { defect: "QA-013", app: { chromeArgs: ["--use-fake-device-for-media-stream=device-count=2"] } }, async app => {
     await app.start();
     assert.equal(await app.evaluate("navigator.mediaDevices.enumerateDevices().then(d => d.filter(x => x.kind === 'videoinput').length)"), 2);
     await app.click("Settings");
