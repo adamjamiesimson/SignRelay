@@ -4,13 +4,15 @@ Printed: taught signs right when 10 / 12 / 15 % of unknown signs get a wrong wor
 import sys
 from fast import *
 from points import COLS
-G = "/home/user/data/c4/tH%d-%s.npz"; HIDE = ("0", ".5", ".9")
+G = os.path.join(os.environ.get("ADAPT_TRIALS", "/home/user/data/c4"), "tH%d-%s.npz")      # examples, share hidden
+HIDE = ("0", ".5", ".9")
 
 
 class Mixed(Bench):
     """Trials of several shares of hidden words. Each share, size, group and signer counts the same."""
-    def __init__(s, ks, hides=HIDE):
+    def __init__(s, ks, hides=HIDE, clean=True):
         parts = [dict(np.load(G % (k, h), allow_pickle=True)) for k in ks for h in hides]; d = {a: np.concatenate([p[a] for p in parts]) for a in parts[0]}
+        if clean: m = ~d["rejected"]; d = {a: v[m] for a, v in d.items()}      # signs V3.1 was trained to call unknown say nothing about signs it never met
         s.d = derive(d); s.F = folds(np.unique(d["signer"])); _, s.sig = np.unique(d["signer"], return_inverse=True); s.w = np.zeros(len(d["sim"]))
         for h in np.unique(d["hide"]): m = np.flatnonzero(d["hide"] == h); s.w[m] = weight({a: d[a][m] for a in ("signer", "size", "k", "group")})
         d["noword_g"] = d["noword"] * d["g"]; d["noword_pu"] = d["noword"] * d["pu"]; d["noword_sim"] = d["noword"] * d["sim"]; d["noword_general"] = d["noword"] * d["general"]
@@ -29,6 +31,8 @@ def table(B, name, own, other, k, general=.6):
 
 
 SETS_41 = {"no word": COLS + ["noword"], "no word x V3.1": COLS + ["noword", "noword_g", "noword_pu"], "no word x all": COLS + ["noword", "noword_g", "noword_pu", "noword_sim", "noword_general"]}
+SETS_42 = {"4.0's evidence": COLS, "no word x V3.1": SETS_41["no word x V3.1"], "without V3.1's unknown": [c for c in COLS if c != "pu"] + ["noword", "noword_g"], "without V3.1's doubt": [c for c in COLS if c not in ("pu", "pcos")] + ["noword"], "similarities": ["sim", "next", "general", "agree", "logk", "logn", "logn_sim", "logn_next", "density"], "similarities, no density": ["sim", "next", "general", "agree", "logk", "logn", "logn_sim", "logn_next"]}
 if __name__ == "__main__":
-    k = int(sys.argv[1]); B = Mixed((k,)); table(B, "3.1", *v31(B.d), k); table(B, "4.0", *B.cross_from(COLS, B.d["hide"] == 0), k); every = np.ones(len(B.w), bool); table(B, "4.0's evidence, refit", *B.cross_from(COLS, every), k)
-    for n, c in SETS_41.items(): table(B, n, *B.cross_from(c, every), k)
+    k = int(sys.argv[1]); B = Mixed((k,)); every = np.ones(len(B.w), bool); table(B, "3.1", *v31(B.d), k); old = Mixed((k,), clean=False); keep = ~old.d["rejected"]
+    for n, c, use in (("4.0", COLS, old.d["hide"] == 0), ("4.1", SETS_41["no word x V3.1"], np.ones(len(old.w), bool))): a, b = old.cross_from(c, use); table(B, n, a[keep], b[keep], k)
+    for n, c in SETS_42.items(): table(B, n, *B.cross_from(c, every), k)

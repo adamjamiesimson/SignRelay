@@ -23,7 +23,8 @@ class Data:
         self.pcos = (self.E * PROTO[self.top]).sum(1); self.margin = self.p1 - p2; P = POLICY
         self.accepted = (self.pu < P["max_unknown"]) & (self.p1 >= P["min_top1"]) & (self.margin >= (P["min_margin"] or 0)) & (self.pcos >= P["min_proto"])
         self.label = np.array([key(r["label"]) for r in self.rows]); self.signer = np.array([r["signer"] for r in self.rows]); self.role = np.array([r["role"] for r in self.rows])
-        self.known = np.array([bool(r["known_to_general"]) for r in self.rows]); self.order = np.array([r["order"] for r in self.rows]); self.signers = sorted(set(self.signer))
+        self.known = np.array([bool(r["known_to_general"]) for r in self.rows]); self.rejected = np.array([r.get("oov_group") == "train_as_unknown" for r in self.rows])      # V3.1 was trained to call these signs unknown
+        self.order = np.array([r["order"] for r in self.rows]); self.signers = sorted(set(self.signer))
         self.cls = np.array([CLASS.get(l, -1) for l in self.label])
 
     def signs(self, s, k):

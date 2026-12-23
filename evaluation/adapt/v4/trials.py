@@ -30,7 +30,7 @@ def build(D, plan=PLAN, ks=(3, 1, 5, 2), verify=False, seed=0, space=None, blend
                 each = np.einsum("nd,nkd->nk", Q, Ex[b]); allx = Q @ Ex.reshape(-1, SIZE).T; ow = np.repeat(np.arange(len(P)), k); nn = -np.sort(-allx, 1)[:, :5]; ni = ow[np.argsort(-allx, 1)[:, :5]]
                 d = dict(sim=sim, next=np.minimum(sim - ts[:, 0], .5), general=sim - tb[:, 0], best=np.array(names)[b], second=np.array(names)[o[:, 1]], sim2=S[r, o[:, 1]], word10=tb[:, :10].mean(1), word20=tb.mean(1), wordstd=B2.std(1), wordmean=B2.mean(1), sign10=ts.mean(1), signmean=S.mean(1), signstd=S.std(1),
                          rival=rival[b], nextout=np.minimum(sim - np.where(PP[b] > .7, -1, np.where(np.arange(len(P))[None] == b[:, None], -1, S)).max(1), .5), many=np.log1p((PP[b] > .7).sum(1)), pair=PP[b, o[:, 1]], density=dens[b], loo=loo[b], exmax=each.max(1), exmin=each.min(1), votes=(ni[:, :3] == b[:, None]).mean(1), post=np.einsum("nd,nkd->nk", lp[q], lp[ex[b]]).mean(1), sametop=(D.top[q][:, None] == D.top[ex[b]]).mean(1),
-                         top=np.array(CLASSES)[V["top"]], g=logit(V["p1"]), pu=V["pu"], pcos=V["pcos"], margin=V["margin"], accepted=V["accepted"], hide=np.full(n, hide), noword=(own[b] < 0) * 1., tnew=np.array([c >= 0 and own[c] < 0 for c in t]), truth=D.label[q], group=np.where(t >= 0, 0, -t), okrank=np.array([(o_ == t_).argmax() if t_ in o_ else -1 for o_, t_ in zip(o, t)]),
+                         top=np.array(CLASSES)[V["top"]], g=logit(V["p1"]), pu=V["pu"], pcos=V["pcos"], margin=V["margin"], accepted=V["accepted"], rejected=D.rejected[q], hide=np.full(n, hide), noword=(own[b] < 0) * 1., tnew=np.array([c >= 0 and own[c] < 0 for c in t]), truth=D.label[q], group=np.where(t >= 0, 0, -t), okrank=np.array([(o_ == t_).argmax() if t_ in o_ else -1 for o_, t_ in zip(o, t)]),
                          signer=np.full(n, s), size=np.full(n, size), k=np.full(n, k), turn=np.full(n, turn), clip=q, twin=has_twin(D, q, t, names, D.twins), mate=np.array([any(len(p & set(names)) == 2 and D.label[i] in p for p in D.twins) for i in q]))
                 d["agree"] = (d["top"] == d["best"]) * 1.
                 for c in range(2):
@@ -46,9 +46,9 @@ def build(D, plan=PLAN, ks=(3, 1, 5, 2), verify=False, seed=0, space=None, blend
 
 def without(D, q, gone, rng):
     """V3.1's answer for these recordings if it had never known the classes in `gone`. The same policy as in Data. What it thinks of the other words
-    keeps its proportions. How strongly it says "unknown" to a hidden word is drawn from what it says to signs it really does not know."""
+    keeps its proportions. How strongly it says "unknown" to a hidden word is drawn from what it says to signs it never met."""
     if not len(gone): return {a: getattr(D, a)[q] for a in ("top", "p1", "pu", "pcos", "margin", "accepted")}
-    z = np.array(np.load(f"{D.folder}/logit.npy", mmap_mode="r")[q]) / POLICY["temperature"]; z = z[:, :-1]; z[:, gone] = -np.inf; k = np.exp(z - z.max(1, keepdims=True)); real = D.pu[(D.role == "unknown") | (~D.known & (D.role == "test"))]
+    z = np.array(np.load(f"{D.folder}/logit.npy", mmap_mode="r")[q]) / POLICY["temperature"]; z = z[:, :-1]; z[:, gone] = -np.inf; k = np.exp(z - z.max(1, keepdims=True)); real = D.pu[~D.known & ~D.rejected]
     pu = np.where(np.isin(D.cls[q], gone), rng.choice(real, len(q)), D.pu[q]); k *= ((1 - pu) / k.sum(1))[:, None]
     o = np.argsort(-k, 1)[:, :2]; r = np.arange(len(k)); p1, p2 = k[r, o[:, 0]], k[r, o[:, 1]]; pcos = (D.E[q] * PROTO[o[:, 0]]).sum(1); P = POLICY
     return dict(top=o[:, 0], p1=np.clip(p1, 1e-9, 1 - 1e-7), pu=pu, pcos=pcos, margin=p1 - p2, accepted=(pu < P["max_unknown"]) & (p1 >= P["min_top1"]) & (p1 - p2 >= (P["min_margin"] or 0)) & (pcos >= P["min_proto"]))

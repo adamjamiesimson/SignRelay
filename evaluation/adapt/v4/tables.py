@@ -9,9 +9,10 @@ def head(*c): print(); row(*c); row(*["---"] * len(c))
 def main(path):
     global S
     r = json.load(open(path)); first = next(iter(r["sizes"].values()))["taught"]["right"]; S = [s for s in first if "minus" not in s]; D = [s for s in first if "minus" in s]; last = S[-1]; sizes = {int(n): b for n, b in r["sizes"].items()}
-    measures = [("Taught: right word suggested", "taught", "right"), ("Taught: right word offered in a choice", "taught", "question with the right answer"), ("Taught: wrong word suggested", "taught", "wrong"), ("Unknown signs: wrong word suggested", "unknown signs", "wrong"), ("Unknown signs: pointless question", "unknown signs", "question"), ("Other known words: right", "other known words", "right"), ("Other known words: wrong", "other known words", "wrong")]
+    measures = [("Taught: right word suggested", "taught", "right"), ("Taught: right word offered in a choice", "taught", "question with the right answer"), ("Taught: wrong word suggested", "taught", "wrong"), ("Unknown signs: wrong word suggested", "unknown signs", "wrong"), ("Unknown signs V3.1 never met: wrong word suggested", "unknown signs V3.1 never met", "wrong"), ("Unknown signs V3.1 never met: pointless question", "unknown signs V3.1 never met", "question"), ("Unknown signs: pointless question", "unknown signs", "question"), ("Other known words: right", "other known words", "right"), ("Other known words: wrong", "other known words", "wrong")]
     print(f"{r['recordings']} recordings, {r['examples']} example(s) per sign. Brackets: 95 % intervals.")
     for title, g, w in measures:
+        if not any(g in b for b in sizes.values()): continue
         head(title, "Signers", *S, *D)
         for n, b in sizes.items():
             if g in b: row(f"{n} signs", b["signers"], *(cell(b, g, w, s) for s in S), *(f"{b[g][w][d]['points']:+.1f} ({b[g][w][d]['ci95'][0]:+.0f} to {b[g][w][d]['ci95'][1]:+.0f})" for d in D))

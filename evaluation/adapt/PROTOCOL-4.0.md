@@ -92,3 +92,22 @@ Test A was scored once with the frozen 4.0 (`55018db`). Its result stands and is
 - The matching space, the general word as an example, the same-movement rule and the numbers for other languages are those of 4.0.
 - The list of frequent wrong suggestions in `v4/score.py` had included right answers. Only that list was affected.
 
+### 4.1 dropped, 4.2 instead, still before C and B were scored
+
+**4.1 was run on test A**, as step 2 allows, and was no better there than 4.0. At the same share of taught signs right as 3.1, it gave more wrong words for unknown signs (100 signs: 18.5 against 14.8 %). The simulation had shown a real fault, but not the main one.
+
+**Test A was then used to find the reason** (`v4/diagnose.py`). Nothing was fitted on it. V3.1's score for "unknown" is close to zero for nearly every sign in test A, taught or not. On `dev4` it separates unknown signs well.
+
+**`dev4` explains this by itself.** V3.1 has no word for 30 of its signs. It was trained to reject 10 of those (`train_as_unknown` in the vocabulary file). It says "unknown" with more than 0.5 to 75 % of their recordings, and to 0 % of the recordings of the 20 signs it never met. Someone's own sign, or any sign outside its training, gets no such warning. A third of the unknown signs we fitted and measured on had a hint that does not exist in use.
+
+This also means that **all earlier development figures for unknown signs, from sprint 3 on, were too good,** for V3.1 alone as well.
+
+**4.2:**
+
+- The 10 signs are left out of fitting and choosing. Hidden words get their "unknown" score from the 20 signs V3.1 never met.
+- The decision uses similarities, their leads, the number of signs and examples, local density, and whether V3.1 names the same word. V3.1's confidence, its "unknown" score and its prototype similarity no longer count. The three inputs of 4.1 are gone.
+- It was chosen on `dev4` (`v4/honest.py`) because it was at least level with 3.1 nearly everywhere and up to 5 points better at 100 and 250 signs with three examples, at the same share of general words kept and of unknown signs wrong. With one example it is about level with 3.1. **It had also looked best on test A in the diagnosis,** before that comparison was made. So test A says nothing independent about 4.2.
+- Limits: 0.50 for suggesting (the rule of 4.0, lowest over all shares of hidden words, three examples). 0.55 for general words, the highest step that keeps 93 % of V3.1's right words at every size.
+
+**This is the last revision.** Whatever C and B show is reported, and nothing is changed afterwards. C and B are scored with V3.1 alone, 3.1, 4.0 and 4.2. For B, unknown signs V3.1 never met are also shown on their own.
+

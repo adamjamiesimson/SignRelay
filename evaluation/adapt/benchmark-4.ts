@@ -3,9 +3,9 @@
  *   V3.1        the general model with its strict policy
  *   Adapt 3.1   the engine of PR #74, from its own commit
  *   Adapt 4.0   the frozen engine, from its own commit (55018db)
- *   Adapt 4.1   the engine of this checkout
+ *   Adapt 4.2   the engine of this checkout
  * The network's outputs come from the cache made by v4/cache.py, which matches the browser code to a cosine of 0.999998.
- * "curve" holds what 4.1 would answer with other limits for suggesting, for v4/curve.py. It is never used to choose one.
+ * "curve" holds what 4.2 would answer with other limits for suggesting, for v4/curve.py. It is never used to choose one.
  * Writes one small record per answer, without coordinates. Statistics: v4/score.py.
  */
 import { readFileSync, writeFileSync } from "node:fs";

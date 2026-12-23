@@ -91,12 +91,12 @@ describe("inside the engine", () => {
 });
 
 describe("evidence", () => {
-  const evidence: Evidence = { similarity: .8, leadOverSigns: .3, leadOverWords: .2, agrees: 1, ownWord: 0, logExamples: 1, logSigns: 4, wordCrowd: .2, signCrowd: .3, signDensity: .4, top: 2, pUnknown: .1, proto: .5 };
+  const evidence: Evidence = { similarity: .8, leadOverSigns: .3, leadOverWords: .2, agrees: 1, logExamples: 1, logSigns: 4, wordCrowd: .2, signCrowd: .3, signDensity: .4, top: 2, pUnknown: .1, proto: .5 };
   it("multiplies named factors", () => expect(featureValues(["similarity", "logSigns*similarity", "agrees*top"], evidence)).toEqual([.8, 3.2, 2]));
-  it("does not hold it against someone's own sign that the general model has no word for it", () => {
-    // What the general model does with a sign it has never met: no agreement, and it says so.
-    const unmet = { ...evidence, agrees: 0, top: -1, pUnknown: .9, proto: .4, logSigns: Math.log(100) }, fitted = v31Tuning("m");
-    expect(jointConfidence(fitted, { ...unmet, ownWord: 1 }).own).toBeGreaterThan(jointConfidence(fitted, unmet).own + .2);
+  it("does not let the general model's doubt decide about someone's own sign", () => {
+    // V3.1 only says "unknown" to signs it was trained to reject. Someone's own sign gets no such warning, so the decision must not count on one.
+    const fitted = v31Tuning("m"), own = (more: Partial<Evidence>) => jointConfidence(fitted, { ...evidence, agrees: 0, ...more }).own;
+    expect(own({ pUnknown: .95, top: -3, proto: .3 })).toBeCloseTo(own({ pUnknown: 0, top: 3, proto: .9 }), 10);
   });
   it("gives chances that never add up to more than one, however strong the evidence", () => {
     const strong = { ...tuning, joint: { features: ["similarity" as const], own: { bias: 900, weights: [0] }, other: { bias: 900, weights: [0] } } }, { own, other } = jointConfidence(strong, { ...evidence, agrees: 0 });

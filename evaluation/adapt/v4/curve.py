@@ -24,9 +24,9 @@ def main(plan, out, files):
         V = 100 * V[..., 0] / V[..., 1]
         def compare(M): return M[0, 0], M[0, 1], cross(M[1:, 0], M[1:, 1], M[0, 0]), cross(M[1:, 1], M[1:, 0], M[0, 1]), M[0, 2], cross(M[1:, 0], M[1:, 2], M[0, 0])
         a = compare(V.mean(0)); b = np.array([compare(V[rng.integers(len(V), size=len(V))].mean(0)) for _ in range(R)]); ci = lambda x: None if np.isnan(x).mean() > .05 else [round(float(z), 1) for z in np.nanpercentile(x, (2.5, 97.5))]; one = lambda x: None if np.isnan(x) else round(float(x), 1)
-        result[size] = {"signers": len(V), "3.1: taught right": one(a[0]), "3.1: unknown wrong": one(a[1]), "4.1 at the same share of taught signs right: unknown wrong": one(a[2]), "difference": [one(a[2] - a[1]), ci(b[:, 2] - b[:, 1])], "4.1 at the same share of unknown signs wrong: taught right": one(a[3]), "difference in taught right": [one(a[3] - a[0]), ci(b[:, 3] - b[:, 0])],
-                        "pointless questions for unknown signs, 3.1 and 4.1 at the same share of taught signs right": [one(a[4]), one(a[5])], "difference in pointless questions": [one(a[5] - a[4]), ci(b[:, 5] - b[:, 4])],
-                        "4.1 by limit: taught right, unknown wrong, pointless question": {l: [round(float(x), 1) for x in V.mean(0)[i + 1]] for i, l in enumerate(limits)}}
+        result[size] = {"signers": len(V), "3.1: taught right": one(a[0]), "3.1: unknown wrong": one(a[1]), "4.2 at the same share of taught signs right: unknown wrong": one(a[2]), "difference": [one(a[2] - a[1]), ci(b[:, 2] - b[:, 1])], "4.2 at the same share of unknown signs wrong: taught right": one(a[3]), "difference in taught right": [one(a[3] - a[0]), ci(b[:, 3] - b[:, 0])],
+                        "pointless questions for unknown signs, 3.1 and 4.2 at the same share of taught signs right": [one(a[4]), one(a[5])], "difference in pointless questions": [one(a[5] - a[4]), ci(b[:, 5] - b[:, 4])],
+                        "4.2 by limit: taught right, unknown wrong, pointless question": {l: [round(float(x), 1) for x in V.mean(0)[i + 1]] for i, l in enumerate(limits)}}
         print(size, "signs:", {k: v for k, v in result[size].items() if "by limit" not in k})
     json.dump(result, open(out, "w"), indent=1)
 
