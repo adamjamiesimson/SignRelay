@@ -8,15 +8,20 @@ import { assert, pause, until } from "./harness.mjs";
 const minutes = Number(process.env.QA_SOAK_MINUTES ?? 3);
 const camera = process.env.QA_CAMERA ? [`--use-file-for-fake-video-capture=${process.env.QA_CAMERA}`] : [];
 const reading = async app => {
-  await app.evaluate("window.__qa.forget()"); await app.send("HeapProfiler.collectGarbage").catch(() => {}); await pause(200);
+  await app.evaluate("window.__qa.forget()"); 
+  for (let i = 0; i < 3; i++) { await app.send("HeapProfiler.collectGarbage").catch(() => {}); await pause(200); }
   const counters = await app.send("Memory.getDOMCounters");
   const page = await app.evaluate("({ heap: performance.memory.usedJSHeapSize, workers: window.__qa.workers.filter(w => w.alive).length, tracks: window.__qa.liveTracks(), frames: window.__qa.frames, tracking: window.__qa.trackingMs.slice(-300), storage: Object.values(localStorage).join('').length, words: document.querySelectorAll('.transcript-entry').length, errors: window.__qa.errors.length })");
   const sorted = page.tracking.sort((a, b) => a - b);
   return { heap_mb: Number((page.heap / 1048576).toFixed(1)), chrome_mb: app.memoryMb(), nodes: counters.nodes, listeners: counters.jsEventListeners, workers: page.workers, tracks: page.tracks,
     frames: page.frames, tracking_p50: Math.round(sorted[sorted.length >> 1] ?? 0), tracking_p95: Math.round(sorted[Math.floor(sorted.length * .95)] ?? 0), storage: page.storage, words: page.words, errors: page.errors };
 };
-const slope = (rows, key) => { const n = rows.length, x = rows.reduce((s, r) => s + r.minute, 0) / n, y = rows.reduce((s, r) => s + r[key], 0) / n;
-  return rows.reduce((s, r) => s + (r.minute - x) * (r[key] - y), 0) / (rows.reduce((s, r) => s + (r.minute - x) ** 2, 0) || 1); };
+/** Growth per hour, from the middle third of the session to the last. Chrome's memory rises in steps to a
+ * plateau, with single low readings, and a straight line through that reports growth where there is none. */
+const growthPerHour = (rows, key) => {
+  const third = Math.floor(rows.length / 3), middle = value => { const sorted = value.map(r => r[key]).sort((a, b) => a - b); return sorted[sorted.length >> 1]; };
+  return third < 3 ? 0 : (middle(rows.slice(-third)) - middle(rows.slice(-2 * third, -third))) / (rows.at(-1).minute / 3) * 60;
+};
 
 export default area("soak", check => {
   check(`${minutes} minutes of continuous recognition`, { app: { recognition: "real", tracking: "real", chromeArgs: camera, cores: 2 }, limitMs: minutes * 60000 + 120000 }, async (app, { out }) => {
@@ -28,8 +33,8 @@ export default area("soak", check => {
       rows.push({ minute: Number(((Date.now() - started) / 60000).toFixed(2)), ...await reading(app) });
       writeFileSync(join(out, "soak.json"), JSON.stringify(rows, null, 1));
     }
-    const settled = rows.slice(Math.floor(rows.length / 4)), last = rows.at(-1);
-    const growth = { chrome_mb_per_hour: Math.round(slope(settled, "chrome_mb") * 60), heap_mb_per_hour: Number((slope(settled, "heap_mb") * 60).toFixed(1)) };
+    const last = rows.at(-1);
+    const growth = { chrome_mb_per_hour: Math.round(growthPerHour(rows, "chrome_mb")), heap_mb_per_hour: Number((growthPerHour(rows, "heap_mb")).toFixed(1)) };
     assert.equal(await app.camera(), "active"); assert.equal(last.tracks, 1); assert.equal(last.errors, 0); assert.equal(last.workers, rows[0].workers, "The number of workers changed");
     if (minutes >= 10) assert.ok(growth.chrome_mb_per_hour < 150 && growth.heap_mb_per_hour < 30, JSON.stringify(growth));
     return { ...growth, first: rows[0], last };
@@ -44,12 +49,14 @@ export default area("soak", check => {
     };
     await app.start(); const result = {};
     for (const [name, act] of Object.entries(cycle)) {
-      for (let i = 0; i < 3; i++) await act(); await pause(800); const before = await reading(app);
-      for (let i = 0; i < 12; i++) await act(); await pause(800); const after = await reading(app);
+      // Pictures in flight move the count of listeners by up to 115 while the camera runs. With the camera off it is exact.
+      const settled = async () => { await app.click("Pause camera"); await pause(1500); const seen = await reading(app); await app.click("Start camera"); await app.active(); return seen; };
+      for (let i = 0; i < 3; i++) await act(); const before = await settled();
+      for (let i = 0; i < 12; i++) await act(); const after = await settled();
       result[name] = { heap_mb: [before.heap_mb, after.heap_mb], chrome_mb: [before.chrome_mb, after.chrome_mb], nodes: [before.nodes, after.nodes], listeners: [before.listeners, after.listeners], workers: [before.workers, after.workers] };
-      assert.equal(after.tracks, 1, name); assert.ok(after.workers <= before.workers, `${name}: workers ${before.workers} → ${after.workers}`);
+      assert.equal(after.tracks, 0, `${name}: the camera is still on`); assert.ok(after.workers <= before.workers, `${name}: workers ${before.workers} → ${after.workers}`);
       // QA-024: each start of the main-thread tracker (BSL here) leaves three small canvases, with two listeners each.
-      assert.ok(after.listeners - before.listeners < (name === "language" ? 110 : 60), `${name}: listeners ${before.listeners} → ${after.listeners}`);
+      assert.ok(after.listeners - before.listeners < (name === "language" ? 90 : 15), `${name}: listeners ${before.listeners} → ${after.listeners}`);
       assert.ok(after.heap_mb - before.heap_mb < 8, `${name}: heap ${before.heap_mb} → ${after.heap_mb} MB`);
     }
     return result;

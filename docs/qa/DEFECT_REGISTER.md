@@ -54,7 +54,7 @@ Sprint 08, independent QA. 26 confirmed defects and 1 unconfirmed observation. N
 
 ### QA-006 "Ready. Show your hands to begin" while signs can't be recognised
 - **Affected:** #73, #76. **Status:** fixed in `5b28baa`, verified. [Picture](evidence/QA-006-loading.png).
-- **Steps:** first visit on a slow connection, or block `/models/asl-v31/`. **Actual:** the page said Ready for 32 s at 10 Mbit/s while every sign was lost. It also said Ready when the model had failed.
+- **Steps:** first visit on a slow connection, or block `/models/asl-v31/`. **Actual:** the page said Ready for about half a minute at 10 Mbit/s while every sign was lost. It also said Ready when the model had failed.
 - **Fix:** the worker reports that it is preparing. The page says "Loading recognition. The first time can take a minute."
 - **Test:** offline, "while the recognition model downloads", "can't load is reported".
 
@@ -80,7 +80,7 @@ Sprint 08, independent QA. 26 confirmed defects and 1 unconfirmed observation. N
 | QA-017 | A long suggestion pushes the note and controls over each other at small sizes. [Picture](evidence/QA-017-long-suggestion-320.png) | #73, #76 | Fixed in `d3a95e2`, verified | responsive, "with a long suggestion" |
 | QA-018 | Arabic words appear left to right, so a sentence reads backwards. [Picture](evidence/QA-018-arabic.png) | #73, #76 | Fixed in `a6a9319`, verified | transcript, "Arabic words" |
 | QA-019 | With text at 200 %, the History tab and the bar leave a phone's screen | #73, #76 | Fixed in `d3a95e2` and `82b2ceb`, verified | responsive, "text at 200 %", "keep one row" |
-| QA-023 | The first visit downloads 69.5 MB. At 10 Mbit/s the camera is ready after about 26 s and recognition after about a minute | #73, #76 | **Open** | performance, "first visit" (measured, no limit set) |
+| QA-023 | The first visit downloads 69.5 MB. At 10 Mbit/s the camera is ready after 16 s and recognition after 50 s | #73, #76 | **Open** | performance, "first visit" (measured, no limit set) |
 
 ## P3
 
@@ -89,7 +89,7 @@ Sprint 08, independent QA. 26 confirmed defects and 1 unconfirmed observation. N
 | QA-020 | Served over plain http on 127.0.0.1, the site has no scripts in WebKit, because the policy contains `upgrade-insecure-requests`. Production (https) is not affected. A local demonstration in Safari probably is | #73, #76 | **Open** | None; the cross-browser run removes the directive |
 | QA-021 | Escape while editing a word keeps the edit | #73, #76 | Fixed in `b764c18`, verified | transcript, "Escape while editing" |
 | QA-022 | Keyboard focus is lost after Save & clear | #73, #76 | Fixed in `04bf95a`, verified | accessibility, "keyboard alone" |
-| QA-024 | Each switch to a language tracked on the main page (such as BSL) leaves about 3 page nodes and 6 listeners behind | #73, #76 | **Open** | soak, "repeated actions" (bounded) |
+| QA-024 | Each switch to a language tracked on the main page (such as BSL) leaves 3 page nodes and 6 listeners behind | #73, #76 | **Open** | soak, "repeated actions" (bounded) |
 | QA-025 | Switching tabs drops every word waiting for review, up to 24, without a message | #76 | **Open**, may be intended | camera, "a hidden tab" states today's behaviour |
 | QA-026 | Two open tabs share one kept transcript (QA-001), so after a reload the last one changed wins. Saved transcripts in History are not affected | Here | **Open**, limitation of the QA-001 fix | None |
 
@@ -111,4 +111,10 @@ Sprint 08, independent QA. 26 confirmed defects and 1 unconfirmed observation. N
 
 ## Withdrawn
 
+These looked like defects and were faults of the checks.
+
 **Duplicate downloads.** An earlier run showed the vision runtime four times and 95 to 105 MB. The test relay had dropped the browser's `If-None-Match` header. With that fixed, no large file is downloaded twice, and a return visit takes 0.2 MB.
+
+**Silent speech on GitHub's runner.** The check asked for voices before Chrome had listed them. The runner has 19, so there was nothing to report. A change to the app made for this was reverted.
+
+**Listeners and memory that seemed to grow.** While the camera runs, the number of listeners swings between 386 and 501 with nobody touching the page. With the camera off it is exact and unchanged by restarts. Chrome's memory climbs in steps to a plateau, which a straight line reported as growth. The checks now measure both properly.
