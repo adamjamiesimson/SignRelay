@@ -1,6 +1,6 @@
 """Score V3.1, Sprint 2 and V4 on the same clips, at clip level.
 
-  python evaluate.py --cache C --split S --out O.json NAME=v31:prod NAME=v31:s2 NAME=run:RUN_DIR[+RUN_DIR][:POLICY] NAME=onnx:MODEL_DIR ...
+  python evaluate4.py --cache C --split S --out O.json NAME=v31:prod NAME=v31:s2 NAME=run:RUN_DIR[+RUN_DIR][:POLICY] NAME=onnx:MODEL_DIR ...
 The first system is the reference for paired, signer-clustered bootstrap differences. Splits ending in _h4 need --freeze and open once.
 Without a policy file a V4 run is reported at the threshold where it accepts as many unknown signs as the reference does (development only).
 """
@@ -38,7 +38,7 @@ def system(spec, cache, split):
         for i in range(0, len(idx), 32):
             j = idx[i:i + 32]; l, e = s.run(None, {"x": X[j], "valid": V[j], "fmask": M[j]}); L[j] = l; Z = np.zeros((len(ok), e.shape[1]), np.float32) if Z is None else Z; Z[j] = e
         mt = json.load(open(f"{d}/meta.json")); return L, Z, ok, np.frombuffer(base64.b64decode(mt["prototypes_b64"]), np.float32).reshape(C, -1), json.load(open(f"{d}/policy.json"))
-    import torch; from train import build, predict; Ls, Zs = [], []
+    import torch; from train4 import build, predict; Ls, Zs = [], []
     for r in rest.split("+"):
         m = build(json.load(open(f"{r}/config.json"))); m.load_state_dict(torch.load(f"{r}/best.pt", weights_only=False)["model"]); l, z = predict(m, E); Ls.append(np.log(soft(l) + 1e-9)); Zs.append(z / np.sqrt(len(rest.split("+"))))
     return np.mean(Ls, 0), np.concatenate(Zs, 1), E[3], None, None

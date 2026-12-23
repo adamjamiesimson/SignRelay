@@ -8,7 +8,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [f"{HERE}/../train", f"{HERE}/../../engine-v3/bench"]
 from make_streams import STEP, rest  # noqa: E402
 from data import vocabulary  # noqa: E402
-from evaluate import truth  # noqa: E402
+from evaluate4 import truth  # noqa: E402
 
 ap = argparse.ArgumentParser()
 for k in ("cache", "split", "out"): ap.add_argument(f"--{k}", required=True)

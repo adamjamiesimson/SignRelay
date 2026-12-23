@@ -1,6 +1,6 @@
 """Train one V4 candidate (CPU, bfloat16, resumable). Selection reads development signers only.
 
-  python train.py --cache C --harmony H.json --out RUN --track R|L [--kind conf|tcn|ms|gcn|v31] [--epochs N] ...
+  python train4.py --cache C --harmony H.json --out RUN --track R|L [--kind conf|tcn|ms|gcn|v31] [--epochs N] ...
 """
 import argparse, copy, json, math, os, sys, time
 import numpy as np, torch, torch.nn.functional as F
@@ -52,7 +52,7 @@ def main():
     ap.add_argument("--track", default="R"); ap.add_argument("--kind", default="conf"); ap.add_argument("--dim", type=int, default=192); ap.add_argument("--depth", type=int, default=2); ap.add_argument("--k", type=int, default=17)
     ap.add_argument("--epochs", type=int, default=20); ap.add_argument("--bs", type=int, default=128); ap.add_argument("--lr", type=float, default=2e-3); ap.add_argument("--wd", type=float, default=.05); ap.add_argument("--drop", type=float, default=.2); ap.add_argument("--head-drop", type=float, default=.4)
     ap.add_argument("--scale", type=float, default=0.); ap.add_argument("--aux", type=float, default=.5); ap.add_argument("--unk", type=float, default=.3); ap.add_argument("--unk-share", type=float, default=1., help="fraction of unknown-sign clips visited per epoch"); ap.add_argument("--balance", type=float, default=.3)
-    ap.add_argument("--second", type=float, default=.35); ap.add_argument("--con", type=float, default=0.); ap.add_argument("--straddle", type=float, default=.0); ap.add_argument("--drop-feat", nargs="*", default=[]); ap.add_argument("--init"); ap.add_argument("--teacher", nargs="*", default=[]); ap.add_argument("--distill", type=float, default=.5); ap.add_argument("--temp", type=float, default=2.)
+    ap.add_argument("--second", type=float, default=.35); ap.add_argument("--con", type=float, default=0.); ap.add_argument("--straddle", type=float, default=.0); ap.add_argument("--drop-feat", nargs="*", default=[]); ap.add_argument("--init"); ap.add_argument("--teacher", nargs="*", default=[]); ap.add_argument("--distill", type=float, default=.5); ap.add_argument("--temp", type=float, default=2.); ap.add_argument("--kd31", type=float, default=0., help="weight of a term towards V3.1 on one-handed PopSign clips only, against forgetting"); ap.add_argument("--runs31", nargs="*", default=[])
     ap.add_argument("--ema", type=float, default=.998); ap.add_argument("--seed", type=int, default=0); ap.add_argument("--threads", type=int, default=4); ap.add_argument("--limit", type=int, default=0); ap.add_argument("--eval-every", type=int, default=2)
     a = ap.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed); g = torch.Generator().manual_seed(a.seed); rng = np.random.default_rng(a.seed); os.makedirs(a.out, exist_ok=True)
     x, ln, y, gl, one, n_aux, src = load_sets(a)
@@ -61,6 +61,9 @@ def main():
     if a.init: print("init", model.load_state_dict({k: v for k, v in torch.load(f"{a.init}/best.pt", weights_only=False)["model"].items() if k in model.state_dict() and model.state_dict()[k].shape == v.shape}, strict=False), flush=True)
     ema = copy.deepcopy(model); teachers = []
     for t in a.teacher: m = build(json.load(open(f"{t}/config.json"))); m.load_state_dict(torch.load(f"{t}/best.pt", weights_only=False)["model"]); teachers.append(m.eval())
+    old = []
+    for r in a.runs31 if a.kd31 else []:
+        from legacy import V31; os.environ["V31_INIT"] = r; old.append(V31({"n_aux": 0}).eval())
     classes, mp = vocabulary(); dev = {}; from knownmap import known_map  # noqa
     for sp in ("val", "aslc_dev4"):
         if not os.path.exists(f"{a.cache}/{sp}.npz"): continue
@@ -93,6 +96,11 @@ def main():
                 tp = torch.stack([(o[0].float() / a.temp).softmax(-1) for o in outs]).mean(0); kd = F.kl_div((z / a.temp).log_softmax(-1), tp, reduction="batchmean") * a.temp ** 2
                 if h is not None: tq = torch.stack([(o[1].float() / a.temp).softmax(-1) for o in outs]).mean(0); kd = kd + a.aux * F.kl_div((h.float() / a.temp).log_softmax(-1), tq, reduction="batchmean") * a.temp ** 2
                 loss = (1 - a.distill) * loss + a.distill * kd
+            if old:
+                f = torch.from_numpy(one[j]) & ((V[:, :, 0] * V[:, :, 21]).sum(1) == 0) & (yt >= 0) & (yt < UNK)
+                if f.sum() > 1:
+                    with torch.no_grad(), torch.autocast("cpu", torch.bfloat16): tp = torch.stack([(o(X[f], V[f], M[f])[0].float() / a.temp).softmax(-1) for o in old]).mean(0)
+                    loss = loss + a.kd31 * f.float().mean() * F.kl_div((z[f] / a.temp).log_softmax(-1), tp, reduction="batchmean") * a.temp ** 2
             opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.); opt.step(); sched.step(); tl += loss.item(); d = min(a.ema, (sched.last_epoch + 1) / (sched.last_epoch + 10))
             with torch.no_grad():
                 torch._foreach_lerp_(list(ema.parameters()), list(model.parameters()), 1 - d)
