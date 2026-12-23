@@ -11,8 +11,8 @@ from . import REPO
 POSE = [0, 2, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]; TMAX, PAD, POINTS = 48, 2, 86
 
 
-def points(z, keep_dropped=True):
-    """npz-like mapping -> [T,86,3], NaN = missing. Same as engine-v3 build_cache.gather; face points stay missing (V3.1 ignores them)."""
+def points(z, keep_dropped=False):
+    """npz-like mapping -> [T,86,3], NaN = missing. Same as engine-v3 build_cache.gather. keep_dropped puts a second hand with the same label into the free slot, which V3.1 was not trained with."""
     w, h = float(z["width"]), float(z["height"]); L = max(w, h); hands = np.array(z["hands"], np.float32)
     if keep_dropped:
         d = np.asarray(z["hand_dropped"], np.float32)

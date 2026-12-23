@@ -9,6 +9,9 @@ norm = lambda s: re.sub("[^A-Z]", "", s.upper())
 TRACK = {"L": "licence allows training and shipping with attribution", "SA": "licence allows training; share-alike effect on weights needs the owner's decision before shipping", "R": "research only: weights must not be shipped"}
 
 
+LMDIR = {"fsboard-dmk-v3": "fsboard"}      # folder under SIGNDATA_HOME/lm, where it is not the dataset id
+
+
 def licences(): return json.load(open(os.path.join(ROOT, "registry", "licences.json")))["licences"]
 
 
@@ -19,7 +22,7 @@ def assemble(dataset, licence_id, recs, load, outdir, name, make_row, purpose="t
         ok = r.get("status") == "ok"
         bases.append({"dataset_id": dataset, "kind": "video", "licence_id": licence_id, "licence_track": lic["track"], "mapping_status": "none", "duration_s": round(r["duration"], 3) if r.get("duration") else None, "fps": round(r["fps"], 3) if r.get("fps") else None,
                       "width": r.get("width"), "height": r.get("height"), "hand_visibility": r.get("hand_visibility") if ok else None, "two_hand_fraction": r.get("two_hand_fraction") if ok else None, "hand_count": r.get("hand_count") if ok else None,
-                      "landmark_completeness": r.get("upper_body_completeness") if ok else None, "landmarks": r["key"] + ".npz" if ok else None, "flags": fl[r["key"]], **make_row(r)})
+                      "landmark_completeness": r.get("upper_body_completeness") if ok else None, "landmarks": f"lm/{LMDIR.get(dataset, dataset)}/{r['key']}.npz" if ok else None, "flags": fl[r["key"]], **make_row(r)})
     blocked = {}
     for x in protect.check(bases, "train"):
         if x["level"] == "error": blocked.setdefault(x["recording"], x)

@@ -15,8 +15,8 @@ FIELDS = ("id", "name", "languages", "kind", "owner", "url", "publication", "fac
 # Files that need no login and no accepted terms. sha256 is checked where it is known; otherwise the first download records it.
 SOURCES = {
     "slma": [("https://github.com/StudioGalt/Sign-Language-Mocap-Archive/releases/download/2026-12-01/SLMA-2026-12-01-json.zip", "slma/json.zip", "5c775c941d31710fcccaa69743451b94ff0de09641a398615f3465cef61aaff3")],
-    "slovo": [("https://rndml-team-cv.obs.ru-moscow-1.hc.sbercloud.ru/datasets/slovo/annotations.csv", "slovo/annotations.csv", None)],
-    "fsboard-dmk-v3": [("https://signdata.cc.gatech.edu/data/fsboard/dmk_v3/metadata/dmk_v3-train.json", "fsboard/dmk_v3-train.json", None)],
+    "slovo": [("https://rndml-team-cv.obs.ru-moscow-1.hc.sbercloud.ru/datasets/slovo/slovo.zip#annotations.csv", "slovo/annotations.csv", "8e5595d6431974dd7e93ad21f41dec0401c0e8686bcafbdc093c5edebbdfba49")],
+    "fsboard-dmk-v3": [("https://signdata.cc.gatech.edu/data/fsboard/dmk_v3/metadata/dmk_v3-train.json", "fsboard/dmk_v3-train.json", "fcabb89d682fbc31af1427d120c7c228ac6a4cebe69cbf2b5b6d793a1782f4fc")],
 }
 NOTES = {"slovo": "Clips are read one at a time from the 16 GB archive by `signdata extract`, so the archive itself is never downloaded."}
 
@@ -68,7 +68,8 @@ def acquire(a):
     if not entry: raise SystemExit(f"unknown dataset {a.dataset}")
     if a.dataset not in SOURCES: raise SystemExit(f"{entry['name']}: no automatic download. Tier {entry['tier']} ({TIERS[entry['tier']]}). {entry['next_step']}")
     for url, dest, sha in SOURCES[a.dataset]:
-        r = fetch.download(url, os.path.join(data_home(), dest), sha256=sha); fetch.record(data_home(), a.dataset, None, url, r); print(json.dumps(r))
+        whole, _, member = url.partition("#"); dest = os.path.join(data_home(), dest)      # url#member: one file inside a remote zip
+        r = fetch.extract_member(whole, member, dest, sha) if member else fetch.download(url, dest, sha256=sha); fetch.record(data_home(), a.dataset, None, url, r); print(json.dumps(r))
     if a.dataset in NOTES: print(NOTES[a.dataset])
     return 0
 

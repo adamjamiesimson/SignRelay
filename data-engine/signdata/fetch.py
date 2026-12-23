@@ -8,6 +8,9 @@ import hashlib, io, json, os, subprocess, time, zipfile
 UA = "sign-dataset-research/1.0"                  # generic on purpose: no project or personal details leave this machine
 
 
+REFUSALS = (401, 403, 404, 410, 451)
+
+
 class Refused(RuntimeError):
     """The server or network policy refused the request. Never retried, never worked around."""
 
@@ -36,7 +39,7 @@ def download(url, dest, sha256=None, size=None, tries=6, timeout=3600):
         r = curl("-C", "-", "-o", part, url, timeout=timeout)
         err = r.stderr.decode(errors="replace")
         if r.returncode == 0: break
-        if any(f"error: {c}" in err for c in (401, 403, 404, 410, 451)): raise Refused(f"{url}: {err.strip()[-160:]}")
+        if any(f"error: {c}" in err for c in REFUSALS): raise Refused(f"{url}: {err.strip()[-160:]}")
         if "error: 416" in err: break             # nothing left to resume: the partial file is already complete
         time.sleep(min(60, 2 ** attempt))
     else: raise RuntimeError(f"{url}: {err.strip()[-160:]}")
@@ -62,9 +65,12 @@ class RemoteFile(io.RawIOBase):
     def __init__(self, url, size=None, block=1 << 20):
         self.url, self.pos, self.block, self.cache = url, 0, block, {}
         if size is None:
-            r = curl("-I", url, timeout=60); lines = r.stdout.decode(errors="replace").splitlines()
-            n = [int(x.split(":")[1]) for x in lines if x.lower().startswith("content-length")]
-            if r.returncode or not n: raise Refused(f"{url}: {r.stderr.decode(errors='replace').strip()[-160:]}")
+            for attempt in range(6):
+                r = curl("-I", url, timeout=60); err = r.stderr.decode(errors="replace").strip(); n = [int(x.split(":")[1]) for x in r.stdout.decode(errors="replace").splitlines() if x.lower().startswith("content-length")]
+                if r.returncode == 0 and n: break
+                if any(f"error: {c}" in err for c in REFUSALS): raise Refused(f"{url}: {err[-160:]}")
+                time.sleep(2 ** attempt)
+            else: raise IOError(f"{url}: {err[-160:]}")
             size = n[-1]
         self.size = size
 
@@ -109,3 +115,13 @@ def zip_member(url, member):
     """Bytes of one member of a remote zip. zipfile verifies the member's CRC-32."""
     if url not in _ZIPS: _ZIPS[url] = zipfile.ZipFile(RemoteFile(url))
     return _ZIPS[url].read(member)
+
+
+def extract_member(url, member, dest, sha256):
+    """One member of a remote zip as a file. Same result fields as download()."""
+    if os.path.exists(dest) and sha256_file(dest) == sha256: return {"path": dest, "bytes": os.path.getsize(dest), "sha256": sha256, "cached": True}
+    data = zip_member(url, member); got = hashlib.sha256(data).hexdigest()
+    if got != sha256: raise RuntimeError(f"{url} {member}: integrity check failed (sha256 {got})")
+    os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
+    with open(dest + ".partial", "wb") as f: f.write(data)
+    os.replace(dest + ".partial", dest); return {"path": dest, "bytes": len(data), "sha256": got, "cached": False}

@@ -221,6 +221,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     """SimpleHTTPRequestHandler with byte ranges."""
     def log_message(self, *a): pass
 
+    def do_HEAD(self): self.send_error(403) if self.path == "/no" else super().do_HEAD()
+
     def do_GET(self):
         if self.path == "/no": self.send_error(403); return
         data = open(self.translate_path(self.path), "rb").read(); r = self.headers.get("Range")
@@ -252,10 +254,14 @@ class Fetch(unittest.TestCase):
 
     def test_refusal_is_not_retried(self):
         with self.assertRaises(fetch.Refused): fetch.download(self.url + "no", os.path.join(self.out, "x"))
+        with self.assertRaises(fetch.Refused): fetch.RemoteFile(self.url + "no")
 
     def test_zip_member(self):
         with zipfile.ZipFile(os.path.join(self.src, "z.zip"), "w") as z: z.writestr("a/b.txt", b"hello"); z.writestr("big", self.data)
         self.assertEqual(fetch.zip_member(self.url + "z.zip", "a/b.txt"), b"hello")
+        import hashlib
+        dest = os.path.join(self.out, "b.txt"); self.assertFalse(fetch.extract_member(self.url + "z.zip", "a/b.txt", dest, hashlib.sha256(b"hello").hexdigest())["cached"]); self.assertEqual(open(dest, "rb").read(), b"hello")
+        with self.assertRaisesRegex(RuntimeError, "integrity"): fetch.extract_member(self.url + "z.zip", "a/b.txt", dest + "2", "0" * 64)
 
     def test_record_once(self):
         r = {"path": os.path.join(self.out, "d", "f"), "bytes": 1, "sha256": "x"}
