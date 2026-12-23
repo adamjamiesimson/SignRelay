@@ -1,0 +1,80 @@
+{
+ "S2": {
+  "videos": 100,
+  "minutes": 34.0,
+  "supported": 0,
+  "unsupported": 0,
+  "supported_share": 0.0,
+  "unsupported_per_minute": 0.0,
+  "common_unsupported": []
+ },
+ "main": {
+  "videos": 100,
+  "minutes": 34.0,
+  "supported": 0,
+  "unsupported": 0,
+  "supported_share": 0.0,
+  "unsupported_per_minute": 0.0,
+  "common_unsupported": []
+ },
+ "V4R": {
+  "videos": 100,
+  "minutes": 34.0,
+  "supported": 0,
+  "unsupported": 0,
+  "supported_share": 0.0,
+  "unsupported_per_minute": 0.0,
+  "common_unsupported": []
+ },
+ "V4L": {
+  "videos": 100,
+  "minutes": 34.0,
+  "supported": 0,
+  "unsupported": 0,
+  "supported_share": 0.0,
+  "unsupported_per_minute": 0.0,
+  "common_unsupported": []
+ },
+ "S2cont": {
+  "videos": 100,
+  "minutes": 34.0,
+  "supported": 21,
+  "unsupported": 48,
+  "supported_share": 0.304,
+  "unsupported_per_minute": 1.41,
+  "common_unsupported": [
+   [
+    "IF",
+    4
+   ],
+   [
+    "DRINK",
+    3
+   ],
+   [
+    "PLEASE",
+    3
+   ],
+   [
+    "OLD",
+    3
+   ],
+   [
+    "ARM",
+    2
+   ],
+   [
+    "PANTS",
+    2
+   ],
+   [
+    "WHERE",
+    2
+   ],
+   [
+    "MAN",
+    1
+   ]
+  ]
+ }
+}

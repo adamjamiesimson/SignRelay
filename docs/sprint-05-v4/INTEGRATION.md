@@ -19,7 +19,7 @@ for whoever integrates it, in the order that keeps every step reversible.
 
 ## Steps
 
-1. **Files.** Put `model.onnx`, `meta.json` and `policy.json` under `public/models/asl-v4/` and pin their sizes and SHA-256 in an
+1. **Files.** The L candidate is in `engine-v4/models/v4.0-l1/`. Put `model.onnx`, `meta.json` and `policy.json` under `public/models/asl-v4/` and pin their sizes and SHA-256 in an
    `asl-v4-assets.mjs`, as `asl-v31-assets.mjs` does. **Only a track L model may go there** (see [DATASETS.md](DATASETS.md)).
 2. **Tracker.** In `workers/asl-v3-tracker.worker.ts` use `gatherFrame4` for hand frames. V3.1 must not receive the extra hand: it was
    evaluated without it. Either switch the two together, or send which slot was added and let the V3.1 path blank it. The benchmark
