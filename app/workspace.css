@@ -102,7 +102,7 @@
 .relay-field { display: flex; gap: 8px; }
 .relay-field input { flex: 1 1 120px; min-width: 0; }
 .relay-learn { display: flex; gap: 10px; align-items: center; min-height: 32px; font-size: 1rem; }
-.relay-learn input { flex: none; width: 20px; height: 20px; }
+.relay-learn input { flex: none; width: 24px; height: 24px; }
 .relay-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; color: var(--text-2); font-size: 1rem; }
 
 .relay-word { position: relative; display: inline-block; padding-bottom: 0.12em; }

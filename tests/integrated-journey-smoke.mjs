@@ -8,7 +8,7 @@
 // override the browser and the driver.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build } from "esbuild";
@@ -71,7 +71,20 @@ page.on("requestfinished", async request => {
   const sizes = await request.sizes().catch(() => null);
   models.push({ file: request.url().split("/").pop(), bytes: sizes?.responseBodySize ?? 0 });
 });
-const shot = async name => { if (shots) { await page.waitForTimeout(500); await page.screenshot({ path: join(shots, `${name}.png`) }); } };
+// With AXE=path/to/axe.min.js every step below is also checked against WCAG 2.x A and AA, in both colour schemes.
+const axe = process.env.AXE ? await readFile(process.env.AXE, "utf8") : null, violations = [];
+const accessible = async name => {
+  for (const colorScheme of ["dark", "light"]) {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.waitForTimeout(250);
+    const found = await page.evaluate(async source => {
+      if (!window.axe) (0, eval)(source);
+      return (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map(item => `${item.id}: ${item.nodes[0].html.slice(0, 160)}`);
+    }, axe);
+    violations.push(...found.map(item => `${name} (${colorScheme}) ${item}`));
+  }
+};
+const shot = async name => { if (axe && name !== "failure") await accessible(name); if (shots) { await page.waitForTimeout(500); await page.screenshot({ path: join(shots, `${name}.png`) }); } };
 const button = (name, exact = false) => page.getByRole("button", { name, exact });
 const perform = async (sign, seed, options) => { await page.evaluate(args => window.__perform(...args), [sign, seed, { frames: 24, noise: 0.012, ...options }]); await page.waitForFunction(() => window.__performing() === 0); await page.waitForTimeout(900); };
 const transcript = () => page.locator(".transcript-entry .word").allTextContents();
@@ -230,10 +243,11 @@ try {
   assert.equal(left.records, 0, "personal signs survived Clear local data");
 
   assert.deepEqual(problems, []);
+  assert.deepEqual(violations, []);
   assert.deepEqual(outside, [], "a request left this site");
   const downloaded = models.filter(item => item.bytes > 0).map(item => item.file).sort();
   assert.equal(new Set(downloaded).size, downloaded.length, `a model was downloaded twice: ${downloaded}`);
-  console.log(JSON.stringify({ passed: true, model_downloads: downloaded, model_reads: models.length }));
+  console.log(JSON.stringify({ passed: true, model_downloads: downloaded, model_reads: models.length, axe: axe ? "no violations" : "not run" }));
 } catch (error) {
   await shot("failure");
   console.error(JSON.stringify({ problems, workers: await live().catch(() => null), strip: await page.locator(".relay-strip").innerText().catch(() => null), models }));

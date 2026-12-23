@@ -202,6 +202,9 @@ jobs:
         env:
           PLAYWRIGHT: playwright-core
         run: |
-          npm install --no-save playwright-core@1.56.1
+          npm install --no-save playwright-core@1.56.1 axe-core@4.10.3
           node scripts/serve-export.mjs --port 4173 &
-          CHROME="$(command -v google-chrome)" node tests/integrated-journey-smoke.mjs http://localhost:4173
+          export CHROME="$(command -v google-chrome)"
+          AXE=node_modules/axe-core/axe.min.js node tests/integrated-journey-smoke.mjs http://localhost:4173
+          node tests/camera-reliability-smoke.mjs http://localhost:4173 standard
+          node tests/camera-reliability-smoke.mjs http://localhost:4173 personal

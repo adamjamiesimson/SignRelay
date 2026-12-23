@@ -62,6 +62,15 @@ export async function openRehearsal(executable, { extraInit = "" } = {}) {
     has: text => evaluate(`!!${button(text)}`),
     active: () => evaluate("document.querySelector('.status-badge')?.textContent === 'Active'"),
     words: () => evaluate("[...document.querySelectorAll('.transcript-entry p')].map(p => p.textContent)"),
+    /** Words waiting for a decision, in signing order. */
+    waiting: () => evaluate("[...document.querySelectorAll('.candidate-bar .relay-word')].filter(() => document.querySelector('.relay-decision')).map(word => word.textContent)"),
+    /** Add the waiting words one by one, as a person would. */
+    async confirm() {
+      while (await evaluate("!!document.querySelector('.relay-decision .primary')")) {
+        await evaluate("document.querySelector('.relay-decision .primary').click()");
+        await pause(80);
+      }
+    },
     play: frames => evaluate(`window.__signrelayRehearsal.play(${JSON.stringify(frames)})`),
     playing: () => evaluate("window.__signrelayRehearsal.playing"),
     async open(path = "/") {

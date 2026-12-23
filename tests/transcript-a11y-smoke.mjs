@@ -29,6 +29,8 @@ try {
   await h.play(sequence(["HELLO", "THANK YOU", "PLEASE", "SORRY", "YES", "NO"], 250));
   await until(async () => !(await h.playing()), "Rapid sequence did not finish", 600);
   await pause(1500);
+  assert.equal((await h.waiting()).length, 6, "Six words wait for review");
+  await h.confirm();
   const words = await h.words();
   assert.deepEqual(words, ["Hello", "Thank you", "Please", "Sorry", "Yes", "No"], "Rapid words in order, no duplicates");
   const announced = await h.evaluate("window.__qa.announcements.filter(a => a.startsWith('Confirmed:'))");

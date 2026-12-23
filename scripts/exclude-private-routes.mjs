@@ -38,6 +38,12 @@ export async function excludePrivateRoutes(root = "out", routes = PRIVATE_ROUTES
   const publicDocs = documents.filter(path => !privateDocs.includes(path));
   const publicRefs = new Set();
   for (const path of publicDocs) for (const ref of assetRefs(await readFile(path, "utf8"))) publicRefs.add(ref);
+  // Public pages also load chunks on demand. Those are named only inside other chunks, so follow them too: a lab page may share one.
+  for (const ref of publicRefs) {
+    if (!ref.endsWith(".js")) continue;
+    const code = await readFile(join(root, ref), "utf8").catch(() => "");
+    for (const [chunk] of code.matchAll(/static\/chunks\/[\w~./-]+?\.(?:js|css)/g)) publicRefs.add(`/_next/${chunk}`);
+  }
   const privateOnly = new Set();
   for (const path of privateDocs) for (const ref of assetRefs(await readFile(path, "utf8"))) if (!publicRefs.has(ref)) privateOnly.add(ref);
 

@@ -1,6 +1,6 @@
 import type { TranscriptEntry } from "./browser-storage";
 
-export type WordOption = { text: string; gloss: string; source: "model" | "personal" };
+export type WordOption = { text: string; gloss: string; source: "model" | "personal" | "starter" };
 /** One recognised sign, waiting for the person who made it. */
 export type QueuedWord = WordOption & {
   id: string;

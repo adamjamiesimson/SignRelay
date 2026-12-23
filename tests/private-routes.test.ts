@@ -25,6 +25,12 @@ describe("public export privacy boundary", () => {
     expect((await readdir(root)).sort()).toEqual(["_next", "index.html"]);
     expect(await readdir(join(root, "_next/static/chunks"))).toEqual(["shared.js"]);
   });
+  it("keeps a chunk that the lab page shares with public code that loads it later", async () => {
+    await exportFixture('<script src="/_next/static/chunks/shared.js"></script>');
+    await writeFile(join(root, "_next/static/chunks/shared.js"), 'load("static/chunks/lazy.js")');
+    await writeFile(join(root, "_next/static/chunks/lazy.js"), 'load(["static/chunks/capture.js"])');
+    expect((await excludePrivateRoutes(root)).removedAssets).toEqual([]);
+  });
   it("fails when a public page still links the private route", async () => {
     await exportFixture('<a href="/field-test">Record</a>');
     await expect(excludePrivateRoutes(root)).rejects.toThrow("index.html references /field-test");

@@ -59,8 +59,16 @@ import { capabilityStatus, SIGN_LANGUAGE_NOTE, workspaceModel } from "@/lib/capa
 const RslRecognizer = dynamic(() => import("@/components/rsl-recognizer").then(module => module.RslRecognizer));
 const BdslRecognizer = dynamic(() => import("@/components/bdsl-recognizer").then(module => module.BdslRecognizer));
 // Personal learning is downloaded only by people who turn it on.
-const PersonalRecognition = ADAPT_ENABLED ? dynamic(() => import("./workspace/personal").then(module => module.PersonalRecognition), { ssr: false }) : null;
-const PersonalSigns = ADAPT_ENABLED ? dynamic(() => import("./workspace/personal").then(module => module.PersonalSigns), { ssr: false }) : null;
+/** Stand-ins when that code cannot be downloaded: the page says so and the standard recogniser takes over. */
+function PersonalUnavailable({ onChange }: { onChange: (personal: Personal | null) => void }) {
+  useEffect(() => { onChange({ state: "failed", problem: "Reload the page to try again.", store: null, session: null, learn: async () => { throw new Error("Personal signs could not load"); } }); return () => onChange(null); }, [onChange]);
+  return null;
+}
+function PersonalPanelUnavailable() {
+  return <p className="calibration-message" role="alert">Your signs could not be opened. They are kept in this browser. Reload the page to try again.</p>;
+}
+const PersonalRecognition = ADAPT_ENABLED ? dynamic(() => import("./workspace/personal").then(module => module.PersonalRecognition, () => PersonalUnavailable), { ssr: false }) : null;
+const PersonalSigns = ADAPT_ENABLED ? dynamic(() => import("./workspace/personal").then(module => module.PersonalSigns, () => PersonalPanelUnavailable), { ssr: false }) : null;
 import type {
   CalibrationTemplate,
   DetectionStatus,
@@ -418,13 +426,14 @@ export function TranslatorExperience() {
 
   /** Offer a recognised word for review, after the ones already waiting. */
   const offerWord = useCallback((word: NewWord, observation?: Observation) => {
-    if (!engineRef.current || document.hidden || offersPausedRef.current) return false;
+    if (document.hidden || offersPausedRef.current) return false;
     const added = queue.add({ ...word, learnable: Boolean(observation) });
     if (!added) { setNote({ text: "Decide on these words first. New ones wait until there is room." }); return false; }
     if (observation) observationsRef.current.set(added.id, observation);
     stageCountsRef.current.shown++;
     setMissed(null);
     setNote(null);
+    setAnnouncement(`To review: ${word.text}`);
     showReview();
     return true;
   }, [queue, showReview]);
@@ -453,16 +462,12 @@ export function TranslatorExperience() {
       stageCountsRef.current.received++;
       const { text, gloss, confidence, timestamp, source, candidates = [] } = message;
       const alternatives = candidates.filter(({ label }) => label !== gloss).slice(0, 3).map(({ label }): WordOption => ({ text: wordFromLabel(label), gloss: label, source }));
-      if (!useAslV3 || !offerWord({ text, gloss, confidence, timestamp, source, alternatives })) stageCountsRef.current.ignored++;
-    } else if (message.type === "confirmed" && message.source === "personal") {
-      // A sign the person recorded here themselves. Without personal learning it is added at once, as before.
-      if (isRecentDuplicate(entriesRef.current.at(-1), message)) return;
-      appendWords([{ ...message, order: queue.takeOrder() }]);
-    } else if (message.type === "confirmed" && !useAslV3) {
-      // These recognisers compare overlapping moments, so one sign can be reported twice.
+      if (!useAslV3 || !engineRef.current || !offerWord({ text, gloss, confidence, timestamp, source, alternatives })) stageCountsRef.current.ignored++;
+    } else if (message.type === "confirmed" && (message.source === "personal" || !useAslV3)) {
+      // These matchers compare overlapping moments, so one sign can be reported twice.
       if (isRecentDuplicate(queue.words.at(-1) ?? entriesRef.current.at(-1), message)) return;
       const { text, gloss, confidence, timestamp } = message;
-      const word: NewWord = { text, gloss, confidence, timestamp, source: "model", alternatives: [] };
+      const word: NewWord = { text, gloss, confidence, timestamp, source: message.source ?? "model", alternatives: [] };
       if (roleRef.current !== "signal") { offerWord(word); return; }
       gate.hold(word, performance.now());
       window.setTimeout(() => {
@@ -470,7 +475,7 @@ export function TranslatorExperience() {
         if (unused) offerWord(unused);
       }, GENERAL_HOLD_MS + 20);
     }
-  }, [appendWords, gate, offerWord, perfMode, queue, useAslV3]);
+  }, [gate, offerWord, perfMode, queue, useAslV3]);
 
   // Personal recognition: one answer for each complete sign, reviewed like any other suggestion.
   const personalSession = personalMode && personal?.state !== "failed" ? personal?.session ?? null : null;
