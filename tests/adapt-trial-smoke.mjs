@@ -56,7 +56,7 @@ try {
   await title("Finished"); await shot("trial-8-finish");
   const [download] = await Promise.all([page.waitForEvent("download"), button("Save results file").click()]), text = await readFile(await download.path(), "utf8"), file = JSON.parse(text);
   assert.equal(text, await page.getByLabel("Results file").innerText(), "the participant sees exactly what the file holds");
-  assert.equal(file.rehearsal, true); assert.equal(file.signsTaught, 5); assert.equal(file.recordings, 10); assert.deepEqual(file.feedback, { teach: 4 }); assert.doesNotMatch(text, /my sign|private remark|\d{10}/i);
+  assert.equal(file.rehearsal, true); assert.equal(file.models.length, 1); assert.match(file.models[0], /v3\.1/); assert.equal(file.signsTaught, 5); assert.equal(file.recordings, 10); assert.deepEqual(file.feedback, { teach: 4 }); assert.doesNotMatch(text, /my sign|private remark|\d{10}/i);
   assert.equal(file.results.after.taught.asked, 15); assert.equal(file.results.again.taught.asked, 10); console.log("synthetic answers after teaching:", JSON.stringify(file.results.after), "median", file.medianMs, "ms");
 
   assert.deepEqual(await stored(), { local: ["signrelay-adapt-trial"], databases: ["signrelay-adapt-trial"] });

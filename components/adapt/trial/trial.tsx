@@ -8,8 +8,6 @@ import { CONSENT_ITEMS, CONSENT_VERSION, consentComplete, createExport, createPl
   type Feedback, type Outcome, type Prompt, type Round, type Step, type TrialRecord } from "@/lib/adapt/trial";
 import type { PersonalSign } from "@/lib/adapt/types";
 import type { VisionFrame } from "@/lib/vision-types";
-import { PROVIDERS } from "@/lib/adapt/providers";
-import { v31Tuning } from "@/lib/adapt/tuning-v31";
 import { ParticipantInformation } from "./information";
 import styles from "./trial.module.css";
 
@@ -123,7 +121,8 @@ function Recognition({ round, record, update, ready, signs, onDone }: { round: R
 
   const { decision } = answer?.observation.recognition ?? {}, options = decision?.choice ? [decision.choice, ...decision.alternatives].map(item => item.text) : [];
   const keep = (outcome: Outcome) => {
-    update(current => ({ ...current, results: [...current.results, { prompt: prompt.id, round, kind: prompt.kind, item: prompt.item, outcome, fromPersonal: decision?.choice?.source === "personal", ms: answer!.ms, repeats }] }));
+    const model = answer!.observation.embedding?.model ?? "landmarks-only";
+    update(current => ({ ...current, models: [...new Set([...current.models, model])], results: [...current.results, { prompt: prompt.id, round, kind: prompt.kind, item: prompt.item, outcome, fromPersonal: decision?.choice?.source === "personal", ms: answer!.ms, repeats }] }));
     setAnswer(null); setRepeats(0); session?.forget();
   };
   const sign = signs[prompt.item], known = decision && prompt.kind !== "free" ? outcomeOf(decision, prompt.kind === "taught" ? { signId: sign.id, label: sign.label } : { label: plan.words[prompt.item] }) : null;
@@ -181,7 +180,7 @@ function FeedbackForm({ onDone }: { onDone: (feedback: Feedback | null) => void 
 }
 
 function Finish({ record }: { record: TrialRecord }) {
-  const text = JSON.stringify(createExport(record, { model: PROVIDERS[0].model, decision: v31Tuning(PROVIDERS[0].model).version }), null, 2);
+  const text = JSON.stringify(createExport(record), null, 2);
   const save = () => { const link = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "application/json" })); link.href = url; link.download = "signrelay-trial-totals.json"; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); };
   return (
     <div className={styles.text}>

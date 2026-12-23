@@ -23,9 +23,9 @@ export type FeedbackId = typeof FEEDBACK_QUESTIONS[number]["id"];
 export type Feedback = { /** 1 (disagree) to 5 (agree). Every question can be skipped. */ scores: Partial<Record<FeedbackId, number>>; comment: string; shareComment: boolean };
 export const STEPS = ["information", "consent", "before", "teach", "after", "correct", "again", "feedback", "finish"] as const;
 export type Step = typeof STEPS[number];
-export type TrialRecord = { version: 1; step: Step; consent: Consent | null; plan: TrialPlan | null; results: Result[]; teaching: Teaching[]; corrections: Corrections; feedback: Feedback | null };
+export type TrialRecord = { version: 1; step: Step; consent: Consent | null; plan: TrialPlan | null; /** The global models that answered. More than one means the results are mixed. */ models: string[]; results: Result[]; teaching: Teaching[]; corrections: Corrections; feedback: Feedback | null };
 
-export const emptyRecord = (): TrialRecord => ({ version: 1, step: "information", consent: null, plan: null, results: [], teaching: [], corrections: { made: 0, learned: 0 }, feedback: null });
+export const emptyRecord = (): TrialRecord => ({ version: 1, step: "information", consent: null, plan: null, models: [], results: [], teaching: [], corrections: { made: 0, learned: 0 }, feedback: null });
 
 /** Scores an answer against what was asked. For a sign of the participant's own choice, only they can say. */
 export function outcomeOf(decision: Decision, target: { signId?: string; label?: string }): Outcome {
@@ -41,7 +41,7 @@ type Box = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 export function loadRecord(storage: Box): TrialRecord {
   try {
     const value = JSON.parse(storage.getItem(KEY) ?? "null") as TrialRecord | null;
-    if (!value || value.version !== 1 || !STEPS.includes(value.step) || !Array.isArray(value.results) || !Array.isArray(value.teaching)) return emptyRecord();
+    if (!value || value.version !== 1 || !STEPS.includes(value.step) || !Array.isArray(value.results) || !Array.isArray(value.teaching) || !Array.isArray(value.models)) return emptyRecord();
     return STEPS.indexOf(value.step) > STEPS.indexOf("consent") && !consentValid(value.consent) ? emptyRecord() : value;
   } catch { return emptyRecord(); }
 }

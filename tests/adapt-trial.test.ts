@@ -57,13 +57,13 @@ it("scores answers", () => {
 
 describe("the results file", () => {
   const result = (prompt: string, changes: Partial<Result> = {}): Result => ({ prompt, round: "after", kind: "taught", item: 0, outcome: "right", fromPersonal: true, ms: 113, repeats: 0, ...changes });
-  const record = { ...emptyRecord(), consent: consent(), plan: createPlan(1234567), teaching: [{ item: 0, takes: 3 }, { item: 1, takes: 2 }], results: [result("1-0"), result("1-1", { outcome: "wrong", repeats: 1, ms: 180 }), result("1-2", { kind: "free", outcome: "nothing", ms: 96 })],
+  const record = { ...emptyRecord(), consent: consent(), plan: createPlan(1234567), models: ["asl-v3.1:abc"], teaching: [{ item: 0, takes: 3 }, { item: 1, takes: 2 }], results: [result("1-0"), result("1-1", { outcome: "wrong", repeats: 1, ms: 180 }), result("1-2", { kind: "free", outcome: "nothing", ms: 96 })],
     corrections: { made: 2, learned: 1 }, feedback: { scores: { teach: 4 }, comment: "My friend Alex helped", shareComment: false }, secret: "added later" } as TrialRecord;
-  const file = createExport(record, { model: "asl-v3.1:abc", decision: "test" });
-  it("holds totals", () => expect(file).toMatchObject({ rehearsal: true, signsTaught: 2, recordings: 5, repeats: 1, medianMs: 100, corrections: { made: 2, learned: 1 }, feedback: { teach: 4 }, results: { after: { taught: { asked: 2, right: 1, wrong: 1 }, free: { asked: 1, nothing: 1 } } } }));
+  const file = createExport(record);
+  it("holds totals", () => expect(file).toMatchObject({ rehearsal: true, models: ["asl-v3.1:abc"], adapt: "4.0", signsTaught: 2, recordings: 5, repeats: 1, medianMs: 100, corrections: { made: 2, learned: 1 }, feedback: { teach: 4 }, results: { after: { taught: { asked: 2, right: 1, wrong: 1 }, free: { asked: 1, nothing: 1 } } } }));
   it("holds no names, seed, dates, order or comment, and nothing that was added to the record by accident", () => {
     const text = JSON.stringify(file); for (const secret of ["Alex", "1234567", "1700000000", "added later", "prompt", "1-0", ...record.plan!.words]) expect(text).not.toContain(secret); expect("comment" in file).toBe(false);
-    expect(createExport({ ...record, feedback: { ...record.feedback!, shareComment: true } }, { model: "m", decision: "d" }).comment).toBe("My friend Alex helped");
+    expect(createExport({ ...record, feedback: { ...record.feedback!, shareComment: true } }).comment).toBe("My friend Alex helped");
   });
 });
 
@@ -72,5 +72,7 @@ it("is separate: nothing outside the trial refers to it, and it has no way to se
   const files = ["lib", "components", "app", "workers"].flatMap(walk), inside = (file: string) => /[\\/](trial|adapt-trial)[\\/]/.test(file);
   expect(files.filter(file => !inside(file) && /adapt\/trial|adapt-trial/.test(read(file)))).toEqual([]);
   expect(files.filter(inside).length).toBeGreaterThan(6); expect(files.filter(inside).filter(file => /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|https?:\/\//.test(read(file)))).toEqual([]);
+  // The page's own bundle stays free of the network runtime, which belongs to the worker.
+  expect(files.filter(inside).filter(file => /adapt\/(providers|asl-v31-embedder|tuning-v31)"/.test(read(file)))).toEqual([]);
   expect(TRIAL_SIZE.signs).toBeLessThanOrEqual(25);
 });

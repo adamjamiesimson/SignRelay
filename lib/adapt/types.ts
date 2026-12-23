@@ -100,3 +100,6 @@ export class AdaptError extends Error {
 
 /** Compare labels typed by people with model labels: "thank you", "THANK-YOU" and "Thankyou" match. */
 export const labelKey = (label: string) => label.normalize("NFC").toUpperCase().replace(/[\s\-_'’]+/g, "");
+
+/** Names the way answers are decided, in reports. Raise it when rules or limits change. */
+export const ADAPT_VERSION = "4.0";
