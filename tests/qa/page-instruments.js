@@ -102,6 +102,8 @@
     worker.onmessage?.({ data: { type, source, text, gloss: text.toUpperCase(), confidence: 0.9, timestamp, session: session ?? worker.session } });
     return worker.session;
   };
+  /** Let go of what has ended, so that a leak check measures the application and not this list. */
+  qa.forget = () => { qa.workers = qa.workers.filter(w => w.alive); qa.tracks = qa.tracks.filter(t => t.readyState === "live"); };
   qa.alive = part => qa.workers.filter(w => w.alive && w.url.includes(part)).length;
   qa.liveTracks = () => qa.tracks.filter(t => t.readyState === "live").length;
 

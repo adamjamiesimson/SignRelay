@@ -1,12 +1,13 @@
 // Independent QA suite runner.
-//   node tests/qa/run.mjs /path/to/chrome [--area transcript,camera] [--extended] [--jobs 2] [--out outputs/qa]
+//   npm run qa -- /path/to/chrome [--area transcript,camera] [--extended] [--jobs 2] [--out outputs/qa]
+// Needs an export of the site in out/ (npm run build). CHROME can name the browser instead.
 // Exit code 1: a check failed, or a check marked with an open defect now passes.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { openApp } from "./harness.mjs";
 
-const args = process.argv.slice(2), executable = args[0]?.startsWith("--") ? undefined : args.shift();
+const args = process.argv.slice(2), executable = !args.length || args[0].startsWith("--") ? process.env.CHROME : args.shift();
 if (!executable) throw new Error("Usage: node tests/qa/run.mjs <chrome> [--area a,b] [--extended] [--jobs n] [--out dir]");
 const option = name => { const at = args.indexOf(`--${name}`); return at < 0 ? undefined : args[at + 1]; };
 const FAST = ["transcript", "speech", "recognition", "camera", "onboarding", "personal", "storage", "privacy", "offline", "responsive", "accessibility"];
