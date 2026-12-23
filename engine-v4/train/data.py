@@ -27,9 +27,9 @@ class Store:
         self.ok = self.len > 0
 
 
-def eval_batch(cache, split):
+def eval_batch(cache, split, limit=None):
     """Exactly what the browser would feed the model. Returns x, v, m (numpy) and the mask of clips with a visible hand."""
-    z = np.load(f"{cache}/{split}.npz"); o, p = z["offsets"], z["pts"]; n = len(o) - 1
+    z = np.load(f"{cache}/{split}.npz"); o, p = z["offsets"], z["pts"]; n = min(len(o) - 1, limit or len(o))
     X = np.zeros((n, TMAX, N, 3), np.float32); V = np.zeros((n, TMAX, N), np.float32); M = np.zeros((n, TMAX), np.float32); ok = np.zeros(n, bool)
     for i in range(n):
         q = prepare(p[o[i]:o[i + 1]].astype(np.float32))

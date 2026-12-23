@@ -24,7 +24,7 @@ def prototypes(models, cache, track, harmony):
     a = argparse.Namespace(cache=cache, track=track, harmony=harmony); x, ln, y, *_ = load_sets(a); from clip4 import prepare; S = None; n = np.zeros(C); P = 0
     keep = np.nonzero((y >= 0) & (y < UNK))[0]; rng = np.random.default_rng(0); keep = rng.permutation(keep); cnt = np.zeros(C, int); pick = []
     for i in keep:
-        if cnt[y[i]] < 60: cnt[y[i]] += 1; pick.append(i)
+        if cnt[y[i]] < 30: cnt[y[i]] += 1; pick.append(i)
     Q = [prepare(x[i, :ln[i]].astype(np.float32)) for i in pick]; E = tuple(np.stack([q[k] for q in Q]) for k in range(3)) + (np.ones(len(Q), bool),); Z = np.concatenate([predict(m, E)[1] for m in models], 1); Z /= np.linalg.norm(Z, axis=1, keepdims=True); P = np.zeros((C, Z.shape[1]), np.float32); np.add.at(P, y[pick], Z); return P / np.linalg.norm(P, axis=1, keepdims=True).clip(1e-6)
 
 
@@ -38,7 +38,7 @@ def main():
     from onnxruntime.quantization import QuantType, quantize_dynamic; import onnxruntime as ort; qp = f"{a.out}/model.onnx"; quantize_dynamic(fp, qp, weight_type=QuantType.QInt8, per_channel=False, op_types_to_quantize=["MatMul", "Gemm"])
     ver = {}
     for sp in ("val", "aslc_dev4"):
-        X, V, M, ok = eval_batch(a.cache, sp); I = np.nonzero(ok)[0][:400]
+        X, V, M, ok = eval_batch(a.cache, sp, 440); I = np.nonzero(ok)[0][:400]
         with torch.no_grad(): L = net(*(torch.from_numpy(q[I]) for q in (X, V, M)))[0].numpy()
         for n, p in (("float", fp), ("int8", qp)):
             s = ort.InferenceSession(p, providers=["CPUExecutionProvider"]); l = np.concatenate([s.run(["logits"], {"x": X[I[i:i + 32]], "valid": V[I[i:i + 32]], "fmask": M[I[i:i + 32]]})[0] for i in range(0, len(I), 32)]); ver[f"{sp}-{n}"] = {"max_abs_logit_error": float(np.abs(l - L).max()), "top1_agreement": float((l.argmax(1) == L.argmax(1)).mean())}
