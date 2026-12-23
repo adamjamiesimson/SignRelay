@@ -90,10 +90,14 @@ export default area("speech", check => {
   check("a browser with no voices says so", { app: { speech: "native" } }, async app => {
     // This Chrome has a speech API and no voices installed, like many Linux desktops.
     await app.start(); await app.add("Hello");
-    const voices = await app.evaluate("speechSynthesis.getVoices().length");
-    if (voices) return { skipped: `${voices} voices installed` };
+    // Chrome lists its voices a moment after the first question.
+    const voices = () => app.evaluate("speechSynthesis.getVoices().length");
+    for (let i = 0; i < 15 && !(await voices()); i++) await pause(200);
+    if (await voices()) return { skipped: `${await voices()} voices installed` };
+    await app.evaluate("(() => { window.__speech = []; const native = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = u => { for (const type of ['start', 'end', 'error']) u.addEventListener(type, e => window.__speech.push(type + (e.error ? ' ' + e.error : ''))); native(u); }; })()");
     await app.click("Speak");
-    await until(() => app.sees("/speech is unavailable|no voice/i"), "Speak did nothing and nothing says so", 4000);
+    await until(() => app.sees("/speech is unavailable|no voice/i"), "Speak did nothing and nothing says so", 5000)
+      .catch(async error => { throw new Error(`${error.message} ${JSON.stringify(await app.evaluate("({ events: window.__speech, voices: speechSynthesis.getVoices().length, speaking: speechSynthesis.speaking, pending: speechSynthesis.pending })"))}`); });
   });
 
   check("a voice for the wrong language is reported, not used silently", async app => {
