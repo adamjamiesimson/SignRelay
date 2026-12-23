@@ -50,11 +50,11 @@ export function Transcript({ headingRef, entries, editingId, selectedId, canUndo
       <h2 id="transcript-title" className="sr-only" ref={headingRef} tabIndex={-1}>Transcript</h2>
       <div className="transcript-body" ref={body} data-length={count > 24 ? "long" : count > 9 ? "medium" : "short"}>
         {!count ? <p className="transcript-empty">Words you add appear here.</p> : (
-          <ol className="transcript-list" aria-label="Your words">
+          <ol className="transcript-list" aria-label="Your words" dir="auto">
             {entries.map(entry => (
               <li className="transcript-entry" key={entry.id} data-entry-id={entry.id}>
                 {editingId === entry.id ? (
-                  <input className="entry-editor" maxLength={500} value={entry.text} autoFocus size={Math.max(3, entry.text.length + 1)}
+                  <input className="entry-editor" dir="auto" maxLength={500} value={entry.text} autoFocus size={Math.max(3, entry.text.length + 1)}
                     onChange={event => onChange(entry.id, event.target.value)}
                     onBlur={() => onFinishEdit(entry.id)}
                     onKeyDown={event => { if (event.key === "Enter" || event.key === "Escape") onFinishEdit(entry.id, { restoreFocus: true, cancel: event.key === "Escape" }); }}
