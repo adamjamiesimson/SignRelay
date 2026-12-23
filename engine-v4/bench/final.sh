@@ -1,9 +1,10 @@
 #!/bin/bash
 # The one-time final test (PROTOCOL.md). final.sh FREEZE.json DATA_DIR MODEL_R MODEL_L
-# FREEZE.json must be committed and name the SHA-256 of every model. Needs LM (landmark dir), PY, ORT_NATIVE, MAIN_ROOT.
+# FREEZE.json must be committed and name the SHA-256 of every model, its prototypes and its thresholds. Needs LM (landmark dir), PY, ORT_NATIVE, MAIN_ROOT.
 set -e; here=$(cd "$(dirname "$0")/../.." && pwd); cd "$here"; F=$(realpath "$1"); D=$2; R=$3; L=$4; mkdir -p "$D/cache" "$D/st" "$D/ev" "$D/out"
 git diff --quiet HEAD -- "$F" engine-v4 engine-v3 || { echo "commit the freeze and the code first"; exit 1; }
-for m in "$R" "$L"; do grep -q "$(sha256sum "$m/model.onnx" | cut -c1-64)" "$F" || { echo "$m is not frozen"; exit 1; }; done
+for m in "$R" "$L"; do for f in model.onnx meta.json policy.json; do grep -q "$(sha256sum "$m/$f" | cut -c1-64)" "$F" || { echo "$m/$f is not frozen"; exit 1; }; done; done
+[ ! -e "$D/opened.json" ] || { echo "already opened: $D"; exit 1; }
 cp "$F" "$D/opened.json"; S="aslc_h4 pop_h4 wlasl_h4 fs_h4 flores_h4 aslc_h4_far aslc_h4_dark ne_test"
 $PY engine-v4/train/build.py "$LM" "$D/cache" $S
 for s in aslc_h4 pop_h4 wlasl_h4 aslc_h4_far aslc_h4_dark; do $PY engine-v4/train/evaluate4.py --cache "$D/cache" --split $s --freeze "$D/opened.json" --out "$D/out/clips-$s.json" S2=v31:s2 main=v31:prod V4R=onnx:$R V4L=onnx:$L; done
