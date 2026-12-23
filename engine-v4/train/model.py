@@ -27,6 +27,8 @@ class Feat4(nn.Module):
         self.register_buffer("bones", torch.tensor([(c[i], c[i + 1]) for c in CH for i in range(4)]), persistent=False)
 
     def forward(self, x, v, m):
+        if "support" in self.off:  # ablation: keep only the hand that travels more
+            w = x[:, :, [0, 21], :2]; o = v[:, :, [0, 21]]; e = ((w[:, 1:] - w[:, :-1]).abs().sum(-1) * o[:, 1:] * o[:, :-1]).sum(1) + 1e-3 * o.sum(1); q = (e >= e.flip(1)).to(v.dtype); q[:, 1] *= 1 - q[:, 0] * (e[:, 0] == e[:, 1]).to(v.dtype); v = torch.cat([v[:, :, :21] * q[:, None, :1], v[:, :, 21:42] * q[:, None, 1:], v[:, :, 42:]], -1)
         B, T = x.shape[:2]; xy = x[..., :2]; both = (v[:, :, LS] * v[:, :, RS]).unsqueeze(-1); nb = both.sum(1); c = ((xy[:, :, LS] + xy[:, :, RS]) * .5 * both).sum(1) / nb.clamp(min=1)
         w = (norm(xy[:, :, LS] - xy[:, :, RS]).unsqueeze(-1) * both).sum(1) / nb.clamp(min=1); has = (nb > 0).to(x.dtype); vv = v.unsqueeze(-1); cf = (xy * vv).sum((1, 2)) / vv.sum((1, 2)).clamp(min=1)
         c = has * c + (1 - has) * cf; s = has * w.clamp(min=1e-3) + (1 - has) * .3
