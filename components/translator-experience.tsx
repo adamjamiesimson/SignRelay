@@ -137,6 +137,7 @@ export function TranslatorExperience() {
   const [personal, setPersonal] = useState<Personal | null>(null);
   const [personalBusy, setPersonalBusy] = useState(false);
   const [bufferSize, setBufferSize] = useState(0);
+  const [preparing, setPreparing] = useState(false);
   const [recognitionFeedback, setRecognitionFeedback] = useState("");
   const [recognitionUnavailable, setRecognitionUnavailable] = useState(false);
   const [motionReason, setMotionReason] = useState<string | null>(null);
@@ -466,6 +467,7 @@ export function TranslatorExperience() {
       setRecognitionState(message.state);
       setCandidate(message.candidate);
       setBufferSize(message.bufferSize);
+      setPreparing(message.preparing === true);
       setRecognitionFeedback(message.feedback ?? "");
       setMotionReason(message.motionReason ?? null);
       if (message.diagnostics) diagnosticsRef.current = message.diagnostics;
@@ -1427,7 +1429,7 @@ export function TranslatorExperience() {
   if (step === "workspace") {
     const current = suggestionsShown ? review.current : null;
     const displayedCandidate = review.current?.text ?? candidate;
-    const status = recognitionStatus({ camera: cameraState, unavailable: recognitionUnavailable,
+    const status = recognitionStatus({ camera: cameraState, unavailable: recognitionUnavailable, preparing: preparing && generalRole === "answers",
       handsVisible: detection.hands, motionReason: review.current ? "ready" : motionReason, candidate: displayedCandidate, bufferSize });
     const checking = status.key === "checking-sign" && suggestionsShown;
     // Before there is a camera, the introduction shows a drawn hand in its place.

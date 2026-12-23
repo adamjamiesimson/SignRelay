@@ -462,7 +462,7 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
     state: frames.length < 6 ? "listening" : result ? "processing" : "uncertain",
     candidate: result?.label ?? null, confidence: result?.confidence ?? 0,
     bufferSize: frames.length, feedback,
-    source, motionReason: motion.reason,
+    source, motionReason: motion.reason, ...(useAslV31 && !v3ModelReady ? { preparing: true } : {}),
     ...(diagnosticsEnabled && useAslV31 ? { diagnostics: diagnosticsSnapshot() } : {}),
   } satisfies WorkerMessage);
 

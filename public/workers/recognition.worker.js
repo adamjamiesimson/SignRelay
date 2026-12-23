@@ -16449,6 +16449,7 @@ self.onmessage = async (event) => {
     feedback,
     source,
     motionReason: motion.reason,
+    ...useAslV31 && !v3ModelReady ? { preparing: true } : {},
     ...diagnosticsEnabled && useAslV31 ? { diagnostics: diagnosticsSnapshot() } : {}
   });
   if (!result || result.confidence < CONFIDENCE_THRESHOLD) {

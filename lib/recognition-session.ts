@@ -16,6 +16,8 @@ export class RecognitionSession {
   private queued: VisionFrame | null = null;
   private restarts: number[] = [];
   private recovering = false;
+  /** Starting a model can block the worker for much longer than a frame ever should (48 s in WebKitGTK). */
+  private preparing = false;
   private closed = false;
   /** Milliseconds from posting the last answered frame to its analysis. */
   lastRoundTripMs: number | null = null;
@@ -35,7 +37,7 @@ export class RecognitionSession {
   ) {
     this.launch();
     this.watchdog = setInterval(() => {
-      if (this.waiting && Date.now() - this.waiting.since >= 8000) {
+      if (this.waiting && Date.now() - this.waiting.since >= (this.preparing ? 90000 : 8000)) {
         this.recover("Recognition stopped responding. Restarting…");
       }
     }, 1000);
@@ -98,6 +100,7 @@ export class RecognitionSession {
     try {
       const worker = this.createWorker();
       this.worker = worker;
+      this.preparing = false;
       worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
         if (worker !== this.worker || event.data.session !== this.session) return;
         const message = event.data;
@@ -106,6 +109,7 @@ export class RecognitionSession {
         if (message.type === "analysis" && waiting && message.frameId === waiting.id) {
           this.lastRoundTripMs = Date.now() - waiting.since;
           this.stats.answered++;
+          this.preparing = message.preparing === true;
           this.waiting = null;
           if (this.recovering) {
             this.recovering = false;

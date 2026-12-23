@@ -35,6 +35,8 @@ export type WorkerAnalysis = {
   feedback?: string;
   source?: "personal" | "starter" | "model";
   motionReason?: string;
+  /** The recognition model is still downloading or starting: signs can't be recognised yet. */
+  preparing?: boolean;
   /** V3.1 stage counters, only when the page asked for diagnostics (?perf). */
   diagnostics?: AslV31Diagnostics;
 };

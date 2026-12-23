@@ -27,6 +27,10 @@ describe("live workspace status", () => {
     expect(recognitionStatus(live).key).toBe("no-confident-match");
     expect(recognitionStatus({ ...live, bufferSize: 3 }).key).toBe("building-context");
   });
+  it("does not say Ready while the model is still loading", () => {
+    expect(recognitionStatus({ ...live, handsVisible: false, preparing: true })).toMatchObject({ key: "preparing", tone: "paused" });
+    expect(recognitionStatus({ ...live, unavailable: true, preparing: true }).key).toBe("unavailable");
+  });
   it("shows a paused unavailable state when the recognition worker failed", () => {
     expect(recognitionStatus({ ...live, unavailable: true, candidate: "YES" })).toMatchObject({ key: "unavailable", tone: "paused" });
   });

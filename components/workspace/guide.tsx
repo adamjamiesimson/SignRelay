@@ -241,6 +241,7 @@ function Practice(props: StepProps) {
   else if (suggestion && sameWord(suggestion, practiceWord)) note = `It suggests ${suggestion}. If that is what you signed, choose Add.`;
   else if (suggestion) note = `It suggests ${suggestion}. If that is wrong, choose Not this and try again.`;
   else if (status === "no-confident-match") note = "No confident match yet. Finish the movement, then lower your hand.";
+  else if (status === "preparing") note = "Recognition is still loading. Wait a moment before you sign.";
   else if (status === "waiting-for-hands") note = "Raise your hand when you are ready.";
   else if (status === "unavailable") note = "Recognition stopped. Restart it below the camera, or continue without it.";
   else note = "Reading your movement. Lower your hand when the sign is finished.";
