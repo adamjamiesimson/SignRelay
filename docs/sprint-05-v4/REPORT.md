@@ -133,11 +133,14 @@ is loose, so the true share of right words is somewhat higher.
 [ARCHITECTURES.md](ARCHITECTURES.md) has the model comparison, ablations and why Sprint 2's fine-tune failed. In short:
 
 1. **Data beats architecture.** Webcam signers in training add 47 points on webcam top-1. The new networks that trained well differ by about 5.
-2. **Hand shape features and V3.1 as a teacher help.** Features for the relation between the hands did not measurably help.
+2. **Reading both hands matters.** Hiding the supporting hand costs 9 points on webcam signers. Extra features for the relation between the
+   hands did not measurably help; hand-shape features and V3.1 as a teacher did.
 3. **An input fault cost more than any design choice**: hands filed on the wrong side in 4 % of one-handed clips. It is fixed.
 4. **A student of three networks beats each of them** and runs as one network of 2.6 M parameters.
 
-FEWSHOT
+## Teaching new signs (Adapt)
+
+The few-shot comparison of V3.1 and V4 embeddings is still running. Its result will be added here.
 
 ## Browser speed
 

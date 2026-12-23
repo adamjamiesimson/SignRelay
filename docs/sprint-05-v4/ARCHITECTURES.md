@@ -77,11 +77,23 @@ points mean nothing.
 | Cosine output layer | 53.7 | −1.2 |
 | V3.1 network instead, with V3.1's answers | 63.7 | +8.8 (starts from trained weights) |
 
-Two expected gains did not appear. The explicit hand-pair features add nothing measurable: the network already sees both hands in one
+Two expected gains did not appear. The explicit hand-pair features add nothing measurable, probably because the network already sees both hands in one
 body frame. Removing the auxiliary signs did no harm at this size. Both stayed in the frozen models because they were
 within noise and were in the design first, not because they were shown to help.
 
-ABLATION_REPEAT
+**Repeated on the corrected input** (29,769 clips, 10 epochs, one seed):
+
+| Change | PopSign top-1 | Webcam top-1 | … two-handed / one-handed | Score |
+| --- | --- | --- | --- | --- |
+| Base | 68.8 | 85.0 | 83.3 / 86.7 | 60.3 |
+| **Hide the supporting hand** (keep the one that moves more) | 66.4 | 76.0 | 71.9 / 80.2 | **52.7** |
+| Remove hand-pair features | 67.7 | 84.3 | – | 59.2 |
+
+**Seeing both hands is worth 9 points on webcam signers and 11 on two-handed signs.** One-handed signs gain too, probably because nothing
+has to guess which hand is signing. The explicit hand-pair features again change nothing beyond noise.
+
+**Not finished: masked pre-training.** `pretrain.py` rebuilds hidden hand landmarks before training starts. One pass took over eight minutes
+on this machine and useful pre-training needs many, so it was stopped. The code is there for a machine with a GPU.
 
 ## Why Sprint 2's fine-tune on 7,120 clips failed
 
