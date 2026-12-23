@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { packClip } from "../lib/adapt/clip";
 import { AdaptEngine } from "../lib/adapt/engine";
+import { EngineHost } from "../lib/adapt/host";
 import { confusionAdvice, impact, selfTest, standFor, type Candidate, type Words } from "../lib/adapt/learning";
 import { dot, prototypeOf } from "../lib/adapt/space";
 import { featureValues, jointConfidence, type Evidence } from "../lib/adapt/tuning";
@@ -95,5 +96,22 @@ describe("evidence", () => {
   it("gives chances that never add up to more than one, however strong the evidence", () => {
     const strong = { ...tuning, joint: { features: ["similarity" as const], own: { bias: 900, weights: [0] }, other: { bias: 900, weights: [0] } } }, { own, other } = jointConfidence(strong, { ...evidence, agrees: 0 });
     expect(own + other).toBeLessThanOrEqual(1); expect(own).toBeCloseTo(.5, 5); expect(jointConfidence(strong, evidence).other).toBe(0);
+  });
+});
+
+describe("advice about many signs", () => {
+  const settle = () => new Promise(resolve => setTimeout(resolve));
+  it("lets a sign be recognised first, and starts over when the signs change", async () => {
+    const provider = fakeProvider(() => at([3, 1])), host = new EngineHost([{ model: provider.model, load: async () => provider }]);
+    await host.handle({ type: "start", id: 0, loadNetwork: true });
+    const vectors = Array.from({ length: 240 }, (_, i) => Float32Array.from({ length: provider.size }, (_, j) => Math.sin(i * 7.3 + j * (1 + i % 11)))), clip = packClip(syntheticClip("circle", 1));
+    const config = (count: number) => ({ language: "asl" as const, enabled: true, signs: Array.from({ length: count }, (_, i) => ({ id: `S${i}`, profileId: "p", language: "asl", label: `S${i}`, text: `S${i}`, kind: "community", movement: "auto", createdAt: 0, updatedAt: 0 }) satisfies PersonalSign), examples: Array.from({ length: count * 3 }, (_, i) => ({ id: `e${i}`, signId: `S${i % count}`, createdAt: i, source: "teach" as const, clip, legacyRows: null, embedding: { model: provider.model, values: vectors[i % 240] }, fingerprint: `${i}`, warnings: [] })) });
+    await host.handle({ type: "configure", id: 1, config: config(80) });
+    const order: string[] = [], steps = vi.spyOn(host.engine, "insightSteps").mockImplementation(function* () { for (let i = 0; i < 40; i++) { const until = performance.now() + 3; while (performance.now() < until); yield; } return { signs: [], confusions: [] }; });
+    const advice = host.handle({ type: "insights", id: 2, noted: [] }).then(() => order.push("advice")); await settle(); await settle();
+    const answer = host.handle({ type: "recognise", id: 3, clip: syntheticClip("circle", 2), external: null }).then(() => order.push("answer"));
+    await Promise.all([advice, answer]); expect(order).toEqual(["answer", "advice"]); expect(steps).toHaveBeenCalledTimes(1);
+    const again = host.handle({ type: "insights", id: 4, noted: [] }); await settle(); await settle(); await host.handle({ type: "configure", id: 5, config: config(79) }); await again; expect(steps).toHaveBeenCalledTimes(3); steps.mockRestore();
+    expect(await host.handle({ type: "insights", id: 6, noted: [] })).toEqual(host.engine.insights()); expect(await host.handle({ type: "review", id: 7 })).toEqual(host.engine.review());
   });
 });

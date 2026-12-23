@@ -138,7 +138,10 @@ export class AdaptEngine {
     this.build();
   }
 
+  /** Changes whenever the signs or the model do. */
+  version = 0;
   private build() {
+    this.version++;
     const { config, active } = this, bySign = new Map<string, PersonalExample[]>();
     if (active) for (const example of config.examples) {
       const embedding = active.vectors.has(example.id) ? null : this.stored(example, active.provider.model);
@@ -299,22 +302,30 @@ export class AdaptEngine {
   }
 
   /** Saved examples worth a second look, for the vocabulary screen. */
-  review(): ExampleNote[] {
-    const advice = this.active?.provider.tuning!.advice;
-    return advice ? this.entries.flatMap(entry => reviewExamples(entry.vectors, this.rivals(entry.sign.id, entry.sign.label, entry.sign.kind).filter(rival => rival.taught), advice)) : [];
+  review(): ExampleNote[] { return finish(this.reviewSteps()); }
+  /** The same, pausing after each sign. With hundreds of signs it takes seconds, and matching must not wait for it. */
+  *reviewSteps(): Generator<void, ExampleNote[]> {
+    const advice = this.active?.provider.tuning!.advice, taught = this.entries.flatMap(entry => entry.prototype ? [{ id: entry.sign.id, text: entry.sign.text, vector: entry.prototype, taught: true }] : []), notes: ExampleNote[] = [];
+    if (advice) for (const entry of this.entries) { notes.push(...reviewExamples(entry.vectors, taught.filter(rival => rival.id !== entry.sign.id), advice)); yield; }
+    return notes;
   }
 
   /** How well each taught sign would do, judged from its own examples, and which signs the user keeps having to correct. */
-  insights(noted: Confusion[] = []): Insights {
+  insights(noted: Confusion[] = []): Insights { return finish(this.insightSteps(noted)); }
+  *insightSteps(noted: Confusion[] = []): Generator<void, Insights> {
     if (!this.active) return { signs: [], confusions: [] };
     const { tuning } = this.active.provider, signs = this.candidates, words = this.native ? this.wordList : { ...this.wordList, values: new Float32Array() };
     // Corrections the user approved carry what had been shown, so this needs no record of its own.
     const byText = new Map(this.entries.map(entry => [entry.sign.text, entry.sign.id]));
     const approved = this.config.examples.flatMap(({ signId, source, predicted }) => { const shownId = source === "correction" && predicted ? byText.get(predicted) : undefined; return shownId ? [{ meantId: signId, shownId }] : []; });
-    return { signs: signs.map(sign => selfTest(sign, signs, words, tuning!)), confusions: confusionAdvice([...approved, ...noted], signs, tuning!.advice) };
+    const reports: SignReport[] = [];
+    for (const sign of signs) { reports.push(selfTest(sign, signs, words, tuning!)); yield; }
+    return { signs: reports, confusions: confusionAdvice([...approved, ...noted], signs, tuning!.advice) };
   }
 }
 export type Insights = { signs: SignReport[]; confusions: ConfusionAdvice[] };
+
+function finish<T>(steps: Generator<void, T>): T { for (;;) { const step = steps.next(); if (step.done) return step.value; } }
 
 /** Candidates that get full evidence. An answer or option can only come from these. */
 const OPTIONS = 5;

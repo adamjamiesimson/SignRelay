@@ -5,10 +5,11 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
 CACHE = os.environ.get("ADAPT_CACHE", "/home/user/data/c4/dev")
 key = lambda s: "".join(c for c in s.upper() if c not in " -_'’")
-_meta = json.load(open(os.path.join(ROOT, "public/models/asl-v31/meta.json")))
-PROTO = np.frombuffer(base64.b64decode(_meta["prototypes_b64"]), np.float32).reshape(-1, 384)
+MODEL = os.environ.get("ADAPT_MODEL", os.path.join(ROOT, "public/models/asl-v31"))      # folder with meta.json and policy-strict.json of the model being fitted
+_meta = json.load(open(f"{MODEL}/meta.json"))
+PROTO = np.frombuffer(base64.b64decode(_meta["prototypes_b64"]), np.float32).reshape(len(_meta["classes"]), -1); SIZE = PROTO.shape[1]
 CLASSES = [key(c) for c in _meta["classes"]]; CLASS = {c: i for i, c in enumerate(CLASSES)}
-POLICY = json.load(open(os.path.join(ROOT, "public/models/asl-v31/policy-strict.json")))
+POLICY = json.load(open(f"{MODEL}/policy-strict.json"))
 unit = lambda a: a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-9)
 logit = lambda p: np.log(np.clip(p, 1e-4, 1 - 1e-4) / (1 - np.clip(p, 1e-4, 1 - 1e-4)))
 
@@ -16,7 +17,7 @@ logit = lambda p: np.log(np.clip(p, 1e-4, 1 - 1e-4) / (1 - np.clip(p, 1e-4, 1 - 
 class Data:
     def __init__(self, folder=CACHE, tokens=False):
         self.rows = json.load(open(f"{folder}/rows.json")); load = lambda n: np.load(f"{folder}/{n}.npy", mmap_mode="r")
-        self.E = np.array(load("emb")); self.len = np.array(load("len")); self.tok, self.pts = load("tok"), load("pts")
+        self.E = np.array(load("emb")); self.len = np.array(load("len")); self.tok, self.pts = (load(n) if os.path.exists(f"{folder}/{n}.npy") else None for n in ("tok", "pts"))
         z = np.array(load("logit")) / POLICY["temperature"]; z = np.exp(z - z.max(1, keepdims=True)); z /= z.sum(1, keepdims=True)
         self.pu, k = z[:, -1], z[:, :-1]; o = np.argsort(-k, 1)[:, :2]; r = np.arange(len(k)); self.top = o[:, 0]; self.p1, p2 = k[r, o[:, 0]], k[r, o[:, 1]]
         self.pcos = (self.E * PROTO[self.top]).sum(1); self.margin = self.p1 - p2; P = POLICY

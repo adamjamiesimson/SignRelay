@@ -56,11 +56,11 @@ export function selfTest(sign: Candidate, signs: Candidate[], words: Words, tuni
   const rivals = sign.vectors.map(({ vector }) => closestOther(vector, sign, signs, words)), count = sign.vectors.length;
   if (count < 2) return { signId: sign.id, strength: "untested", lead: null, sameAs, rival: null, contributions: [], record: true };
   const without = (skip: string[]) => stand(sign.vectors.filter(item => !skip.includes(item.id)));
-  const leads = sign.vectors.map(({ id, vector }, i) => dot(vector, without([id])) - rivals[i].score), lead = mean(leads);
+  const agreements = sign.vectors.map(({ id, vector }) => dot(vector, without([id]))), leads = agreements.map((score, i) => score - rivals[i].score), lead = mean(leads);
   // An example is worth what the others lose when it is missing too. Two examples have no others to ask.
   const contributions = count < 3 ? [] : sign.vectors.map(({ id }) => ({ exampleId: id, value: mean(sign.vectors.flatMap((item, i) => item.id === id ? [] : [leads[i] - (dot(item.vector, without([item.id, id])) - rivals[i].score)])) }));
   const strength = lead < advice.weakLead ? "weak" as const : lead < advice.weakLead * 3 ? "fair" as const : "strong" as const;
-  const near = rivals.reduce((a, b) => b.score > a.score ? b : a).sign, agreement = mean(sign.vectors.map(({ id, vector }) => dot(vector, without([id]))));
+  const near = rivals.reduce((a, b) => b.score > a.score ? b : a).sign, agreement = mean(agreements);
   return { signId: sign.id, strength, lead, sameAs, rival: strength === "weak" && near ? { signId: near.id, text: near.text } : null, contributions,
     // Takes that disagree gain most from another one. The same movement under two names gains nothing.
     record: !sameAs && count < advice.maxTakes && (strength === "weak" || agreement < advice.minAgreement) };

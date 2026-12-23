@@ -48,7 +48,7 @@ This is off until the user turns it on. Even then, each correction has its own t
 ## Privacy and storage
 
 - **On the device only.** Adapt makes no network request except loading V3.1 from the site itself. There is no account, analytics or upload.
-- **What is stored.** Hand and upper-body coordinates at 15 frames per second, the embedding, the label, and when and how the example was added. No video, sound or face mesh. About 7 KB per example.
+- **What is stored.** Coordinates of the hands, arms, shoulders and seven points on the head (nose, eyes, ears, corners of the mouth) at 15 frames per second, the embedding, the label, and when and how the example was added. No video, sound or face mesh. About 7 KB per example.
 - **Movement data is personal.** How someone signs may identify them. Treat a backup file like a private document.
 - **Not encrypted at rest.** Anyone who can use this browser profile can read it. Profiles separate vocabularies; they do not protect them. Backups can be encrypted with a passphrase (AES-256-GCM, PBKDF2-SHA-256 with 600,000 rounds), using the browser's own Web Crypto.
 - **Browsers can delete it.** Storage may be cleared when space runs out, after long disuse in some browsers, or with site data. The settings screen says this and offers a backup.

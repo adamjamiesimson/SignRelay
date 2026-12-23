@@ -1,4 +1,4 @@
-"""The numbers in lib/adapt/tuning-v31.ts.   python fit.py TRIALS... [--write]
+"""The numbers in lib/adapt/tuning-v31.ts.   python fit.py TRIALS... [--write [TUNING.ts]]
 First every signer is scored with numbers fitted on the others, then one fit on all development signers is written."""
 import re, sys
 from fast import *
@@ -22,7 +22,7 @@ def ts(bias, weights): return "{ bias: %.4f, weights: [%s] }" % (bias, ", ".join
 
 
 if __name__ == "__main__":
-    B = load([a for a in sys.argv[1:] if a != "--write"]); d = B.d; a, b = B.cross(COLS); print("taught: right asked wrong | known: right wrong | unknown: wrong pointless-question")
+    at = sys.argv.index("--write") if "--write" in sys.argv else len(sys.argv); B = load(sys.argv[1:at]); d = B.d; a, b = B.cross(COLS); print("taught: right asked wrong | known: right wrong | unknown: wrong pointless-question")
     for k in sorted(set(d["k"])): print(k, "examples, 3.1"); show(B, *v31(d), (.82, .6, .62), k, twin=(9, 0)); print(k, "examples, 4.0"); show(B, a, b, LIMITS, k)
     print("answer rate when sure: calibration of the personal chance"); [print("   %.1f-%.1f: said %.2f, was %.2f" % (x, x + .1, np.average(a[m], weights=B.w[m]), np.average(d["target"][m] == 0, weights=B.w[m]))) for x in np.arange(0, 1, .1) if (m := (a >= x) & (a < x + .1)).sum()]
     c = np.zeros(len(a))
@@ -38,4 +38,4 @@ if __name__ == "__main__":
     {ts(*one)[2:]},"""
     print(text)
     if "--write" in sys.argv:
-        p = os.path.join(ROOT, "lib/adapt/tuning-v31.ts"); t = open(p).read(); i, j = t.index("  joint: {"), t.index("  general: {"); t = t[:i] + text + "\n" + t[j:]; t = re.sub(r"limits: \{.*?\}", "limits: { suggest: %.2f, general: %.2f, ask: %.2f, option: 0.15 }" % LIMITS, t); open(p, "w").write(t)
+        p = sys.argv[at + 1] if len(sys.argv) > at + 1 else os.path.join(ROOT, "lib/adapt/tuning-v31.ts"); t = open(p).read(); i, j = t.index("  joint: {"), t.index("  general: {"); t = t[:i] + text + "\n" + t[j:]; t = re.sub(r"limits: \{.*?\}", "limits: { suggest: %.2f, general: %.2f, ask: %.2f, option: 0.15 }" % LIMITS, t); open(p, "w").write(t)

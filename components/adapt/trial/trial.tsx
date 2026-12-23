@@ -102,7 +102,7 @@ function Teach({ ready, signs, onDone }: { ready: boolean; signs: PersonalSign[]
   const [round, setRound] = useState(0), left = TRIAL_SIZE.signs - signs.length;
   return (
     <div className={styles.panel}>
-      <p>Teach {TRIAL_SIZE.signs} signs of your own choice: name signs, signs from your community, or your way of signing a word. Please don’t teach your own name or anyone’s full name.</p>
+      <p>Teach {TRIAL_SIZE.signs} signs of your own choice: name signs, signs from your community, or your way of signing a word. Use a short label for each. Please don’t type anyone’s full name.</p>
       <p role="status">{left > 0 ? `${signs.length} of ${TRIAL_SIZE.signs} taught${signs.length ? `: ${signs.map(sign => sign.text).join(", ")}` : ""}.` : "You taught all the signs."}</p>
       {left > 0 ? <TeachSign key={round} cameraReady={ready} onClose={() => setRound(value => value + 1)} /> : <div className={styles.row}><button type="button" className="button primary" onClick={onDone}>Continue</button></div>}
     </div>

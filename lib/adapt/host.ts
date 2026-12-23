@@ -3,6 +3,9 @@ import { loadProvider, type EmbeddingProvider, type ProviderSource } from "./pro
 import type { AdaptReplies, AdaptRequest } from "./session";
 import type { PersonalExample } from "./types";
 
+/** Shorter than a camera frame, so a sign is never kept waiting noticeably. */
+const SLICE_MS = 12;
+
 /**
  * Runs one engine for a page and looks after its models: it loads the newest one that works and,
  * only while saved signs are still moving to it, the older one they were matched with before.
@@ -19,12 +22,14 @@ export class EngineHost {
   /** Answers in order, except that a slow model download must not hold up landmark matching. */
   handle(request: AdaptRequest): Promise<AdaptReplies[keyof AdaptReplies]> {
     if (request.type === "start") return this.start(request.loadNetwork);
+    if (request.type === "review") return this.unhurried(() => this.engine.reviewSteps());
+    if (request.type === "insights") return this.unhurried(() => this.engine.insightSteps(request.noted));
     const run = this.work.then(() => this.answer(request));
     this.work = run.catch(() => {});
     return run;
   }
 
-  private async answer(request: Exclude<AdaptRequest, { type: "start" }>): Promise<AdaptReplies[keyof AdaptReplies]> {
+  private async answer(request: Exclude<AdaptRequest, { type: "start" | "review" | "insights" }>): Promise<AdaptReplies[keyof AdaptReplies]> {
     const { engine } = this;
     switch (request.type) {
       case "configure": {
@@ -36,8 +41,17 @@ export class EngineHost {
       case "recognise": return engine.recognise(request.clip, request.external);
       case "assess": return engine.assess(request.clip, request.target, request.rawEnds);
       case "guide": return engine.guide(request.target);
-      case "review": return engine.review();
-      case "insights": return engine.insights(request.noted);
+    }
+  }
+
+  /** Advice about all signs, a slice at a time. Everything else goes first, and it starts over when the signs change. */
+  private async unhurried<T>(begin: () => Generator<void, T>): Promise<T> {
+    await this.work;
+    for (let { version } = this.engine, steps = begin(); ;) {
+      for (const until = performance.now() + SLICE_MS; performance.now() < until;) { const step = steps.next(); if (step.done) return step.value; }
+      await new Promise(resolve => setTimeout(resolve));
+      await this.work;
+      if (version !== this.engine.version) { version = this.engine.version; steps = begin(); }
     }
   }
 

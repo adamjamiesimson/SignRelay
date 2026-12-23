@@ -17,7 +17,7 @@ def build(D, plan=PLAN, ks=(3, 1, 5, 2), verify=False, seed=0, space=None, blend
             for turn, (names, ex, q, t) in enumerate(D.draws(s, size, k, rep, seed)):
                 X, G = X0, G0
                 if lam and k > 1:      # how this person varies, learned from all their signs together
-                    e = D.E[ex]; e = (e - e.mean(1, keepdims=True)).reshape(-1, 384) * np.sqrt(k / (k - 1)); m = len(ex) * (k - 1); M = low_rank((SC * lam + m * e.T @ e / len(e)) / (m + lam), .05, 32); X = unit(D.E @ M); G = unit(PROTO @ M)
+                    e = D.E[ex]; e = (e - e.mean(1, keepdims=True)).reshape(-1, SIZE) * np.sqrt(k / (k - 1)); m = len(ex) * (k - 1); M = low_rank((SC * lam + m * e.T @ e / len(e)) / (m + lam), .05, 32); X = unit(D.E @ M); G = unit(PROTO @ M)
                 Q = X[q]; Ex = X[ex]; own = np.array([CLASS.get(l, -1) for l in names]); w = np.ones((len(ex), k))
                 if k > 2: a = (np.einsum("nkd,njd->nkj", Ex, Ex).sum(2) - 1) / (k - 1); w = np.exp(8 * (a - a.max(1, keepdims=True)))
                 w = w / w.sum(1, keepdims=True); P = (w[..., None] * Ex).sum(1)
@@ -26,7 +26,7 @@ def build(D, plan=PLAN, ks=(3, 1, 5, 2), verify=False, seed=0, space=None, blend
                 own_word = own[b]; B2 = B.copy(); has = own_word >= 0; B2[r[has], own_word[has]] = -1; tb = -np.sort(-B2, 1)[:, :20]; ts = -np.sort(-S, 1)[:, 1:11]
                 PP = P @ P.T - 2 * np.eye(len(P)); PG = P @ G.T; PG[has_own := np.flatnonzero(own >= 0), own[has_own]] = -1; rival = np.maximum(PP.max(1), PG.max(1)); dens = np.sort(np.c_[PP, PG], 1)[:, -10:].mean(1)
                 loo = np.array([np.mean([e[j] @ unit(np.delete(e, j, 0).mean(0)) for j in range(k)]) for e in Ex]) if k > 1 else np.full(len(Ex), np.nan)
-                each = np.einsum("nd,nkd->nk", Q, Ex[b]); allx = Q @ Ex.reshape(-1, 384).T; ow = np.repeat(np.arange(len(P)), k); nn = -np.sort(-allx, 1)[:, :5]; ni = ow[np.argsort(-allx, 1)[:, :5]]
+                each = np.einsum("nd,nkd->nk", Q, Ex[b]); allx = Q @ Ex.reshape(-1, SIZE).T; ow = np.repeat(np.arange(len(P)), k); nn = -np.sort(-allx, 1)[:, :5]; ni = ow[np.argsort(-allx, 1)[:, :5]]
                 d = dict(sim=sim, next=np.minimum(sim - ts[:, 0], .5), general=sim - tb[:, 0], best=np.array(names)[b], second=np.array(names)[o[:, 1]], sim2=S[r, o[:, 1]], word10=tb[:, :10].mean(1), word20=tb.mean(1), wordstd=B2.std(1), wordmean=B2.mean(1), sign10=ts.mean(1), signmean=S.mean(1), signstd=S.std(1),
                          rival=rival[b], pair=PP[b, o[:, 1]], density=dens[b], loo=loo[b], exmax=each.max(1), exmin=each.min(1), votes=(ni[:, :3] == b[:, None]).mean(1), post=np.einsum("nd,nkd->nk", lp[q], lp[ex[b]]).mean(1), sametop=(D.top[q][:, None] == D.top[ex[b]]).mean(1),
                          top=np.array(CLASSES)[D.top[q]], g=logit(D.p1[q]), pu=D.pu[q], pcos=D.pcos[q], margin=D.margin[q], accepted=D.accepted[q], truth=D.label[q], group=np.where(t >= 0, 0, -t), okrank=np.array([(o_ == t_).argmax() if t_ in o_ else -1 for o_, t_ in zip(o, t)]),

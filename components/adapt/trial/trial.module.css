@@ -5,14 +5,15 @@
 .muted { color: var(--text-2); font-size: 0.9375rem; line-height: 1.6; }
 .text { display: grid; gap: 14px; max-width: 65ch; line-height: 1.6; }
 .text h2 { margin-top: 10px; font-size: 1.125rem; }
-.text ul { display: grid; gap: 6px; margin: 0; padding-inline-start: 22px; }
+.text ul { margin: 0; padding-inline-start: 22px; list-style: disc; }
+.text li + li { margin-top: 6px; }
 .grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); gap: 36px; align-items: start; }
 .panel { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .prompt { font-family: var(--font-display); font-size: 1.75rem; font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; }
 .row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
 .check { display: flex; gap: 12px; align-items: flex-start; line-height: 1.55; }
 .check input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
-.scale { display: grid; gap: 8px; margin: 0; padding: 14px 0; border: 0; border-top: 1px solid var(--line); }
+.scale { display: grid; gap: 8px; margin: 0; padding: 6px 0; border: 0; }
 .scale legend { padding: 0; font-weight: 500; }
 .scale label { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; min-height: 44px; }
 .comment { display: grid; gap: 6px; }

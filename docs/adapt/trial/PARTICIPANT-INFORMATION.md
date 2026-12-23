@@ -23,8 +23,8 @@ You use this page in your own browser. It takes about 30 minutes, and you can ta
 
 Your camera picture is used on your device and is never saved or sent. There is no sound.
 
-- Saved in this browser: the positions of your hands and upper body for the signs you teach, the names you give them, and how often SignRelay was right.
-- Never saved: video, pictures, sound or your face.
+- Saved in this browser: for the signs you teach, the positions of your hands, arms and shoulders and of seven points on your head (nose, eyes, ears and corners of the mouth), and the names you give the signs. Also how often SignRelay was right.
+- Never saved: video, pictures or sound.
 - Never sent: anything. This page has no way to send your results.
 - At the end you see the results file. It holds totals only. You decide whether to save it and give it to us.
 
@@ -32,7 +32,7 @@ Your camera picture is used on your device and is never saved or sent. There is 
 
 The results file has no name, but it describes one person, and we know who gave it to us. We will combine it with other people’s results before we publish anything.
 
-The hand and body positions stay in your browser. The way a person moves can identify them, so anyone who uses the same browser profile could look at them. Use your own device, and delete the trial data when you are done.
+These positions stay in your browser. The way a person moves can identify them, so anyone who uses the same browser profile could look at them. Use your own device, and delete the trial data when you are done.
 
 ## Is there any risk or benefit?
 
