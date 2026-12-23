@@ -97,6 +97,8 @@ export type WorkerInput = (
   | { type: "frame"; frame: VisionFrame }
   | { type: "reset" }
   | { type: "templates"; language: LanguageId; templates: CalibrationTemplate[]; aslEngine?: "v3.1"; diagnostics?: boolean;
+    /** How V3.1 is run (lib/asl-v31-assets.mjs). Left out, the page gets the default. */
+    aslTuning?: "baseline" | "improved";
     /** Override the default for decoding signs that follow each other without a pause. */
     aslContinuous?: boolean;
     /** Also send `rejection` messages, and embeddings with suggestions. */

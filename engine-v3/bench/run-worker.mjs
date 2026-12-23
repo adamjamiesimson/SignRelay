@@ -1,7 +1,7 @@
 // Replay landmark streams through the complete recognition worker (its message protocol, queue, expiry, segmenter and
 // decoder) on a virtual clock, with the real model and a chosen inference time.
 //   node engine-v3/bench/run-worker.mjs PREFIX OUT.json --native DIR [--root REPO] [--model DIR] [--ms PER_WINDOW] [--load MS]
-//        [--continuous true|false] [--stall PERIOD,LENGTH] [--both-hands] [--fps N] [--part K/N]   (streams with index % N == K, to run in parallel)
+//        [--continuous true|false] [--stall PERIOD,LENGTH] [--both-hands] [--tuning improved|baseline] [--fps N] [--part K/N]   (streams with index % N == K, to run in parallel)
 // --root points at another checkout (for example main) to compare worker versions on identical input.
 // Suggestions are written as score_streams.py events ("phrase" kind: the worker has already applied every gate).
 import { createRequire } from "node:module";
@@ -22,6 +22,7 @@ const FPS = Number(option("--fps", 0)); // analyse at most this many frames per 
 const BOTH = args.includes("--both-hands"); // V3.1 before sprint 02: do not mask the hand that is not signing
 const [part, parts] = option("--part", "0/1").split("/").map(Number);
 const continuous = option("--continuous", "");
+const tuning = option("--tuning", "improved"); // "baseline" is production before sprint 02; use it together with --both-hands
 const ort = createRequire(`${resolve(option("--native", process.env.ORT_NATIVE))}/`)("onnxruntime-node");
 const session = await ort.InferenceSession.create(`${dir}/model.onnx`, { intraOpNumThreads: 1, interOpNumThreads: 1 });
 const meta = JSON.parse(readFileSync(`${dir}/meta.json`, "utf8"));
@@ -89,7 +90,7 @@ for (const [index, stream] of spec.streams.entries()) {
   const data = Buffer.alloc(stream.n * W * 4); readSync(fd, data, 0, data.length, stream.offset * W * 4);
   const base = clock + 60000;
   await advance(base);
-  await self.onmessage({ data: { type: "templates", language: "asl", templates: [], session: index, aslEngine: "v3.1", diagnostics: true,
+  await self.onmessage({ data: { type: "templates", language: "asl", templates: [], session: index, aslEngine: "v3.1", aslTuning: tuning, diagnostics: true,
     ...(continuous ? { aslContinuous: continuous === "true" } : {}) } });
   let last;
   const drain = () => { for (const m of posted.splice(0)) {

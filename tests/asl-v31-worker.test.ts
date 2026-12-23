@@ -19,9 +19,9 @@ let timestamp: number;
 const suggestion = { label: "THANK-YOU", text: "Thank You", confidence: 0.92 };
 const messages = (type: WorkerMessage["type"]) => worker.postMessage.mock.calls.map(([message]) => message as WorkerMessage).filter(message => message.type === type);
 
-async function configure(session = 1, language: "asl" | "csl" = "asl", withTemplate = false) {
+async function configure(session = 1, language: "asl" | "csl" = "asl", withTemplate = false, aslTuning: "baseline" | "improved" | undefined = "improved") {
   const templates = withTemplate ? [{ id: "p", gloss: "SAVED", text: "Saved", createdAt: 1, frames: [] }] : [];
-  await worker.onmessage({ data: { type: "templates", language, templates, session, aslEngine: "v3.1" } });
+  await worker.onmessage({ data: { type: "templates", language, templates, session, aslEngine: "v3.1", aslTuning } });
 }
 
 async function feed(count: number, visible: boolean, session = 1) {
@@ -95,6 +95,29 @@ describe("selected V3.1 ASL worker", () => {
     timestamp += 1500;
     await feed(12, false);
     expect(mock.recognize).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the baseline behaviour until the improved tuning is chosen: a stall ends the movement", async () => {
+    await worker.onmessage({ data: { type: "templates", language: "asl", templates: [], session: 1, aslEngine: "v3.1", aslContinuous: true } });
+    await feed(5, true);
+    timestamp += 500;
+    await feed(2, true);
+    await feed(8, false);
+    expect(mock.warm).toHaveBeenCalledWith("baseline");
+    expect(mock.recognize).not.toHaveBeenCalled(); // 200 ms of hands after the stall is too short to be a sign
+    await feed(9, true);
+    await feed(8, false);
+    expect(mock.recognize).toHaveBeenCalledOnce();
+    expect(mock.recognize.mock.calls[0][1]).toMatchObject({ tuning: "baseline" });
+    expect(mock.score).not.toHaveBeenCalled(); // continuous decoding needs the improved tuning
+  });
+
+  it("loads the other weights when the tuning changes, and never answers from the previous one", async () => {
+    await configure();
+    await feed(3, false);
+    await worker.onmessage({ data: { type: "templates", language: "asl", templates: [], session: 2, aslEngine: "v3.1" } });
+    await feed(3, false, 2);
+    expect(mock.warm.mock.calls.map(([tuning]) => tuning)).toEqual(["improved", "baseline"]);
   });
 
   it("does not run the ASL model in another language even when V3.1 was requested", async () => {
@@ -252,7 +275,7 @@ describe("continuous signing", () => {
   async function start(options: { aslContinuous?: boolean; msPerWindow?: number } = {}) {
     mock.warm.mockResolvedValue(options.msPerWindow ?? 10);
     mock.score.mockImplementation(scoreByPosition);
-    await worker.onmessage({ data: { type: "templates", language: "asl", templates: [], session: 1, aslEngine: "v3.1", diagnostics: true,
+    await worker.onmessage({ data: { type: "templates", language: "asl", templates: [], session: 1, aslEngine: "v3.1", aslTuning: "improved", diagnostics: true,
       ...("aslContinuous" in options ? { aslContinuous: options.aslContinuous } : { aslContinuous: true }) } });
     await feed(3, false);
     for (let k = 0; k < 10; k++) await Promise.resolve();

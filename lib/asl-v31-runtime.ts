@@ -2,7 +2,7 @@ import * as ort from "onnxruntime-web";
 import { decide } from "../engine-v3/web/decision.mjs";
 import { signingHand } from "../engine-v3/web/hands.mjs";
 import { hasHand, N_POINTS, prepareClip, TMAX } from "../engine-v3/web/preprocess.mjs";
-import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_MODEL_FILE, ASL_V31_POLICY } from "./asl-v31-assets.mjs";
+import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_POLICY, ASL_V31_TUNING_DEFAULT, ASL_V31_TUNINGS } from "./asl-v31-assets.mjs";
 import { withLandmarkInference } from "./landmark-inference";
 import { abortable, type InferenceOptions } from "./landmark-model-loader";
 import { downloadModelBytes } from "./model-download";
@@ -21,7 +21,9 @@ type DecisionMeta = {
 type Model = { session: ort.InferenceSession; meta: DecisionMeta };
 export type AslV31Suggestion = { label: string; text: string; confidence: number; candidates?: { label: string; confidence: number }[]; embedding?: Float32Array };
 
-let modelPromise: Promise<Model> | undefined;
+export type AslV31Tuning = keyof typeof ASL_V31_TUNINGS;
+type ModelFile = (typeof ASL_V31_TUNINGS)[AslV31Tuning]["modelFile"];
+let loaded: { file: ModelFile; promise: Promise<Model> } | undefined;
 async function fetchPinned(file: keyof typeof ASL_V31_ASSET_PINS, signal: AbortSignal) {
   const pin = ASL_V31_ASSET_PINS[file];
   const bytes = await downloadModelBytes(`${ASL_V31_ASSET_PATH}/${file}`, { maxBytes: pin.bytes, signal });
@@ -31,10 +33,10 @@ async function fetchPinned(file: keyof typeof ASL_V31_ASSET_PINS, signal: AbortS
   return bytes;
 }
 
-async function loadModel(): Promise<Model> {
+async function loadModel(file: ModelFile): Promise<Model> {
   const downloads = new AbortController();
   const [modelBytes, metaBytes, policyBytes] = await Promise.all([
-    fetchPinned(ASL_V31_MODEL_FILE, downloads.signal), fetchPinned("meta.json", downloads.signal), fetchPinned(POLICY_FILE, downloads.signal),
+    fetchPinned(file, downloads.signal), fetchPinned("meta.json", downloads.signal), fetchPinned(POLICY_FILE, downloads.signal),
   ]).catch(error => { downloads.abort(error); throw error; });
   const decoder = new TextDecoder();
   const meta = JSON.parse(decoder.decode(metaBytes));
@@ -58,9 +60,15 @@ async function loadModel(): Promise<Model> {
   }
 }
 
-function model() {
-  modelPromise ??= loadModel().catch(error => { modelPromise = undefined; throw error; });
-  return modelPromise;
+/** One set of weights at a time: asking for the other one releases the first. */
+function model(tuning: AslV31Tuning) {
+  const file = ASL_V31_TUNINGS[tuning].modelFile;
+  if (loaded?.file === file) return loaded.promise;
+  void loaded?.promise.then(({ session }) => session.release()).catch(() => {});
+  const entry = { file, promise: loadModel(file) };
+  loaded = entry;
+  entry.promise.catch(() => { if (loaded === entry) loaded = undefined; });
+  return entry.promise;
 }
 
 type Prepared = NonNullable<ReturnType<typeof prepareClip>>;
@@ -95,8 +103,8 @@ const spoken = (label: string) => label.replace(/-/g, " ").toLowerCase().replace
 /** Retain verified weights for the lifetime of the worker. Session resets still
  * cancel queued inference and invalidate all results from prior video.
  * Resolves to the measured milliseconds per window on this device; the first runs also warm the WASM code up. */
-export async function warmAslV31Model() {
-  const { session } = await model();
+export async function warmAslV31Model(tuning: AslV31Tuning = ASL_V31_TUNING_DEFAULT) {
+  const { session } = await model(tuning);
   return withLandmarkInference(session, {}, async () => {
     const blank = { x: new Float32Array(TMAX * N_POINTS * 3), valid: new Float32Array(TMAX * N_POINTS).fill(1),
       fmask: new Float32Array(TMAX).fill(1), span: [0, TMAX - 1], frames: TMAX } as Prepared;
@@ -110,12 +118,12 @@ export async function warmAslV31Model() {
   });
 }
 
-/** Scores for the overlapping windows of a phrase, in one batch. No policy is applied here. */
+/** Scores for the overlapping windows of a phrase, in one batch, with the improved tuning. No policy is applied here. */
 export async function scoreAslV31Windows(clips: Float32Array[][], options: InferenceOptions): Promise<(WindowScore | null)[]> {
   const prepared = clips.map(clip => prepareClip(signingHand(clip)));
   const present = prepared.filter((clip): clip is Prepared => clip !== null);
   if (!present.length) return prepared.map(() => null);
-  const { session, meta } = await model();
+  const { session, meta } = await model("improved");
   return withLandmarkInference(session, options, () => run(session, present, (logits, embeddings) => {
     let i = 0;
     return prepared.map(clip => {
@@ -129,11 +137,12 @@ export async function scoreAslV31Windows(clips: Float32Array[][], options: Infer
 
 /** `onDecision` receives every completed classification, accepted or not, for developer diagnostics. */
 export async function recognizeAslV31(frames: Float32Array[],
-  options: InferenceOptions & { onDecision?: (decision: AslV31Decision) => void; embedding?: boolean }): Promise<AslV31Suggestion | null> {
-  const prepared = prepareClip(signingHand(frames));
+  options: InferenceOptions & { onDecision?: (decision: AslV31Decision) => void; embedding?: boolean; tuning?: AslV31Tuning }): Promise<AslV31Suggestion | null> {
+  const tuning = options.tuning ?? ASL_V31_TUNING_DEFAULT;
+  const prepared = prepareClip(ASL_V31_TUNINGS[tuning].signingHandOnly ? signingHand(frames) : frames);
   if (!prepared) return null;
   options.signal?.throwIfAborted();
-  const { session, meta } = await model();
+  const { session, meta } = await model(tuning);
   const handFrames = frames.filter(hasHand).length;
   if (handFrames < meta.policy.min_hand_frames) {
     options.onDecision?.({ status: "too-few-hands", best: "", top3: [], pTop1: 0, pUnknown: 0, proto: null, handFrames,

@@ -16,10 +16,10 @@ import { MODEL_ADAPTERS, type LanguageId } from "@/lib/model-adapters";
 import { MAX_TRACKING_GAP_MS, trackingGapLimit } from "@/lib/frame-timing";
 import { AslV31Segmenter } from "@/lib/asl-v31-segmenter";
 import { hasHand } from "@/engine-v3/web/preprocess.mjs";
-import { aslV31Text, recognizeAslV31, scoreAslV31Windows, warmAslV31Model } from "@/lib/asl-v31-runtime";
+import { aslV31Text, recognizeAslV31, scoreAslV31Windows, warmAslV31Model, type AslV31Tuning } from "@/lib/asl-v31-runtime";
 import { affordableDurations, AslPhraseRecognizer } from "@/lib/asl-phrase-recognizer";
 import type { PhraseSign } from "@/lib/asl-phrase-decoder";
-import { ASL_CONTINUOUS_DEFAULT, ASL_V31_MODEL_VERSION } from "@/lib/asl-v31-assets.mjs";
+import { ASL_CONTINUOUS_DEFAULT, ASL_V31_MODEL_VERSION, ASL_V31_TUNING_DEFAULT, ASL_V31_TUNINGS } from "@/lib/asl-v31-assets.mjs";
 import { emptyAslV31Diagnostics, type AslV31Diagnostics } from "@/lib/asl-v31-diagnostics";
 
 const CONFIDENCE_THRESHOLD = 0.62;
@@ -35,6 +35,7 @@ let activeLanguage: LanguageId = "asl";
 let useAslV31 = false;
 const v3Segmenter = new AslV31Segmenter();
 let v3ModelReady = false;
+let tuning: AslV31Tuning = ASL_V31_TUNING_DEFAULT;
 // Continuous signing: replaces v3Segmenter once the model has shown that this device can score windows in time.
 let continuousWanted = ASL_CONTINUOUS_DEFAULT;
 let phrases: AslPhraseRecognizer | null = null;
@@ -216,7 +217,7 @@ function submitV3(now: number) {
   const startedAt = performance.now();
   if (!segment) diagnostics.model = "loading";
   const task = segment
-    ? recognizeAslV31(segment.clip, { signal: request.controller.signal, embedding: evidenceWanted, onDecision: decision => {
+    ? recognizeAslV31(segment.clip, { signal: request.controller.signal, tuning, embedding: evidenceWanted, onDecision: decision => {
       if (generation !== modelGeneration || request.controller.signal.aborted) return;
       diagnostics.inferences++;
       diagnostics.lastObservedHands = segment.observedHands ?? null;
@@ -229,7 +230,7 @@ function submitV3(now: number) {
         candidates: decision.top3.map(({ label, p }) => ({ label, confidence: p })), landmarkQuality: quality(segment),
       } satisfies WorkerMessage);
     } })
-    : warmAslV31Model().then(msPerWindow => {
+    : warmAslV31Model(tuning).then(msPerWindow => {
       if (pending.get("asl") !== request) return;
       v3ModelReady = true;
       phrases = msPerWindow > 0 && affordableDurations(msPerWindow).length ? new AslPhraseRecognizer(msPerWindow) : null;
@@ -302,7 +303,10 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
     useAslV31 = activeLanguage === "asl" && event.data.aslEngine === "v3.1";
     diagnosticsEnabled = event.data.diagnostics === true;
     evidenceWanted = event.data.evidence === true;
-    continuousWanted = event.data.aslContinuous ?? ASL_CONTINUOUS_DEFAULT;
+    const nextTuning = event.data.aslTuning ?? ASL_V31_TUNING_DEFAULT;
+    if (nextTuning !== tuning) { tuning = nextTuning; v3ModelReady = false; phrases = null; }
+    // Continuous decoding was built and measured on the improved tuning only.
+    continuousWanted = tuning === "improved" && (event.data.aslContinuous ?? ASL_CONTINUOUS_DEFAULT);
     phrasesActive = false;
     personalTemplates = templatesForLanguage(event.data.templates, activeLanguage);
     resetSession();
@@ -318,9 +322,9 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
     // Preserve the cooldown across a forward pause, but never combine motion
     // or prediction evidence from before that pause with fresh observations.
     if (gap < 0) resetSession();
-    // V3.1 interpolates over short gaps and needs 500 ms without a hand to end a sign, so a brief stall must not
-    // throw the whole sign away. The older recognizers, whose windows are shorter, keep the stricter limit.
-    else if (gap === 0 || gap > (useAslV31 ? MAX_TRACKING_GAP_MS : trackingGapLimit([...frames.slice(-12), event.data.frame]))) {
+    // V3.1 interpolates over short gaps and needs 500 ms without a hand to end a sign, so the improved tuning does not
+    // let a brief stall throw the whole sign away. Everything else keeps the stricter limit.
+    else if (gap === 0 || gap > (useAslV31 && ASL_V31_TUNINGS[tuning].bridgesStalls ? MAX_TRACKING_GAP_MS : trackingGapLimit([...frames.slice(-12), event.data.frame]))) {
       if (useAslV31) diagnostics.trackingResets++;
       resetEvidence();
     }

@@ -8,7 +8,9 @@ export const POSE_SLOTS = [42 * 3, 55 * 3] as const;
 export type AslV3TrackerInput =
   | { type: "init"; delegate?: "CPU" | "GPU"; role?: "pose" }
   | { type: "reset" }
-  | { type: "frame"; id: number; image: ImageBitmap; width: number; height: number; timestamp: number; externalPose?: boolean };
+  | { type: "frame"; id: number; image: ImageBitmap; width: number; height: number; timestamp: number; externalPose?: boolean;
+    /** Look for hands in the middle square of a landscape picture (docs/adapt/handoff/TRACKING.md). */
+    middleSquare?: boolean };
 
 /** Per-task worker time in ms for diagnostics (sprint replay captures); not used by the UI. */
 export type AslV3TrackerTimings = { draw: number; hand: number; pose: number; face: number; hands: number };
@@ -61,6 +63,9 @@ export class AslV3Tracker {
   get trackingMode() {
     return `${this.delegate}${this.poseWorker && this.poseReady ? " + pose helper" : ""}`;
   }
+
+  /** Part of the improved tuning (lib/asl-v31-assets.mjs). Can change while the camera runs. */
+  middleSquare = false;
 
   private constructor(private readonly worker: Worker, private readonly options: TrackerOptions,
     readonly delegate: "CPU" | "GPU" = "CPU") {
@@ -221,7 +226,7 @@ export class AslV3Tracker {
         return;
       }
       if (sendPose && this.poseWorker && this.poseReady && this.poseBusySince === null) this.sendPose(image, width, height, timestamp, job);
-      this.worker.postMessage({ type: "frame", id: job.id, image, width, height, timestamp, externalPose: job.externalPose } satisfies AslV3TrackerInput, [image]);
+      this.worker.postMessage({ type: "frame", id: job.id, image, width, height, timestamp, externalPose: job.externalPose, middleSquare: this.middleSquare } satisfies AslV3TrackerInput, [image]);
     } catch (error) {
       image?.close();
       if (!this.closed && this.generation === job.generation) this.fail(asError(error), false);
@@ -237,7 +242,7 @@ export class AslV3Tracker {
     // A copy keeps the original bitmap transferable to the hand-tracking worker.
     void createImageBitmap(image).then(copy => {
       if (this.poseWorker !== worker || this.closed) { copy.close(); return; }
-      worker.postMessage({ type: "frame", id: job.id, image: copy, width, height, timestamp } satisfies AslV3TrackerInput, [copy]);
+      worker.postMessage({ type: "frame", id: job.id, image: copy, width, height, timestamp, middleSquare: this.middleSquare } satisfies AslV3TrackerInput, [copy]);
     }).catch(() => { if (this.poseWorker === worker) this.stopPoseWorker(); });
   }
 

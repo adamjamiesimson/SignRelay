@@ -15489,7 +15489,12 @@ function signingHand(frames2, share = 0.1) {
 var ASL_V31_ASSET_PATH = "/models/asl-v31";
 var ASL_V31_POLICY = "strict";
 var ASL_V31_MODEL_VERSION = "v3.1";
-var ASL_V31_MODEL_FILE = "model-int8.onnx";
+var ASL_V31_TUNINGS = {
+  baseline: { modelFile: "model.onnx", signingHandOnly: false, bridgesStalls: false, middleSquare: false },
+  improved: { modelFile: "model-int8.onnx", signingHandOnly: true, bridgesStalls: true, middleSquare: true }
+};
+var ASL_V31_TUNING_DEFAULT = "baseline";
+var ASL_V31_MODEL_FILE = ASL_V31_TUNINGS[ASL_V31_TUNING_DEFAULT].modelFile;
 var ASL_CONTINUOUS_DEFAULT = false;
 var ASL_V31_ASSET_PINS = {
   "model.onnx": { bytes: 13740990, sha256: "b3e05424f4674d8235ac8bc51970cef6822e12ac629c4a02bca596bc7f5d3090" },
@@ -15556,7 +15561,7 @@ function emptyAslV31Diagnostics() {
 var CLASSES = 523;
 var EMBEDDING_SIZE = 384;
 var POLICY_FILE = `policy-${ASL_V31_POLICY}.json`;
-var modelPromise2;
+var loaded;
 async function fetchPinned(file, signal) {
   const pin = ASL_V31_ASSET_PINS[file];
   const bytes = await downloadModelBytes(`${ASL_V31_ASSET_PATH}/${file}`, { maxBytes: pin.bytes, signal });
@@ -15565,10 +15570,10 @@ async function fetchPinned(file, signal) {
   if (bytes.byteLength !== pin.bytes || sha !== pin.sha256) throw new Error(`ASL V3.1 ${file} failed integrity verification`);
   return bytes;
 }
-async function loadModel5() {
+async function loadModel5(file) {
   const downloads = new AbortController();
   const [modelBytes, metaBytes, policyBytes] = await Promise.all([
-    fetchPinned(ASL_V31_MODEL_FILE, downloads.signal),
+    fetchPinned(file, downloads.signal),
     fetchPinned("meta.json", downloads.signal),
     fetchPinned(POLICY_FILE, downloads.signal)
   ]).catch((error) => {
@@ -15598,12 +15603,17 @@ async function loadModel5() {
     clearTimeout(timeout);
   }
 }
-function model() {
-  modelPromise2 ?? (modelPromise2 = loadModel5().catch((error) => {
-    modelPromise2 = void 0;
-    throw error;
-  }));
-  return modelPromise2;
+function model(tuning2) {
+  const file = ASL_V31_TUNINGS[tuning2].modelFile;
+  if (loaded?.file === file) return loaded.promise;
+  void loaded?.promise.then(({ session }) => session.release()).catch(() => {
+  });
+  const entry = { file, promise: loadModel5(file) };
+  loaded = entry;
+  entry.promise.catch(() => {
+    if (loaded === entry) loaded = void 0;
+  });
+  return entry.promise;
 }
 async function run(session, clips, read) {
   const n = clips.length, frame = N_POINTS * TMAX;
@@ -15632,8 +15642,8 @@ async function run(session, clips, read) {
   }
 }
 var spoken = (label) => label.replace(/-/g, " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
-async function warmAslV31Model() {
-  const { session } = await model();
+async function warmAslV31Model(tuning2 = ASL_V31_TUNING_DEFAULT) {
+  const { session } = await model(tuning2);
   return withLandmarkInference(session, {}, async () => {
     const blank = {
       x: new Float32Array(TMAX * N_POINTS * 3),
@@ -15655,7 +15665,7 @@ async function scoreAslV31Windows(clips, options) {
   const prepared = clips.map((clip) => prepareClip(signingHand(clip)));
   const present = prepared.filter((clip) => clip !== null);
   if (!present.length) return prepared.map(() => null);
-  const { session, meta } = await model();
+  const { session, meta } = await model("improved");
   return withLandmarkInference(session, options, () => run(session, present, (logits, embeddings) => {
     let i = 0;
     return prepared.map((clip) => {
@@ -15670,10 +15680,11 @@ async function scoreAslV31Windows(clips, options) {
   }));
 }
 async function recognizeAslV31(frames2, options) {
-  const prepared = prepareClip(signingHand(frames2));
+  const tuning2 = options.tuning ?? ASL_V31_TUNING_DEFAULT;
+  const prepared = prepareClip(ASL_V31_TUNINGS[tuning2].signingHandOnly ? signingHand(frames2) : frames2);
   if (!prepared) return null;
   options.signal?.throwIfAborted();
-  const { session, meta } = await model();
+  const { session, meta } = await model(tuning2);
   const handFrames = frames2.filter(hasHand).length;
   if (handFrames < meta.policy.min_hand_frames) {
     options.onDecision?.({
@@ -15999,6 +16010,7 @@ var activeLanguage = "asl";
 var useAslV31 = false;
 var v3Segmenter = new AslV31Segmenter();
 var v3ModelReady = false;
+var tuning = ASL_V31_TUNING_DEFAULT;
 var continuousWanted = ASL_CONTINUOUS_DEFAULT;
 var phrases = null;
 var phrasesActive = false;
@@ -16180,7 +16192,7 @@ function submitV3(now) {
   const generation = modelGeneration;
   const startedAt = performance.now();
   if (!segment) diagnostics.model = "loading";
-  const task = segment ? recognizeAslV31(segment.clip, { signal: request.controller.signal, embedding: evidenceWanted, onDecision: (decision) => {
+  const task = segment ? recognizeAslV31(segment.clip, { signal: request.controller.signal, tuning, embedding: evidenceWanted, onDecision: (decision) => {
     if (generation !== modelGeneration || request.controller.signal.aborted) return;
     diagnostics.inferences++;
     diagnostics.lastObservedHands = segment.observedHands ?? null;
@@ -16199,7 +16211,7 @@ function submitV3(now) {
       candidates: decision.top3.map(({ label, p }) => ({ label, confidence: p })),
       landmarkQuality: quality(segment)
     });
-  } }) : warmAslV31Model().then((msPerWindow) => {
+  } }) : warmAslV31Model(tuning).then((msPerWindow) => {
     if (pending.get("asl") !== request) return;
     v3ModelReady = true;
     phrases = msPerWindow > 0 && affordableDurations(msPerWindow).length ? new AslPhraseRecognizer(msPerWindow) : null;
@@ -16287,7 +16299,13 @@ self.onmessage = async (event) => {
     useAslV31 = activeLanguage === "asl" && event.data.aslEngine === "v3.1";
     diagnosticsEnabled = event.data.diagnostics === true;
     evidenceWanted = event.data.evidence === true;
-    continuousWanted = event.data.aslContinuous ?? ASL_CONTINUOUS_DEFAULT;
+    const nextTuning = event.data.aslTuning ?? ASL_V31_TUNING_DEFAULT;
+    if (nextTuning !== tuning) {
+      tuning = nextTuning;
+      v3ModelReady = false;
+      phrases = null;
+    }
+    continuousWanted = tuning === "improved" && (event.data.aslContinuous ?? ASL_CONTINUOUS_DEFAULT);
     phrasesActive = false;
     personalTemplates = templatesForLanguage(event.data.templates, activeLanguage);
     resetSession();
@@ -16303,7 +16321,7 @@ self.onmessage = async (event) => {
   if (previousFrame) {
     const gap = now - previousFrame.timestamp;
     if (gap < 0) resetSession();
-    else if (gap === 0 || gap > (useAslV31 ? MAX_TRACKING_GAP_MS : trackingGapLimit([...frames.slice(-12), event.data.frame]))) {
+    else if (gap === 0 || gap > (useAslV31 && ASL_V31_TUNINGS[tuning].bridgesStalls ? MAX_TRACKING_GAP_MS : trackingGapLimit([...frames.slice(-12), event.data.frame]))) {
       if (useAslV31) diagnostics.trackingResets++;
       resetEvidence();
     }
