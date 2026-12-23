@@ -8,7 +8,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { AdaptEngine as Sprint3Engine } from "sprint3";
-import { arbitrate, type Decision, type Recognition } from "../../lib/adapt/arbitration";
+import { generalOnly, type Decision, type Recognition } from "../../lib/adapt/arbitration";
 import { labelKey } from "../../lib/adapt/types";
 import { recognizePersonalTemplate } from "../../lib/personalized-recognition";
 import { openBenchmark, type Row } from "./harness";
@@ -44,7 +44,7 @@ async function episode(taughtClips: number[], queries: number[], panel: boolean)
   const templates = panel ? taughtClips.map(bench.template).filter(item => item !== null) : [];
   for (const i of queries) {
     const now = (await engine.recognise(clips[i])).recognition, before = (await old.recognise(clips[i])).recognition as Recognition;
-    trials.push(trial("V3.1", i, taught, { decision: arbitrate(before.general, []), general: before.general, personal: [] }), trial("sprint 3", i, taught, before), trial("sprint 3.1", i, taught, now));
+    trials.push(trial("V3.1", i, taught, { decision: generalOnly(before.general), general: before.general, personal: [] }), trial("sprint 3", i, taught, before), trial("sprint 3.1", i, taught, now));
     if (!panel) continue;
     const frames = recordings.visionFrames(rows[i]), match = recognizePersonalTemplate(frames.slice(0, frames.findLastIndex(frame => frame.hands.length) + 1), templates), label = match?.label ?? rows[i].general?.accepted;
     trials.push({ ...base(i, taught), system: "panel + V3.1", outcome: !label ? "none" : same(label, rows[i].label) ? "right" : "wrong", personal: !!match, own: 0, other: 0, ownRight: false, otherRight: false, accepted: false });

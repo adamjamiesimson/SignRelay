@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { arbitrate, generalOnly, type GeneralSignal, type PersonalMatch } from "../lib/adapt/arbitration";
-import { EMBEDDING_SIZE, type Embedder } from "../lib/adapt/asl-v31-embedder";
 import { packClip, unpackClip, type LandmarkClip } from "../lib/adapt/clip";
 import { describe as descriptorOf, describeLegacyRows, STEPS } from "../lib/adapt/descriptor";
 import { dtwDistance } from "../lib/adapt/dtw";
 import { AdaptEngine } from "../lib/adapt/engine";
 import { guide, reviewExamples } from "../lib/adapt/guidance";
 import { assessRecording } from "../lib/adapt/quality";
-import { prototypeOf, toPersonalSpace } from "../lib/adapt/space";
+import { prototypeOf, toSpace } from "../lib/adapt/space";
+import { v31Tuning } from "../lib/adapt/tuning-v31";
+import { fakeProvider, SIZE as EMBEDDING_SIZE } from "./fixtures/adapt-provider";
 import type { PersonalExample, PersonalSign, SignKind } from "../lib/adapt/types";
 import { syntheticClip, type SyntheticSign } from "./fixtures/adapt-clips";
 
@@ -18,12 +19,7 @@ const example = (signId: string, clip: LandmarkClip, id = `${signId}-${Math.rand
   ({ id, signId, createdAt: 0, source: "teach", clip: packClip(clip), legacyRows: null, embedding: null, fingerprint: id, warnings: [] });
 const vector = (...values: [number, number][]) => { const out = new Float32Array(EMBEDDING_SIZE); for (const [i, v] of values) out[i] = v; const n = Math.hypot(...out); return out.map(v => v / n); };
 
-/** Puts each synthetic sign on its own axis, with general words WATER (axis 0) and HOUSE (axis 1). */
-function fakeEmbedder(place: (clip: LandmarkClip) => Float32Array, general = { accepted: null as string | null, p: 0.05, pUnknown: 0.9, proto: 0.1 }): Embedder & { calls: number } {
-  const prototypes = new Float32Array(EMBEDDING_SIZE * 2); prototypes[0] = 1; prototypes[EMBEDDING_SIZE + 1] = 1;
-  return { model: "fake", labels: ["WATER", "HOUSE"], prototypes, calls: 0,
-    async embed(clip) { this.calls++; return { embedding: place(clip), general: { accepted: general.accepted, top: [{ label: general.accepted ?? "HOUSE", p: general.p }], pUnknown: general.pUnknown, proto: general.proto } }; } };
-}
+const fakeEmbedder = fakeProvider, { advice, space } = v31Tuning("test"), toPersonalSpace = (values: Float32Array) => toSpace(space, values);
 const motion = (clip: LandmarkClip) => { const xs = clip.map(f => f[63]).filter(Number.isFinite), ys = clip.map(f => f[64]).filter(Number.isFinite); return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; };
 const byMotion = (clip: LandmarkClip) => { const [x, y] = motion(clip); return vector([10, 0.2], [x > 0.15 && y < 0.1 ? 11 : y > 0.1 ? 12 : 13, 1]); };
 
@@ -144,31 +140,31 @@ describe("teaching advice", () => {
   const take = (value: Float32Array, i: number) => ({ name: `Take ${i + 1}`, vector: value });
   const slide = { text: "Slide", vector: axis(20), taught: true }, word = { text: "the ASL sign for house", vector: axis(40), taught: false };
   it("asks for a second take, then accepts two that agree and stand apart", () => {
-    expect(guide([take(axis(0), 0)], [slide, word]).next).toBe("more");
-    expect(guide([axis(0), axis(0, 0.2)].map(take), [slide, word])).toMatchObject({ next: "enough", question: null, similarTo: null });
+    expect(guide([take(axis(0), 0)], [slide, word], advice).next).toBe("more");
+    expect(guide([axis(0), axis(0, 0.2)].map(take), [slide, word], advice)).toMatchObject({ next: "enough", question: null, similarTo: null });
   });
   it("asks for another when the takes vary, but not without end", () => {
     const varied = [axis(0), axis(2), axis(4), axis(6), axis(8)].map(take);
-    expect(guide(varied.slice(0, 2), [slide]).next).toBe("more"); expect(guide(varied, [slide]).next).toBe("enough");
+    expect(guide(varied.slice(0, 2), [slide], advice).next).toBe("more"); expect(guide(varied, [slide], advice).next).toBe("enough");
   });
   it("names the take that belongs to another taught sign", () => {
-    const advice = guide([axis(0), axis(0, 0.1), axis(20)].map(take), [slide, word]);
-    expect(advice.question).toEqual({ index: 2, text: "Slide" }); expect(advice.message).toMatch(/^Take 3 looks like Slide/);
+    const result = guide([axis(0), axis(0, 0.1), axis(20)].map(take), [slide, word], advice);
+    expect(result.question).toEqual({ index: 2, text: "Slide" }); expect(result.message).toMatch(/^Take 3 looks like Slide/);
   });
   it("names an easily confused word instead of blaming a take", () => {
-    const advice = guide([axis(0), axis(1)].map(take), [{ ...word, vector: axis(0, 1) }]);
-    expect(advice).toMatchObject({ next: "more", question: null, similarTo: { text: "the ASL sign for house", taught: false } });
+    const result = guide([axis(0), axis(1)].map(take), [{ ...word, vector: axis(0, 1) }], advice);
+    expect(result).toMatchObject({ next: "more", question: null, similarTo: { text: "the ASL sign for house", taught: false } });
   });
   it("asks for a take of both signs when two taught signs are alike", () => {
     const near = [vector([0, 1], [1, 0.8]), vector([0, 1], [2, 0.8])].map(take), rival = vector([0, 1], [50, 0.63]);
-    expect(guide(near, [{ ...slide, vector: rival }])).toMatchObject({ next: "more", question: null, similarTo: { text: "Slide", taught: true }, message: expect.stringContaining("add one to Slide too") });
+    expect(guide(near, [{ ...slide, vector: rival }], advice)).toMatchObject({ next: "more", question: null, similarTo: { text: "Slide", taught: true }, message: expect.stringContaining("add one to Slide too") });
   });
   it("shows no number to the user", () => {
-    for (const items of [[axis(0)], [axis(0), axis(2)], [axis(0), axis(20)]]) expect(guide(items.map(take), [slide]).message).not.toMatch(/\d+\s*%|0\.\d/);
+    for (const items of [[axis(0)], [axis(0), axis(2)], [axis(0), axis(20)]]) expect(guide(items.map(take), [slide], advice).message).not.toMatch(/\d+\s*%|0\.\d/);
   });
   it("points out a misplaced and a near-identical saved example, and changes nothing", () => {
     const saved = [axis(0), axis(0, 0.5), axis(0, 0.9), axis(1), axis(0, 0.01), axis(20)].map((item, i) => ({ id: `e${i}`, vector: item })), before = structuredClone(saved);
-    expect(reviewExamples(saved, [slide]).map(note => note.code)).toEqual(["looks-like-other", "near-copy"]); expect(saved).toEqual(before);
+    expect(reviewExamples(saved, [slide], advice).map(note => note.code)).toEqual(["looks-like-other", "near-copy"]); expect(saved).toEqual(before);
   });
 });
 

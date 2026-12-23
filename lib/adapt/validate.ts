@@ -28,12 +28,14 @@ export function validExample(value: unknown): value is PersonalExample {
     || !SOURCES.includes(value.source as string) || !isText(value.fingerprint, 100)
     || !Array.isArray(value.warnings) || !value.warnings.every(code => CODES.includes(code))) return false;
   if (value.predicted !== undefined && value.predicted !== null && !isText(value.predicted, 100)) return false;
-  if (value.embedding !== null) {
-    const embedding = value.embedding as { model?: unknown; values?: unknown } | undefined;
-    if (!embedding || typeof embedding.model !== "string" || !(embedding.values instanceof Float32Array) || !embedding.values.every(Number.isFinite)) return false;
-  }
+  if (value.embedding !== null && !validEmbedding(value.embedding)) return false;
+  if (value.previous !== undefined && !validEmbedding(value.previous)) return false;
   if (value.clip) return validPackedClip(value.clip) && !value.legacyRows;
   return value.legacyRows instanceof Float32Array && value.legacyRows.length === 24 * LEGACY_ROW_VALUES && value.legacyRows.every(Number.isFinite);
+}
+
+function validEmbedding(value: unknown) {
+  return isObject(value) && typeof value.model === "string" && value.values instanceof Float32Array && value.values.every(Number.isFinite);
 }
 
 export function validEvent(value: unknown): value is LearningEvent {

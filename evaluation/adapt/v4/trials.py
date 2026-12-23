@@ -4,7 +4,7 @@ import sys, time, itertools
 from common import *
 from spaces import scatter, low_rank
 from align import *
-PLAN = {10: 4, 25: 3, 50: 2, 100: 2, 250: 1, 400: 1}
+PLAN = {5: 4, 10: 4, 25: 3, 50: 2, 100: 2, 250: 1, 400: 1}
 
 
 def build(D, plan=PLAN, ks=(3, 1, 5, 2), verify=False, seed=0, space=None, blend=0., lam=0):
@@ -28,7 +28,7 @@ def build(D, plan=PLAN, ks=(3, 1, 5, 2), verify=False, seed=0, space=None, blend
                 loo = np.array([np.mean([e[j] @ unit(np.delete(e, j, 0).mean(0)) for j in range(k)]) for e in Ex]) if k > 1 else np.full(len(Ex), np.nan)
                 each = np.einsum("nd,nkd->nk", Q, Ex[b]); allx = Q @ Ex.reshape(-1, 384).T; ow = np.repeat(np.arange(len(P)), k); nn = -np.sort(-allx, 1)[:, :5]; ni = ow[np.argsort(-allx, 1)[:, :5]]
                 d = dict(sim=sim, next=np.minimum(sim - ts[:, 0], .5), general=sim - tb[:, 0], best=np.array(names)[b], second=np.array(names)[o[:, 1]], sim2=S[r, o[:, 1]], word10=tb[:, :10].mean(1), word20=tb.mean(1), wordstd=B2.std(1), wordmean=B2.mean(1), sign10=ts.mean(1), signmean=S.mean(1), signstd=S.std(1),
-                         rival=rival[b], density=dens[b], loo=loo[b], exmax=each.max(1), exmin=each.min(1), votes=(ni[:, :3] == b[:, None]).mean(1), post=np.einsum("nd,nkd->nk", lp[q], lp[ex[b]]).mean(1), sametop=(D.top[q][:, None] == D.top[ex[b]]).mean(1),
+                         rival=rival[b], pair=PP[b, o[:, 1]], density=dens[b], loo=loo[b], exmax=each.max(1), exmin=each.min(1), votes=(ni[:, :3] == b[:, None]).mean(1), post=np.einsum("nd,nkd->nk", lp[q], lp[ex[b]]).mean(1), sametop=(D.top[q][:, None] == D.top[ex[b]]).mean(1),
                          top=np.array(CLASSES)[D.top[q]], g=logit(D.p1[q]), pu=D.pu[q], pcos=D.pcos[q], margin=D.margin[q], accepted=D.accepted[q], truth=D.label[q], group=np.where(t >= 0, 0, -t), okrank=np.array([(o_ == t_).argmax() if t_ in o_ else -1 for o_, t_ in zip(o, t)]),
                          signer=np.full(n, s), size=np.full(n, size), k=np.full(n, k), turn=np.full(n, turn), clip=q, twin=has_twin(D, q, t, names, D.twins), mate=np.array([any(len(p & set(names)) == 2 and D.label[i] in p for p in D.twins) for i in q]))
                 d["agree"] = (d["top"] == d["best"]) * 1.

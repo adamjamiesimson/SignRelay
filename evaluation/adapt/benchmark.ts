@@ -6,7 +6,9 @@
  * earliest recordings, tests from the latest, and no test recording is ever learned.
  */
 import { writeFileSync } from "node:fs";
-import { arbitrate, type Decision } from "../../lib/adapt/arbitration";
+import { arbitrate, generalOnly, type Decision } from "../../lib/adapt/arbitration";
+import { v31Tuning } from "../../lib/adapt/tuning-v31";
+const { limits } = v31Tuning("");
 import { labelKey } from "../../lib/adapt/types";
 import { recognizePersonalTemplate } from "../../lib/personalized-recognition";
 import { openBenchmark, type Row } from "./harness";
@@ -30,7 +32,7 @@ const group = (row: Row) => row.role === "test" ? row.known_to_general ? "taught
 async function trial(i: number): Promise<Trial[]> {
   const row = rows[i], { recognition } = await engine.recognise(clips[i]);
   const tags = [row.confusable ? "similar" : "", row.new_day ? "new day" : "", NEVER_SEEN.has(labelKey(row.label)) ? "never seen by V3.1" : ""].filter(Boolean);
-  return Object.entries({ general: arbitrate(recognition.general, []), personal: arbitrate(null, recognition.personal), combined: recognition.decision })
+  return Object.entries({ general: generalOnly(recognition.general), personal: arbitrate(null, recognition.personal, limits), combined: recognition.decision })
     .map(([system, decision]) => ({ signer: row.signer, group: group(row), tags, system, outcome: outcome(decision, row.label), personalWrong: personalWrong(decision, row.label) }));
 }
 
