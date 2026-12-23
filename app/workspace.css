@@ -128,7 +128,7 @@
 .panel-tabs button[aria-selected="true"] { color: var(--text); }
 .panel-tabs button[aria-selected="true"]::after { scale: 1 1; }
 .tab-count { margin-left: 6px; color: var(--text-3); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-.kept > [role="tabpanel"] { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.kept > [role="tabpanel"] { position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 #panel-transcript { display: flex; flex-direction: column; overflow: visible; }
 
 .transcript-panel { display: flex; flex: 1; flex-direction: column; min-height: 0; }
@@ -181,6 +181,7 @@
 .personal-head > div { flex: 1 1 200px; }
 .personal-head strong { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; }
 .personal-more { border-top: 1px solid var(--line); }
+.personal-more + .personal-more { margin-top: -20px; }
 .personal-more summary { min-height: 48px; align-content: center; font-weight: 600; cursor: pointer; }
 .personal-more p { margin-bottom: 12px; color: var(--text-2); }
 .sign-list { display: grid; gap: 6px; }
