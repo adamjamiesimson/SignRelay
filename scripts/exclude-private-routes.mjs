@@ -6,10 +6,13 @@
 import { readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
+import { experimentFlags } from "./experiments.mjs";
 
 export const PRIVATE_ROUTES = ["field-test", "adapt-lab"];
 // Personal recognition is experimental: its worker and that worker's runtime ship only when the feature flag is on.
 export const ADAPT_FILES = ["workers/adapt.worker.js", "workers/ort-wasm-simd-threaded.wasm", "workers/ort-wasm-simd-threaded.mjs"];
+/** Marks an export with experimental settings, which deploy-firebase.sh refuses unless the owner asks for it. */
+export const EXPERIMENTS_MARKER = ".signrelay-experiments-included";
 export const PRIVATE_EXPORT_MARKER = ".signrelay-private-capture-included";
 
 async function files(directory) {
@@ -56,13 +59,16 @@ export async function excludePrivateRoutes(root = "out", routes = PRIVATE_ROUTES
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const flags = experimentFlags(), marker = join("out", EXPERIMENTS_MARKER);
+  if (flags.experiments || flags.adapt) await writeFile(marker, "This export includes experimental settings (scripts/experiments.mjs). It is a preview, not a production release.\n");
+  else await rm(marker, { force: true });
   if (process.env.SIGNRELAY_INCLUDE_PRIVATE_CAPTURE === "1") {
     await writeFile(join("out", PRIVATE_EXPORT_MARKER), "This export includes /field-test and /adapt-lab for local synthetic tests. Do not deploy.\n");
     console.warn("Development export: /field-test and /adapt-lab included and marked. Do not deploy this out/ directory.");
   } else {
     await rm(join("out", PRIVATE_EXPORT_MARKER), { force: true });
     const result = await excludePrivateRoutes();
-    if (process.env.NEXT_PUBLIC_SIGNRELAY_ADAPT !== "1") for (const file of ADAPT_FILES) await rm(join("out", file), { force: true });
+    if (!flags.adapt) for (const file of ADAPT_FILES) await rm(join("out", file), { force: true });
     console.log(`Public export: removed private /${result.removedRoutes.join(", /")} (${result.removedDocuments} documents, ${result.removedAssets.length} route-only assets).`);
   }
 }
