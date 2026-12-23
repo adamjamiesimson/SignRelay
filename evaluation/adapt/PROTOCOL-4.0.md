@@ -66,3 +66,19 @@ All of these were made before any recording of `aslc` or `new` was scored.
 - **Similar signs** are defined in `v4/score.py`: two taught signs whose averages are at least 0.6 alike in Adapt's matching space. Results are also given without the 16 pairs in `v4/twins.json`, which were found on `dev4`. Headline numbers always include them.
 - **A failed first extraction of `aslc`.** The extractor looked for the files in the wrong archive, so all 5,448 failed without producing data. The address was corrected and the run repeated. The list of recordings is unchanged.
 - **One comparison added, after the freeze and before any scoring.** On `dev4`, much of the difference between 4.0 and 3.1 comes from 4.0 being more careful, not from it telling signs apart better. `v4/curve.py` therefore also compares the two at the same share of taught signs right. It describes the methods and chooses nothing. `benchmark-4.ts` was extended to write what it needs, and the headline scores on `dev4` stayed identical to the byte.
+
+## Revision after test A: Adapt 4.1
+
+Test A was scored once with the frozen 4.0 (`55018db`). Its result stands and is reported as it came out. It was worse than on `dev4`: at the same coverage, 4.0 gave more wrong words for unknown signs than 3.1.
+
+**Suspected cause.** 83 % of the signs taught in test A are ones V3.1 has no word for, against about 6 % in `dev4`. The decision was fitted almost only on taught signs V3.1 knows. It learned to count "V3.1 does not agree" against a personal sign, even when V3.1 has no word it could agree with. `dev4` shows the same weakness on its few such signs.
+
+**What happens now**, written down before the revision was developed:
+
+1. Version 4.1 is developed on `dev4` only. To get vocabularies of mostly new signs, taught words are hidden from V3.1's vocabulary at random. No recording of test A, B or C is used for fitting or choosing.
+2. Test A is exposed: it prompted the revision. Results of 4.1 on it are not independent, and are labelled so if given.
+3. **Test C** is new: all 14 remaining ASL Citizen signers with at least 100 repeated signs (`cohort-4.1.json`), 8,400 recordings, one example per sign, built by the rule of test A. No version of Adapt has used them.
+4. Whether 4.1 replaces 4.0 is decided on `dev4`, before C or B is scored.
+5. C and B are then scored once, with V3.1 alone, 3.1, the frozen 4.0 and 4.1 on the same trials. Main measures and targets stay the same, and so does the comparison at equal coverage.
+6. B has only 48 taught signs that are new to V3.1, out of 3,190. It says how 4.1 does with words V3.1 knows, and with 500 signs. C says how it does with new signs.
+

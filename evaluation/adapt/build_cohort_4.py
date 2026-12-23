@@ -21,6 +21,33 @@ h = lambda *parts: hashlib.sha256("|".join(("signrelay-adapt-40",) + parts).enco
 norm = lambda s: re.sub("[^A-Z]", "", s.upper())
 
 
+def citizens(aslc_path, first, last, least=200, without=()):
+    """Independent ASL Citizen signers with at least `least` repeated signs, in an order fixed by a hash. One example and one test per sign."""
+    clips = json.load(open(aslc_path)); classes = json.load(open(os.path.join(ENGINE, "vocabulary", "classes-v3.0.json")))
+    classes = classes["classes"] if isinstance(classes, dict) else classes
+    names = {norm(c): c for c in classes}; blocked = set(names) | {norm(s) for s in json.load(open(os.path.join(ENGINE, "vocabulary", "popsign_signs.json")))}
+    variants = collections.defaultdict(set)
+    for r in clips: variants[norm(re.sub(r"\d+$", "", r["Gloss"]))].add(r["Gloss"])
+    single = {next(iter(g)): k for k, g in variants.items() if len(g) == 1}   # a word with several variants is ambiguous: left out
+    word = {g: names[k] if k in names else None if k in blocked else g for g, k in single.items()}
+    takes = collections.defaultdict(lambda: collections.defaultdict(list))
+    for r in clips:
+        if word.get(r["Gloss"]): takes[r["Participant ID"]][r["Gloss"]].append(r)
+    twice = {p: sum(len(v) >= 2 for v in g.values()) for p, g in takes.items()}
+    signers = sorted([p for p, n in twice.items() if n >= least and p not in without], key=lambda p: h("aslc", p))[first:last]
+    rows = []
+    row = lambda r, role, order: {"split": "adapt4_aslc", "sign": "g" + h("gloss", r["Gloss"])[:12], "file": h("file", r["Video file"])[:16] + ".mp4", "signer": r["Participant ID"], "recorded": "", "role": role, "order": order,
+                                  "label": word[r["Gloss"]].upper(), "known_to_general": single[r["Gloss"]] in names, "oov_group": None, "primary": True, "confusable": False, "new_day": False, "zip_member": "ASL_Citizen/videos/" + r["Video file"]}
+    for p in signers:
+        repeated = [g for g, v in takes[p].items() if len(v) >= 2]
+        for g in repeated:
+            a, *_, b = sorted(takes[p][g], key=lambda r: r["Video file"]); rows += [row(a, "enrol", 0), row(b, "test", 1)]
+        once = sorted([g for g, v in takes[p].items() if len(v) == 1], key=lambda g: h(p, g))
+        rows += [row(takes[p][g][0], "unknown", 0) for g in [g for g in once if single[g] not in names][:120]]
+        rows += [row(takes[p][g][0], "untaught", 0) for g in [g for g in once if single[g] in names][:80]]
+    return rows
+
+
 def main(index_path, aslc_path, plans):
     policy = load_policy(); group = {s: g for g, signs in policy["unknown_signs"].items() for s in signs}
     label = lambda s: s.upper() if s in group else canonical(s, policy)
@@ -92,29 +119,7 @@ def main(index_path, aslc_path, plans):
     out["new"] = rows
 
     # ---- independent A
-    clips = json.load(open(aslc_path)); classes = json.load(open(os.path.join(ENGINE, "vocabulary", "classes-v3.0.json")))
-    classes = classes["classes"] if isinstance(classes, dict) else classes
-    names = {norm(c): c for c in classes}; blocked = set(names) | {norm(s) for s in json.load(open(os.path.join(ENGINE, "vocabulary", "popsign_signs.json")))}
-    variants = collections.defaultdict(set)
-    for r in clips: variants[norm(re.sub(r"\d+$", "", r["Gloss"]))].add(r["Gloss"])
-    single = {next(iter(g)): k for k, g in variants.items() if len(g) == 1}   # a word with several variants is ambiguous: left out
-    word = {g: names[k] if k in names else None if k in blocked else g for g, k in single.items()}
-    takes = collections.defaultdict(lambda: collections.defaultdict(list))
-    for r in clips:
-        if word.get(r["Gloss"]): takes[r["Participant ID"]][r["Gloss"]].append(r)
-    twice = {p: sum(len(v) >= 2 for v in g.values()) for p, g in takes.items()}
-    signers = sorted([p for p, n in twice.items() if n >= 200], key=lambda p: h("aslc", p))[:8]
-    rows = []
-    row = lambda r, role, order: {"split": "adapt4_aslc", "sign": "g" + h("gloss", r["Gloss"])[:12], "file": h("file", r["Video file"])[:16] + ".mp4", "signer": r["Participant ID"], "recorded": "", "role": role, "order": order,
-                                  "label": word[r["Gloss"]].upper(), "known_to_general": single[r["Gloss"]] in names, "oov_group": None, "primary": True, "confusable": False, "new_day": False, "zip_member": "ASL_Citizen/videos/" + r["Video file"]}
-    for p in signers:
-        repeated = [g for g, v in takes[p].items() if len(v) >= 2]
-        for g in repeated:
-            a, *_, b = sorted(takes[p][g], key=lambda r: r["Video file"]); rows += [row(a, "enrol", 0), row(b, "test", 1)]
-        once = sorted([g for g, v in takes[p].items() if len(v) == 1], key=lambda g: h(p, g))
-        rows += [row(takes[p][g][0], "unknown", 0) for g in [g for g in once if single[g] not in names][:120]]
-        rows += [row(takes[p][g][0], "untaught", 0) for g in [g for g in once if single[g] in names][:80]]
-    out["aslc"] = rows
+    out["aslc"] = citizens(aslc_path, 0, 8)
 
     summary = {}
     for name, rows in out.items():
