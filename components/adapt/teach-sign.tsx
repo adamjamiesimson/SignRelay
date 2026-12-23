@@ -139,6 +139,9 @@ export function TeachSign({ sign, cameraReady, onClose }: { sign?: PersonalSign;
           {guidance?.message ?? (included.length < USUAL_TAKES ? "Record another take. Three is a good start." : "That’s a good start. Save it, then try it.")}
         </p>
       )}
+      {included.length > 0 && !saving && !guidance?.question && guidance?.affects?.[0] && (
+        <p className={styles.guidance} data-next="more" role="status">Saving this would make {guidance.affects[0].text} harder to recognise. Check that you signed {label.trim()} and not {guidance.affects[0].text}.</p>
+      )}
       {takes.length > 0 && (
         <ol className={styles.takes}>
           {takes.map(take => (

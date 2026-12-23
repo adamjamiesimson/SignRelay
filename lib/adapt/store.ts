@@ -51,6 +51,9 @@ export class AdaptStore {
     return store;
   }
 
+  /** The store can't be used afterwards. Finishes writes that were already started. */
+  async close() { await this.queue; this.listeners.clear(); this.backend.close?.(); }
+
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   /** Changes on every update. Suits useSyncExternalStore. */
   getRevision = () => this.revision;

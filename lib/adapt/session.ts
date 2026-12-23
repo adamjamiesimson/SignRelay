@@ -11,7 +11,7 @@ import { AdaptError, type Movement, type StoredEmbedding } from "./types";
 
 export type Embedding = StoredEmbedding;
 /** The sign that was just performed. Held in memory only, until the next one or `forget`. */
-export type Observation = { clip: LandmarkClip; packed: PackedClip; embedding: Embedding | null; recognition: Recognition; at: number };
+export type Observation = { clip: LandmarkClip; packed: PackedClip; embedding: Embedding | null; recognition: Recognition; at: number; /** Milliseconds from the end of the sign to the answer. */ took: number };
 /** "off": the user turned personal recognition off, so no worker runs and no model is downloaded. */
 export type EngineStatus = { state: "off" | "starting" | "ready" | "failed"; network: boolean; /** Name of the model signs are matched with. */ model?: string; /** Saved examples still to be read by the newest model. Matching works meanwhile. */ updating?: number; problem?: string };
 
@@ -97,10 +97,10 @@ export class AdaptSession {
   }
 
   async recognise(clip: LandmarkClip, external = this.external?.() ?? null): Promise<Observation> {
-    const generation = this.generation;
+    const generation = this.generation, started = performance.now();
     await this.configured;
     const { recognition, embedding } = await this.call("recognise", { clip, external });
-    const observation = { clip, packed: packClip(clip), embedding, recognition, at: Date.now() };
+    const observation = { clip, packed: packClip(clip), embedding, recognition, at: Date.now(), took: performance.now() - started };
     if (generation === this.generation) {
       this.observation = observation;
       for (const listener of this.listeners) listener(observation);

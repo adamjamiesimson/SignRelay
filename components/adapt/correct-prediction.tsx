@@ -46,7 +46,11 @@ export function CorrectPrediction({ onCorrect, onAccept }: { onCorrect?: (text: 
           [{ clip: observation.packed, embedding: observation.embedding, warnings: report?.issues.map(issue => issue.code) }], "correction", decision.choice?.text ?? null);
         setNotice(`Corrected to ${sign.text}. This example was added to your personal signs.`);
         setUndoable(true);
-      } else setNotice(`Corrected to ${word.trim()}. Nothing was learned.`);
+      } else {
+        // For advice during this visit only: no recording is kept, and nothing is written.
+        if (existing && decision.choice?.signId && decision.choice.signId !== existing.id) session?.noteConfusion({ meantId: existing.id, shownId: decision.choice.signId });
+        setNotice(`Corrected to ${word.trim()}. Nothing was learned.`);
+      }
       onCorrect?.(existing?.text ?? word.trim());
       setEditing(null); setReport(null);
       dismiss();
