@@ -1,0 +1,60 @@
+"""python -m signdata COMMAND ...   (run from data-engine/, or with PYTHONPATH=data-engine). SIGNDATA_HOME says where data lives."""
+import argparse, collections, json, os, sys
+
+from . import REPO, ROOT, data_home
+
+
+def classes(): return json.load(open(os.path.join(REPO, "public", "models", "asl-v31", "meta.json")))["classes"]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="signdata", description=__doc__); sub = ap.add_subparsers(dest="cmd", required=True); home = data_home()
+    add = lambda n, h: sub.add_parser(n, help=h)
+    p = add("registry", "search the dataset registry"); p.add_argument("query", nargs="*"); p.add_argument("--language"); p.add_argument("--tier", type=int); p.add_argument("--track"); p.add_argument("--status"); p.add_argument("--json", action="store_true"); p.add_argument("--check", action="store_true", help="validate registry files")
+    p = add("render-docs", "write the registry and licence tables to docs/data")
+    p = add("acquire", "download a dataset's openly licensed files"); p.add_argument("dataset")
+    p = add("plan", "write an extraction plan"); p.add_argument("source", choices=["slovo"]); p.add_argument("--n", type=int, default=2400); p.add_argument("--per-user", type=int, default=60)
+    p = add("extract", "video plan -> landmarks"); p.add_argument("plan"); p.add_argument("outdir"); p.add_argument("--workers", type=int, default=4); p.add_argument("--limit", type=int, default=0); p.add_argument("--retry-errors", action="store_true")
+    p = add("refresh", "recompute hand identity from stored observations"); p.add_argument("outdir")
+    p = add("mocap", "Studio Galt archive -> synthetic landmarks"); p.add_argument("--views", type=int, default=2); p.add_argument("--workers", type=int, default=4)
+    p = add("manifest", "extracted clips -> manifest, quality report, exclusions"); p.add_argument("source", choices=["slovo", "slma"]); p.add_argument("--out", default=ROOT)
+    p = add("validate", "check manifests against the schema"); p.add_argument("files", nargs="+")
+    p = add("check", "leakage check for a plan or manifest"); p.add_argument("file"); p.add_argument("--purpose", choices=["train", "test"], required=True); p.add_argument("--model"); p.add_argument("--dataset"); p.add_argument("--json")
+    p = add("vocabulary", "coverage of the 523 classes"); p.add_argument("--popsign-index", required=True); p.add_argument("--aslc", required=True, help="folder with ASL Citizen's train/val/test split CSVs"); p.add_argument("--out", default=ROOT)
+    a = ap.parse_args(argv)
+    if a.cmd == "extract":
+        from . import extract
+        return extract.run(a.plan, a.outdir, a.workers, a.limit, a.retry_errors)
+    if a.cmd == "refresh":
+        from . import extract
+        extract.refresh(a.outdir)
+    if a.cmd == "plan":
+        from . import plans
+        out = os.path.join(home, "plans", "slovo-train.json"); print(out, plans.write(plans.slovo(os.path.join(home, "slovo", "annotations.csv"), a.n, a.per_user), out))
+    if a.cmd == "mocap":
+        from . import build
+        build.slma_process(os.path.join(home, "slma", "json.zip"), os.path.join(home, "lm", "slma"), tuple(range(a.views)), a.workers)
+    if a.cmd == "manifest":
+        from . import build
+        rows, rep = build.slovo(os.path.join(home, "lm", "slovo"), a.out) if a.source == "slovo" else build.slma(os.path.join(home, "lm", "slma"), a.out, classes())
+        print(json.dumps({k: v for k, v in rep.items() if k != "pairs"}, indent=1, ensure_ascii=False))
+    if a.cmd == "validate":
+        from . import manifest
+        bad = [f"{f}: {b}" for f in a.files for b in manifest.validate(manifest.read(f))]; print("\n".join(bad[:50]) or "valid"); return int(bool(bad))
+    if a.cmd == "check":
+        from . import manifest, protect
+        rows = json.load(open(a.file)) if a.file.endswith(".json") else manifest.read(a.file)
+        if a.dataset: rows = [{"dataset": a.dataset, **r} for r in rows]
+        found = protect.check(rows, a.purpose, a.model); print("\n".join(protect.summary(found, len(rows))))
+        if a.json: json.dump(found, open(a.json, "w"), indent=0)
+        return int(any(f["level"] == "error" for f in found))
+    if a.cmd == "vocabulary":
+        from . import vocab
+        vocab.main(a.popsign_index, a.aslc, a.out)
+    if a.cmd in ("registry", "render-docs", "acquire"):
+        from . import registry
+        return {"registry": registry.cli, "render-docs": registry.render, "acquire": registry.acquire}[a.cmd](a)
+    return 0
+
+
+if __name__ == "__main__": sys.exit(main())

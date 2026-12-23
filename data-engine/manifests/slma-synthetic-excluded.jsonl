@@ -1,0 +1,109 @@
+{"dataset_id":"slma","recording_id":"SG ASL 10 2024-6-15#v1","signer_id":"slma:sg1","label_original":"10","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Anatomy 1 2023-6-27#v0","signer_id":"slma:sg1","label_original":"Anatomy 1","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Anatomy 1 2023-6-27#v1","signer_id":"slma:sg1","label_original":"Anatomy 1","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Anxious (Alt) Variant 1 2023-7-15#v0","signer_id":"slma:sg1","label_original":"Anxious (Alt) Variant 1","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Apparent (Alt) 1 2023-7-24#v1","signer_id":"slma:sg1","label_original":"Apparent (Alt) 1","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Approval 2023-8-3#v0","signer_id":"slma:sg1","label_original":"Approval","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Approval 2023-8-3#v1","signer_id":"slma:sg1","label_original":"Approval","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Asleep (Alt) 1 2023-9-6#v0","signer_id":"slma:sg1","label_original":"Asleep (Alt) 1","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Asleep (Alt) 1 2023-9-6#v1","signer_id":"slma:sg1","label_original":"Asleep (Alt) 1","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Ass (Butt) 1 2023-9-10#v0","signer_id":"slma:sg1","label_original":"Ass (Butt) 1","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Assassinate 3 2023-9-11#v0","signer_id":"slma:sg1","label_original":"Assassinate 3","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Assassinate 3 2023-9-11#v1","signer_id":"slma:sg1","label_original":"Assassinate 3","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Asset Finance (Alt) 2023-9-17#v0","signer_id":"slma:sg1","label_original":"Asset Finance (Alt)","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Asshole Variant 1 2023-9-18#v1","signer_id":"slma:sg1","label_original":"Asshole Variant 1","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Assignment 2026-11-14#v0","signer_id":"slma:sg1","label_original":"Assignment","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Astounded (Alt) 2 2023-10-1#v1","signer_id":"slma:sg1","label_original":"Astounded (Alt) 2","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Astray 2 2023-10-1#v0","signer_id":"slma:sg1","label_original":"Astray 2","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL At Risk (Alt) 2023-10-8#v1","signer_id":"slma:sg1","label_original":"At Risk (Alt)","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Authentic 2 2023-11-8#v0","signer_id":"slma:sg1","label_original":"Authentic 2","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Awry (Alt) 1 2023-11-19#v1","signer_id":"slma:sg1","label_original":"Awry (Alt) 1","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Baby 2023-11-28#v1","signer_id":"slma:sg1","label_original":"Baby","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Bahrain 2 2023-12-16#v0","signer_id":"slma:sg1","label_original":"Bahrain 2","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Bahrain 2 2023-12-16#v1","signer_id":"slma:sg1","label_original":"Bahrain 2","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Bangladesh 4 2024-4-1#v1","signer_id":"slma:sg1","label_original":"Bangladesh 4","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Banish 1 2024-1-4#v0","signer_id":"slma:sg1","label_original":"Banish 1","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Beeper (Alt) 2024-3-4#v0","signer_id":"slma:sg1","label_original":"Beeper (Alt)","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Beeper (Alt) 2024-3-4#v1","signer_id":"slma:sg1","label_original":"Beeper (Alt)","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Behind (Late, Alt) 2024-3-13#v0","signer_id":"slma:sg1","label_original":"Behind (Late, Alt)","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Behind (Late, Alt) 2024-3-13#v1","signer_id":"slma:sg1","label_original":"Behind (Late, Alt)","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Beige (Alt) 2 2024-3-14#v1","signer_id":"slma:sg1","label_original":"Beige (Alt) 2","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Belt (Alt) 2024-3-21#v0","signer_id":"slma:sg1","label_original":"Belt (Alt)","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Belt (Alt) 2024-3-21#v1","signer_id":"slma:sg1","label_original":"Belt (Alt)","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Billiard 1 2024-4-17#v1","signer_id":"slma:sg1","label_original":"Billiard 1","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Bison Alt 2 2024-4-25#v1","signer_id":"slma:sg1","label_original":"Bison Alt 2","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Bitter Cold 2024-4-27#v1","signer_id":"slma:sg1","label_original":"Bitter Cold","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Bottom Butt 2024-6-26#v0","signer_id":"slma:sg1","label_original":"Bottom Butt","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Bring Somewhere 2024-7-28#v1","signer_id":"slma:sg1","label_original":"Bring Somewhere","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Buckle Up 2024-8-11#v0","signer_id":"slma:sg1","label_original":"Buckle Up","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Buckle Up 2024-8-11#v1","signer_id":"slma:sg1","label_original":"Buckle Up","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Bump Volley Ball 2024-8-18#v1","signer_id":"slma:sg1","label_original":"Bump Volley Ball","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Camping 2024-9-15#v0","signer_id":"slma:sg1","label_original":"Camping","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Camping 2024-9-15#v1","signer_id":"slma:sg1","label_original":"Camping","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Chanukah Alt 2024-12-17#v1","signer_id":"slma:sg1","label_original":"Chanukah Alt","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Clueless Alt 2025-2-11#v1","signer_id":"slma:sg1","label_original":"Clueless Alt","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Contempt For Me 2025-6-10#v0","signer_id":"slma:sg1","label_original":"Contempt For Me","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Contempt For Me 2025-6-10#v1","signer_id":"slma:sg1","label_original":"Contempt For Me","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Contemptious 2025-6-11#v0","signer_id":"slma:sg1","label_original":"Contemptious","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Contemptious 2025-6-11#v1","signer_id":"slma:sg1","label_original":"Contemptious","reasons":["decode_error"]}
+{"dataset_id":"slma","recording_id":"SG ASL Copious 2025-7-6#v1","signer_id":"slma:sg1","label_original":"Copious","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Cowboy 2025-8-29#v1","signer_id":"slma:sg1","label_original":"Cowboy","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Curtsy 2025-11-27#v0","signer_id":"slma:sg1","label_original":"Curtsy","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Cute Alt 2025-12-14#v1","signer_id":"slma:sg1","label_original":"Cute Alt","reasons":["duplicate_motion"]}
+{"dataset_id":"slma","recording_id":"SG ASL Decline 2026-3-7#v0","signer_id":"slma:sg1","label_original":"Decline","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Decline Weaken 2026-3-7#v0","signer_id":"slma:sg1","label_original":"Decline Weaken","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Decrease 2026-3-12#v0","signer_id":"slma:sg1","label_original":"Decrease","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Decrease Alt Var 2026-3-11#v0","signer_id":"slma:sg1","label_original":"Decrease Alt Var","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deed 2026-3-18#v0","signer_id":"slma:sg1","label_original":"Deed","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deep Alt 2026-3-18#v0","signer_id":"slma:sg1","label_original":"Deep Alt","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Defeat Alt 2 2026-3-21#v0","signer_id":"slma:sg1","label_original":"Defeat Alt 2","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Defer Alt 2026-3-24#v0","signer_id":"slma:sg1","label_original":"Defer Alt","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Defer Alt 2026-3-24#v1","signer_id":"slma:sg1","label_original":"Defer Alt","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Define 2026-3-25#v0","signer_id":"slma:sg1","label_original":"Define","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deflate 2h 2026-3-26#v0","signer_id":"slma:sg1","label_original":"Deflate 2h","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Degree 2026-4-3#v0","signer_id":"slma:sg1","label_original":"Degree","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Degree 2026-4-3#v1","signer_id":"slma:sg1","label_original":"Degree","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Degree College 2026-4-2#v1","signer_id":"slma:sg1","label_original":"Degree College","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Degree Temp Var 2026-4-2#v1","signer_id":"slma:sg1","label_original":"Degree Temp Var","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Delay 2026-4-11#v0","signer_id":"slma:sg1","label_original":"Delay","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Delay 2026-4-11#v1","signer_id":"slma:sg1","label_original":"Delay","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Delay Var 2026-4-9#v0","signer_id":"slma:sg1","label_original":"Delay Var","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Delay Var Other 2026-4-4#v0","signer_id":"slma:sg1","label_original":"Delay Var Other","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Delete More 2026-4-12#v1","signer_id":"slma:sg1","label_original":"Delete More","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deny Reject 2026-4-29#v1","signer_id":"slma:sg1","label_original":"Deny Reject","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Depend Var 2026-5-16#v0","signer_id":"slma:sg1","label_original":"Depend Var","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Depend Var 2026-5-16#v1","signer_id":"slma:sg1","label_original":"Depend Var","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Dependent 2026-5-18#v0","signer_id":"slma:sg1","label_original":"Dependent","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Dependent Var 2026-5-18#v0","signer_id":"slma:sg1","label_original":"Dependent Var","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Dependent Var 2026-5-18#v1","signer_id":"slma:sg1","label_original":"Dependent Var","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deplete 2026-5-18#v1","signer_id":"slma:sg1","label_original":"Deplete","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deposit 2026-5-21#v0","signer_id":"slma:sg1","label_original":"Deposit","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deposit 2026-5-21#v1","signer_id":"slma:sg1","label_original":"Deposit","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Derail 2026-5-23#v1","signer_id":"slma:sg1","label_original":"Derail","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Describe 2 2026-5-25#v1","signer_id":"slma:sg1","label_original":"Describe 2","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deserve Other 2026-5-28#v1","signer_id":"slma:sg1","label_original":"Deserve Other","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Desire Alt 2026-6-1#v0","signer_id":"slma:sg1","label_original":"Desire Alt","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Dessert Other 2026-6-10#v0","signer_id":"slma:sg1","label_original":"Dessert Other","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Detain 2026-6-15#v0","signer_id":"slma:sg1","label_original":"Detain","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Detain 2026-6-15#v1","signer_id":"slma:sg1","label_original":"Detain","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deteriorate Var 2026-6-17#v1","signer_id":"slma:sg1","label_original":"Deteriorate Var","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deviate 2026-6-22#v0","signer_id":"slma:sg1","label_original":"Deviate","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deviate 2026-6-22#v1","signer_id":"slma:sg1","label_original":"Deviate","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deviate Alt 2026-6-22#v0","signer_id":"slma:sg1","label_original":"Deviate Alt","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Deviate Alt 2026-6-22#v1","signer_id":"slma:sg1","label_original":"Deviate Alt","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Diamond 2026-7-7#v0","signer_id":"slma:sg1","label_original":"Diamond","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Diaper 2026-7-9#v1","signer_id":"slma:sg1","label_original":"Diaper","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Did 2026-7-13#v0","signer_id":"slma:sg1","label_original":"Did","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Did Not Alt 2026-7-12#v0","signer_id":"slma:sg1","label_original":"Did Not Alt","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Die 2026-7-20#v0","signer_id":"slma:sg1","label_original":"Die","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Diffuse 2026-7-21#v0","signer_id":"slma:sg1","label_original":"Diffuse","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Diffuse 2026-7-21#v1","signer_id":"slma:sg1","label_original":"Diffuse","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Digest 2026-7-22#v0","signer_id":"slma:sg1","label_original":"Digest","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Diploma 2026-7-26#v0","signer_id":"slma:sg1","label_original":"Diploma","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Dirt 2026-7-29#v0","signer_id":"slma:sg1","label_original":"Dirt","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Dirt 2026-7-29#v1","signer_id":"slma:sg1","label_original":"Dirt","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Disadvantage Alt 2026-7-30#v1","signer_id":"slma:sg1","label_original":"Disadvantage Alt","reasons":["no_hands"]}
+{"dataset_id":"slma","recording_id":"SG ASL Disapprove Alt 2026-8-3#v0","signer_id":"slma:sg1","label_original":"Disapprove Alt","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Discard Other 2026-9-2#v0","signer_id":"slma:sg1","label_original":"Discard Other","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL Gain 2026-11-27#v0","signer_id":"slma:sg1","label_original":"Gain","reasons":["few_hand_frames"]}
+{"dataset_id":"slma","recording_id":"SG ASL You 2025-7-22#v1","signer_id":"slma:sg1","label_original":"You","reasons":["few_hand_frames"]}

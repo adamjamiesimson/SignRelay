@@ -1,0 +1,30 @@
+name: Data engine
+
+on:
+  pull_request:
+    paths: ['data-engine/**', 'docs/data/**', 'engine-v3/vocabulary/**', '.github/workflows/data-engine.yml']
+  push:
+    branches: [main]
+    paths: ['data-engine/**', 'docs/data/**', 'engine-v3/vocabulary/**', '.github/workflows/data-engine.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Unit tests, manifests, registry, leakage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install numpy==2.5.5
+      - name: Unit tests and committed-file checks
+        working-directory: data-engine
+        run: python -m unittest discover -s tests -t .
+      - name: Registry
+        working-directory: data-engine
+        run: python -m signdata registry --check
