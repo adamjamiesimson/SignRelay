@@ -1,0 +1,275 @@
+{
+ "dev4": {
+  "clips": 23678,
+  "roles": {
+   "enrol": 16423,
+   "test": 5913,
+   "untaught": 123,
+   "unknown": 1219
+  },
+  "sha256_of_files": "73d7f258c53c2068a5ea8245c77ec864cbf51b0931942bba9a352c933fe41c89",
+  "signers": {
+   "111c": {
+    "clips": 1068,
+    "taught": 217,
+    "unknown_signs": 2,
+    "unknown_clips": 16,
+    "tests": 257
+   },
+   "16f0": {
+    "clips": 1370,
+    "taught": 290,
+    "unknown_signs": 14,
+    "unknown_clips": 108,
+    "tests": 330
+   },
+   "2b19": {
+    "clips": 1037,
+    "taught": 211,
+    "unknown_signs": 3,
+    "unknown_clips": 24,
+    "tests": 291
+   },
+   "3d3f": {
+    "clips": 1366,
+    "taught": 290,
+    "unknown_signs": 13,
+    "unknown_clips": 99,
+    "tests": 330
+   },
+   "616e": {
+    "clips": 1013,
+    "taught": 206,
+    "unknown_signs": 1,
+    "unknown_clips": 8,
+    "tests": 246
+   },
+   "661f": {
+    "clips": 952,
+    "taught": 192,
+    "unknown_signs": 5,
+    "unknown_clips": 34,
+    "tests": 264
+   },
+   "66d7": {
+    "clips": 2085,
+    "taught": 436,
+    "unknown_signs": 20,
+    "unknown_clips": 158,
+    "tests": 476
+   },
+   "66e7": {
+    "clips": 1318,
+    "taught": 274,
+    "unknown_signs": 13,
+    "unknown_clips": 103,
+    "tests": 314
+   },
+   "6aaa": {
+    "clips": 871,
+    "taught": 183,
+    "unknown_signs": 14,
+    "unknown_clips": 47,
+    "tests": 226
+   },
+   "933d": {
+    "clips": 1358,
+    "taught": 290,
+    "unknown_signs": 13,
+    "unknown_clips": 98,
+    "tests": 330
+   },
+   "a1ba": {
+    "clips": 2033,
+    "taught": 429,
+    "unknown_signs": 18,
+    "unknown_clips": 131,
+    "tests": 469
+   },
+   "a459": {
+    "clips": 1012,
+    "taught": 210,
+    "unknown_signs": 1,
+    "unknown_clips": 8,
+    "tests": 290
+   },
+   "af36": {
+    "clips": 912,
+    "taught": 176,
+    "unknown_signs": 4,
+    "unknown_clips": 25,
+    "tests": 214
+   },
+   "af6d": {
+    "clips": 1165,
+    "taught": 240,
+    "unknown_signs": 3,
+    "unknown_clips": 24,
+    "tests": 280
+   },
+   "c6e5": {
+    "clips": 2066,
+    "taught": 437,
+    "unknown_signs": 21,
+    "unknown_clips": 158,
+    "tests": 517
+   },
+   "d5fd": {
+    "clips": 834,
+    "taught": 167,
+    "unknown_signs": 0,
+    "unknown_clips": 0,
+    "tests": 245
+   },
+   "ebdb": {
+    "clips": 1824,
+    "taught": 392,
+    "unknown_signs": 19,
+    "unknown_clips": 74,
+    "tests": 472
+   },
+   "f56c": {
+    "clips": 1394,
+    "taught": 282,
+    "unknown_signs": 13,
+    "unknown_clips": 104,
+    "tests": 362
+   }
+  }
+ },
+ "new": {
+  "clips": 15039,
+  "roles": {
+   "enrol": 10146,
+   "test": 3766,
+   "unknown": 1127
+  },
+  "sha256_of_files": "7f3fe204f4c318a833aa54f6cdc31db584a97de411e1e295fb3a9451065cd605",
+  "signers": {
+   "2f35": {
+    "clips": 2412,
+    "taught": 520,
+    "unknown_signs": 24,
+    "unknown_clips": 188,
+    "tests": 592
+   },
+   "63a1": {
+    "clips": 2436,
+    "taught": 525,
+    "unknown_signs": 24,
+    "unknown_clips": 192,
+    "tests": 597
+   },
+   "6b92": {
+    "clips": 2388,
+    "taught": 515,
+    "unknown_signs": 23,
+    "unknown_clips": 184,
+    "tests": 587
+   },
+   "8e46": {
+    "clips": 1315,
+    "taught": 275,
+    "unknown_signs": 13,
+    "unknown_clips": 71,
+    "tests": 347
+   },
+   "a72e": {
+    "clips": 1415,
+    "taught": 290,
+    "unknown_signs": 14,
+    "unknown_clips": 111,
+    "tests": 362
+   },
+   "c82a": {
+    "clips": 2307,
+    "taught": 499,
+    "unknown_signs": 21,
+    "unknown_clips": 167,
+    "tests": 571
+   },
+   "d8ad": {
+    "clips": 1406,
+    "taught": 288,
+    "unknown_signs": 14,
+    "unknown_clips": 110,
+    "tests": 360
+   },
+   "f9ea": {
+    "clips": 1360,
+    "taught": 278,
+    "unknown_signs": 13,
+    "unknown_clips": 104,
+    "tests": 350
+   }
+  }
+ },
+ "aslc": {
+  "clips": 5448,
+  "roles": {
+   "enrol": 1924,
+   "test": 1924,
+   "unknown": 960,
+   "untaught": 640
+  },
+  "sha256_of_files": "4c342b854a6d562b566a488b28bddd696e157be9cb1044416f96fd385934d4c4",
+  "signers": {
+   "citizen-1": {
+    "clips": 642,
+    "taught": 221,
+    "unknown_signs": 120,
+    "unknown_clips": 120,
+    "tests": 221
+   },
+   "citizen-2": {
+    "clips": 628,
+    "taught": 214,
+    "unknown_signs": 120,
+    "unknown_clips": 120,
+    "tests": 214
+   },
+   "citizen-3": {
+    "clips": 698,
+    "taught": 249,
+    "unknown_signs": 120,
+    "unknown_clips": 120,
+    "tests": 249
+   },
+   "citizen-4": {
+    "clips": 644,
+    "taught": 222,
+    "unknown_signs": 120,
+    "unknown_clips": 120,
+    "tests": 222
+   },
+   "citizen-5": {
+    "clips": 968,
+    "taught": 384,
+    "unknown_signs": 120,
+    "unknown_clips": 120,
+    "tests": 384
+   },
+   "citizen-6": {
+    "clips": 610,
+    "taught": 205,
+    "unknown_signs": 120,
+    "unknown_clips": 120,
+    "tests": 205
+   },
+   "citizen-7": {
+    "clips": 612,
+    "taught": 206,
+    "unknown_signs": 120,
+    "unknown_clips": 120,
+    "tests": 206
+   },
+   "citizen-8": {
+    "clips": 646,
+    "taught": 223,
+    "unknown_signs": 120,
+    "unknown_clips": 120,
+    "tests": 223
+   }
+  }
+ }
+}

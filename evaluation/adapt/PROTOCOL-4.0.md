@@ -1,0 +1,62 @@
+# Adapt 4.0 protocol
+
+Written and committed before any recording of the two independent cohorts was scored. Changes after that are listed at the end, with reasons.
+
+## Question
+
+Can Adapt keep its gain on taught signs when a person teaches 100, 250 or 500 signs, without suggesting wrong words for signs nobody taught it?
+
+## Cohorts
+
+Built by `build_cohort_4.py` without looking at any model output. Counts and file hashes are in `cohort-4.json`.
+
+| Cohort | Who | Seen by V3.1's network? | Seen by Adapt? | Use |
+| --- | --- | --- | --- | --- |
+| `dev4` | 18 PopSign signers, 167 to 437 taught signs each | No | Yes, all of them. Includes the sprint 3 and 3.1 test signers, which are now exposed | Research, fitting, choosing |
+| `aslc` | 8 ASL Citizen signers on home webcams, 205 to 384 signs, **one** example each | **No** | **No** | Independent test A, scored once |
+| `new` | 8 PopSign training signers, 275 to 525 signs, three examples each | **Yes**: one recording of each sign. That recording is left out | **No** | Independent test B, scored once |
+
+- **Test A** is the clean test of new people, and the only one with another kind of camera. It has one example per sign, because ASL Citizen has two takes at most.
+- **Test B** is the only source with 500 signs from one person. The network has met these people, so absolute numbers may flatter every system that uses it. We report how much better V3.1 alone does on them than on `dev4`. Comparisons between systems on the same signers stay fair, and so do signs V3.1 was never trained on.
+- ASL Citizen is used for evaluation only, as in the V3 reports. Nothing is fitted on it, and only totals are published.
+
+## Trials
+
+- **Sizes:** 10, 25, 50, 100, 250 and 500 taught signs, drawn at random from all the signs a person has enough recordings of. Draws per signer: 6, 5, 4, 3, 2, 1. A signer takes part in a size if they have at least 90 % of it.
+- **Examples:** the earliest recordings. Every test was recorded after its examples (`new`, `dev4`), or is the other take (`aslc`).
+- **Taught:** the test recordings of the taught signs.
+- **Unknown:** signs neither V3.1 nor the user's vocabulary contains.
+- **Other known words:** words V3.1 knows that were not taught in that draw, at most 150 per draw.
+
+## Systems
+
+V3.1 alone, Adapt 3.1 (PR #74, commit `1d5b9f4`), and Adapt 4.0, all on the same trials.
+
+## Measures
+
+Each is a mean over signers. Intervals (95 %) resample signers and, within signers, signs.
+
+| Measure | Target |
+| --- | --- |
+| Taught: right word suggested | at least 80 % |
+| Taught: wrong word suggested | below 2 % |
+| Unknown: wrong word suggested, 100 signs | below 7 % |
+| Unknown: wrong word suggested, 250 signs | below 10 % |
+| Unknown: question asked, though no right answer exists | below 10 % |
+| Worst signer | better than with 3.1 |
+
+Also reported: questions on taught signs, other known words (right and wrong), similar signs, each signer, and V3.1's own rate on unknown signs, which Adapt inherits unless it holds a word back.
+
+The targets apply to each size separately. A target counts as met only for the size, cohort and number of examples it was measured with, and its interval is always given. **Fewer answers is not an improvement:** no result is reported without the share of taught signs answered.
+
+## Order of work
+
+1. Research on `dev4`, always scoring a signer with everything fitted on the others.
+2. Freeze code and numbers in a commit that names itself as the freeze.
+3. Score `aslc` and `new` once with the frozen version. No change to the method afterwards. A bug that makes the scoring itself wrong may be fixed, and is listed below.
+
+Synthetic data is used only for speed, memory, storage and migration tests, and is labelled as such.
+
+## Changes after registration
+
+None.
