@@ -23,9 +23,7 @@ def v31(cache, split, d=f"{HERE}/../../public/models/asl-v31", mode="s2", int8=T
     s = ort.InferenceSession(f"{d}/{'model-int8' if int8 else 'model'}.onnx", so, providers=["CPUExecutionProvider"]); X, ok = [], np.zeros(n, bool)
     for i in range(n):
         c = np.full((o[i + 1] - o[i], 86, 3), np.nan, np.float32); c[:, :55] = p[o[i]:o[i + 1]]
-        for t in np.nonzero(dr[o[i]:o[i + 1]])[0]:  # V3 never sees the second hand with the same label; it sat in the free slot
-            hs = [k for k in (0, 1) if np.isfinite(c[t, k * 21, 0])]
-            if len(hs) == 2: c[t, 21:42] = np.nan
+        for t in np.nonzero(dr[o[i]:o[i + 1]])[0]: k = dr[o[i] + t] - 1; c[t, k * 21:k * 21 + 21] = np.nan  # V3.x never receives this hand
         q = prepare_clip(solo(c) if mode == "s2" else c)
         if q is not None: ok[i] = True; X.append(q)
     L, E = np.full((n, C + 1), np.nan, np.float32), np.full((n, 384), np.nan, np.float32); idx = np.nonzero(ok)[0]

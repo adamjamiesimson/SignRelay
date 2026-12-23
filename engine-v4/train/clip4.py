@@ -18,12 +18,13 @@ MIRROR = list(range(21, 42)) + list(range(21)) + [42 + POSE.index(POSE_MIRROR[p]
 
 
 def gather(z):
-    """One extracted .npz -> raw [T,55,3]; a second hand that shared the first one's label goes into the free slot."""
+    """One extracted .npz -> raw [T,55,3]; a second hand that shared the first one's label goes into the free slot.
+    Also returns, per frame, 1 + the slot of that second hand (0 = none), so V3.x can be scored on what it really receives."""
     w, h = float(z["width"]), float(z["height"]); L = max(w, h)
-    H = z["hands"].astype(np.float32).reshape(-1, 42, 3); d = z["hand_dropped"].astype(np.float32) if "hand_dropped" in z else np.full((len(H), 21, 3), np.nan, np.float32); drop = np.zeros(len(H), bool)
+    H = z["hands"].astype(np.float32).reshape(-1, 42, 3); d = z["hand_dropped"].astype(np.float32) if "hand_dropped" in z else np.full((len(H), 21, 3), np.nan, np.float32); drop = np.zeros(len(H), np.int8)
     for t in np.nonzero(np.isfinite(d[:, 0, 0]))[0]:
         free = [s for s in (0, 1) if not np.isfinite(H[t, s * 21, 0])]
-        if free: H[t, free[0] * 21:free[0] * 21 + 21] = d[t]; drop[t] = True
+        if free: H[t, free[0] * 21:free[0] * 21 + 21] = d[t]; drop[t] = free[0] + 1
     P = z["pose"].astype(np.float32)[:, POSE]; p = np.concatenate([H, P[..., :3]], 1)
     p[..., 0] *= w / L; p[..., 1] *= h / L
     p[:, 42:][P[..., 3] < .5] = np.nan

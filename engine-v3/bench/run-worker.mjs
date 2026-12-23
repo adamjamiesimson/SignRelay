@@ -1,5 +1,6 @@
 // Replay landmark streams through the complete recognition worker (its message protocol, queue, expiry, segmenter and
 // decoder) on a virtual clock, with the real model and a chosen inference time.
+//        [--v4]: --model holds a V4 model (55-point input, policy.json)
 //   node engine-v3/bench/run-worker.mjs PREFIX OUT.json --native DIR [--root REPO] [--model DIR] [--ms PER_WINDOW] [--load MS]
 //        [--continuous true|false] [--stall PERIOD,LENGTH] [--both-hands] [--fps N] [--part K/N]   (streams with index % N == K, to run in parallel)
 // --root points at another checkout (for example main) to compare worker versions on identical input.
@@ -13,19 +14,21 @@ import { build } from "esbuild";
 import { signingHand } from "../web/hands.mjs";
 import { decide } from "../web/decision.mjs";
 import { N_POINTS, prepareClip, TMAX } from "../web/preprocess.mjs";
+import { N_POINTS4, prepareClip4, TMAX4 } from "../../engine-v4/web/clip4.mjs";
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const [prefix, out] = args, root = resolve(option("--root", ".")), dir = option("--model", "public/models/asl-v31");
 const MS = Number(option("--ms", 20)), LOAD = Number(option("--load", 0)), STALL = option("--stall", "").split(",").map(Number);
 const FPS = Number(option("--fps", 0)); // analyse at most this many frames per second, as a slow device does
+const V4 = args.includes("--v4");
 const BOTH = args.includes("--both-hands"); // V3.1 before sprint 02: do not mask the hand that is not signing
 const [part, parts] = option("--part", "0/1").split("/").map(Number);
 const continuous = option("--continuous", "");
 const ort = createRequire(`${resolve(option("--native", process.env.ORT_NATIVE))}/`)("onnxruntime-node");
 const session = await ort.InferenceSession.create(`${dir}/model.onnx`, { intraOpNumThreads: 1, interOpNumThreads: 1 });
 const meta = JSON.parse(readFileSync(`${dir}/meta.json`, "utf8"));
-meta.policy = JSON.parse(readFileSync(`${dir}/policy-strict.json`, "utf8"));
+meta.policy = JSON.parse(readFileSync(`${dir}/${V4 ? "policy" : "policy-strict"}.json`, "utf8"));
 meta.prototypes = new Float32Array(Uint8Array.from(Buffer.from(meta.prototypes_b64, "base64")).buffer);
 
 let clock = 0, due = [];
@@ -43,10 +46,11 @@ async function classify(clip) {
   try { return await infer(clip); } finally { if (!--computing) idle(); }
 }
 async function infer(clip) {
-  const p = prepareClip(BOTH ? clip : signingHand(clip));
+  const p = V4 ? prepareClip4(clip) : prepareClip(BOTH ? clip : signingHand(clip));
   if (!p) return null;
-  const r = await session.run({ x: new ort.Tensor("float32", p.x, [1, TMAX, N_POINTS, 3]),
-    valid: new ort.Tensor("float32", p.valid, [1, TMAX, N_POINTS]), fmask: new ort.Tensor("float32", p.fmask, [1, TMAX]) });
+  const [T, N] = V4 ? [TMAX4, N_POINTS4] : [TMAX, N_POINTS];
+  const r = await session.run({ x: new ort.Tensor("float32", p.x, [1, T, N, 3]),
+    valid: new ort.Tensor("float32", p.valid, [1, T, N]), fmask: new ort.Tensor("float32", p.fmask, [1, T]) });
   return decide(r.logits.data, r.embedding.data, meta);
 }
 let runs = 0;
@@ -83,6 +87,8 @@ globalThis.Worker = class { postMessage() {} terminate() {} };
 await import(pathToFileURL(bundle)); rmSync(bundle);
 
 const spec = JSON.parse(readFileSync(`${prefix}.json`, "utf8")), fd = openSync(`${prefix}.bin`, "r"), W = N_POINTS * 3;
+const second = readSecond(); // per frame: 1 + the slot of a second hand that shared the first one's label; the shipped tracker drops it, V4 needs it
+function readSecond() { try { return readFileSync(`${prefix}.second`); } catch { return null; } }
 const events = [], totals = {};
 for (const [index, stream] of spec.streams.entries()) {
   if (index % parts !== part) continue;
@@ -100,6 +106,7 @@ for (const [index, stream] of spec.streams.entries()) {
   const blank = () => new Float32Array(W).fill(NaN);
   const frames = LOAD ? [] : Array.from({ length: 12 }, (_, k) => [k * 66 - 900, blank()]);
   for (let k = 0; k < stream.n; k++) frames.push([stream.t[k], new Float32Array(data.buffer, data.byteOffset + k * W * 4, W)]);
+  if (second && !V4) for (let k = 0; k < stream.n; k++) { const q = second[stream.offset + k]; if (q) new Float32Array(data.buffer, data.byteOffset + k * W * 4, W).fill(NaN, (q - 1) * 63, q * 63); }
   let analysed = -Infinity;
   for (const [t, f] of frames) {
     if (FPS && t - analysed < 1000 / FPS - 34) continue;
