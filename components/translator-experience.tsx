@@ -897,6 +897,8 @@ export function TranslatorExperience() {
   const finishGuide = () => {
     if (!guide) return;
     if (!guide.replay) saveGuide({ status: "completed" });
+    // A sign made while reading the introduction is not something to decide on now.
+    resetRecognition();
     updateEntries(entriesRef.current.filter(entry => !isExample(entry)));
     resetUndo();
     setExampleWord(null);
