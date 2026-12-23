@@ -1143,14 +1143,18 @@ export function TranslatorExperience() {
     speech.hold(id);
     setEditingId(id);
   };
-  const finishEditing = (id: string, { restoreFocus = false }: { restoreFocus?: boolean } = {}) => {
+  const finishEditing = (id: string, { restoreFocus = false, cancel = false }: { restoreFocus?: boolean; cancel?: boolean } = {}) => {
     const before = editStartRef.current;
+    const textOf = (list: TranscriptEntry[]) => list.find(item => item.id === id)?.text;
+    const original = cancel && before ? textOf(before) : undefined;
     editStartRef.current = null;
     setEditingId(null);
     setSelectedEntry(null);
-    updateEntries(entriesRef.current.flatMap((item) => item.id !== id ? [item] : item.text.trim() ? [{ ...item, text: item.text.trim() }] : []));
+    updateEntries(entriesRef.current.flatMap((item) => {
+      const text = (original ?? item.text).trim();
+      return item.id !== id ? [item] : text ? [{ ...item, text }] : [];
+    }));
     speech.sync(entriesRef.current);
-    const textOf = (list: TranscriptEntry[]) => list.find(item => item.id === id)?.text;
     if (before && textOf(before) !== textOf(entriesRef.current)) rememberForUndo(before);
     if (restoreFocus) window.setTimeout(() => {
       const entry = [...document.querySelectorAll<HTMLElement>("[data-entry-id]")].find(element => element.dataset.entryId === id);

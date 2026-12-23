@@ -20,7 +20,7 @@ type Props = {
   onSelect: (id: string | null) => void;
   onEdit: (id: string) => void;
   onChange: (id: string, text: string) => void;
-  onFinishEdit: (id: string, options?: { restoreFocus?: boolean }) => void;
+  onFinishEdit: (id: string, options?: { restoreFocus?: boolean; cancel?: boolean }) => void;
   onRemove: (entry: TranscriptEntry) => void;
   onUndo: () => void;
   /** The device is talking: someone who can't hear it needs to see it. */
@@ -57,7 +57,7 @@ export function Transcript({ headingRef, entries, editingId, selectedId, canUndo
                   <input className="entry-editor" maxLength={500} value={entry.text} autoFocus size={Math.max(3, entry.text.length + 1)}
                     onChange={event => onChange(entry.id, event.target.value)}
                     onBlur={() => onFinishEdit(entry.id)}
-                    onKeyDown={event => { if (event.key === "Enter" || event.key === "Escape") onFinishEdit(entry.id, { restoreFocus: true }); }}
+                    onKeyDown={event => { if (event.key === "Enter" || event.key === "Escape") onFinishEdit(entry.id, { restoreFocus: true, cancel: event.key === "Escape" }); }}
                     aria-label={`Edit ${entry.text}`} />
                 ) : (
                   <p><button type="button" className="word" aria-expanded={selectedId === entry.id} aria-controls="word-actions"
