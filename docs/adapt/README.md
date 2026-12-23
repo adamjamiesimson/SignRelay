@@ -2,7 +2,7 @@
 
 Adapt lets a person teach SignRelay their own signs from a few recordings, on their own device. It covers their way of signing a word, name signs, community signs, and private gestures that stand for a phrase.
 
-It is experimental and off by default. Keep a trial to about 25 signs per person: wrong suggestions for unknown signs rise with every sign taught. [EVALUATION-4.md](EVALUATION-4.md) has the current results and limits, [EVALUATION-3.1.md](EVALUATION-3.1.md) and [EVALUATION.md](EVALUATION.md) those of earlier versions. [INTEGRATION.md](INTEGRATION.md) explains how to add it to the app.
+It is experimental and off by default. Keep a trial to about 25 signs per person: the more signs are taught, the fewer are recognised. On independent signers, version 4.2 recognised signs no better than 3.1, but asked far fewer pointless questions. [EVALUATION-4.md](EVALUATION-4.md) has the current results and limits, [EVALUATION-3.1.md](EVALUATION-3.1.md) and [EVALUATION.md](EVALUATION.md) those of earlier versions. [INTEGRATION.md](INTEGRATION.md) explains how to add it to the app.
 
 ## How it works
 

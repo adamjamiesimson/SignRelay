@@ -1,5 +1,7 @@
 # SignRelay Adapt 3.1: evaluation
 
+> **Correction, from Adapt 4:** the figures for unknown signs below are too good, for V3.1 alone as well. They include signs V3.1 was trained to reject, and it recognises those far better than signs it never met. [EVALUATION-4.md](EVALUATION-4.md#what-went-wrong-on-the-way) explains it.
+
 With three examples per sign, four people whose recordings we had never used saw the right word suggested **76 % of the time, against 28 % with SignRelay's general model alone**. Wrong suggestions for taught signs were 1.5 %. For unknown signs, wrong suggestions fell from 12.8 % in sprint 3 to 5.4 %, about the same as the general model's own rate (5.9 %).
 
 | Target | Fresh signers | |
