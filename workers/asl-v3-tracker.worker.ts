@@ -1,11 +1,11 @@
 import { FaceLandmarker, FilesetResolver, HandLandmarker, PoseLandmarker, type HandLandmarkerResult, type PoseLandmarkerResult } from "@mediapipe/tasks-vision";
+import { cpuTaskCanvas, webGlAvailable } from "../lib/cpu-image-canvas";
 import { gatherFrame } from "../engine-v3/web/preprocess.mjs";
 import { POSE_SLOTS, type AslV3TrackerInput, type AslV3TrackerOutput, type AslV3TrackerTimings } from "../lib/asl-v3-tracker";
 import { MAX_TRACKING_GAP_MS } from "../lib/frame-timing";
 import { faceCuePoints } from "../lib/vision-engine";
 import { LOCAL_MODEL_PATH, LOCAL_WASM_PATH, VISION_MODELS } from "../lib/vision-runtime.mjs";
 import type { Point, VisionFrame } from "../lib/vision-types";
-import { NO_WEBGL, requireWebGl } from "../lib/webgl";
 
 type Delegate = "CPU" | "GPU";
 type TrackingTasks = { hand: HandLandmarker; pose: PoseLandmarker };
@@ -41,21 +41,21 @@ async function loadTask(file: TaskFile) {
 }
 
 async function initialize(preferred?: Delegate) {
-  if (typeof OffscreenCanvas !== "function") throw new Error(NO_WEBGL);
-  requireWebGl(() => new OffscreenCanvas(1, 1));
+  if (typeof OffscreenCanvas !== "function") throw new Error("This browser does not provide worker canvas support for ASL tracking");
   const [files, handBuffer, poseBuffer, faceBuffer] = await Promise.all([
     FilesetResolver.forVisionTasks(new URL(LOCAL_WASM_PATH, self.location.origin).href),
     loadTask(VISION_MODELS.hand),
     loadTask(VISION_MODELS.pose),
     loadTask(VISION_MODELS.face),
   ]);
+  const webGl = webGlAvailable();
   async function start(delegate: Delegate) {
     const results = await Promise.allSettled([
       HandLandmarker.createFromOptions(files, {
-        baseOptions: { modelAssetBuffer: handBuffer, delegate }, runningMode: "VIDEO", numHands: 2,
+        baseOptions: { modelAssetBuffer: handBuffer, delegate }, canvas: cpuTaskCanvas(webGl), runningMode: "VIDEO", numHands: 2,
       }),
       PoseLandmarker.createFromOptions(files, {
-        baseOptions: { modelAssetBuffer: poseBuffer, delegate }, runningMode: "VIDEO", numPoses: 1,
+        baseOptions: { modelAssetBuffer: poseBuffer, delegate }, canvas: cpuTaskCanvas(webGl), runningMode: "VIDEO", numPoses: 1,
       }),
     ]);
     const [hand, pose] = results;
@@ -64,7 +64,7 @@ async function initialize(preferred?: Delegate) {
     throw hand.status === "rejected" ? hand.reason : pose.status === "rejected" ? pose.reason : new Error("Tracking models could not start");
   }
 
-  let delegate = preferred ?? await probeDelegate(start);
+  let delegate = webGl ? preferred ?? await probeDelegate(start) : "CPU";
   try {
     tasks = await start(delegate);
   } catch (error) {
@@ -76,6 +76,7 @@ async function initialize(preferred?: Delegate) {
   try {
     faceTask = await FaceLandmarker.createFromOptions(files, {
       baseOptions: { modelAssetBuffer: faceBuffer, delegate: "CPU" },
+      canvas: cpuTaskCanvas(webGl),
       runningMode: "VIDEO",
       numFaces: 1,
       minFaceDetectionConfidence: 0.55,
@@ -166,7 +167,7 @@ async function initializePoseOnly(delegate: Delegate) {
     loadTask(VISION_MODELS.pose),
   ]);
   poseOnly = await PoseLandmarker.createFromOptions(files, {
-    baseOptions: { modelAssetBuffer: poseBuffer, delegate }, runningMode: "VIDEO", numPoses: 1,
+    baseOptions: { modelAssetBuffer: poseBuffer, delegate }, canvas: cpuTaskCanvas(), runningMode: "VIDEO", numPoses: 1,
   });
 }
 
@@ -182,26 +183,47 @@ function draw(image: ImageBitmap, width: number, height: number, timestamp: numb
   return { canvas, taskTimestamp };
 }
 
-function trackPose({ image, width, height, timestamp }: Extract<AslV3TrackerInput, { type: "frame" }>) {
+function trackPose({ image, width, height, timestamp, middleSquare = false }: Extract<AslV3TrackerInput, { type: "frame" }>) {
   if (!poseOnly) throw new Error("ASL pose worker is not initialized");
   const { canvas, taskTimestamp } = draw(image, width, height, timestamp);
-  const pose = poseOnly.detectForVideo(canvas, taskTimestamp);
+  const found = poseOnly.detectForVideo(canvas, taskTimestamp), pose = middleSquare ? matchDepth(found, width, height) : found;
   const toPoint = ({ x, y, z, visibility }: Point): Point => ({ x, y, z, visibility });
   return { points: pose.landmarks[0]?.map(toPoint) ?? [], slots: gatherFrame(null, pose, null, width, height).slice(POSE_SLOTS[0], POSE_SLOTS[1]) };
 }
 
-function track({ image, width, height, timestamp, externalPose }: Extract<AslV3TrackerInput, { type: "frame" }>) {
+let square: OffscreenCanvas | undefined;
+let squareContext: OffscreenCanvasRenderingContext2D | null = null;
+/**
+ * Hands from the middle square of a landscape frame, in whole-frame coordinates. The palm
+ * detector squeezes its input into a small square, so side margins shrink the hands. Depth is
+ * relative to the input's width: from a square it gets the scale V3.1 learned from portrait video.
+ */
+function detectHands(hand: HandLandmarker, frame: OffscreenCanvas, width: number, height: number, timestamp: number): HandLandmarkerResult {
+  if (width <= height) return hand.detectForVideo(frame, timestamp);
+  if (!square || square.width !== height) { square = new OffscreenCanvas(height, height); squareContext = square.getContext("2d"); }
+  if (!squareContext) return hand.detectForVideo(frame, timestamp);
+  const left = Math.round((width - height) / 2);
+  squareContext.drawImage(frame, left, 0, height, height, 0, 0, height, height);
+  const result = hand.detectForVideo(square, timestamp);
+  return { ...result, landmarks: result.landmarks.map(points => points.map(point => ({ ...point, x: (point.x * height + left) / width }))) };
+}
+/** Pose depth on the same scale as the hands above. */
+const matchDepth = (pose: PoseLandmarkerResult, width: number, height: number): PoseLandmarkerResult => width <= height ? pose
+  : { ...pose, landmarks: pose.landmarks.map(points => points.map(point => ({ ...point, z: point.z * width / height }))) } as PoseLandmarkerResult;
+
+function track({ image, width, height, timestamp, externalPose, middleSquare = false }: Extract<AslV3TrackerInput, { type: "frame" }>) {
   if (!tasks) throw new Error("ASL tracking worker is not initialized");
   const startedAt = performance.now();
   const { canvas, taskTimestamp } = draw(image, width, height, timestamp);
   const drawnAt = performance.now();
-  const hands = tasks.hand.detectForVideo(canvas, taskTimestamp);
+  const hands = middleSquare ? detectHands(tasks.hand, canvas, width, height, taskTimestamp) : tasks.hand.detectForVideo(canvas, taskTimestamp);
   const handAt = performance.now();
   // With a parallel pose worker the main thread merges its latest pose; never run it here.
   const runPose = !externalPose && (++framesTracked % 2 === 0 || !lastPose || timestamp - lastPoseTimestamp > MAX_TRACKING_GAP_MS);
   if (runPose) {
     lastPose = null;
     lastPose = tasks.pose.detectForVideo(canvas, taskTimestamp);
+    if (middleSquare) lastPose = matchDepth(lastPose, width, height);
     lastPoseTimestamp = timestamp;
   }
   const poseAt = performance.now();

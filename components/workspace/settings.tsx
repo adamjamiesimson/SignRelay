@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import type { SpeechSettings } from "@/lib/browser-storage";
+import { RECOGNITION_MODES, type RecognitionMode } from "@/lib/recognition-mode";
 import { loadTheme, saveTheme, type Theme } from "@/lib/theme";
 
 type Props = {
@@ -13,6 +14,8 @@ type Props = {
   onChange: (changes: Partial<SpeechSettings>) => void;
   onTestVoice: () => void;
   camera: ReactNode;
+  /** Only in builds with experiments. `active` differs from `mode` when the choice does not exist for this language. */
+  recognition: { mode: RecognitionMode; active: RecognitionMode; language: string; onChange: (mode: RecognitionMode) => void } | null;
   about: ReactNode;
   privacyMessage: string;
   onClearData: () => void;
@@ -63,6 +66,8 @@ export function SettingsSheet(props: Props) {
           {props.camera}
         </section>
 
+        {props.recognition && <RecognitionChoice {...props.recognition} />}
+
         <fieldset>
           <legend>Appearance</legend>
           <div className="segmented">
@@ -95,5 +100,21 @@ export function SettingsSheet(props: Props) {
         </section>
       </div>
     </dialog>
+  );
+}
+
+function RecognitionChoice({ mode, active, language, onChange }: NonNullable<Props["recognition"]>) {
+  return (
+    <fieldset className="recognition-choice">
+      <legend>Recognition <span className="tag">Experimental</span></legend>
+      <p className="field-hint">Try one at a time. You always confirm each word, and Standard brings everything back as it was.</p>
+      {RECOGNITION_MODES.map(({ id, name, note, aslOnly }) => (
+        <label key={id}>
+          <input type="radio" name="recognition" value={id} checked={mode === id} onChange={() => onChange(id)} aria-describedby={`recognition-${id}`} />
+          <span><strong>{name}</strong><span id={`recognition-${id}`}>{note}{aslOnly && " ASL only."}</span></span>
+        </label>
+      ))}
+      {active !== mode && <p className="field-hint" role="status">Not available for {language}, so Standard is running.</p>}
+    </fieldset>
   );
 }

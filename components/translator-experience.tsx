@@ -9,6 +9,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import {
   DEFAULT_SETTINGS,
@@ -40,10 +41,15 @@ import {
   type LanguageId,
 } from "@/lib/model-adapters";
 import { isRecentDuplicate } from "@/lib/decoder";
+import { ADAPT_ENABLED } from "@/lib/adapt/flag";
+import { GENERAL_HOLD_MS, GeneralGate } from "@/lib/adapt/general-gate";
+import type { Observation } from "@/lib/adapt/session";
+import { EXPERIMENTS_ENABLED, engineOptions, loadRecognitionMode, modeFor, saveRecognitionMode, type RecognitionMode } from "@/lib/recognition-mode";
+import { insertInOrder, SuggestionQueue, type NewWord, type QueuedWord, type WordOption } from "@/lib/suggestion-queue";
 import { calibrationFrames, prepareCalibrationSequence } from "@/lib/personalized-recognition";
 import { AslV3Tracker } from "@/lib/asl-v3-tracker";
+import { ASL_V31_TUNING_DEFAULT, ASL_V31_TUNINGS } from "@/lib/asl-v31-assets.mjs";
 import { VisionEngine } from "@/lib/vision-engine";
-import { NO_WEBGL } from "@/lib/webgl";
 import { RecognitionSession } from "@/lib/recognition-session";
 import { recognitionStatus, usefulFeedback } from "@/lib/recognition-status";
 import { ASL_ONLY, ASL_V3_ENABLED, isLanguageAvailable } from "@/lib/build-profile";
@@ -54,13 +60,23 @@ import { shouldAnalyseFrame } from "@/lib/frame-timing";
 import { capabilityStatus, SIGN_LANGUAGE_NOTE, workspaceModel } from "@/lib/capability-status";
 const RslRecognizer = dynamic(() => import("@/components/rsl-recognizer").then(module => module.RslRecognizer));
 const BdslRecognizer = dynamic(() => import("@/components/bdsl-recognizer").then(module => module.BdslRecognizer));
+// Personal learning is downloaded only by people who turn it on.
+/** Stand-ins when that code cannot be downloaded: the page says so and the standard recogniser takes over. */
+function PersonalUnavailable({ onChange }: { onChange: (personal: Personal | null) => void }) {
+  useEffect(() => { onChange({ state: "failed", problem: "Reload the page to try again.", store: null, session: null, learn: async () => { throw new Error("Personal signs could not load"); } }); return () => onChange(null); }, [onChange]);
+  return null;
+}
+function PersonalPanelUnavailable() {
+  return <p className="calibration-message" role="alert">Your signs could not be opened. They are kept in this browser. Reload the page to try again.</p>;
+}
+const PersonalRecognition = ADAPT_ENABLED ? dynamic(() => import("./workspace/personal").then(module => module.PersonalRecognition, () => PersonalUnavailable), { ssr: false }) : null;
+const PersonalSigns = ADAPT_ENABLED ? dynamic(() => import("./workspace/personal").then(module => module.PersonalSigns, () => PersonalPanelUnavailable), { ssr: false }) : null;
 import type {
   CalibrationTemplate,
   DetectionStatus,
   VisionFrame,
-  WorkerConfirmation,
+  WorkerInput,
   WorkerMessage,
-  WorkerSuggestion,
 } from "@/lib/vision-types";
 import { applyTheme } from "@/lib/theme";
 import { MotionTrace } from "@/lib/motion-trace";
@@ -73,7 +89,8 @@ import { LanguagePicker } from "./language-picker";
 import { WorkspaceBar } from "./workspace/bar";
 import { DemonstrationStage, Guide, GuideFigure } from "./workspace/guide";
 import { HistoryPanel } from "./workspace/history";
-import { RelayStrip, ResearchNote } from "./workspace/relay-strip";
+import type { Personal } from "./workspace/personal";
+import { RelayStrip, ResearchNote, type Note } from "./workspace/relay-strip";
 import { SettingsSheet } from "./workspace/settings";
 import { SignsPanel, type CalibrationState } from "./workspace/signs";
 import { Stage } from "./workspace/stage";
@@ -85,6 +102,12 @@ type Step = "welcome" | "workspace";
 type CameraState = "idle" | "requesting" | "loading" | "active" | "denied" | "error";
 type RecognitionState = "listening" | "processing" | "uncertain";
 type Panel = "transcript" | "signs" | "history";
+/** What the general recogniser is for: its own answers, a second opinion for personal recognition, or nothing. */
+type GeneralRole = "answers" | "signal" | "off";
+/** A complete sign that matched nothing. It keeps its place in case the person names it. */
+type Missed = { observation: Observation; order: number };
+/** An answer this long after the movement ended belongs to the past. The recognition worker uses the same limit. */
+const MAX_ANSWER_AGE_MS = 2500;
 type GuideState = GuideProgress & { replay: boolean; resumed: boolean };
 
 const HIDDEN_CAMERA_MS = 60_000;
@@ -105,7 +128,14 @@ export function TranslatorExperience() {
   const [detection, setDetection] = useState<DetectionStatus>(EMPTY_DETECTION);
   const [recognitionState, setRecognitionState] = useState<RecognitionState>("listening");
   const [candidate, setCandidate] = useState<string | null>(null);
-  const [suggestion, setSuggestion] = useState<WorkerSuggestion | null>(null);
+  const [queue] = useState(() => new SuggestionQueue());
+  const [review, setReview] = useState<{ words: readonly QueuedWord[]; current: QueuedWord | null }>({ words: [], current: null });
+  const [missed, setMissed] = useState<Missed | null>(null);
+  const [correcting, setCorrecting] = useState(false);
+  const [note, setNote] = useState<Note | null>(null);
+  const [chosenMode, setChosenMode] = useState<RecognitionMode>("standard");
+  const [personal, setPersonal] = useState<Personal | null>(null);
+  const [personalBusy, setPersonalBusy] = useState(false);
   const [bufferSize, setBufferSize] = useState(0);
   const [recognitionFeedback, setRecognitionFeedback] = useState("");
   const [recognitionUnavailable, setRecognitionUnavailable] = useState(false);
@@ -154,7 +184,13 @@ export function TranslatorExperience() {
   const streamRef = useRef<MediaStream | null>(null);
   const engineRef = useRef<VisionEngine | AslV3Tracker | null>(null);
   const workerRef = useRef<RecognitionSession | null>(null);
-  const suggestionRef = useRef<WorkerSuggestion | null>(null);
+  const [gate] = useState(() => new GeneralGate<NewWord>());
+  const personalRef = useRef<Personal | null>(null);
+  const roleRef = useRef<GeneralRole>("answers");
+  /** Someone is typing or teaching, so what their hands do now is not meant for the transcript. */
+  const offersPausedRef = useRef(false);
+  /** Movements behind the waiting words, for learning from a correction. In memory only. */
+  const observationsRef = useRef(new Map<string, Observation>());
   const animationRef = useRef<number | null>(null);
   const lastFrameRef = useRef(0);
   const lastVideoTimeRef = useRef(-1);
@@ -167,7 +203,8 @@ export function TranslatorExperience() {
   const frameLoopRef = useRef<() => void>(() => {});
   const settingsRef = useRef(settings);
   const sessionStartedRef = useRef(0);
-  const templatesRef = useRef<CalibrationTemplate[]>([]);
+  const middleSquareRef = useRef(false);
+  const engineConfigRef = useRef<Extract<WorkerInput, { type: "templates" }> | null>(null);
   const captureFramesRef = useRef<VisionFrame[]>([]);
   const captureStateRef = useRef<CalibrationState>("idle");
   const entriesRef = useRef<TranscriptEntry[]>([]);
@@ -176,7 +213,7 @@ export function TranslatorExperience() {
   const [trace] = useState(() => new MotionTrace());
   const undoRef = useRef<TranscriptEntry[][]>([]);
   const editStartRef = useRef<TranscriptEntry[] | null>(null);
-  const flightRef = useRef<FlightStart | null>(null);
+  const flightRef = useRef<{ from: FlightStart | null; id: string } | null>(null);
   const addRef = useRef<() => void>(() => {});
   const dismissRef = useRef<() => void>(() => {});
   const rehearsalRef = useRef<RehearsalScript | null>(null);
@@ -197,6 +234,13 @@ export function TranslatorExperience() {
 
   const model = workspaceModel(selected);
   const useAslV3 = ASL_V3_ENABLED && selected === "asl";
+  // One mode at a time decides which recogniser answers, so a sign can never be answered twice.
+  const mode = modeFor(chosenMode, selected);
+  const personalMode = mode === "personal" && PersonalRecognition !== null && selected !== "rsl" && selected !== "bdsl";
+  // Adapt runs the same ASL model itself. In other languages it uses the general answer as a second opinion.
+  const generalRole: GeneralRole = !personalMode || personal?.state === "failed" ? "answers" : useAslV3 ? "off" : "signal";
+  const engineConfig = useMemo(() => ({ type: "templates" as const, language: selected, templates: generalRole === "signal" ? [] : calibrationTemplates,
+    aslEngine: useAslV3 ? "v3.1" as const : undefined, diagnostics: perfMode, ...engineOptions(mode) }), [calibrationTemplates, generalRole, mode, perfMode, selected, useAslV3]);
 
   const calibrationCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -253,6 +297,7 @@ export function TranslatorExperience() {
       // saves these words to the history under the language they belong to.
       flushSync(() => {
         setSettings(storedSettings);
+        setChosenMode(loadRecognitionMode());
         setHistory(loadHistory());
         const draft = loadDraft();
         draftReadRef.current = true;
@@ -275,27 +320,32 @@ export function TranslatorExperience() {
   }, []);
 
   useEffect(() => {
-    templatesRef.current = calibrationTemplates;
-    workerRef.current?.postMessage({ type: "templates", language: selected, templates: calibrationTemplates,
-      aslEngine: useAslV3 ? "v3.1" : undefined, diagnostics: perfMode });
-  }, [calibrationTemplates, selected, useAslV3, perfMode]);
+    engineConfigRef.current = engineConfig;
+    middleSquareRef.current = ASL_V31_TUNINGS[engineConfig.aslTuning ?? ASL_V31_TUNING_DEFAULT].middleSquare;
+    const tracker = engineRef.current;
+    if (tracker && "middleSquare" in tracker) tracker.middleSquare = middleSquareRef.current;
+    workerRef.current?.postMessage(engineConfig);
+  }, [engineConfig]);
 
-  // Nobody can react to a new word this fast: a press that lands sooner was meant for the word before it.
-  const replacedAtRef = useRef(-Infinity);
-  const justReplaced = () => performance.now() - replacedAtRef.current < 400;
-  const updateSuggestion = useCallback((next: WorkerSuggestion | null) => {
-    if (next) stageCountsRef.current.shown++;
-    if (next && suggestionRef.current) replacedAtRef.current = performance.now();
-    suggestionRef.current = next;
-    setSuggestion(next);
-  }, []);
+  const showReview = useCallback(() => setReview({ words: queue.words, current: queue.head }), [queue]);
+  /** Forget every word that has not been decided on. */
+  const clearSuggestions = useCallback(() => {
+    queue.clear();
+    observationsRef.current.clear();
+    setMissed(null);
+    setCorrecting(false);
+    setNote(null);
+    showReview();
+  }, [queue, showReview]);
 
+  /** Start again with the next movement. Words that are already waiting stay. */
   const resetRecognition = useCallback(() => {
     const tracker = engineRef.current;
     if (tracker && "schedule" in tracker) tracker.reset();
     workerRef.current?.postMessage({ type: "reset" });
-    updateSuggestion(null);
-  }, [updateSuggestion]);
+    personalRef.current?.session?.reset();
+    gate.reset();
+  }, [gate]);
 
   const updateEntries = useCallback((next: TranscriptEntry[]) => {
     entriesRef.current = next;
@@ -356,6 +406,7 @@ export function TranslatorExperience() {
     speech.stop();
     sessionStartedRef.current = Date.now();
     resetRecognition();
+    clearSuggestions();
     captureGenerationRef.current++;
     setSelected(language);
     const personalSign = createCustomVocabularyEntry("Personal sign")!;
@@ -377,23 +428,30 @@ export function TranslatorExperience() {
     if (replaceQueue) speech.replace(words, voice); else speech.add(words, voice);
   }, [model.speechLocale, model.shortName, speech]);
 
-  const appendWord = useCallback((message: WorkerConfirmation | WorkerSuggestion) => {
-    const entry: TranscriptEntry = {
-      id: `${message.timestamp}-${message.gloss}`,
-      text: message.text,
-      gloss: message.gloss,
-      confidence: message.confidence,
-      timestamp: message.timestamp,
-      source: message.source,
-    };
-    const previous = entriesRef.current.at(-1);
-    if (previous?.id === entry.id || (message.type === "confirmed" && isRecentDuplicate(previous, entry))) return;
+  /** The only way into the transcript, and the only place words are spoken automatically. */
+  const appendWords = useCallback((added: { text: string; gloss: string; confidence: number; timestamp: number; source?: TranscriptEntry["source"]; order: number }[]) => {
+    if (!added.length) return;
     rememberForUndo(entriesRef.current);
-    updateEntries([...entriesRef.current, entry]);
+    const fresh = added.map(({ text, gloss, confidence, timestamp, source, order }): TranscriptEntry => ({ id: `${order}-${timestamp}`, text, gloss, confidence, timestamp, source, order }));
+    updateEntries(fresh.reduce(insertInOrder, entriesRef.current));
     setTranscriptMessage("");
-    setAnnouncement(`Confirmed: ${message.text}`);
-    if (settingsRef.current.autoSpeak) speak([entry], false);
+    setAnnouncement(`Confirmed: ${fresh.map(word => word.text).join(" ")}`);
+    if (settingsRef.current.autoSpeak) speak(fresh, false);
   }, [rememberForUndo, speak, updateEntries]);
+
+  /** Offer a recognised word for review, after the ones already waiting. */
+  const offerWord = useCallback((word: NewWord, observation?: Observation) => {
+    if (document.hidden || offersPausedRef.current) return false;
+    const added = queue.add({ ...word, learnable: Boolean(observation) });
+    if (!added) { setNote({ text: "Decide on these words first. New ones wait until there is room." }); return false; }
+    if (observation) observationsRef.current.set(added.id, observation);
+    stageCountsRef.current.shown++;
+    setMissed(null);
+    setNote(null);
+    setAnnouncement(`To review: ${word.text}`);
+    showReview();
+    return true;
+  }, [queue, showReview]);
 
   const handleWorkerMessage = useCallback((message: WorkerMessage) => {
     if (message.type === "analysis") {
@@ -417,37 +475,120 @@ export function TranslatorExperience() {
     // RecognitionSession drops messages from before every reset.
     if (message.type === "suggestion") {
       stageCountsRef.current.received++;
-      if (useAslV3 && engineRef.current && !document.hidden) updateSuggestion(message);
-      else stageCountsRef.current.ignored++;
+      const { text, gloss, confidence, timestamp, source, candidates = [] } = message;
+      const alternatives = candidates.filter(({ label }) => label !== gloss).slice(0, 3).map(({ label }): WordOption => ({ text: wordFromLabel(label), gloss: label, source }));
+      if (!useAslV3 || !engineRef.current || !offerWord({ text, gloss, confidence, timestamp, source, alternatives })) stageCountsRef.current.ignored++;
+    } else if (message.type === "confirmed" && (message.source === "personal" || !useAslV3)) {
+      // These matchers compare overlapping moments, so one sign can be reported twice.
+      if (isRecentDuplicate(queue.words.at(-1) ?? entriesRef.current.at(-1), message)) return;
+      const { text, gloss, confidence, timestamp } = message;
+      const word: NewWord = { text, gloss, confidence, timestamp, source: message.source ?? "model", alternatives: [] };
+      if (roleRef.current !== "signal") { offerWord(word); return; }
+      gate.hold(word, performance.now());
+      window.setTimeout(() => {
+        const unused = gate.release(performance.now());
+        if (unused) offerWord(unused);
+      }, GENERAL_HOLD_MS + 20);
     }
-    if (message.type === "confirmed" && (!useAslV3 || message.source === "personal")) {
-      updateSuggestion(null);
-      appendWord(message);
-    }
-  }, [appendWord, perfMode, updateSuggestion, useAslV3]);
+  }, [gate, offerWord, perfMode, queue, useAslV3]);
 
-  const addSuggestedWord = () => {
-    if (!suggestion || suggestion !== suggestionRef.current || document.hidden || justReplaced()) return;
-    flightRef.current = markFlight(document.querySelector<HTMLElement>(".candidate-bar .relay-word"));
-    updateSuggestion(null);
-    if (panel !== "transcript") setPanel("transcript");
-    stageCountsRef.current.added++;
-    if (settingsRef.current.autoSpeak) stageCountsRef.current.spoken++;
-    appendWord(suggestion);
-    setRecentWord(suggestion.text);
-    transcriptHeadingRef.current?.focus({ preventScroll: true });
+  // Personal recognition: one answer for each complete sign, reviewed like any other suggestion.
+  const personalSession = personalMode && personal?.state !== "failed" ? personal?.session ?? null : null;
+  useEffect(() => { personalRef.current = personalSession ? personal : null; roleRef.current = generalRole; }, [generalRole, personal, personalSession]);
+  useEffect(() => {
+    if (!personalSession) return;
+    if (!useAslV3) personalSession.setGeneralSource(() => gate.read());
+    return personalSession.onResult(observation => {
+      const { decision } = observation.recognition;
+      if (!engineRef.current || document.hidden || offersPausedRef.current || observation.at - observation.endedAt > MAX_ANSWER_AGE_MS) return;
+      const { choice } = decision;
+      if (decision.outcome === "none" || !choice) { setNote(null); setMissed({ observation, order: queue.takeOrder() }); return; }
+      const option = ({ text, label, source }: typeof choice): WordOption => ({ text, gloss: label, source: source === "general" ? "model" : "personal" });
+      gate.answer(performance.now());
+      offerWord({ ...option(choice), confidence: choice.confidence ?? 0, timestamp: observation.at, alternatives: decision.alternatives.map(option),
+        undecided: decision.outcome === "choose" }, observation);
+    });
+  }, [gate, offerWord, personalSession, queue, useAslV3]);
+  const personalStore = personalMode ? personal?.store ?? null : null;
+  const personalCount = useSyncExternalStore(personalStore?.subscribe ?? noSubscription, () => personalStore?.signs({ language: selected }).length ?? 0, () => 0);
+  const personalTeaching = personalMode && personalBusy && (guide?.step === "signs" || (!guide && panel === "signs"));
+  useEffect(() => { offersPausedRef.current = correcting || editingId !== null || personalTeaching; }, [correcting, editingId, personalTeaching]);
+
+  const changeMode = (next: RecognitionMode) => {
+    if (next === chosenMode) return;
+    saveRecognitionMode(next);
+    resetRecognition();
+    clearSuggestions();
+    setRecognitionUnavailable(false);
+    setMotionReason(null);
+    setRecognitionFeedback("");
+    setChosenMode(next);
+    // Signs deleted while learning was on are gone from the original panel too.
+    if (chosenMode === "personal") void loadCalibrationTemplates().then(setCalibrationTemplates).catch(() => {});
   };
+
+  /** Take the word out of the queue once. Null when it is no longer waiting. */
+  const takeWord = (id: string) => {
+    if (document.hidden) return null;
+    const word = queue.take(id);
+    if (!word) return null;
+    observationsRef.current.delete(id);
+    setCorrecting(false);
+    setNote(null);
+    showReview();
+    return word;
+  };
+  const acceptWords = (words: QueuedWord[]) => {
+    if (!words.length) return;
+    const last = words[words.length - 1];
+    flightRef.current = { from: words.length === 1 ? markFlight(document.querySelector<HTMLElement>(".candidate-bar .relay-word")) : null, id: `${last.order}-${last.timestamp}` };
+    if (panel !== "transcript" && !guide) setPanel("transcript");
+    stageCountsRef.current.added += words.length;
+    if (settingsRef.current.autoSpeak) stageCountsRef.current.spoken += words.length;
+    appendWords(words);
+    setRecentWord(last.text);
+    // Keep the focus on Add while another plain suggestion follows.
+    if (!queue.head || isUndecided(queue.head)) transcriptHeadingRef.current?.focus({ preventScroll: true });
+  };
+  const addSuggestedWord = (option?: WordOption) => {
+    const word = review.current && takeWord(review.current.id);
+    if (word) acceptWords([{ ...word, ...option }]);
+  };
+  /** Everything the recogniser was sure about. Words it could not decide on stay for the person. */
+  const addAllWords = () => acceptWords(review.words.filter(word => !isUndecided(word)).flatMap(word => takeWord(word.id) ?? []));
   const dismissSuggestion = () => {
-    if (!suggestionRef.current || justReplaced()) return;
-    updateSuggestion(null);
-    cameraHeadingRef.current?.focus({ preventScroll: true });
+    if (!review.current || !takeWord(review.current.id)) return;
+    if (!queue.head) cameraHeadingRef.current?.focus({ preventScroll: true });
+  };
+  const learnFrom = (observation: Observation, text: string, accepted: Parameters<Personal["learn"]>[4] = null) => {
+    const { store, session, learn } = personalRef.current ?? {};
+    if (!store || !session || !learn) return;
+    learn(store, session, observation, text, accepted).then(result => {
+      if ("learned" in result) {
+        setNote({ text: `Learned this movement as ${result.learned.text}.`, actions: [{ label: "Undo learning", run: () => {
+          store.undoLastLearning().then(() => setNote({ text: "Undone. Nothing was learned from this correction." }), error => setNote({ text: messageOf(error) }));
+        } }] });
+      } else setNote({ text: `The word was corrected, but not learned. ${result.report.issues[0].message}`,
+        actions: result.report.ok ? [{ label: "Learn it anyway", run: () => learnFrom(observation, text, result.report) }] : [] });
+    }, error => setNote({ text: `The word was corrected, but not learned. ${messageOf(error)}` }));
+  };
+  const correctWord = (text: string, learn: boolean) => {
+    const waiting = review.current;
+    const observation = waiting ? observationsRef.current.get(waiting.id) : missed?.observation;
+    const word = waiting ? takeWord(waiting.id) : missed && { order: missed.order, timestamp: missed.observation.at };
+    if (!word) return;
+    setCorrecting(false);
+    setMissed(null);
+    // Typed by the person, so it carries no recognition score.
+    acceptWords([{ id: "", order: word.order, timestamp: word.timestamp, text, gloss: createCustomVocabularyEntry(text)?.gloss ?? text.toUpperCase(), confidence: 0, source: "personal", alternatives: [] }]);
+    if (learn && observation) learnFrom(observation, text);
   };
   // The introduction without a camera: a labelled example, through the same decision.
   const addExampleWord = () => {
     if (!exampleWord) return;
-    flightRef.current = markFlight(document.querySelector<HTMLElement>(".candidate-bar .relay-word"));
-    rememberForUndo(entriesRef.current);
     const entry = exampleEntry(exampleWord);
+    flightRef.current = { from: markFlight(document.querySelector<HTMLElement>(".candidate-bar .relay-word")), id: entry.id };
+    rememberForUndo(entriesRef.current);
     updateEntries([...entriesRef.current, entry]);
     setAnnouncement(`Added example: ${exampleWord}`);
     setExampleWord(null);
@@ -461,7 +602,8 @@ export function TranslatorExperience() {
   // Before paint: a key pressed the moment a word appears must act on that word.
   useLayoutEffect(() => {
     if (!suggestionsShown) { addRef.current = dismissRef.current = () => {}; return; }
-    addRef.current = exampleWord ? addExampleWord : addSuggestedWord;
+    // Enter never chooses between words for the person.
+    addRef.current = exampleWord ? addExampleWord : review.current && isUndecided(review.current) ? () => {} : () => addSuggestedWord();
     dismissRef.current = exampleWord ? () => setExampleWord(null) : dismissSuggestion;
   });
   useEffect(() => {
@@ -481,14 +623,14 @@ export function TranslatorExperience() {
     return () => window.clearTimeout(timer);
   }, [recentWord]);
   useLayoutEffect(() => {
-    const from = flightRef.current;
+    const flight = flightRef.current;
     flightRef.current = null;
-    const words = document.querySelectorAll<HTMLElement>(".transcript-entry .relay-word");
-    if (from && words.length) flyWord(from, words[words.length - 1]);
+    const word = flight?.from && document.querySelector<HTMLElement>(`[data-entry-id="${CSS.escape(flight.id)}"] .relay-word`);
+    if (flight?.from && word) flyWord(flight.from, word);
   }, [entries.length]);
 
   useEffect(() => {
-    if (step !== "workspace" || selected === "rsl" || (selected === "bdsl" && MODEL_ADAPTERS.bdsl.status === "experimental")) return;
+    if (step !== "workspace" || generalRole === "off" || selected === "rsl" || (selected === "bdsl" && MODEL_ADAPTERS.bdsl.status === "experimental")) return;
     const worker = new RecognitionSession(
       () => new Worker("/workers/recognition.worker.js?v=asl-v3-1", { type: "module" }),
       handleWorkerMessage,
@@ -496,21 +638,19 @@ export function TranslatorExperience() {
         setRecognitionUnavailable(status.state === "failed");
         if (status.message) setRecognitionFeedback(status.message);
         if (status.state !== "running") {
-          updateSuggestion(null);
           setCandidate(null);
           setBufferSize(0);
           setRecognitionState("listening");
         }
       },
     );
-    worker.postMessage({ type: "templates", language: selected, templates: templatesRef.current,
-      aslEngine: useAslV3 ? "v3.1" : undefined, diagnostics: perfMode });
+    if (engineConfigRef.current) worker.postMessage(engineConfigRef.current);
     workerRef.current = worker;
     return () => {
       worker.terminate();
       workerRef.current = null;
     };
-  }, [step, selected, handleWorkerMessage, updateSuggestion, useAslV3, perfMode]);
+  }, [step, selected, generalRole, handleWorkerMessage]);
 
   const stopCamera = useCallback(() => {
     cameraGenerationRef.current++;
@@ -639,6 +779,11 @@ export function TranslatorExperience() {
     if (captureStateRef.current === "recording") captureFramesRef.current.push(frame);
     else if (captureStateRef.current !== "countdown" && captureStateRef.current !== "saving") {
       workerRef.current?.postMessage({ type: "frame", frame });
+      const watching = personalRef.current?.session, video = videoRef.current;
+      if (watching) {
+        const { reason } = watching.pushFrame(frame, video?.videoHeight ? video.videoWidth / video.videoHeight : undefined);
+        if (!workerRef.current) { setMotionReason(reason); setRecognitionState(reason === "moving" ? "processing" : "listening"); }
+      }
     }
     frameErrorsRef.current = 0;
   }, [drawOverlay, perfMode, trace]);
@@ -767,6 +912,7 @@ export function TranslatorExperience() {
       });
       if (generation !== cameraGenerationRef.current) { engine.close(); return; }
       engineRef.current = engine;
+      if ("middleSquare" in engine) engine.middleSquare = middleSquareRef.current;
       setVisionSource(engine.assetSource);
       cameraProgressRef.current = performance.now();
       setCameraState("active");
@@ -780,9 +926,7 @@ export function TranslatorExperience() {
       const name = error instanceof Error ? error.name : "";
       const permissionDenied = !loadingVision && (name === "NotAllowedError" || name === "PermissionDeniedError");
       setCameraState(permissionDenied ? "denied" : "error");
-      setCameraMessage(error instanceof Error && error.message === NO_WEBGL
-        ? "Hand tracking needs WebGL graphics, which are not available here. Update this browser, turn on graphics acceleration (hardware acceleration) in its settings and restart it, or use another browser or device."
-        : loadingVision
+      setCameraMessage(loadingVision
         ? "The camera opened, but the tracking models could not load. Check your connection and start the camera again."
         : permissionDenied
         ? "Camera permission was denied. SignRelay cannot analyse video without it."
@@ -823,6 +967,8 @@ export function TranslatorExperience() {
     let away: number | undefined;
     const resume = () => {
       resetRecognition();
+      // Whoever comes back to this tab starts with nothing left to confirm.
+      if (document.hidden) clearSuggestions();
       // Nothing is analysed while the page is hidden, so the camera has no reason to stay on for long.
       window.clearTimeout(away);
       if (document.hidden && (engineRef.current || cameraPendingRef.current)) away = window.setTimeout(() => {
@@ -857,7 +1003,7 @@ export function TranslatorExperience() {
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("pagehide", stopCamera);
     };
-  }, [resetRecognition, stopCamera]);
+  }, [clearSuggestions, resetRecognition, stopCamera]);
 
   const enterWorkspace = ({ startCamera, introduce = false, language = selected }: { startCamera: boolean; introduce?: boolean; language?: LanguageId }) => {
     if (!entriesRef.current.length) sessionStartedRef.current = currentTime();
@@ -895,7 +1041,7 @@ export function TranslatorExperience() {
   };
   const showGuideStep = (next: GuideState) => {
     if (!next.replay) saveGuide({ status: "started", progress: { step: next.step, purpose: next.purpose, withoutCamera: next.withoutCamera } });
-    if (next.step === "practice") resetRecognition();
+    if (next.step === "practice") { resetRecognition(); clearSuggestions(); }
     const update = () => {
       if (next.step === "practice") {
         const word = PRACTICE[selected]?.includes(practiceWord) ? practiceWord : PRACTICE[selected]?.[0] ?? "Hello";
@@ -915,6 +1061,7 @@ export function TranslatorExperience() {
     if (!guide.replay) saveGuide({ status: "completed" });
     // A sign made while reading the introduction is not something to decide on now.
     resetRecognition();
+    clearSuggestions();
     updateEntries(entriesRef.current.filter(entry => !isExample(entry)));
     resetUndo();
     setExampleWord(null);
@@ -1100,6 +1247,7 @@ export function TranslatorExperience() {
 
   const returnHome = () => {
     stopCamera();
+    clearSuggestions();
     setSettingsOpen(false);
     updateEntries(entriesRef.current.filter(entry => !isExample(entry)));
     setExampleWord(null);
@@ -1132,6 +1280,7 @@ export function TranslatorExperience() {
     resetUndo();
     setAnnouncement("");
     resetRecognition();
+    clearSuggestions();
     sessionStartedRef.current = Date.now();
     setHistory(loadHistory());
     setTranscriptMessage("Transcript saved to this device's history and cleared.");
@@ -1216,6 +1365,8 @@ export function TranslatorExperience() {
     captureFramesRef.current = [];
     setCalibrationState("idle");
     resetRecognition();
+    clearSuggestions();
+    setChosenMode("standard");
     try {
       await clearCalibrationTemplates();
       setCalibrationTemplates([]);
@@ -1241,6 +1392,7 @@ export function TranslatorExperience() {
     <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} settings={settings} onChange={changeSettings}
       onTestVoice={() => speak([{ text: "This is how your words will sound." }])} onClearData={() => void clearAllLocalData()} privacyMessage={privacyMessage}
       onReplay={openGuide} onHome={returnHome}
+      recognition={EXPERIMENTS_ENABLED && !clipWorkspace ? { mode: chosenMode, active: mode, onChange: changeMode, language: model.shortName } : null}
       camera={clipWorkspace ? null : <>
         <dl className="readings">
           <div><dt>Camera</dt><dd><span className={`status-badge ${cameraState === "active" ? "active" : ""}`}>{cameraState === "active" ? "Active" : cameraMessage}</span></dd></div>
@@ -1273,9 +1425,10 @@ export function TranslatorExperience() {
   }
 
   if (step === "workspace") {
-    const displayedCandidate = suggestion?.text ?? candidate;
+    const current = suggestionsShown ? review.current : null;
+    const displayedCandidate = review.current?.text ?? candidate;
     const status = recognitionStatus({ camera: cameraState, unavailable: recognitionUnavailable,
-      handsVisible: detection.hands, motionReason: suggestion ? "ready" : motionReason, candidate: displayedCandidate, bufferSize });
+      handsVisible: detection.hands, motionReason: review.current ? "ready" : motionReason, candidate: displayedCandidate, bufferSize });
     const checking = status.key === "checking-sign" && suggestionsShown;
     // Before there is a camera, the introduction shows a drawn hand in its place.
     const figure = Boolean(guide) && cameraState === "idle"
@@ -1292,7 +1445,10 @@ export function TranslatorExperience() {
         speaking={speaking} onSpeak={words => speak(words)} onStop={() => speech.stop()} onCopy={() => void copyTranscript()} onClear={clearTranscript}
         onAutoSpeak={on => changeSettings({ autoSpeak: on })} />
     );
-    const signs = (
+    const signs = personalMode && PersonalSigns ? (
+      personal ? <PersonalSigns personal={personal} language={selected} cameraReady={cameraState === "active" && (Boolean(guide) || panel === "signs")} compact={Boolean(guide)}
+        onStartCamera={() => void requestCamera()} onBusy={setPersonalBusy} /> : <p className="calibration-message" role="status">Opening your signs…</p>
+    ) : (
       <SignsPanel shortName={model.shortName} isAsl={selected === "asl"} compact={Boolean(guide)} word={calibrationWord} counts={calibrationCounts}
         state={calibrationState} message={calibrationMessage} cameraActive={cameraState === "active"} input={customWordInput} search={vocabularySearch}
         showSearch={showVocabularySearch} visible={visibleCalibrationVocabulary} total={filteredCalibrationVocabulary.length}
@@ -1305,7 +1461,6 @@ export function TranslatorExperience() {
         <main className="workspace-page" id="main" data-asl-engine={selected === "asl" ? (useAslV3 ? "v3.1" : "engine-1") : undefined}>
           <div className="workspace-title sr-only"><h1>Live sign recognition</h1><p>{model.language}</p></div>
           <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
-          <p className="sr-only" role="status" aria-live="polite">{checking && suggestion ? `Suggested: ${suggestion.text}. Press Enter to add it or Escape to dismiss it.` : ""}</p>
           <p className="sr-only" role="status" aria-live="polite">{cameraState === "active" ? "Camera on. Hand tracking is running." : cameraState === "idle" ? (cameraMessage === HIDDEN_CAMERA_MESSAGE ? cameraMessage : "Camera off.") : cameraMessage}</p>
 
           <section className="live" aria-labelledby="camera-title">
@@ -1321,9 +1476,13 @@ export function TranslatorExperience() {
               </div>
               {perfMode && perfWarning && <p className="notice compact" role="status" data-perf-warning>{perfWarning}</p>}
               <RelayStrip trace={trace} live={cameraState === "active"} status={status} workerState={recognitionState}
-                suggestion={exampleWord ?? (checking ? suggestion?.text ?? null : null)} tentative={checking && !suggestion ? displayedCandidate : null} example={Boolean(exampleWord)} added={cameraState === "active" ? recentWord : null}
-                feedback={suggestion || cameraState !== "active" ? "" : usefulFeedback(recognitionFeedback, status.key)} unavailable={recognitionUnavailable}
-                onAdd={exampleWord ? addExampleWord : addSuggestedWord} onDismiss={exampleWord ? () => setExampleWord(null) : dismissSuggestion}
+                words={current ? review.words : []} current={current} example={exampleWord} tentative={checking && !current ? displayedCandidate : null} added={cameraState === "active" ? recentWord : null}
+                feedback={current || cameraState !== "active" ? "" : personalMode && personal?.state !== "ready" && generalRole !== "answers" ? "Loading recognition for your signs…" : personalTeaching ? "Signs go to My signs while you teach" : usefulFeedback(recognitionFeedback, status.key)} unavailable={recognitionUnavailable}
+                note={note} missed={!current && suggestionsShown && missed !== null && cameraState === "active"} correcting={correcting} onCorrecting={setCorrecting}
+                canLearn={Boolean(personalStore?.settings.correctionLearning) && personalSession !== null && Boolean(current ? current.learnable : missed)}
+                knownWords={correcting ? personalStore?.signs({ language: selected }).map(sign => sign.text) ?? [...trainedGlosses].map(wordFromLabel) : []}
+                onAdd={exampleWord ? addExampleWord : () => addSuggestedWord()} onPick={addSuggestedWord} onDismiss={exampleWord ? () => setExampleWord(null) : dismissSuggestion}
+                onSelect={id => { queue.select(id); showReview(); }} onAddAll={addAllWords} onCorrect={correctWord}
                 onRestart={() => workerRef.current?.restart()} />
             </div>
             {!guide && (
@@ -1336,7 +1495,7 @@ export function TranslatorExperience() {
 
           {guide ? (
             <Guide progress={guide} language={selected} resumed={guide.resumed} camera={cameraState} cameraMessage={cameraMessage}
-              bodyInView={detection.person} handsInView={detection.hands} dark={lowLight} status={status.key} suggestion={suggestion?.text ?? null}
+              bodyInView={detection.person} handsInView={detection.hands} dark={lowLight} status={status.key} suggestion={review.current?.text ?? null}
               entries={entries} practiceWord={practiceWord} onPracticeWord={word => { setPracticeWord(word); if (exampleWord) setExampleWord(word); }}
               onPurpose={choosePurpose} onNext={() => moveGuideBy(1)} onBack={() => moveGuideBy(-1)}
               onRestart={() => showGuideStep({ ...GUIDE_START, replay: guide.replay, resumed: false })}
@@ -1344,7 +1503,7 @@ export function TranslatorExperience() {
               picker={<LanguagePicker idPrefix="guide-" selected={selected} onSelect={changeWorkspaceLanguage} />} transcript={transcript} signs={signs} />
           ) : (
             <section className="kept" aria-label="Your words and signs">
-              <PanelTabs panel={panel} onChange={setPanel} saved={history.length} taught={trainedGlosses.size} />
+              <PanelTabs panel={panel} onChange={setPanel} saved={history.length} taught={personalMode ? personalCount : trainedGlosses.size} />
               <div role="tabpanel" id="panel-transcript" aria-labelledby="tab-transcript" hidden={panel !== "transcript"}>{transcript}</div>
               <div role="tabpanel" id="panel-signs" aria-labelledby="tab-signs" hidden={panel !== "signs"}>{signs}</div>
               <div role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden={panel !== "history"}><HistoryPanel history={history} /></div>
@@ -1352,6 +1511,7 @@ export function TranslatorExperience() {
           )}
         </main>
         {sheet}
+        {personalMode && PersonalRecognition && <PersonalRecognition language={selected} onChange={setPersonal} />}
       </div>
     );
   }
@@ -1395,6 +1555,11 @@ function PanelTabs({ panel, onChange, saved, taught }: { panel: Panel; onChange:
 }
 
 const currentTime = () => Date.now();
+const noSubscription = () => () => {};
+const messageOf = (error: unknown) => error instanceof Error ? error.message : "Something went wrong. Try again.";
+const wordFromLabel = (label: string) => label.replace(/[-_]/g, " ").toLowerCase().replace(/(^|\s)\p{L}/gu, letter => letter.toUpperCase());
+/** The person has to pick between words, so nothing may be added for them. */
+const isUndecided = (word: QueuedWord) => Boolean(word.undecided && word.alternatives.length);
 
 const exampleEntry = (text: string): TranscriptEntry => {
   const timestamp = Date.now();

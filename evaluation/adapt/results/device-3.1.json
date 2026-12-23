@@ -1,0 +1,192 @@
+{
+ "model": "asl-v3.1:b3e05424f467",
+ "note": "Synthetic data, restricted desktop processor. Not a phone.",
+ "share": {
+  "1/1 core": {
+   "startMs": 1431,
+   "firstAnswerMs": 179,
+   "sizes": [
+    {
+     "signs": 20,
+     "examples": 3,
+     "configureMs": 45,
+     "answerMs": {
+      "median": 28.8,
+      "p95": 38.4
+     }
+    },
+    {
+     "signs": 100,
+     "examples": 5,
+     "configureMs": 97,
+     "answerMs": {
+      "median": 24.6,
+      "p95": 37.9
+     }
+    },
+    {
+     "signs": 250,
+     "examples": 5,
+     "configureMs": 261,
+     "answerMs": {
+      "median": 27.7,
+      "p95": 31.5
+     }
+    },
+    {
+     "signs": 500,
+     "examples": 5,
+     "configureMs": 409,
+     "answerMs": {
+      "median": 29,
+      "p95": 38.9
+     }
+    }
+   ],
+   "longestPagePauseMs": 5
+  },
+  "1/2 core": {
+   "shareGiven": 0.5,
+   "startMs": 3615,
+   "firstAnswerMs": 498,
+   "sizes": [
+    {
+     "signs": 20,
+     "examples": 3,
+     "configureMs": 69,
+     "answerMs": {
+      "median": 71.3,
+      "p95": 90.6
+     }
+    },
+    {
+     "signs": 100,
+     "examples": 5,
+     "configureMs": 332,
+     "answerMs": {
+      "median": 67.7,
+      "p95": 92.6
+     }
+    },
+    {
+     "signs": 250,
+     "examples": 5,
+     "configureMs": 676,
+     "answerMs": {
+      "median": 66.1,
+      "p95": 85.1
+     }
+    },
+    {
+     "signs": 500,
+     "examples": 5,
+     "configureMs": 1045,
+     "answerMs": {
+      "median": 69.1,
+      "p95": 108.9
+     }
+    }
+   ],
+   "longestPagePauseMs": 18
+  },
+  "1/4 core": {
+   "shareGiven": 0.27,
+   "startMs": 5863,
+   "firstAnswerMs": 736,
+   "sizes": [
+    {
+     "signs": 20,
+     "examples": 3,
+     "configureMs": 153,
+     "answerMs": {
+      "median": 132.5,
+      "p95": 201.6
+     }
+    },
+    {
+     "signs": 100,
+     "examples": 5,
+     "configureMs": 531,
+     "answerMs": {
+      "median": 131.1,
+      "p95": 179
+     }
+    },
+    {
+     "signs": 250,
+     "examples": 5,
+     "configureMs": 1083,
+     "answerMs": {
+      "median": 121.8,
+      "p95": 160.4
+     }
+    },
+    {
+     "signs": 500,
+     "examples": 5,
+     "configureMs": 1754,
+     "answerMs": {
+      "median": 115.9,
+      "p95": 152.7
+     }
+    }
+   ],
+   "longestPagePauseMs": 55
+  },
+  "1/8 core": {
+   "shareGiven": 0.14,
+   "startMs": 9674,
+   "firstAnswerMs": 1453,
+   "sizes": [
+    {
+     "signs": 20,
+     "examples": 3,
+     "configureMs": 255,
+     "answerMs": {
+      "median": 189.8,
+      "p95": 296
+     }
+    },
+    {
+     "signs": 100,
+     "examples": 5,
+     "configureMs": 1237,
+     "answerMs": {
+      "median": 186,
+      "p95": 230.9
+     }
+    },
+    {
+     "signs": 250,
+     "examples": 5,
+     "configureMs": 2158,
+     "answerMs": {
+      "median": 206.9,
+      "p95": 250.4
+     }
+    },
+    {
+     "signs": 500,
+     "examples": 5,
+     "configureMs": 2850,
+     "answerMs": {
+      "median": 188.6,
+      "p95": 296.1
+     }
+    }
+   ],
+   "longestPagePauseMs": 160
+  }
+ },
+ "endurance": {
+  "firstHundredMs": 31.5,
+  "lastHundredMs": 19.1,
+  "memoryMb": {
+   "before": 282,
+   "one worker": 461,
+   "after 50 answers": 448,
+   "after 1500 answers": 467,
+   "after 25 restarts": 341
+  }
+ }
+}

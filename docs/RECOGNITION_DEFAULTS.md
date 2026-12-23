@@ -1,0 +1,44 @@
+# Which recognition runs where
+
+Nothing here changes for the public site until the owner decides it should.
+
+| Setting | Public build | Preview build | Where |
+| --- | --- | --- | --- |
+| ASL engine | Standard (`baseline`) | Standard, others selectable | `ASL_V31_TUNING_DEFAULT` in `lib/asl-v31-assets.mjs` |
+| Signing without pauses | Off, not selectable | Off, selectable | `ASL_CONTINUOUS_DEFAULT`, same file |
+| Learn my signs (Adapt) | Not in the build | Off, selectable | `scripts/experiments.mjs` |
+
+`tests/recognition-mode.test.ts` fails if a default changes, so a change is always deliberate.
+
+## The four choices
+
+People choose in **Settings → Recognition**. Only one runs at a time. The choice is stored as `signrelay.recognition.v1`; Standard stores nothing.
+
+| Choice | What it does | What it costs |
+| --- | --- | --- |
+| **Standard** | Exactly what `main` runs: `model.onnx`, both hands, no bridging of stalls | Loses most signs when the camera stutters |
+| **Improved recognition** | Sprint 02: INT8 network (3.9 instead of 13.7 MB), only the signing hand, stalls up to 750 ms bridged, hands also looked for in the middle square of a landscape picture | More false activations on webcam recordings |
+| **Signing without pauses** | Improved, plus the continuous decoder | Many wrong words |
+| **Learn my signs** | SignRelay Adapt: up to 25 personal signs per language | About 1 in 10 untaught signs is taken for a taught one; about 180 MB more memory |
+
+"Improved" and "Signing without pauses" exist for ASL only. Other languages use Standard.
+
+## Evidence for the open decision
+
+From the [sprint 02 report](sprint-02-recognition/REPORT.md):
+
+| | Standard | Improved |
+| --- | --- | --- |
+| Single signs right, PopSign / webcam | 52.3 % / 31.7 % | 53.3 % / 35.6 % |
+| The same with camera stalls | 5.5 % / 4.8 % | 47.6 % / 29.9 % |
+| Unknown signs accepted, webcam | 26 of 400 | 32 of 400 |
+| False activations, webcam / PopSign | 63 / 109 | 73 / 106 |
+
+The gain without stalls is small and the extra false activations are real. With stalls the gain is large. That is why it is a choice in the preview and not the default.
+
+## Switching
+
+- **Preview build:** `NEXT_PUBLIC_SIGNRELAY_EXPERIMENTS=1`. Vercel previews get it automatically. `=0` leaves the experiments out of a preview.
+- **Adapt alone:** `NEXT_PUBLIC_SIGNRELAY_ADAPT=1` or `=0` overrides it for Adapt.
+- **Firebase:** `scripts/deploy-firebase.sh` refuses an export that contains experiments, unless `SIGNRELAY_DEPLOY_EXPERIMENTS=1` is set.
+- **Make Improved the default:** set `ASL_V31_TUNING_DEFAULT` to `"improved"`, run `npm run build:worker`, commit the worker bundle and update the test. Setting it back undoes it. Both networks stay in the repository.

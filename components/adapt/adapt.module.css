@@ -1,0 +1,55 @@
+/* Personal recognition components. Tokens come from globals.css. */
+.panel { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.panel h3 { font-size: 1.25rem; }
+.panel h4 { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 1.0625rem; }
+.muted { color: var(--text-2); font-size: 1rem; line-height: 1.55; }
+.status { min-height: 1.5em; color: var(--text); font-size: 1rem; }
+.status:empty { min-height: 0; }
+.good { color: var(--accent); font-size: 1rem; }
+.panel > :global(.button), .fields > :global(.button) { justify-self: start; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.fields { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fields:disabled { opacity: 0.6; }
+.panel label { display: grid; gap: 6px; font-size: 1rem; font-weight: 500; }
+.panel label.check { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; line-height: 1.5; }
+.check input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+.panel input:not([type="checkbox"], [type="file"]), .panel select {
+  width: 100%; min-width: 0; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--line-2); border-radius: var(--radius); background-color: var(--surface); font-size: 1rem;
+}
+.row input:not([type="checkbox"], [type="file"]), .row select { flex: 1 1 180px; width: auto; }
+.panel select {
+  appearance: none; padding-right: 36px; background-repeat: no-repeat; background-position: right 14px center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a1b3a3' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");
+}
+.panel input[type="file"] { max-width: 100%; font-size: 1rem; }
+
+.takes, .signs, .issues, .test ol { display: grid; margin: 0; padding: 0; list-style: none; }
+.takes > li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+.takes > li[data-included="false"] .preview { opacity: 0.45; }
+.preview { width: 64px; height: 64px; border-radius: var(--radius); background: var(--surface); }
+.previewBone { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.previewPath { fill: none; stroke: var(--accent); stroke-width: 1.6; opacity: 0.8; }
+.issues { gap: 4px; font-size: 1rem; line-height: 1.5; }
+.issues li[data-severity="block"] strong { color: var(--danger); }
+.issues li[data-severity="warn"] strong { color: var(--warn); }
+
+.signs > li { border-top: 1px solid var(--line); }
+.signRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; width: 100%; min-height: 48px; padding: 12px 0; border: 0; background: none; text-align: left; font-weight: 600; }
+.signRow .muted { font-weight: 400; }
+.signRow:hover > span:first-child { color: var(--accent); }
+.signBody { display: grid; gap: 16px; padding: 4px 0 20px; }
+
+.result { display: grid; gap: 6px; justify-items: start; }
+.word { font-family: var(--font-display); font-size: 1.75rem; font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; }
+.test { display: grid; gap: 8px; }
+.test li { padding: 4px 0; color: var(--text-2); font-size: 1rem; }
+.test li[data-hit="true"] { color: var(--accent); }
+
+@media (max-width: 480px) {
+  .takes > li { grid-template-columns: 52px minmax(0, 1fr); }
+  .takes > li > button { grid-column: 2; justify-self: start; }
+  .preview { width: 52px; height: 52px; }
+}
+.guidance { border-inline-start: 3px solid var(--accent); padding-inline-start: 10px; font-size: 1rem; line-height: 1.5; }
+.guidance[data-next="more"] { border-color: var(--warn); }

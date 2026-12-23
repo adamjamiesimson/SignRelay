@@ -29,6 +29,8 @@ try {
   await h.play(sequence(["HELLO", "THANK YOU", "PLEASE", "SORRY", "YES", "NO"], 250));
   await until(async () => !(await h.playing()), "Rapid sequence did not finish", 600);
   await pause(1500);
+  assert.equal((await h.waiting()).length, 6, "Six words wait for review");
+  await h.confirm();
   const words = await h.words();
   assert.deepEqual(words, ["Hello", "Thank you", "Please", "Sorry", "Yes", "No"], "Rapid words in order, no duplicates");
   const announced = await h.evaluate("window.__qa.announcements.filter(a => a.startsWith('Confirmed:'))");
@@ -105,6 +107,8 @@ try {
   await key("Enter", "Enter", 13);
   await until(async () => !(await h.words()).includes("Thank you") && !(await h.words()).includes(""), "Emptied entry was kept");
   assert.deepEqual(await h.words(), ["Hello there", "Please", "Sorry", "Yes", "No"], "Only the emptied entry is removed");
+  // Focus moves a tick later. Going on before that would let it take focus from the next button.
+  await until(() => h.evaluate("document.activeElement?.id === 'transcript-title'"), "Focus is lost after emptying an entry");
   checks.push({ check: "emptying an entry removes it" });
 
   // Removing an entry keeps keyboard focus in the transcript and says what happened.

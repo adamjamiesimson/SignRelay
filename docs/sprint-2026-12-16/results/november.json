@@ -1,0 +1,2831 @@
+{
+ "known": 89,
+ "correct": 42,
+ "wrong": 2,
+ "abstain": 45,
+ "unknown": 24,
+ "falseAccept": 2,
+ "duplicates": 0,
+ "correctRate": {
+  "n": 42,
+  "d": 89,
+  "p": 0.47191011235955055,
+  "wilson95": [
+   0.37152022327702117,
+   0.5746245264905063
+  ]
+ },
+ "wrongRate": {
+  "n": 2,
+  "d": 89,
+  "p": 0.02247191011235955,
+  "wilson95": [
+   0.006184398646479176,
+   0.07827634740148878
+  ]
+ },
+ "abstention": {
+  "n": 45,
+  "d": 89,
+  "p": 0.5056179775280899,
+  "wilson95": [
+   0.4036855516372333,
+   0.6070854984092612
+  ]
+ },
+ "precision": {
+  "n": 42,
+  "d": 44,
+  "p": 0.9545454545454546,
+  "wilson95": [
+   0.8486500144514563,
+   0.9874448901635517
+  ]
+ },
+ "precisionIncludingUnknown": {
+  "n": 42,
+  "d": 46,
+  "p": 0.9130434782608695,
+  "wilson95": [
+   0.7967533580931156,
+   0.965664132343952
+  ]
+ },
+ "far": {
+  "n": 2,
+  "d": 24,
+  "p": 0.08333333333333333,
+  "wilson95": [
+   0.023158815087796655,
+   0.25848802370497664
+  ]
+ },
+ "macroRecall": 0.45346320346320346,
+ "perClass": {
+  "HELLO": {
+   "known": 4,
+   "correct": 2,
+   "wrong": 0,
+   "abstain": 2,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "PLEASE": {
+   "known": 4,
+   "correct": 3,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "THANK YOU": {
+   "known": 4,
+   "correct": 2,
+   "wrong": 0,
+   "abstain": 2,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "YES": {
+   "known": 2,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "NO": {
+   "known": 3,
+   "correct": 2,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "APPLE": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "BOOK": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "DOG": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "WATER": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "RED": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "EAT": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 1,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "GOOD": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 1,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "BLUE": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "HELP": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "HOME": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "PLAY": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "GO": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "GRAPES": {
+   "known": 0,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 3,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "ICECREAM": {
+   "known": 0,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 3,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "NAPKIN": {
+   "known": 0,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 3,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "TURTLE": {
+   "known": 0,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 3,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "MAKE": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "ALLGONE": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "CLOSE": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "BEE": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "WHO": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "RABBIT": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "DAY": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "TASTE": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "GREEN": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "BASKET": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "LAWNMOWER": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "KNOCK": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "ON": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "TEACHER": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "MAILMAN": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "WHERE": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "YESTERDAY": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "DINNER": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "READ": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "MOOSE": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "CLOUD": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "ROCK": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "BACKYARD": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "FLOWER": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "COWBOY": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "BAD": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "SWEATER": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "BASEMENT": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "SNOWSUIT": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "MOUSE": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "ASLEEP": {
+   "known": 0,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 2,
+   "falseAccept": 1,
+   "duplicates": 0
+  },
+  "MELON": {
+   "known": 0,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 2,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "NICE": {
+   "known": 0,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 2,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "OVER": {
+   "known": 0,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 2,
+   "falseAccept": 1,
+   "duplicates": 0
+  },
+  "PORCH": {
+   "known": 0,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 2,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "STOVE": {
+   "known": 0,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 2,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "SODAPOP": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "LITTLE": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "SQUIRREL": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "HAND": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "WIND": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "DRAW": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "BELT": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "COATS": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "NEW": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "PETSNAME": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "CLOSET": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "HESHEIT": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "CHEEK": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "PENCIL": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "SLOW": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "LION": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "CRAYON": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "GOINGTO": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "SLEEP": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "CARRY": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "JUMP": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "TOMORROW": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "OLD": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "GLUE": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "CHEESE": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "DIAPER": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "SWING": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "SOFT": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "DINOSAUR": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "SHEEP": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  }
+ },
+ "perSigner": {
+  "v10-4a.8031": {
+   "known": 3,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 2,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "v10-4a.8033": {
+   "known": 3,
+   "correct": 3,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "v10-4a.7003": {
+   "known": 1,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "v10-4a.8017": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "v10-4a.8006": {
+   "known": 2,
+   "correct": 0,
+   "wrong": 0,
+   "abstain": 2,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "v10-4a.8030": {
+   "known": 1,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 0,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "v21-ebdb": {
+   "known": 15,
+   "correct": 9,
+   "wrong": 0,
+   "abstain": 6,
+   "unknown": 5,
+   "falseAccept": 2,
+   "duplicates": 0
+  },
+  "v21-2b19": {
+   "known": 7,
+   "correct": 3,
+   "wrong": 0,
+   "abstain": 4,
+   "unknown": 2,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "v21-d5fd": {
+   "known": 5,
+   "correct": 2,
+   "wrong": 0,
+   "abstain": 3,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "v21-661f": {
+   "known": 5,
+   "correct": 4,
+   "wrong": 0,
+   "abstain": 1,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "v21-f56c": {
+   "known": 17,
+   "correct": 11,
+   "wrong": 2,
+   "abstain": 4,
+   "unknown": 7,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "v21-c6e5": {
+   "known": 19,
+   "correct": 4,
+   "wrong": 0,
+   "abstain": 15,
+   "unknown": 8,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "v21-a459": {
+   "known": 6,
+   "correct": 2,
+   "wrong": 0,
+   "abstain": 4,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "v21-6aaa": {
+   "known": 4,
+   "correct": 1,
+   "wrong": 0,
+   "abstain": 3,
+   "unknown": 2,
+   "falseAccept": 0,
+   "duplicates": 0
+  }
+ },
+ "perReel": {
+  "shared": {
+   "known": 17,
+   "correct": 10,
+   "wrong": 0,
+   "abstain": 7,
+   "unknown": 0,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "broad": {
+   "known": 12,
+   "correct": 2,
+   "wrong": 2,
+   "abstain": 8,
+   "unknown": 4,
+   "falseAccept": 0,
+   "duplicates": 0
+  },
+  "A": {
+   "known": 30,
+   "correct": 18,
+   "wrong": 0,
+   "abstain": 12,
+   "unknown": 10,
+   "falseAccept": 2,
+   "duplicates": 0
+  },
+  "B": {
+   "known": 30,
+   "correct": 12,
+   "wrong": 0,
+   "abstain": 18,
+   "unknown": 10,
+   "falseAccept": 0,
+   "duplicates": 0
+  }
+ },
+ "confusion": {
+  "HELLO -> ∅": 2,
+  "HELLO -> HELLO": 2,
+  "PLEASE -> PLEASE": 3,
+  "THANK YOU -> THANK-YOU": 2,
+  "THANK YOU -> ∅": 2,
+  "YES -> ∅": 1,
+  "NO -> NO": 2,
+  "PLEASE -> ∅": 1,
+  "YES -> YES": 1,
+  "NO -> ∅": 1,
+  "APPLE -> ∅": 1,
+  "BOOK -> ∅": 1,
+  "DOG -> ∅": 1,
+  "WATER -> WATER": 1,
+  "RED -> RED": 1,
+  "EAT -> FOOD": 1,
+  "GOOD -> THANK-YOU": 1,
+  "BLUE -> ∅": 1,
+  "HELP -> ∅": 1,
+  "HOME -> ∅": 1,
+  "PLAY -> ∅": 1,
+  "GO -> ∅": 1,
+  "GRAPES -> ∅": 3,
+  "ICECREAM -> ∅": 3,
+  "NAPKIN -> ∅": 3,
+  "TURTLE -> ∅": 3,
+  "MAKE -> ∅": 1,
+  "ALLGONE -> ALLGONE": 1,
+  "CLOSE -> ∅": 1,
+  "BEE -> BEE": 1,
+  "WHO -> WHO": 1,
+  "RABBIT -> RABBIT": 1,
+  "DAY -> DAY": 1,
+  "TASTE -> ∅": 1,
+  "GREEN -> GREEN": 1,
+  "BASKET -> BASKET": 1,
+  "LAWNMOWER -> LAWNMOWER": 1,
+  "KNOCK -> KNOCK": 1,
+  "ON -> ∅": 1,
+  "TEACHER -> ∅": 1,
+  "MAILMAN -> MAILMAN": 1,
+  "WHERE -> WHERE": 1,
+  "YESTERDAY -> ∅": 1,
+  "DINNER -> DINNER": 1,
+  "READ -> ∅": 1,
+  "MOOSE -> ∅": 1,
+  "CLOUD -> ∅": 1,
+  "ROCK -> ROCK": 1,
+  "BACKYARD -> ∅": 1,
+  "FLOWER -> FLOWER": 1,
+  "COWBOY -> COWBOY": 1,
+  "BAD -> ∅": 1,
+  "SWEATER -> SWEATER": 1,
+  "BASEMENT -> BASEMENT": 1,
+  "SNOWSUIT -> SNOWSUIT": 1,
+  "MOUSE -> ∅": 1,
+  "ASLEEP -> SLEEP": 1,
+  "MELON -> ∅": 2,
+  "NICE -> ∅": 2,
+  "OVER -> AFTER": 1,
+  "PORCH -> ∅": 2,
+  "STOVE -> ∅": 2,
+  "SODAPOP -> SODAPOP": 1,
+  "LITTLE -> ∅": 1,
+  "SQUIRREL -> SQUIRREL": 1,
+  "HAND -> ∅": 1,
+  "WIND -> ∅": 1,
+  "DRAW -> DRAW": 1,
+  "BELT -> ∅": 1,
+  "COATS -> ∅": 1,
+  "NEW -> ∅": 1,
+  "PETSNAME -> PETSNAME": 1,
+  "CLOSET -> ∅": 1,
+  "HESHEIT -> ∅": 1,
+  "CHEEK -> ∅": 1,
+  "PENCIL -> PENCIL": 1,
+  "SLOW -> ∅": 1,
+  "LION -> LION": 1,
+  "CRAYON -> CRAYON": 1,
+  "GOINGTO -> ∅": 1,
+  "SLEEP -> SLEEP": 1,
+  "CARRY -> ∅": 1,
+  "JUMP -> JUMP": 1,
+  "TOMORROW -> ∅": 1,
+  "OLD -> ∅": 1,
+  "GLUE -> ∅": 1,
+  "CHEESE -> ∅": 1,
+  "DIAPER -> ∅": 1,
+  "SWING -> SWING": 1,
+  "SOFT -> ∅": 1,
+  "DINOSAUR -> DINOSAUR": 1,
+  "SHEEP -> SHEEP": 1,
+  "ASLEEP -> ∅": 1,
+  "OVER -> ∅": 1
+ },
+ "emissionMsP50P95": [
+  -207,
+  471
+ ],
+ "details": {
+  "shared": {
+   "revision": "37ecdfaac4178fb4af78f3565e17237edbb81a54",
+   "browser": "Google Chrome for Testing 153.0.8010.12",
+   "hash": "379cd8459e9631bd111160157a7d6c5e8857dc8f2ed0fa2834963cfe66d37142",
+   "model": "b3e05424f4674d8235ac8bc51970cef6822e12ac629c4a02bca596bc7f5d3090",
+   "tracker": "6109ff12058653b767a80a7c766bc5818cdc28271fbb251bfe6d503ed95a20cf",
+   "offset": 0,
+   "startup": {
+    "pageReadyMs": 221.5,
+    "cameraClickToActiveMs": 733.8000000002794,
+    "playbackToTrackingMs": 584.3000000002794
+   },
+   "fps": 13.89178838089789,
+   "signingFps": 13.208502024291496,
+   "idle": 0,
+   "heap": {
+    "before": 4247764,
+    "after": 6177564
+   },
+   "errors": [],
+   "browserErrors": [
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/"
+    },
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/languages"
+    },
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/how-it-works"
+    },
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/privacy"
+    }
+   ],
+   "transcript": 0,
+   "speech": 0,
+   "stopped": true,
+   "external": 0
+  },
+  "broad": {
+   "revision": "37ecdfaac4178fb4af78f3565e17237edbb81a54",
+   "browser": "Google Chrome for Testing 153.0.8010.12",
+   "hash": "a823f8634e4d0434eebe7f6d3eea491f6cd65ead0e1c26a6ad022ab54b1fee5a",
+   "model": "b3e05424f4674d8235ac8bc51970cef6822e12ac629c4a02bca596bc7f5d3090",
+   "tracker": "6109ff12058653b767a80a7c766bc5818cdc28271fbb251bfe6d503ed95a20cf",
+   "offset": 0,
+   "startup": {
+    "pageReadyMs": 170,
+    "cameraClickToActiveMs": 661.1999999997206,
+    "playbackToTrackingMs": 526.3999999999069
+   },
+   "fps": 13.793747469971686,
+   "signingFps": 12.976190476190483,
+   "idle": 0,
+   "heap": {
+    "before": 4321920,
+    "after": 6338436
+   },
+   "errors": [],
+   "browserErrors": [
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/"
+    },
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/languages"
+    },
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/how-it-works"
+    },
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/privacy"
+    }
+   ],
+   "transcript": 0,
+   "speech": 0,
+   "stopped": true,
+   "external": 0
+  },
+  "A": {
+   "revision": "37ecdfaac4178fb4af78f3565e17237edbb81a54",
+   "browser": "Google Chrome for Testing 153.0.8010.12",
+   "hash": "e66cd8f19452f5aa8b9ab81331818663b9c80a12b17c364a95a4c66396fb2ac0",
+   "model": "b3e05424f4674d8235ac8bc51970cef6822e12ac629c4a02bca596bc7f5d3090",
+   "tracker": "6109ff12058653b767a80a7c766bc5818cdc28271fbb251bfe6d503ed95a20cf",
+   "offset": 0,
+   "startup": {
+    "pageReadyMs": 253.39999999990687,
+    "cameraClickToActiveMs": 731.7999999998137,
+    "playbackToTrackingMs": 585.1000000000931
+   },
+   "fps": 13.491315559522713,
+   "signingFps": 12.576419213973807,
+   "idle": 0,
+   "heap": {
+    "before": 5265116,
+    "after": 7268108
+   },
+   "errors": [],
+   "browserErrors": [
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/"
+    },
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/languages"
+    },
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/how-it-works"
+    },
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/privacy"
+    }
+   ],
+   "transcript": 0,
+   "speech": 0,
+   "stopped": true,
+   "external": 0
+  },
+  "B": {
+   "revision": "37ecdfaac4178fb4af78f3565e17237edbb81a54",
+   "browser": "Google Chrome for Testing 153.0.8010.12",
+   "hash": "61e22783aaeda3c0e0930b79b4297596e014d47b883e66e0c71ca83edc291db4",
+   "model": "b3e05424f4674d8235ac8bc51970cef6822e12ac629c4a02bca596bc7f5d3090",
+   "tracker": "6109ff12058653b767a80a7c766bc5818cdc28271fbb251bfe6d503ed95a20cf",
+   "offset": 0,
+   "startup": {
+    "pageReadyMs": 211.59999999962747,
+    "cameraClickToActiveMs": 610.2000000001863,
+    "playbackToTrackingMs": 477.20000000018626
+   },
+   "fps": 13.334632766079174,
+   "signingFps": 12.40976645435245,
+   "idle": 0,
+   "heap": {
+    "before": 4477620,
+    "after": 7636528
+   },
+   "errors": [],
+   "browserErrors": [
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/"
+    },
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/languages"
+    },
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/how-it-works"
+    },
+    {
+     "error": "net::ERR_ABORTED",
+     "url": "http://127.0.0.1:4304/privacy"
+    }
+   ],
+   "transcript": 0,
+   "speech": 0,
+   "stopped": true,
+   "external": 0
+  }
+ },
+ "rows": [
+  {
+   "reel": "shared",
+   "signer": "v10-4a.8031",
+   "label": "HELLO",
+   "trial_id": "hello-gtsignstudy4a.8031",
+   "observations": 25,
+   "handObservations": 6,
+   "longestHandRun": 6,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "shared",
+   "signer": "v10-4a.8033",
+   "label": "HELLO",
+   "trial_id": "hello-gtsignstudy4a.8033",
+   "observations": 22,
+   "handObservations": 8,
+   "longestHandRun": 8,
+   "outcome": "correct",
+   "labels": [
+    "HELLO"
+   ],
+   "emissionMs": [
+    -41
+   ]
+  },
+  {
+   "reel": "shared",
+   "signer": "v10-4a.8031",
+   "label": "PLEASE",
+   "trial_id": "please-gtsignstudy4a.8031",
+   "observations": 20,
+   "handObservations": 10,
+   "longestHandRun": 10,
+   "outcome": "correct",
+   "labels": [
+    "PLEASE"
+   ],
+   "emissionMs": [
+    -1
+   ]
+  },
+  {
+   "reel": "shared",
+   "signer": "v10-4a.8033",
+   "label": "PLEASE",
+   "trial_id": "please-gtsignstudy4a.8033",
+   "observations": 28,
+   "handObservations": 28,
+   "longestHandRun": 28,
+   "outcome": "correct",
+   "labels": [
+    "PLEASE"
+   ],
+   "emissionMs": [
+    479
+   ]
+  },
+  {
+   "reel": "shared",
+   "signer": "v10-4a.8033",
+   "label": "THANK YOU",
+   "trial_id": "thankyou-gtsignstudy4a.8033",
+   "observations": 25,
+   "handObservations": 10,
+   "longestHandRun": 10,
+   "outcome": "correct",
+   "labels": [
+    "THANK-YOU"
+   ],
+   "emissionMs": [
+    -70
+   ]
+  },
+  {
+   "reel": "shared",
+   "signer": "v10-4a.8031",
+   "label": "THANK YOU",
+   "trial_id": "thankyou-gtsignstudy4a.8031",
+   "observations": 19,
+   "handObservations": 2,
+   "longestHandRun": 2,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "shared",
+   "signer": "v10-4a.7003",
+   "label": "THANK YOU",
+   "trial_id": "dev-thankyou-4a.7003",
+   "observations": 20,
+   "handObservations": 4,
+   "longestHandRun": 3,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "shared",
+   "signer": "v10-4a.8017",
+   "label": "PLEASE",
+   "trial_id": "dev-please-4a.8017",
+   "observations": 32,
+   "handObservations": 14,
+   "longestHandRun": 14,
+   "outcome": "correct",
+   "labels": [
+    "PLEASE"
+   ],
+   "emissionMs": [
+    -131
+   ]
+  },
+  {
+   "reel": "shared",
+   "signer": "v10-4a.8006",
+   "label": "HELLO",
+   "trial_id": "dev-hello-4a.8006",
+   "observations": 24,
+   "handObservations": 8,
+   "longestHandRun": 8,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "shared",
+   "signer": "v10-4a.8006",
+   "label": "YES",
+   "trial_id": "dev-yes-4a.8006",
+   "observations": 21,
+   "handObservations": 4,
+   "longestHandRun": 4,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "shared",
+   "signer": "v10-4a.8030",
+   "label": "NO",
+   "trial_id": "dev-no-4a.8030",
+   "observations": 35,
+   "handObservations": 8,
+   "longestHandRun": 8,
+   "outcome": "correct",
+   "labels": [
+    "NO"
+   ],
+   "emissionMs": [
+    -869
+   ]
+  },
+  {
+   "reel": "shared",
+   "signer": "v21-ebdb",
+   "label": "HELLO",
+   "trial_id": "val-hello",
+   "observations": 25,
+   "handObservations": 6,
+   "longestHandRun": 6,
+   "outcome": "correct",
+   "labels": [
+    "HELLO"
+   ],
+   "emissionMs": [
+    -189
+   ]
+  },
+  {
+   "reel": "shared",
+   "signer": "v21-2b19",
+   "label": "THANK YOU",
+   "trial_id": "val-thankyou",
+   "observations": 36,
+   "handObservations": 10,
+   "longestHandRun": 10,
+   "outcome": "correct",
+   "labels": [
+    "THANK-YOU"
+   ],
+   "emissionMs": [
+    -709
+   ]
+  },
+  {
+   "reel": "shared",
+   "signer": "v21-d5fd",
+   "label": "PLEASE",
+   "trial_id": "val-please",
+   "observations": 18,
+   "handObservations": 17,
+   "longestHandRun": 17,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "shared",
+   "signer": "v21-661f",
+   "label": "YES",
+   "trial_id": "val-yes",
+   "observations": 26,
+   "handObservations": 8,
+   "longestHandRun": 8,
+   "outcome": "correct",
+   "labels": [
+    "YES"
+   ],
+   "emissionMs": [
+    -203
+   ]
+  },
+  {
+   "reel": "shared",
+   "signer": "v21-2b19",
+   "label": "NO",
+   "trial_id": "val-no",
+   "observations": 30,
+   "handObservations": 14,
+   "longestHandRun": 14,
+   "outcome": "correct",
+   "labels": [
+    "NO"
+   ],
+   "emissionMs": [
+    -678
+   ]
+  },
+  {
+   "reel": "shared",
+   "signer": "v21-2b19",
+   "label": "NO",
+   "trial_id": "val-no-repeat",
+   "observations": 29,
+   "handObservations": 13,
+   "longestHandRun": 13,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-ebdb",
+   "label": "APPLE",
+   "trial_id": "val-apple",
+   "observations": 24,
+   "handObservations": 5,
+   "longestHandRun": 5,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-2b19",
+   "label": "BOOK",
+   "trial_id": "val-book",
+   "observations": 36,
+   "handObservations": 5,
+   "longestHandRun": 5,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-ebdb",
+   "label": "DOG",
+   "trial_id": "val-dog",
+   "observations": 26,
+   "handObservations": 3,
+   "longestHandRun": 3,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-ebdb",
+   "label": "WATER",
+   "trial_id": "val-water",
+   "observations": 28,
+   "handObservations": 6,
+   "longestHandRun": 6,
+   "outcome": "correct",
+   "labels": [
+    "WATER"
+   ],
+   "emissionMs": [
+    -404
+   ]
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-661f",
+   "label": "RED",
+   "trial_id": "val-red",
+   "observations": 27,
+   "handObservations": 8,
+   "longestHandRun": 8,
+   "outcome": "correct",
+   "labels": [
+    "RED"
+   ],
+   "emissionMs": [
+    -299
+   ]
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-f56c",
+   "label": "EAT",
+   "trial_id": "val-eat",
+   "observations": 33,
+   "handObservations": 12,
+   "longestHandRun": 11,
+   "outcome": "wrong",
+   "labels": [
+    "FOOD"
+   ],
+   "emissionMs": [
+    -499
+   ]
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-f56c",
+   "label": "GOOD",
+   "trial_id": "val-good",
+   "observations": 32,
+   "handObservations": 8,
+   "longestHandRun": 8,
+   "outcome": "wrong",
+   "labels": [
+    "THANK-YOU"
+   ],
+   "emissionMs": [
+    -621
+   ]
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-c6e5",
+   "label": "BLUE",
+   "trial_id": "val-blue",
+   "observations": 25,
+   "handObservations": 7,
+   "longestHandRun": 7,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-c6e5",
+   "label": "HELP",
+   "trial_id": "val-help",
+   "observations": 25,
+   "handObservations": 12,
+   "longestHandRun": 12,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-a459",
+   "label": "HOME",
+   "trial_id": "val-home",
+   "observations": 19,
+   "handObservations": 6,
+   "longestHandRun": 6,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-c6e5",
+   "label": "PLAY",
+   "trial_id": "val-play",
+   "observations": 27,
+   "handObservations": 21,
+   "longestHandRun": 21,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-a459",
+   "label": "GO",
+   "trial_id": "val-go",
+   "observations": 16,
+   "handObservations": 4,
+   "longestHandRun": 4,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-c6e5",
+   "label": "GRAPES",
+   "trial_id": "val-grapes",
+   "observations": 28,
+   "handObservations": 12,
+   "longestHandRun": 12,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-2b19",
+   "label": "ICECREAM",
+   "trial_id": "val-icecream",
+   "observations": 36,
+   "handObservations": 9,
+   "longestHandRun": 9,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-ebdb",
+   "label": "NAPKIN",
+   "trial_id": "val-napkin",
+   "observations": 24,
+   "handObservations": 7,
+   "longestHandRun": 7,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "broad",
+   "signer": "v21-f56c",
+   "label": "TURTLE",
+   "trial_id": "val-turtle",
+   "observations": 30,
+   "handObservations": 11,
+   "longestHandRun": 11,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-c6e5",
+   "label": "MAKE",
+   "trial_id": "sprint-make-c6e5-A",
+   "observations": 30,
+   "handObservations": 8,
+   "longestHandRun": 8,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-6aaa",
+   "label": "ALLGONE",
+   "trial_id": "sprint-allgone-6aaa-A",
+   "observations": 23,
+   "handObservations": 11,
+   "longestHandRun": 6,
+   "outcome": "correct",
+   "labels": [
+    "ALLGONE"
+   ],
+   "emissionMs": [
+    -123
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-d5fd",
+   "label": "CLOSE",
+   "trial_id": "sprint-close-d5fd-A",
+   "observations": 17,
+   "handObservations": 16,
+   "longestHandRun": 16,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-a459",
+   "label": "BEE",
+   "trial_id": "sprint-bee-a459-A",
+   "observations": 18,
+   "handObservations": 7,
+   "longestHandRun": 7,
+   "outcome": "correct",
+   "labels": [
+    "BEE"
+   ],
+   "emissionMs": [
+    -58
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-a459",
+   "label": "WHO",
+   "trial_id": "sprint-who-a459-A",
+   "observations": 15,
+   "handObservations": 13,
+   "longestHandRun": 13,
+   "outcome": "correct",
+   "labels": [
+    "WHO"
+   ],
+   "emissionMs": [
+    482
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-ebdb",
+   "label": "RABBIT",
+   "trial_id": "sprint-bunny-ebdb-A",
+   "observations": 27,
+   "handObservations": 9,
+   "longestHandRun": 9,
+   "outcome": "correct",
+   "labels": [
+    "RABBIT"
+   ],
+   "emissionMs": [
+    -218
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-ebdb",
+   "label": "DAY",
+   "trial_id": "sprint-day-ebdb-A",
+   "observations": 23,
+   "handObservations": 10,
+   "longestHandRun": 10,
+   "outcome": "correct",
+   "labels": [
+    "DAY"
+   ],
+   "emissionMs": [
+    -171
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-2b19",
+   "label": "TASTE",
+   "trial_id": "sprint-taste-2b19-A",
+   "observations": 29,
+   "handObservations": 10,
+   "longestHandRun": 10,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-ebdb",
+   "label": "GREEN",
+   "trial_id": "sprint-green-ebdb-A",
+   "observations": 23,
+   "handObservations": 4,
+   "longestHandRun": 4,
+   "outcome": "correct",
+   "labels": [
+    "GREEN"
+   ],
+   "emissionMs": [
+    -273
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-f56c",
+   "label": "BASKET",
+   "trial_id": "sprint-basket-f56c-A",
+   "observations": 34,
+   "handObservations": 16,
+   "longestHandRun": 16,
+   "outcome": "correct",
+   "labels": [
+    "BASKET"
+   ],
+   "emissionMs": [
+    -336
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-c6e5",
+   "label": "LAWNMOWER",
+   "trial_id": "sprint-lawnmower-c6e5-A",
+   "observations": 37,
+   "handObservations": 15,
+   "longestHandRun": 15,
+   "outcome": "correct",
+   "labels": [
+    "LAWNMOWER"
+   ],
+   "emissionMs": [
+    -248
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-f56c",
+   "label": "KNOCK",
+   "trial_id": "sprint-knock-f56c-A",
+   "observations": 33,
+   "handObservations": 14,
+   "longestHandRun": 14,
+   "outcome": "correct",
+   "labels": [
+    "KNOCK"
+   ],
+   "emissionMs": [
+    -342
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-2b19",
+   "label": "ON",
+   "trial_id": "sprint-on-2b19-A",
+   "observations": 36,
+   "handObservations": 7,
+   "longestHandRun": 7,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-c6e5",
+   "label": "TEACHER",
+   "trial_id": "sprint-teacher-c6e5-A",
+   "observations": 34,
+   "handObservations": 17,
+   "longestHandRun": 12,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-f56c",
+   "label": "MAILMAN",
+   "trial_id": "sprint-mailman-f56c-A",
+   "observations": 36,
+   "handObservations": 14,
+   "longestHandRun": 8,
+   "outcome": "correct",
+   "labels": [
+    "MAILMAN"
+   ],
+   "emissionMs": [
+    -421
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-c6e5",
+   "label": "WHERE",
+   "trial_id": "sprint-where-c6e5-A",
+   "observations": 24,
+   "handObservations": 6,
+   "longestHandRun": 6,
+   "outcome": "correct",
+   "labels": [
+    "WHERE"
+   ],
+   "emissionMs": [
+    -90
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-c6e5",
+   "label": "YESTERDAY",
+   "trial_id": "sprint-yesterday-c6e5-A",
+   "observations": 28,
+   "handObservations": 8,
+   "longestHandRun": 8,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-f56c",
+   "label": "DINNER",
+   "trial_id": "sprint-dinner-f56c-A",
+   "observations": 35,
+   "handObservations": 10,
+   "longestHandRun": 10,
+   "outcome": "correct",
+   "labels": [
+    "DINNER"
+   ],
+   "emissionMs": [
+    -671
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-ebdb",
+   "label": "READ",
+   "trial_id": "sprint-read-ebdb-A",
+   "observations": 27,
+   "handObservations": 6,
+   "longestHandRun": 6,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-ebdb",
+   "label": "MOOSE",
+   "trial_id": "sprint-moose-ebdb-A",
+   "observations": 30,
+   "handObservations": 15,
+   "longestHandRun": 15,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-c6e5",
+   "label": "CLOUD",
+   "trial_id": "sprint-cloud-c6e5-A",
+   "observations": 27,
+   "handObservations": 11,
+   "longestHandRun": 11,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-f56c",
+   "label": "ROCK",
+   "trial_id": "sprint-stone-f56c-A",
+   "observations": 34,
+   "handObservations": 14,
+   "longestHandRun": 13,
+   "outcome": "correct",
+   "labels": [
+    "ROCK"
+   ],
+   "emissionMs": [
+    -5
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-c6e5",
+   "label": "BACKYARD",
+   "trial_id": "sprint-backyard-c6e5-A",
+   "observations": 22,
+   "handObservations": 14,
+   "longestHandRun": 7,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-661f",
+   "label": "FLOWER",
+   "trial_id": "sprint-flower-661f-A",
+   "observations": 26,
+   "handObservations": 9,
+   "longestHandRun": 9,
+   "outcome": "correct",
+   "labels": [
+    "FLOWER"
+   ],
+   "emissionMs": [
+    -207
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-ebdb",
+   "label": "COWBOY",
+   "trial_id": "sprint-cowboy-ebdb-A",
+   "observations": 29,
+   "handObservations": 8,
+   "longestHandRun": 8,
+   "outcome": "correct",
+   "labels": [
+    "COWBOY"
+   ],
+   "emissionMs": [
+    -189
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-c6e5",
+   "label": "BAD",
+   "trial_id": "sprint-bad-c6e5-A",
+   "observations": 30,
+   "handObservations": 6,
+   "longestHandRun": 6,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-f56c",
+   "label": "SWEATER",
+   "trial_id": "sprint-sweater-f56c-A",
+   "observations": 30,
+   "handObservations": 9,
+   "longestHandRun": 9,
+   "outcome": "correct",
+   "labels": [
+    "SWEATER"
+   ],
+   "emissionMs": [
+    -569
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-f56c",
+   "label": "BASEMENT",
+   "trial_id": "sprint-basement-f56c-A",
+   "observations": 33,
+   "handObservations": 15,
+   "longestHandRun": 15,
+   "outcome": "correct",
+   "labels": [
+    "BASEMENT"
+   ],
+   "emissionMs": [
+    -493
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-f56c",
+   "label": "SNOWSUIT",
+   "trial_id": "sprint-snowsuit-f56c-A",
+   "observations": 44,
+   "handObservations": 7,
+   "longestHandRun": 4,
+   "outcome": "correct",
+   "labels": [
+    "SNOWSUIT"
+   ],
+   "emissionMs": [
+    -1266
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-a459",
+   "label": "MOUSE",
+   "trial_id": "sprint-mouse-a459-A",
+   "observations": 17,
+   "handObservations": 16,
+   "longestHandRun": 16,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-ebdb",
+   "label": "ASLEEP",
+   "trial_id": "sprint-asleep-ebdb-A",
+   "observations": 25,
+   "handObservations": 9,
+   "longestHandRun": 9,
+   "outcome": "false-accept",
+   "labels": [
+    "SLEEP"
+   ],
+   "emissionMs": [
+    -156
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-c6e5",
+   "label": "GRAPES",
+   "trial_id": "sprint-grapes-c6e5-A",
+   "observations": 30,
+   "handObservations": 19,
+   "longestHandRun": 19,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-c6e5",
+   "label": "ICECREAM",
+   "trial_id": "sprint-icecream-c6e5-A",
+   "observations": 27,
+   "handObservations": 13,
+   "longestHandRun": 12,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-c6e5",
+   "label": "MELON",
+   "trial_id": "sprint-melon-c6e5-A",
+   "observations": 35,
+   "handObservations": 18,
+   "longestHandRun": 18,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-ebdb",
+   "label": "NAPKIN",
+   "trial_id": "sprint-napkin-ebdb-A",
+   "observations": 28,
+   "handObservations": 6,
+   "longestHandRun": 6,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-f56c",
+   "label": "NICE",
+   "trial_id": "sprint-nice-f56c-A",
+   "observations": 33,
+   "handObservations": 10,
+   "longestHandRun": 5,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-ebdb",
+   "label": "OVER",
+   "trial_id": "sprint-over-ebdb-A",
+   "observations": 25,
+   "handObservations": 10,
+   "longestHandRun": 10,
+   "outcome": "false-accept",
+   "labels": [
+    "AFTER"
+   ],
+   "emissionMs": [
+    -8
+   ]
+  },
+  {
+   "reel": "A",
+   "signer": "v21-c6e5",
+   "label": "PORCH",
+   "trial_id": "sprint-porch-c6e5-A",
+   "observations": 34,
+   "handObservations": 6,
+   "longestHandRun": 6,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-f56c",
+   "label": "STOVE",
+   "trial_id": "sprint-stove-f56c-A",
+   "observations": 36,
+   "handObservations": 17,
+   "longestHandRun": 17,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "A",
+   "signer": "v21-6aaa",
+   "label": "TURTLE",
+   "trial_id": "sprint-turtle-6aaa-A",
+   "observations": 28,
+   "handObservations": 11,
+   "longestHandRun": 6,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-f56c",
+   "label": "SODAPOP",
+   "trial_id": "sprint-sodapop-f56c-B",
+   "observations": 30,
+   "handObservations": 11,
+   "longestHandRun": 11,
+   "outcome": "correct",
+   "labels": [
+    "SODAPOP"
+   ],
+   "emissionMs": [
+    -337
+   ]
+  },
+  {
+   "reel": "B",
+   "signer": "v21-c6e5",
+   "label": "LITTLE",
+   "trial_id": "sprint-little-c6e5-B",
+   "observations": 25,
+   "handObservations": 14,
+   "longestHandRun": 7,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-f56c",
+   "label": "SQUIRREL",
+   "trial_id": "sprint-squirrel-f56c-B",
+   "observations": 31,
+   "handObservations": 12,
+   "longestHandRun": 12,
+   "outcome": "correct",
+   "labels": [
+    "SQUIRREL"
+   ],
+   "emissionMs": [
+    -519
+   ]
+  },
+  {
+   "reel": "B",
+   "signer": "v21-f56c",
+   "label": "HAND",
+   "trial_id": "sprint-hand-f56c-B",
+   "observations": 30,
+   "handObservations": 10,
+   "longestHandRun": 10,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-ebdb",
+   "label": "WIND",
+   "trial_id": "sprint-wind-ebdb-B",
+   "observations": 33,
+   "handObservations": 17,
+   "longestHandRun": 17,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-ebdb",
+   "label": "DRAW",
+   "trial_id": "sprint-draw-ebdb-B",
+   "observations": 27,
+   "handObservations": 10,
+   "longestHandRun": 10,
+   "outcome": "correct",
+   "labels": [
+    "DRAW"
+   ],
+   "emissionMs": [
+    -147
+   ]
+  },
+  {
+   "reel": "B",
+   "signer": "v21-6aaa",
+   "label": "BELT",
+   "trial_id": "sprint-belt-6aaa-B",
+   "observations": 24,
+   "handObservations": 12,
+   "longestHandRun": 7,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-c6e5",
+   "label": "COATS",
+   "trial_id": "sprint-coats-c6e5-B",
+   "observations": 27,
+   "handObservations": 17,
+   "longestHandRun": 8,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-f56c",
+   "label": "NEW",
+   "trial_id": "sprint-new-f56c-B",
+   "observations": 34,
+   "handObservations": 9,
+   "longestHandRun": 5,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-c6e5",
+   "label": "PETSNAME",
+   "trial_id": "sprint-petsname-c6e5-B",
+   "observations": 38,
+   "handObservations": 19,
+   "longestHandRun": 19,
+   "outcome": "correct",
+   "labels": [
+    "PETSNAME"
+   ],
+   "emissionMs": [
+    -124
+   ]
+  },
+  {
+   "reel": "B",
+   "signer": "v21-c6e5",
+   "label": "CLOSET",
+   "trial_id": "sprint-closet-c6e5-B",
+   "observations": 26,
+   "handObservations": 13,
+   "longestHandRun": 12,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-d5fd",
+   "label": "HESHEIT",
+   "trial_id": "sprint-hesheit-d5fd-B",
+   "observations": 18,
+   "handObservations": 16,
+   "longestHandRun": 14,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-661f",
+   "label": "CHEEK",
+   "trial_id": "sprint-cheek-661f-B",
+   "observations": 33,
+   "handObservations": 15,
+   "longestHandRun": 15,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-661f",
+   "label": "PENCIL",
+   "trial_id": "sprint-pencil-661f-B",
+   "observations": 29,
+   "handObservations": 9,
+   "longestHandRun": 9,
+   "outcome": "correct",
+   "labels": [
+    "PENCIL"
+   ],
+   "emissionMs": [
+    -339
+   ]
+  },
+  {
+   "reel": "B",
+   "signer": "v21-6aaa",
+   "label": "SLOW",
+   "trial_id": "sprint-slow-6aaa-B",
+   "observations": 23,
+   "handObservations": 22,
+   "longestHandRun": 22,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-2b19",
+   "label": "LION",
+   "trial_id": "sprint-lion-2b19-B",
+   "observations": 36,
+   "handObservations": 14,
+   "longestHandRun": 14,
+   "outcome": "correct",
+   "labels": [
+    "LION"
+   ],
+   "emissionMs": [
+    -602
+   ]
+  },
+  {
+   "reel": "B",
+   "signer": "v21-ebdb",
+   "label": "CRAYON",
+   "trial_id": "sprint-crayon-ebdb-B",
+   "observations": 33,
+   "handObservations": 14,
+   "longestHandRun": 14,
+   "outcome": "correct",
+   "labels": [
+    "CRAYON"
+   ],
+   "emissionMs": [
+    -169
+   ]
+  },
+  {
+   "reel": "B",
+   "signer": "v21-ebdb",
+   "label": "GOINGTO",
+   "trial_id": "sprint-goingto-ebdb-B",
+   "observations": 26,
+   "handObservations": 9,
+   "longestHandRun": 9,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-d5fd",
+   "label": "SLEEP",
+   "trial_id": "sprint-sleep-d5fd-B",
+   "observations": 16,
+   "handObservations": 5,
+   "longestHandRun": 5,
+   "outcome": "correct",
+   "labels": [
+    "SLEEP"
+   ],
+   "emissionMs": [
+    -86
+   ]
+  },
+  {
+   "reel": "B",
+   "signer": "v21-f56c",
+   "label": "CARRY",
+   "trial_id": "sprint-carry-f56c-B",
+   "observations": 36,
+   "handObservations": 14,
+   "longestHandRun": 14,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-d5fd",
+   "label": "JUMP",
+   "trial_id": "sprint-jump-d5fd-B",
+   "observations": 22,
+   "handObservations": 10,
+   "longestHandRun": 9,
+   "outcome": "correct",
+   "labels": [
+    "JUMP"
+   ],
+   "emissionMs": [
+    471
+   ]
+  },
+  {
+   "reel": "B",
+   "signer": "v21-c6e5",
+   "label": "TOMORROW",
+   "trial_id": "sprint-tomorrow-c6e5-B",
+   "observations": 23,
+   "handObservations": 10,
+   "longestHandRun": 10,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-a459",
+   "label": "OLD",
+   "trial_id": "sprint-old-a459-B",
+   "observations": 18,
+   "handObservations": 4,
+   "longestHandRun": 3,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-c6e5",
+   "label": "GLUE",
+   "trial_id": "sprint-glue-c6e5-B",
+   "observations": 30,
+   "handObservations": 14,
+   "longestHandRun": 11,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-6aaa",
+   "label": "CHEESE",
+   "trial_id": "sprint-cheese-6aaa-B",
+   "observations": 22,
+   "handObservations": 14,
+   "longestHandRun": 8,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-f56c",
+   "label": "DIAPER",
+   "trial_id": "sprint-diaper-f56c-B",
+   "observations": 34,
+   "handObservations": 10,
+   "longestHandRun": 5,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-ebdb",
+   "label": "SWING",
+   "trial_id": "sprint-swing-ebdb-B",
+   "observations": 38,
+   "handObservations": 16,
+   "longestHandRun": 16,
+   "outcome": "correct",
+   "labels": [
+    "SWING"
+   ],
+   "emissionMs": [
+    -294
+   ]
+  },
+  {
+   "reel": "B",
+   "signer": "v21-c6e5",
+   "label": "SOFT",
+   "trial_id": "sprint-soft-c6e5-B",
+   "observations": 24,
+   "handObservations": 11,
+   "longestHandRun": 11,
+   "outcome": "abstained",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-f56c",
+   "label": "DINOSAUR",
+   "trial_id": "sprint-dinosaur-f56c-B",
+   "observations": 39,
+   "handObservations": 34,
+   "longestHandRun": 16,
+   "outcome": "correct",
+   "labels": [
+    "DINOSAUR"
+   ],
+   "emissionMs": [
+    461
+   ]
+  },
+  {
+   "reel": "B",
+   "signer": "v21-c6e5",
+   "label": "SHEEP",
+   "trial_id": "sprint-sheep-c6e5-B",
+   "observations": 29,
+   "handObservations": 13,
+   "longestHandRun": 13,
+   "outcome": "correct",
+   "labels": [
+    "SHEEP"
+   ],
+   "emissionMs": [
+    27
+   ]
+  },
+  {
+   "reel": "B",
+   "signer": "v21-6aaa",
+   "label": "ASLEEP",
+   "trial_id": "sprint-asleep-6aaa-B",
+   "observations": 19,
+   "handObservations": 9,
+   "longestHandRun": 7,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-f56c",
+   "label": "GRAPES",
+   "trial_id": "sprint-grapes-f56c-B",
+   "observations": 36,
+   "handObservations": 13,
+   "longestHandRun": 13,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-c6e5",
+   "label": "ICECREAM",
+   "trial_id": "sprint-icecream-c6e5-B",
+   "observations": 33,
+   "handObservations": 2,
+   "longestHandRun": 2,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-f56c",
+   "label": "MELON",
+   "trial_id": "sprint-melon-f56c-B",
+   "observations": 36,
+   "handObservations": 18,
+   "longestHandRun": 18,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-2b19",
+   "label": "NAPKIN",
+   "trial_id": "sprint-napkin-2b19-B",
+   "observations": 35,
+   "handObservations": 11,
+   "longestHandRun": 11,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-f56c",
+   "label": "NICE",
+   "trial_id": "sprint-nice-f56c-B",
+   "observations": 33,
+   "handObservations": 11,
+   "longestHandRun": 11,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-c6e5",
+   "label": "OVER",
+   "trial_id": "sprint-over-c6e5-B",
+   "observations": 27,
+   "handObservations": 9,
+   "longestHandRun": 4,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-f56c",
+   "label": "PORCH",
+   "trial_id": "sprint-porch-f56c-B",
+   "observations": 28,
+   "handObservations": 11,
+   "longestHandRun": 10,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-ebdb",
+   "label": "STOVE",
+   "trial_id": "sprint-stove-ebdb-B",
+   "observations": 38,
+   "handObservations": 19,
+   "longestHandRun": 19,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  },
+  {
+   "reel": "B",
+   "signer": "v21-c6e5",
+   "label": "TURTLE",
+   "trial_id": "sprint-turtle-c6e5-B",
+   "observations": 30,
+   "handObservations": 11,
+   "longestHandRun": 11,
+   "outcome": "rejected",
+   "labels": [],
+   "emissionMs": []
+  }
+ ]
+}

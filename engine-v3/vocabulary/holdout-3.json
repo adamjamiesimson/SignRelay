@@ -1,0 +1,21 @@
+{
+ "id": "holdout-3 (sprint 02 independent evaluation)",
+ "registered": "2026-12-22, before any sprint 02 training, tuning or candidate evaluation",
+ "popsign_test_round2": {
+  "plan": "H3-test-r2 (engine-v3/pipeline/plan_sprint02.py)", "clips": 3010, "signers": 10,
+  "file_list_sha256": "23d931fbdd37193b8e6db203ae90acbaaa5e49b331c2e5435d3d65322b28c323",
+  "status": "recordings never extracted or scored by V3.0 or V3.1",
+  "limit": "same ten publisher test signers as test rounds 0 and 1; those signers were never used for training or selection"
+ },
+ "aslc_train_split": {
+  "plan": "H3-aslc-train (engine-v3/pipeline/plan_external.py)", "clips": 1604, "known": 1204, "out_of_vocabulary": 400, "signers": 34,
+  "file_list_sha256": "1795e5945c7713d3578fd402443d794014e53ef2da5eef92f0e221fe8337801f",
+  "status": "signers never used by this project; evaluation only, aggregate results only, never training or selection"
+ },
+ "slovo_no_event_test": {
+  "plan": "SL-noevent (engine-v3/pipeline/plan_external.py), split ne_test", "clips": 236,
+  "file_list_sha256": "edfcbf157f7921f3d9eb67a3cf27f0f42833ddc85d36171754ceeae740130ff3",
+  "status": "ordinary non-signing motion; signer-disjoint from ne_cal (164 clips), which may be used for thresholds only"
+ },
+ "rule": "opened once, for frozen systems: V3.1 (current production) and the frozen sprint 02 candidate(s) listed in the freeze file. No tuning afterwards."
+}

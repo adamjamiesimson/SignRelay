@@ -33,14 +33,17 @@ try {
     await until(async () => !(await h.playing()), `${name} did not finish`);
     await pause(800);
   }
-  assert.deepEqual(await h.words(), [], "A non-sign movement produced a word");
+  assert.deepEqual([...await h.words(), ...await h.waiting()], [], "A non-sign movement produced a word");
   step("abstained on three non-sign movements");
 
   // The six-sign script with lowered hands between signs.
   await h.evaluate("document.querySelector('.switch-row.prominent input')?.click()"); // Auto speak on
   await h.play(sequence(SIX, 700));
-  await until(async () => (await h.words()).length >= 6 || !(await h.playing()), "Sequence did not play", 600);
+  await until(async () => (await h.waiting()).length >= 6 || !(await h.playing()), "Sequence did not play", 600);
   await pause(1500);
+  assert.deepEqual(await h.waiting(), TEXT, "Six-sign sequence waits in signing order");
+  assert.deepEqual([await h.words(), await h.evaluate("window.__qa.spoken")], [[], []], "Nothing is added or spoken before it is confirmed");
+  await h.confirm();
   assert.deepEqual(await h.words(), TEXT, "Six-sign sequence");
   const labels = await h.evaluate("[...document.querySelectorAll('.entry-actions span')].map(s => s.textContent)");
   assert.ok(labels.every(label => label.includes("rule match")), "Every word is labelled with its source");
@@ -68,7 +71,9 @@ try {
   await until(h.active, "Camera did not recover");
   await pause(2700); // past the repeated-word cooldown
   await h.play(sequence(["HELLO"], 700));
-  await until(async () => (await h.words()).length === 7, "No word after camera recovery", 300);
+  await until(async () => (await h.waiting()).length === 1, "No word after camera recovery", 300);
+  await h.confirm();
+  assert.equal((await h.words()).length, 7);
   assert.equal((await h.words()).at(-1), "Hello");
   step("camera interruption reported and recovered", { word_after_recovery: "Hello" });
 

@@ -26,7 +26,7 @@ function fixture(edit: (root: string) => void = () => {}) {
   edit(root);
   return { root, wasmSource: wasm, ortSource: ort, wasmFiles: ["a.wasm"], committedWorker: sha("worker-v1"),
     expectedAslPins: sha(pins), expectedTemplateWorker: sha("template-worker-v1"),
-    v31Pins: { "model.onnx": { bytes: 9, sha256: sha("model-v31") } },
+    v31Model: "model.onnx", v31Pins: { "model.onnx": { bytes: 9, sha256: sha("model-v31") } },
     models: { hand: { file: "hand.task", bytes: 11, sha256: sha("model-bytes") } },
     evaluated: [{ worker_sha256: sha("worker-v1"), outcome: { correct: 5 }, evidence: ["x"] }] };
 }

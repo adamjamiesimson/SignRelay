@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import { InfoPage } from "@/components/info-page";
+import { ADAPT_ENABLED } from "@/lib/adapt/flag";
+import { EXPERIMENTS_ENABLED, RECOGNITION_KEY } from "@/lib/recognition-mode";
 import { MEASUREMENT_ID } from "@/lib/analytics-consent";
 
 export const metadata: Metadata = { title: "Privacy Policy", description: "How SignRelay handles camera processing, personal signs, saved transcripts, settings and optional analytics.", alternates: { canonical: "/privacy" } };
 
 const STORAGE = [
   { name: "signrelay-personal-vocabulary", where: "IndexedDB", what: "Personal signs you teach: the word, its language, when it was recorded and 24 frames of normalised hand, selected face and upper-body landmark coordinates per example (at most three examples per word). No images or video.", kept: "Until you remove the word or clear local data" },
+  // Listed only in builds that include SignRelay Adapt.
+  ...(ADAPT_ENABLED ? [{ name: "signrelay-adapt", where: "IndexedDB", what: "Personal signs you teach or approve from a correction: the word or phrase, its language and kind, when and how each example was added, its hand and upper-body coordinates (no video, no face mesh) and a numeric summary used for matching. Also profile names, recent learning actions so you can undo them, and your personal-sign settings.", kept: "Until you delete the example, sign or profile, or clear local data" }] : []),
   { name: "signrelay.history.v1", where: "Local storage", what: "Up to eight saved transcripts: the words, the recognised labels, match scores, times and language. Saved when you choose Save & clear or change language with words on screen.", kept: "Until you clear local data; older sessions drop off after eight" },
   { name: "signrelay.transcript.v1", where: "Local storage", what: "The transcript on screen, so that a reload or a closed tab does not lose it: the words, the recognised labels, match scores, times and language.", kept: "Until you choose Save & clear, change language, remove the words or clear local data" },
   { name: "signrelay.settings.v1", where: "Local storage", what: "Speech and display settings: Speak each word, volume, rate and whether landmarks are drawn.", kept: "Until you clear local data" },
   { name: "signrelay.language.v1", where: "Local storage", what: "The sign language you last chose.", kept: "Until you clear local data" },
+  ...(EXPERIMENTS_ENABLED ? [{ name: RECOGNITION_KEY, where: "Local storage", what: "The experimental recognition you chose, only if you chose one other than Standard.", kept: "Until you choose Standard or clear local data" }] : []),
   { name: "signrelay.introduction.v1", where: "Local storage", what: "Whether you finished the introduction and when. Until then: the step you reached, how you want to use SignRelay and whether you chose to continue without a camera.", kept: "Until you clear local data" },
   { name: "signrelay.theme.v1", where: "Local storage", what: "Light or dark, only if you choose one instead of following your device.", kept: "Until you clear local data or choose Match device" },
   { name: "signrelay.analytics-consent.v1", where: "Local storage", what: "Your analytics choice and when you made it. Written only when optional analytics is offered.", kept: "180 days, then you are asked again" },

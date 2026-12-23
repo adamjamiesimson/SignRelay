@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
@@ -22,6 +23,10 @@ createServer(async (request, response) => {
     catch { if (!extname(file)) file += ".html"; }
     const content = await readFile(file);
     response.setHeader("Content-Type", types[extname(file)] || "application/octet-stream");
+    // Like the real hosts: an unchanged file is confirmed, not sent again.
+    const etag = `"${createHash("sha256").update(content).digest("base64url")}"`;
+    response.setHeader("ETag", etag);
+    if (request.headers["if-none-match"] === etag) { response.writeHead(304); response.end(); return; }
     response.writeHead(200); response.end(request.method === "HEAD" ? undefined : content);
   } catch {
     response.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });

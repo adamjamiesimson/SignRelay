@@ -47,7 +47,15 @@ try {
       cancel: () => { window.__qaCancels++; },
     } });
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.__qaCopied = text; } } });
-    window.__qaEmit = gloss => window.__qaWorkers.filter(w=>!w.closed).at(-1).emit(gloss);
+    // Every recognised word waits for a person, so a word reaches the transcript only after Add.
+    window.__qaEmit = async gloss => {
+      const count = document.querySelectorAll('.transcript-entry').length, frame = () => new Promise(resolve => setTimeout(resolve, 60));
+      window.__qaWorkers.filter(w=>!w.closed).at(-1).emit(gloss);
+      await frame();
+      if (document.querySelectorAll('.transcript-entry').length > count) throw new Error('A word was added without confirmation');
+      document.querySelector('.relay-decision .primary')?.click();
+      await frame();
+    };
     window.__qaDenyStorage = () => { const original=Storage.prototype.setItem;
       Storage.prototype.setItem=function(key,value){if(key==='signrelay.history.v1')throw new DOMException('full','QuotaExceededError');return original.call(this,key,value);};
       window.__qaRestoreStorage=()=>Storage.prototype.setItem=original;
