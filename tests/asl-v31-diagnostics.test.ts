@@ -39,7 +39,7 @@ describe("V3.1 developer diagnostics", () => {
 
   it("formats readable lines without landmark data", () => {
     const lines = formatAslV31Diagnostics(emptyAslV31Diagnostics(), ui, 0, "CPU + pose helper");
-    expect(lines).toHaveLength(7);
+    expect(lines).toHaveLength(8);
     expect(lines[0]).toContain("CPU + pose helper");
     expect(lines.at(-1)).toMatch(/^Next step: /);
   });

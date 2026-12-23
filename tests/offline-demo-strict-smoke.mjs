@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { startChrome } from "../scripts/diagnostics/chrome-session.mjs";
-import { ASL_V31_ASSET_PINS, ASL_V31_TRACKER_FILE } from "../lib/asl-v31-assets.mjs";
+import { ASL_V31_ASSET_PINS, ASL_V31_MODEL_FILE, ASL_V31_TRACKER_FILE } from "../lib/asl-v31-assets.mjs";
 
 const executable = process.argv[2];
 // --self-test plants an outbound fetch in the page and in a worker and passes only if both are caught.
@@ -54,7 +54,7 @@ try {
   const manifest = await (await fetch(`${origin}/runtime-manifest.json`)).json();
   assert.equal(manifest.profile, "asl-demo", "Serve the ASL demo export (npm run demo:prepare)");
   assert.equal(manifest.asl_engine?.version, "engine-v3.1", "Serve the V3.1 demo export");
-  assert.equal(manifest.asl_engine?.model_sha256, ASL_V31_ASSET_PINS["model.onnx"].sha256);
+  assert.equal(manifest.asl_engine?.model_sha256, ASL_V31_ASSET_PINS[ASL_V31_MODEL_FILE].sha256);
   // Chrome's own background services (sync, autofill, component updates, time
   // queries) are switched off so the proxy log measures only what SignRelay does.
   browser = await startChrome(executable, { dismissOnboarding: true,  proxy: `http://127.0.0.1:${deny.address().port}`, extraArgs: QUIET_CHROME });

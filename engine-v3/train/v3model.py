@@ -115,6 +115,49 @@ class Featurizer(nn.Module):
         return f * fmask.unsqueeze(-1)
 
 
+class ShapeFeatures(nn.Module):
+    """Optional V3.2 stream, all derived in-graph from the same 86-point input:
+    per hand (2x): 15 joint-bend cosines, 4 finger-spread cosines, palm normal, palm direction, 4 thumb-to-tip distances;
+    plus wrist and index-tip separation, wrist distances to nose/mouth/shoulders, wrist acceleration -> [B,T,72]."""
+    out_dim = 2 * (15 + 4 + 3 + 3 + 4) + 2 + 2 * 4 + 4
+
+    def __init__(self):
+        super().__init__()
+        ch = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [0, 9, 10, 11, 12], [0, 13, 14, 15, 16], [0, 17, 18, 19, 20]]
+        self.register_buffer("tri", torch.tensor([(c[i], c[i + 1], c[i + 2]) for c in ch for i in range(3)]), persistent=False)
+
+    def forward(self, x, valid, fmask):
+        unit = lambda a: a / (a * a).sum(-1, keepdim=True).add(1e-8).sqrt()
+        dist = lambda a: (a * a).sum(-1).add(1e-8).sqrt()
+        out, tri = [], self.tri
+        both = (valid[:, :, SHOULDERS[0]] * valid[:, :, SHOULDERS[1]]).unsqueeze(-1)
+        sw = (dist(x[:, :, SHOULDERS[0], :2] - x[:, :, SHOULDERS[1], :2]).unsqueeze(-1) * both).sum(1) / both.sum(1).clamp(min=1)
+        sw = torch.where(both.sum(1) > 0, sw.clamp(min=1e-3), torch.full_like(sw, 0.3)).unsqueeze(1)           # [B,1,1]
+        for h in range(2):
+            p = x[:, :, h * 21:(h + 1) * 21]; ok = valid[:, :, h * 21:h * 21 + 1]
+            a = unit(p[:, :, tri[:, 1]] - p[:, :, tri[:, 0]]); b = unit(p[:, :, tri[:, 2]] - p[:, :, tri[:, 1]])
+            bend = (a * b).sum(-1)
+            fing = unit(p[:, :, [4, 8, 12, 16, 20]] - p[:, :, [2, 5, 9, 13, 17]])
+            spread = (fing[:, :, 1:] * fing[:, :, :-1]).sum(-1)
+            u, w = p[:, :, 5] - p[:, :, 0], p[:, :, 17] - p[:, :, 0]
+            normal = unit(torch.stack([u[..., 1] * w[..., 2] - u[..., 2] * w[..., 1], u[..., 2] * w[..., 0] - u[..., 0] * w[..., 2],
+                                       u[..., 0] * w[..., 1] - u[..., 1] * w[..., 0]], -1) * 100)
+            size = dist(p[:, :, 9] - p[:, :, 0]).unsqueeze(-1).clamp(min=1e-3)
+            pinch = (dist(p[:, :, [8, 12, 16, 20]] - p[:, :, 4:5]) / size).clamp(max=4)
+            out.append(torch.cat([bend, spread, normal, unit(p[:, :, 9] - p[:, :, 0]), pinch], -1) * ok)
+        hb = valid[:, :, 0:1] * valid[:, :, 21:22]
+        out.append(torch.stack([dist(x[:, :, 0, :2] - x[:, :, 21, :2]), dist(x[:, :, 8, :2] - x[:, :, 29, :2])], -1) / sw * hb)
+        for h in range(2):
+            w = x[:, :, h * 21, :2].unsqueeze(2); ref = [42, 47, SHOULDERS[0], SHOULDERS[1]]
+            out.append((dist(w - x[:, :, ref, :2]) / sw).clamp(max=5) * valid[:, :, h * 21:h * 21 + 1] * valid[:, :, ref])
+        for h in range(2):
+            w = x[:, :, h * 21, :2]; v = valid[:, :, h * 21:h * 21 + 1]
+            p1, v1 = torch.cat([w[:, :1], w[:, :-1]], 1), torch.cat([v[:, :1], v[:, :-1]], 1)
+            p2, v2 = torch.cat([p1[:, :1], p1[:, :-1]], 1), torch.cat([v1[:, :1], v1[:, :-1]], 1)
+            out.append(((w - 2 * p1 + p2) / sw).clamp(-2, 2) * v * v1 * v2)
+        return torch.cat(out, -1) * fmask.unsqueeze(-1)
+
+
 # ---------------------------------------------------------------- encoder
 class ConvBlock(nn.Module):
     def __init__(self, d, k=17, expand=2, drop=0.2):
@@ -155,9 +198,12 @@ class AttnBlock(nn.Module):
 
 
 class SignModel(nn.Module):
-    def __init__(self, n_out, d=192, depth=2, k=17, drop=0.2, head_drop=0.4, kind="convformer"):
+    def __init__(self, n_out, d=192, depth=2, k=17, drop=0.2, head_drop=0.4, kind="convformer", shape=False):
         super().__init__()
         self.feat = Featurizer()
+        self.shape = ShapeFeatures() if shape else None
+        if shape:  # zero-initialised: a V3.1 checkpoint is unchanged until training moves this projection
+            self.shape_in = nn.Linear(ShapeFeatures.out_dim, d, bias=False); nn.init.zeros_(self.shape_in.weight)
         self.kind = kind
         self.stem = nn.Sequential(nn.Linear(Featurizer.out_dim, d), nn.LayerNorm(d))
         if kind == "convformer":
@@ -173,7 +219,9 @@ class SignModel(nn.Module):
         self.head = nn.Linear(d, n_out)
 
     def embed(self, x, valid, fmask):
-        h = self.stem(self.feat(x, valid, fmask)) * fmask.unsqueeze(-1)
+        h = self.stem(self.feat(x, valid, fmask))
+        if self.shape is not None: h = h + self.shape_in(self.shape(x, valid, fmask))
+        h = h * fmask.unsqueeze(-1)
         if self.kind == "convformer":
             for b in self.blocks: h = b(h, fmask)
         else:

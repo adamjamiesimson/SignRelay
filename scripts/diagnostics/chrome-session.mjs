@@ -17,7 +17,16 @@ export async function startChrome(executable, { forwardAssets = false, proxy = p
   const browser = spawn(executable, [...args, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   let stderr = ""; browser.stderr.setEncoding("utf8"); browser.stderr.on("data", chunk => { stderr += chunk; });
   let socket;
-  const close = async () => { socket?.close(); browser.kill(); await rm(profile, { recursive: true, force: true, maxRetries: 3 }); };
+  const close = async () => {
+    if (process.platform === "win32" && socket?.readyState === WebSocket.OPEN) {
+      // Allow child processes to unlock the temporary profile before removing it.
+      socket.send(JSON.stringify({ id: 99999999, method: "Browser.close" }));
+      for (let i = 0; i < 80 && browser.exitCode === null; i++) await delay(100);
+    }
+    socket?.close();
+    browser.kill();
+    await rm(profile, { recursive: true, force: true, maxRetries: process.platform === "win32" ? 14 : 3 });
+  };
   try {
     let tabs, last = "not tried";
     // Chrome picks a free port and writes it to this file, so it can't clash with a test's own server.
