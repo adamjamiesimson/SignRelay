@@ -111,7 +111,8 @@ export function TranslatorExperience() {
   const [recognitionUnavailable, setRecognitionUnavailable] = useState(false);
   const [motionReason, setMotionReason] = useState<string | null>(null);
   const [visionSource, setVisionSource] = useState<VisionEngine["assetSource"] | null>(null);
-  // Screen readers hear confirmed words and camera changes, never tentative candidates.
+  // Screen readers hear words waiting for a decision, confirmed words and camera
+  // changes, never the tentative guesses in between.
   const [announcement, setAnnouncement] = useState("");
   const [transcriptMessage, setTranscriptMessage] = useState("");
   const [privacyMessage, setPrivacyMessage] = useState("");
@@ -1298,6 +1299,7 @@ export function TranslatorExperience() {
         <main className="workspace-page" id="main" data-asl-engine={selected === "asl" ? (useAslV3 ? "v3.1" : "engine-1") : undefined}>
           <div className="workspace-title sr-only"><h1>Live sign recognition</h1><p>{model.language}</p></div>
           <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
+          <p className="sr-only" role="status" aria-live="polite">{checking && suggestion ? `Suggested: ${suggestion.text}. Press Enter to add it or Escape to dismiss it.` : ""}</p>
           <p className="sr-only" role="status" aria-live="polite">{cameraState === "active" ? "Camera on. Hand tracking is running." : cameraState === "idle" ? (cameraMessage === HIDDEN_CAMERA_MESSAGE ? cameraMessage : "Camera off.") : cameraMessage}</p>
 
           <section className="live" aria-labelledby="camera-title">
