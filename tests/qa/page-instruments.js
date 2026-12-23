@@ -64,7 +64,7 @@
         if (message.type === "frame") {
           message.image?.close?.();
           if (qa.trackingError) { this.reply({ type: "error", id: message.id, message: qa.trackingError }); return; }
-          this.reply({ type: "frame", id: message.id, trackingMs: 1, frame: { timestamp: message.timestamp, hands: qa.hands ?? [], face: [], pose: [], aslV3Features: new Float32Array(258).fill(NaN) } });
+          this.reply({ type: "frame", id: message.id, trackingMs: 1, frame: { timestamp: message.timestamp, hands: typeof qa.hands === "function" ? qa.hands(message.timestamp) : qa.hands ?? [], face: [], pose: [], aslV3Features: new Float32Array(258).fill(NaN) } });
         }
         return;
       }
