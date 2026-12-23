@@ -1135,6 +1135,8 @@ export function TranslatorExperience() {
     sessionStartedRef.current = Date.now();
     setHistory(loadHistory());
     setTranscriptMessage("Transcript saved to this device's history and cleared.");
+    // The pressed button is now disabled, which would drop keyboard focus.
+    transcriptHeadingRef.current?.focus({ preventScroll: true });
   };
 
   // An edit that leaves no text removes the entry, so Speak and Copy never see blanks.
