@@ -1,0 +1,96 @@
+{
+ "networkMs": {
+  "median": 16.51,
+  "p95": 21.48
+ },
+ "bytesPerExample": {
+  "mean": 6802,
+  "max": 13386
+ },
+ "sizes": [
+  {
+   "signs": 5,
+   "examplesPerSign": 3,
+   "storageMb": 0.12,
+   "embedding": {
+    "configureMs": 7,
+    "matchMs": {
+     "median": 0.28,
+     "p95": 0.43
+    },
+    "engineMemoryMb": 0.4
+   },
+   "landmarksOnly": {
+    "configureMs": 2.4,
+    "matchMs": {
+     "median": 0.54,
+     "p95": 2.69
+    },
+    "engineMemoryMb": 0.6
+   }
+  },
+  {
+   "signs": 20,
+   "examplesPerSign": 5,
+   "storageMb": 0.78,
+   "embedding": {
+    "configureMs": 10.9,
+    "matchMs": {
+     "median": 0.3,
+     "p95": 0.41
+    },
+    "engineMemoryMb": 2.8
+   },
+   "landmarksOnly": {
+    "configureMs": 8.4,
+    "matchMs": {
+     "median": 3.52,
+     "p95": 4.81
+    },
+    "engineMemoryMb": 3.6
+   }
+  },
+  {
+   "signs": 100,
+   "examplesPerSign": 5,
+   "storageMb": 3.59,
+   "embedding": {
+    "configureMs": 63.5,
+    "matchMs": {
+     "median": 0.51,
+     "p95": 1.18
+    },
+    "engineMemoryMb": 4.9
+   },
+   "landmarksOnly": {
+    "configureMs": 48.6,
+    "matchMs": {
+     "median": 18.7,
+     "p95": 28.82
+    },
+    "engineMemoryMb": 10.7
+   }
+  },
+  {
+   "signs": 500,
+   "examplesPerSign": 10,
+   "storageMb": 34.21,
+   "embedding": {
+    "configureMs": 695.1,
+    "matchMs": {
+     "median": 1.84,
+     "p95": 8.71
+    },
+    "engineMemoryMb": 66.3
+   },
+   "landmarksOnly": {
+    "configureMs": 852.4,
+    "matchMs": {
+     "median": 193.38,
+     "p95": 219.73
+    },
+    "engineMemoryMb": 61.4
+   }
+  }
+ ]
+}

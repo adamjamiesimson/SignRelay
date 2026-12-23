@@ -1,0 +1,46 @@
+{
+ "embedding, 1 example(s)": {
+  "signers": 4,
+  "trials": 240,
+  "closestIsRight": 75.4,
+  "right": 34.2,
+  "wrong": 1.7,
+  "offered": 33.8,
+  "untaughtTrials": 120,
+  "untaughtSuggested": 1.7,
+  "untaughtOffered": 23.3
+ },
+ "embedding, 3 example(s)": {
+  "signers": 4,
+  "trials": 80,
+  "closestIsRight": 87.5,
+  "right": 48.8,
+  "wrong": 2.5,
+  "offered": 31.3,
+  "untaughtTrials": 40,
+  "untaughtSuggested": 2.5,
+  "untaughtOffered": 22.5
+ },
+ "landmarks, 1 example(s)": {
+  "signers": 4,
+  "trials": 240,
+  "closestIsRight": 76.3,
+  "right": 20.8,
+  "wrong": 0,
+  "offered": 31.7,
+  "untaughtTrials": 120,
+  "untaughtSuggested": 0,
+  "untaughtOffered": 9.2
+ },
+ "landmarks, 3 example(s)": {
+  "signers": 4,
+  "trials": 80,
+  "closestIsRight": 87.5,
+  "right": 26.3,
+  "wrong": 0,
+  "offered": 38.8,
+  "untaughtTrials": 40,
+  "untaughtSuggested": 0,
+  "untaughtOffered": 10
+ }
+}

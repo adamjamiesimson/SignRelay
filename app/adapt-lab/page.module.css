@@ -1,0 +1,21 @@
+.page { width: min(1180px, 100% - 40px); margin: 0 auto; padding: 32px 0 80px; }
+.header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 32px; margin-bottom: 32px; }
+.header h1 { margin-top: 6px; font-family: var(--font-display); font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.1; }
+.header a { color: var(--text-2); font-size: 0.875rem; }
+.header label { display: grid; gap: 6px; font-size: 0.875rem; }
+.header select { min-height: 44px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); }
+.grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 40px; align-items: start; }
+.stage { position: sticky; top: 24px; display: grid; gap: 14px; }
+.camera { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); background: #17191c; }
+.camera video, .camera canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); }
+.camera video[data-hidden="true"] { visibility: hidden; }
+.camera button { position: relative; }
+.cameraRow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; min-height: 44px; font-size: 0.875rem; }
+.cameraRow > span { flex: 1 1 200px; }
+.cameraRow label { display: flex; align-items: center; gap: 8px; }
+.engine { color: var(--text-2); font-size: 0.8125rem; }
+.phrase { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 1.25rem; }
+.views { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
+.views button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-2); }
+.views button[aria-current] { border-color: var(--accent); color: var(--text); font-weight: 600; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 28px; } .stage { position: static; } }
