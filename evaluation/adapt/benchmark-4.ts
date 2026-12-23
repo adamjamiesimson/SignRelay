@@ -2,13 +2,16 @@
  * Runs the trials of PROTOCOL-4.0.md through shipped code.   benchmark-4.mjs TRIALS.json OUT.json [PART/PARTS]
  *   V3.1        the general model with its strict policy
  *   Adapt 3.1   the engine of PR #74, from its own commit
- *   Adapt 4.0   the engine of this checkout
+ *   Adapt 4.0   the frozen engine, from its own commit (55018db)
+ *   Adapt 4.1   the engine of this checkout
  * The network's outputs come from the cache made by v4/cache.py, which matches the browser code to a cosine of 0.999998.
- * "curve" holds what 4.0 would answer with other limits for suggesting, for v4/curve.py. It is never used to choose one.
+ * "curve" holds what 4.1 would answer with other limits for suggesting, for v4/curve.py. It is never used to choose one.
  * Writes one small record per answer, without coordinates. Statistics: v4/score.py.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { AdaptEngine as OldEngine } from "adapt31";
+import { AdaptEngine as FrozenEngine } from "adapt40";
+import { v31Tuning as frozenTuning } from "adapt40-tuning";
 import { decide } from "../../engine-v3/web/decision.mjs";
 import { arbitrate, generalOnly, type Decision, type Recognition } from "../../lib/adapt/arbitration";
 import type { LandmarkClip, PackedClip } from "../../lib/adapt/clip";
@@ -40,7 +43,7 @@ function output(i: number): ProviderOutput {
 // Clips are never looked at when embeddings are there, so an index stands in for each.
 const blank: PackedClip = { frames: 1, durationMs: 66, data: new Int16Array(55 * 3).fill(-32768) }, clips = new Map<LandmarkClip, number>();
 const replay: EmbeddingProvider = { ...real, embed: async clip => output(clips.get(clip)!) };
-const now = new AdaptEngine(replay), before = new OldEngine(replay as never);
+const now = new AdaptEngine(replay), before = new OldEngine(replay as never), frozen = new FrozenEngine({ ...replay, tuning: frozenTuning(real.model) } as never);
 
 const same = (a: string | null | undefined, b: string) => !!a && labelKey(a) === labelKey(b);
 /** 0 right, 1 wrong personal sign, 2 wrong general word, 3 question with the right answer, 4 question without it, 5 nothing. */
@@ -57,13 +60,13 @@ for (const [n, trial] of trials.entries()) if (n % parts === index) {
   const signs: PersonalSign[] = trial.signs.map(({ label, known }) => ({ id: label, profileId: "p", language: "asl", label, text: label, kind: known ? "established" : "community", movement: "auto", createdAt: 0, updatedAt: 0 }));
   const examples: PersonalExample[] = trial.signs.flatMap(({ label, examples: taken }) => taken.map((i, order) => ({ id: `${i}`, signId: label, createdAt: order, source: "teach", clip: blank, legacyRows: null, embedding: { model: real.model, values: output(i).embedding }, fingerprint: `${i}`, warnings: [] })));
   const config = { language: "asl" as const, enabled: true, signs, examples };
-  await now.configure(config); await before.configure(config as never);
-  const answers = { general: "", old: "", now: "" }, shown: (string | null)[] = [], curve = Object.fromEntries(CURVE.map(suggest => [suggest, ""]));
+  await now.configure(config); await before.configure(config as never); await frozen.configure(config as never);
+  const answers = { general: "", old: "", first: "", now: "" }, shown: (string | null)[] = [], curve = Object.fromEntries(CURVE.map(suggest => [suggest, ""]));
   for (const [q, i] of trial.queries.entries()) {
     const clip = [] as LandmarkClip, truth = rows[i].label; clips.clear(); clips.set(clip, i);
     // Adapt must not be credited for a word it only knows from the general vocabulary, nor blamed for a sign that has no name: truth is the recording's label.
     const old = (await before.recognise(clip)).recognition as Recognition, started = performance.now(), mine = (await now.recognise(clip)).recognition; ms += performance.now() - started; asked++;
-    answers.general += code(generalOnly(old.general), truth); answers.old += code(old.decision, truth); answers.now += code(mine.decision, truth);
+    answers.general += code(generalOnly(old.general), truth); answers.old += code(old.decision, truth); answers.first += code((await frozen.recognise(clip)).recognition.decision as Decision, truth); answers.now += code(mine.decision, truth);
     for (const suggest of CURVE) curve[suggest] += code(arbitrate(mine.general, mine.personal, { ...limits, suggest }), truth);
     shown.push(trial.truth[q] >= 0 || mine.decision.outcome !== "suggest" ? null : mine.decision.choice!.label);
   }

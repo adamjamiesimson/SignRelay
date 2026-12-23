@@ -102,4 +102,4 @@ export class AdaptError extends Error {
 export const labelKey = (label: string) => label.normalize("NFC").toUpperCase().replace(/[\s\-_'’]+/g, "");
 
 /** Names the way answers are decided, in reports. Raise it when rules or limits change. */
-export const ADAPT_VERSION = "4.0";
+export const ADAPT_VERSION = "4.1";

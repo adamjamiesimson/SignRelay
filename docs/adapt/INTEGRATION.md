@@ -127,4 +127,4 @@ Failures throw `AdaptError` with a `code` (`quota`, `unavailable`, `newer-versio
 ## Before you ship it
 
 - Update the privacy page. Personal signs are stored in the browser until the user deletes them, as coordinates of the hands, arms, shoulders and seven points on the head.
-- Read the limits in [EVALUATION-4.0.md](EVALUATION-4.0.md), and test with signers of the languages you turn it on for.
+- Read the limits in [EVALUATION-4.md](EVALUATION-4.md), and test with signers of the languages you turn it on for.

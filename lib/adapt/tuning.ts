@@ -16,6 +16,8 @@ export type Evidence = {
   leadOverWords: number;
   /** 1 when the general model's best word is this sign's word. */
   agrees: number;
+  /** 1 when the general model has no word for this sign, so it could not agree whatever it saw. */
+  ownWord: number;
   /** log(examples of the sign), log(signs taught). */
   logExamples: number; logSigns: number;
   /** Mean similarity of the recording to the ten closest general words and to the user's next ten signs. */

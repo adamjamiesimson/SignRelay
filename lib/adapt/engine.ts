@@ -215,7 +215,7 @@ export class AdaptEngine {
         const entry = embedded[index], similarity = scores[index], rivals = words.filter(word => word.index !== entry.classIndex);
         const signs = order.filter(other => other !== index).slice(0, CROWD).map(other => scores[other]), next = signs[0] ?? -1, word = rivals[0]?.score ?? -1, wordCrowd = mean(rivals.slice(0, CROWD).map(item => item.score));
         const agrees = !!view && sameWord(entry.sign, view.top[0].label);
-        const evidence: Evidence = { similarity, leadOverSigns: Math.min(similarity - next, MAX_LEAD), leadOverWords: similarity - word, agrees: +agrees, logExamples: Math.log(entry.examples), logSigns: Math.log(embedded.length),
+        const evidence: Evidence = { similarity, leadOverSigns: Math.min(similarity - next, MAX_LEAD), leadOverWords: similarity - word, agrees: +agrees, ownWord: +(entry.classIndex < 0), logExamples: Math.log(entry.examples), logSigns: Math.log(embedded.length),
           wordCrowd, signCrowd: signs.length ? mean(signs) : wordCrowd, signDensity: entry.density ??= this.density(entry), top: view ? logit(view.top[0].p) : 0, pUnknown: view?.pUnknown ?? 0, proto: view?.proto ?? 0 };
         const { own, other } = view ? jointConfidence(tuning, evidence) : { own: probability(tuning.personalOnly, featureValues(tuning.personalOnly.features, evidence)), other: null };
         if (!rank) generalConfidence = other;

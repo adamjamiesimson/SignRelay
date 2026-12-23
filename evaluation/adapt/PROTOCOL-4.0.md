@@ -82,3 +82,13 @@ Test A was scored once with the frozen 4.0 (`55018db`). Its result stands and is
 5. C and B are then scored once, with V3.1 alone, 3.1, the frozen 4.0 and 4.1 on the same trials. Main measures and targets stay the same, and so does the comparison at equal coverage.
 6. B has only 48 taught signs that are new to V3.1, out of 3,190. It says how 4.1 does with words V3.1 knows, and with 500 signs. C says how it does with new signs.
 
+### What 4.1 is, decided on `dev4` before C and B were scored
+
+- **Three new inputs to the decision:** whether V3.1 has a word for the sign, alone and combined with V3.1's confidence and its unknown score.
+- **Fitted on vocabularies with 0, 50 and 90 % of the taught words hidden** from V3.1 (`v4/trials.py`, `fit41.py`), each counting the same. A hidden word gets the "unknown" score V3.1 gives to signs it really does not know. Hidden words still have somewhat clearer embeddings than truly new signs (median similarity 0.84 against 0.75), because V3.1 was trained on them. So this flatters all versions on new signs.
+- **The simulation shows the fault of 4.0 without test A.** One example, 90 % hidden, 100 signs, 12 % of unknown signs wrong: 52 % of taught signs right with 3.1, 48 % with 4.0, 56 % with 4.1. At 250 signs: 43, 27 and 46 %.
+- **Limit for suggesting: 0.55,** from the rule used for 4.0, applied to every share of hidden words with three examples.
+- **It replaces 4.0** because on `dev4` it is about as good for words V3.1 knows, and better for signs it does not.
+- The matching space, the general word as an example, the same-movement rule and the numbers for other languages are those of 4.0.
+- The list of frequent wrong suggestions in `v4/score.py` had included right answers. Only that list was affected.
+

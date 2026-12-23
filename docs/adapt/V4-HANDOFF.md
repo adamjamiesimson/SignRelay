@@ -89,7 +89,7 @@ Tested with both real networks in the shipped code (`evaluation/adapt/migration.
 
 ## 6. What would help personal signs most
 
-From the errors of 4.0 (see [EVALUATION-4.0.md](EVALUATION-4.0.md)):
+From the errors of 4.0 (see [EVALUATION-4.md](EVALUATION-4.md)):
 
 1. **Better rejection of unknown signs by the global model.** Even with nothing taught, V3.1 suggests a wrong word for 8 to 9 % of unknown signs on development signers. Adapt can only hold such words back at the cost of right ones.
 2. **An embedding that separates signs it was not trained on.** This limits large vocabularies more than any matching rule we tried.

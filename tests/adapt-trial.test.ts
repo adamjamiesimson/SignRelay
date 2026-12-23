@@ -60,7 +60,7 @@ describe("the results file", () => {
   const record = { ...emptyRecord(), consent: consent(), plan: createPlan(1234567), models: ["asl-v3.1:abc"], teaching: [{ item: 0, takes: 3 }, { item: 1, takes: 2 }], results: [result("1-0"), result("1-1", { outcome: "wrong", repeats: 1, ms: 180 }), result("1-2", { kind: "free", outcome: "nothing", ms: 96 })],
     corrections: { made: 2, learned: 1 }, feedback: { scores: { teach: 4 }, comment: "My friend Alex helped", shareComment: false }, secret: "added later" } as TrialRecord;
   const file = createExport(record);
-  it("holds totals", () => expect(file).toMatchObject({ rehearsal: true, models: ["asl-v3.1:abc"], adapt: "4.0", signsTaught: 2, recordings: 5, repeats: 1, medianMs: 100, corrections: { made: 2, learned: 1 }, feedback: { teach: 4 }, results: { after: { taught: { asked: 2, right: 1, wrong: 1 }, free: { asked: 1, nothing: 1 } } } }));
+  it("holds totals", () => expect(file).toMatchObject({ rehearsal: true, models: ["asl-v3.1:abc"], adapt: "4.1", signsTaught: 2, recordings: 5, repeats: 1, medianMs: 100, corrections: { made: 2, learned: 1 }, feedback: { teach: 4 }, results: { after: { taught: { asked: 2, right: 1, wrong: 1 }, free: { asked: 1, nothing: 1 } } } }));
   it("holds no names, seed, dates, order or comment, and nothing that was added to the record by accident", () => {
     const text = JSON.stringify(file); for (const secret of ["Alex", "1234567", "1700000000", "added later", "prompt", "1-0", ...record.plan!.words]) expect(text).not.toContain(secret); expect("comment" in file).toBe(false);
     expect(createExport({ ...record, feedback: { ...record.feedback!, shareComment: true } }).comment).toBe("My friend Alex helped");

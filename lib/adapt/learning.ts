@@ -4,7 +4,7 @@ import { dot, prototypeOf } from "./space";
 /**
  * What the saved examples say about themselves. Everything here is worked out from approved
  * recordings when it is needed and stored nowhere, so removing a recording removes its effect.
- * What each measure predicts, on real signers: docs/adapt/EVALUATION-4.0.md.
+ * What each measure predicts, on real signers: docs/adapt/EVALUATION-4.md.
  */
 export type Vectors = { id: string; vector: Float32Array }[];
 export type Candidate = { id: string; text: string; vectors: Vectors; prototype: Float32Array; /** Index of the general word with the same name, or -1. */ word: number };
