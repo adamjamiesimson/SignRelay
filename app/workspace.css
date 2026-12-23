@@ -123,6 +123,8 @@
 .word { min-width: 28px; min-height: 44px; max-width: 100%; padding: 0.04em 0.15em; border: 0; border-radius: var(--radius-sm); background: none; font-size: inherit; font-weight: 550; line-height: 1.22; letter-spacing: inherit; text-align: left; overflow-wrap: anywhere; transition: background-color var(--fast) var(--ease); }
 .word:hover { background: var(--surface); }
 .word[aria-expanded="true"] { background: var(--surface-3); }
+.speech-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.speaking { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 1rem; }
 .word .relay-word::after { height: 2px; background: var(--line-2); }
 .entry-note { align-self: center; margin: 0 8px 0 2px; color: var(--text-3); font-size: 0.9375rem; letter-spacing: 0; }
 .transcript-entry input.entry-editor { width: auto; max-width: 100%; min-height: 0; padding: 0.04em 0.15em; border-color: var(--text); font-size: inherit; font-weight: 550; line-height: 1.22; letter-spacing: inherit; field-sizing: content; }
