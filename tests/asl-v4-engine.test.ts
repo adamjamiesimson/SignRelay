@@ -1,7 +1,8 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import * as ort from "onnxruntime-web";
 import { describe, expect, it } from "vitest";
-// @ts-expect-error research module without type declarations
 import { assignHands, gatherFrame4, prepareClip4 } from "../engine-v4/web/clip4.mjs";
-// @ts-expect-error research module without type declarations
 import { createV4, reembed, similarity } from "../engine-v4/web/runtime.mjs";
 
 const hand = (x: number) => Array.from({ length: 21 }, (_, j) => ({ x: x + j * 0.002, y: 0.5 + j * 0.003, z: 0 }));
@@ -30,7 +31,7 @@ describe("V4 two-handed input", () => {
     for (const f of assignHands(clip)) expect(slots(f)).toEqual([0.7, 0.3]);
   });
   it("keeps a still supporting hand", () => {
-    const p = prepareClip4(Array.from({ length: 20 }, (_, t) => frame(0.7, 0.2 + t * 0.01)));
+    const p = prepareClip4(Array.from({ length: 20 }, (_, t) => frame(0.7, 0.2 + t * 0.01)))!;
     let both = 0; for (let t = 0; t < 20; t++) both += p.valid[t * 55] * p.valid[t * 55 + 21];
     expect(both).toBe(20);
   });
@@ -55,4 +56,18 @@ describe("V4 embedding identity", () => {
     const meta = { classes: ["A", "B"], unknown_index: 2, embedding: { id: "x", size: 1 }, input: { contract: "clip4-2", tmax: 48, points: 55 }, model_sha256: "00", prototypes_b64: Buffer.from(Float32Array.of(1, 1).buffer).toString("base64") };
     await expect(createV4({}, { model: new Uint8Array(4), meta: JSON.stringify(meta), policy: "{}" }, "00")).rejects.toThrow("integrity");
   });
+});
+
+describe("V4 licence-clean candidate", () => {
+  const read = (f: string) => readFileSync(`engine-v4/models/v4.0-l1/${f}`), frozen = JSON.parse(readFileSync("docs/sprint-05-v4/FREEZE.json", "utf8")).models.L;
+  it("is the frozen model, runs, and answers under its own embedding id", async () => {
+    for (const f of ["model.onnx", "meta.json", "policy.json"]) expect(createHash("sha256").update(read(f)).digest("hex")).toBe(frozen[f]);
+    const files = { model: new Uint8Array(read("model.onnx")), meta: read("meta.json").toString(), policy: read("policy.json").toString() };
+    ort.env.wasm.numThreads = 1;
+    const model = await createV4(ort, files, frozen["model.onnx"], { executionProviders: ["wasm"] });
+    const r = (await model.recognize(Array.from({ length: 20 }, (_, t) => frame(0.7, 0.2 + t * 0.01))))!;
+    expect(r.embeddingId).toMatch(/^asl-v4\.0-l1:/); expect(r.embedding.length).toBe(640); expect(r.accepted).toBeNull();
+    expect(await model.recognize([frame(), frame()])).toBeNull();
+  }, 30_000);
+  it("the committed candidate is the licence-clean track", () => expect(JSON.parse(read("meta.json").toString()).track).toBe("L"));
 });
