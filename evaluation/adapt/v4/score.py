@@ -7,19 +7,30 @@ from common import *
 SYSTEMS = {"general": "V3.1 alone", "old": "Adapt 3.1", "now": "Adapt 4.0"}
 MEASURES = {"right": (0,), "wrong": (1, 2), "question": (3, 4), "question with the right answer": (3,), "question without it": (4,)}
 TWINS = {frozenset(p) for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "twins.json")))}
+SIMILAR = .6      # two taught signs this close in the app's own matching space count as similar
+
+
+def shipped_space(E):
+    """lib/adapt/space.ts: the embedding with the directions of space-data.ts turned down."""
+    import re
+    t = open(os.path.join(ROOT, "lib/adapt/space-data.ts")).read(); q, scale, gain = (np.frombuffer(base64.b64decode(re.search(k + r' = "([^"]*)"', t)[1]), d).astype(np.float32) for k, d in (("DIRECTIONS", np.int8), ("SCALES", np.float32), ("GAINS", np.float32)))
+    v = q.reshape(len(gain), -1) * (scale[:, None] / 127); return unit(E - (E @ v.T * gain) @ v)
+
+
 R, rng = 2000, np.random.default_rng(4)
 
 
 def main(plan, out, files):
-    P = json.load(open(plan)); D = Data(P["cache"]); A = {(r["signer"], r["size"], r["turn"]): r for f in files for r in json.load(open(f))}; T = collections.defaultdict(list); wrong = collections.defaultdict(lambda: collections.Counter())
+    P = json.load(open(plan)); D = Data(P["cache"]); X = shipped_space(D.E); A = {(r["signer"], r["size"], r["turn"]): r for f in files for r in json.load(open(f))}; T = collections.defaultdict(list); wrong = collections.defaultdict(lambda: collections.Counter())
     for t in P["trials"]:
         r = A[t["signer"], t["size"], t["turn"]]; inside = {s["label"] for s in t["signs"]}; g = np.where(np.array(t["truth"]) >= 0, 0, -np.array(t["truth"])); c = {s: np.frombuffer(r["answers"][s].encode(), np.uint8) - 48 for s in SYSTEMS}; assert all(len(v) == len(g) for v in c.values())
+        N = unit(np.array([X[s["examples"]].mean(0) for s in t["signs"]])); near = (N @ N.T - 2 * np.eye(len(N))).max(1) >= SIMILAR
         for j, i in enumerate(t["queries"]):
-            l = D.label[i]; mates = {next(iter(p - {l})) for p in TWINS if l in p}; T[t["size"]].append((t["signer"], l, g[j], bool(mates & inside), l in CLASS, *(c[s][j] for s in SYSTEMS)))
+            l = D.label[i]; mates = {next(iter(p - {l})) for p in TWINS if l in p}; T[t["size"]].append((t["signer"], l, g[j], bool(mates & inside), l in CLASS, g[j] == 0 and bool(near[t["truth"][j]]), *(c[s][j] for s in SYSTEMS)))
             if r["shown"][j]: wrong[t["size"]][l, key(r["shown"][j])] += 1
     result = dict(examples=P["examples"], recordings=len({i for t in P["trials"] for i in t["queries"]} | {i for t in P["trials"] for s in t["signs"] for i in s["examples"]}), sizes={})
     for size, rows in sorted(T.items()):
-        S, L, G, tw, kn, *codes = map(np.array, zip(*rows)); groups = {"taught": G == 0, "other known words": G == 1, "unknown signs": G == 2, "taught, in V3.1": (G == 0) & kn, "taught, new to V3.1": (G == 0) & ~kn, "taught, no same-sign pair": (G == 0) & ~tw, "unknown signs, no same-sign pair": (G == 2) & ~tw}; block = dict(signers=len(set(S)), vocabularies=sum(t["size"] == size for t in P["trials"]))
+        S, L, G, tw, kn, sim, *codes = map(np.array, zip(*rows)); groups = {"taught": G == 0, "other known words": G == 1, "unknown signs": G == 2, "taught, in V3.1": (G == 0) & kn, "taught, new to V3.1": (G == 0) & ~kn, "taught, no same-sign pair": (G == 0) & ~tw, "taught, similar to another taught sign": (G == 0) & sim, "taught, similar but not a same-sign pair": (G == 0) & sim & ~tw, "unknown signs, no same-sign pair": (G == 2) & ~tw}; block = dict(signers=len(set(S)), vocabularies=sum(t["size"] == size for t in P["trials"]))
         for name, m in groups.items():
             people = sorted(set(S[m])); boot = np.zeros((R, len(people), 3, 6)); point = np.zeros((len(people), 3, 6))
             if not people: continue
