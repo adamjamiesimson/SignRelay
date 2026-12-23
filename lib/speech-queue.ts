@@ -59,8 +59,7 @@ export class SpeechQueue {
       const utterance = new window.SpeechSynthesisUtterance(item.words.map(word => word.text).join(" "));
       Object.assign(utterance, item.voice);
       const done = () => { if (this.playing === item) { this.finish(); this.next(); } };
-      let started = false, seconds = 0;
-      utterance.onstart = () => { started = true; if (this.playing === item) this.onSpeaking(true); };
+      utterance.onstart = () => { if (this.playing === item) this.onSpeaking(true); };
       utterance.onend = done;
       utterance.onerror = event => {
         if (this.playing === item && event.error !== "canceled" && event.error !== "interrupted") this.onProblem("failed");
@@ -68,12 +67,7 @@ export class SpeechQueue {
       };
       this.playing = item;
       // Some browsers never report the end of an utterance. Ask, so that the next word is still said.
-      // Without any voice, some never start, end or fail: then the person has to hear about it from the page.
-      this.timer = setInterval(() => {
-        seconds++;
-        const idle = synthesis.speaking === false && !synthesis.pending, silent = !started && (idle || (seconds >= 3 && !synthesis.getVoices?.().length));
-        if (silent) { this.onProblem("failed"); this.stop(); } else if (idle) done();
-      }, 1000);
+      this.timer = setInterval(() => { if (synthesis.speaking === false && !synthesis.pending) done(); }, 1000);
       synthesis.speak(utterance);
     } catch {
       this.finish();

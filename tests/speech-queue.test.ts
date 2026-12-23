@@ -32,19 +32,6 @@ describe("speech queue", () => {
     expect(heard).toEqual(["One"]); end(); expect(heard).toEqual(["One", "Two"]); end();
     expect(speaking).toEqual([true, false, true, false]);
   });
-  it("reports a browser that accepts words and never says them", () => {
-    for (const busy of [false, true]) {
-      const { synthesis } = platform(), queue = make();
-      synthesis.speak = () => { synthesis.speaking = busy; }; // no start, no end, no error: Chrome without voices
-      queue.add([word("One")]); vi.advanceTimersByTime(3000);
-      expect(queue.problems).toEqual(["failed"]); vi.advanceTimersByTime(9000); expect(queue.problems).toHaveLength(1);
-    }
-  });
-  it("gives an online voice time to start", () => {
-    const { synthesis } = platform(), queue = make();
-    synthesis.voices = [{ lang: "en-US" }]; synthesis.speak = () => { synthesis.speaking = true; };
-    queue.add([word("One")]); vi.advanceTimersByTime(8000); expect(queue.problems).toEqual([]); queue.stop();
-  });
   it("never says a word that was removed while it waited, and lets the current word finish", () => {
     const { heard, end } = platform(), queue = make();
     for (const text of ["One", "Wrong", "Two"]) queue.add([word(text)]);
