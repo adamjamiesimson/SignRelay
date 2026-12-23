@@ -1,0 +1,21 @@
+{
+ "note": "Development signer. Shows that the change works, not how well signs are recognised.",
+ "signs": 40,
+ "recordings": 120,
+ "tests": 60,
+ "rightFirst": {
+  "before": 58,
+  "meanwhile": {
+   "matchedWith": "ASL V3.0",
+   "pending": 16,
+   "right": 58
+  },
+  "after": 60
+ },
+ "matchedWithAfter": "ASL V3.1",
+ "identicalToFreshlyTaught": 119,
+ "others": [
+  "6 frames, the model gives nothing, moved: false"
+ ],
+ "msPerRecording": 23.2
+}

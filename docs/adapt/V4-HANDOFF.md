@@ -77,7 +77,7 @@ python evaluation/adapt/v4/fit.py trials.npz --write lib/adapt/tuning-v4.ts
 6. A recording V4 can't read stays, and is matched by landmarks.
 7. Signs from the original panel have no recording in this format. They are matched by landmarks with any model, as today.
 
-Tested with both real networks in the shipped code (`evaluation/adapt/migration.ts`) on one development signer: all 119 readable recordings ended up with exactly the embedding they would have had if taught fresh. It took about 20 ms per recording on a server. During the move the old model answered 56 of 60 tests correctly, as before.
+Tested with both real networks in the shipped code (`evaluation/adapt/migration.ts`) on one development signer: all 119 readable recordings ended up with exactly the embedding they would have had if taught fresh. It took about 20 ms per recording on a server. During the move the old model put the right sign first in 58 of 60 tests, the same as before it, and the new one in 60 afterwards.
 
 **While two models are loaded, memory use is higher.** That is only while signs are moving, but test it on a phone.
 
@@ -91,7 +91,7 @@ Tested with both real networks in the shipped code (`evaluation/adapt/migration.
 
 From the errors of 4.0 (see [EVALUATION-4.0.md](EVALUATION-4.0.md)):
 
-1. **Better rejection of unknown signs by the global model.** Even with nothing taught, V3.1 suggests a wrong word for 7 to 13 % of unknown signs. Adapt can only hold such words back at the cost of right ones.
+1. **Better rejection of unknown signs by the global model.** Even with nothing taught, V3.1 suggests a wrong word for 8 to 9 % of unknown signs on development signers. Adapt can only hold such words back at the cost of right ones.
 2. **An embedding that separates signs it was not trained on.** This limits large vocabularies more than any matching rule we tried.
 3. **Different embeddings for signs that differ in one detail.** 16 pairs, such as COUCH and PORCH or BIG and TALL, look the same to V3.1 however many examples there are (`evaluation/adapt/v4/twins.json`). Some of them may be the same movement in the recordings. A fluent signer should check.
 
