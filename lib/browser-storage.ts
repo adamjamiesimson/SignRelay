@@ -28,6 +28,7 @@ export type SpeechSettings = {
 const SETTINGS_KEY = "signrelay.settings.v1";
 const HISTORY_KEY = "signrelay.history.v1";
 const LANGUAGE_KEY = "signrelay.language.v1";
+const DRAFT_KEY = "signrelay.transcript.v1";
 /** The tour before the interactive introduction; only ever removed now. */
 const OLD_TOUR_KEY = "signrelay.onboarding.v1";
 
@@ -88,6 +89,24 @@ export function saveSession(session: TranscriptSession) {
   } catch { return false; }
 }
 
+/** The transcript on screen, kept so that a reload or a closed tab doesn't lose words someone has added. */
+export function saveDraft(session: TranscriptSession) {
+  try {
+    if (session.entries.length) localStorage.setItem(DRAFT_KEY, JSON.stringify(session)); else localStorage.removeItem(DRAFT_KEY);
+    return true;
+  } catch { return false; }
+}
+export function loadDraft(): TranscriptSession | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const draft: unknown = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null");
+    if (!validSession(draft)) return null;
+    // An edit that was open when the page closed may have left a word empty.
+    const entries = draft.entries.filter(entry => entry.text.trim());
+    return entries.length ? { ...draft, entries } : null;
+  } catch { return null; }
+}
+
 function parseHistory(raw: string | null): TranscriptSession[] {
   try {
     const history: unknown = JSON.parse(raw ?? "[]");
@@ -109,7 +128,7 @@ function validSession(value: unknown): value is TranscriptSession {
 
 export function clearLocalSignRelayData() {
   let cleared = true;
-  for (const key of [SETTINGS_KEY, HISTORY_KEY, LANGUAGE_KEY, GUIDE_KEY, THEME_KEY, OLD_TOUR_KEY]) {
+  for (const key of [SETTINGS_KEY, HISTORY_KEY, DRAFT_KEY, LANGUAGE_KEY, GUIDE_KEY, THEME_KEY, OLD_TOUR_KEY]) {
     try { localStorage.removeItem(key); } catch { cleared = false; }
   }
   return cleared;

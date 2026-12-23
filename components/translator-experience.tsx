@@ -13,9 +13,11 @@ import {
 import {
   DEFAULT_SETTINGS,
   clearLocalSignRelayData,
+  loadDraft,
   loadHistory,
   loadLanguage,
   loadSettings,
+  saveDraft,
   saveLanguage,
   saveSession,
   saveSettings,
@@ -237,12 +239,26 @@ export function TranslatorExperience() {
 
   const showVocabularySearch = selected !== "asl" || filteredCalibrationVocabulary.length > 80 || vocabularySearch !== "";
 
+  const draftReadRef = useRef(false);
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const storedSettings = loadSettings();
       settingsRef.current = storedSettings;
-      setSettings(storedSettings);
-      setHistory(loadHistory());
+      // Rendered at once: the address may ask for another language next, which
+      // saves these words to the history under the language they belong to.
+      flushSync(() => {
+        setSettings(storedSettings);
+        setHistory(loadHistory());
+        const draft = loadDraft();
+        draftReadRef.current = true;
+        if (!draft || !isLanguageAvailable(draft.language) || entriesRef.current.length) return;
+        sessionStartedRef.current = draft.createdAt;
+        setSelected(draft.language);
+        setPracticeWord(PRACTICE[draft.language]?.[0] ?? "Hello");
+        entriesRef.current = draft.entries;
+        setEntries(draft.entries);
+        setTranscriptMessage("Your words from last time are still here.");
+      });
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -276,6 +292,12 @@ export function TranslatorExperience() {
     entriesRef.current = next;
     setEntries(next);
   }, []);
+
+  useEffect(() => {
+    if (!draftReadRef.current) return;
+    saveDraft({ id: String(sessionStartedRef.current), language: selected, createdAt: sessionStartedRef.current,
+      entries: entries.filter(entry => !isExample(entry)) });
+  }, [entries, selected]);
 
   const resetUndo = useCallback(() => { undoRef.current = []; setCanUndo(false); }, []);
   const rememberForUndo = useCallback((snapshot: TranscriptEntry[]) => {
