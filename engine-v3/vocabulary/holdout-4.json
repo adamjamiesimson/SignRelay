@@ -1,0 +1,117 @@
+{
+ "plans": {
+  "aslc-train-named": {
+   "clips": 7323,
+   "signers": 35,
+   "signs": 499,
+   "roles": {
+    "named": 7323
+   },
+   "file_list_sha256": "e682bfe080dc7b2c087be49f03cb71ff87b9ca33a3cb1fe100f8bbb8095f7acc"
+  },
+  "aslc-train-rest": {
+   "clips": 24460,
+   "signers": 35,
+   "signs": 1665,
+   "roles": {
+    "other": 24460
+   },
+   "file_list_sha256": "64986a5ab8561391469a1caebc5e616f5392e265d1ad0b58780dd5cf9c00acd9"
+  },
+  "aslc-dev": {
+   "clips": 1585,
+   "signers": 5,
+   "signs": 451,
+   "roles": {
+    "known": 1137,
+    "unknown": 448
+   },
+   "file_list_sha256": "1849d3fb73e327c7a4cd40d2e5ae2c61f42d49b3302ae859587526091a8012c6"
+  },
+  "H4-aslc": {
+   "clips": 4084,
+   "signers": 11,
+   "signs": 701,
+   "roles": {
+    "known": 3284,
+    "unknown": 800
+   },
+   "file_list_sha256": "5132c763163e95f5c6de6374728c5d3484af852b9c5647d66add9a448f011e85"
+  },
+  "pop-train": {
+   "clips": 31777,
+   "signers": 58,
+   "signs": 562,
+   "roles": {
+    "null": 31777
+   },
+   "file_list_sha256": "dbadbffb75c4f3093a92bbe69136111cc98cd83414bc29d24a28bf2a95ea4080"
+  },
+  "H4-pop": {
+   "clips": 2826,
+   "signers": 10,
+   "signs": 559,
+   "roles": {
+    "null": 2826
+   },
+   "file_list_sha256": "02bdddad5e8d46a915bfde8ffadb2719bbd94b22e2a09c4634f6fa45940b5458"
+  },
+  "adapt-dev2": {
+   "clips": 3498,
+   "signers": 8,
+   "signs": 468,
+   "roles": {
+    "enrol": 1501,
+    "test": 908,
+    "untaught": 640,
+    "unknown": 449
+   },
+   "file_list_sha256": "6fcd81f004aad206c2a496d7af652e8d5aed0416bb78fb41a37d0891f301d91f"
+  },
+  "H4-wlasl": {
+   "clips": 2940,
+   "signers": 70,
+   "signs": 758,
+   "roles": {
+    "known": 2540,
+    "unknown": 400
+   },
+   "file_list_sha256": "86a8427f65524ea66f1e068b15a6988d14bd5f438b664e0e5799054c0a50bfc6"
+  },
+  "flores-dev": {
+   "clips": 60,
+   "signers": 1,
+   "signs": 1,
+   "roles": {
+    "continuous": 60
+   },
+   "file_list_sha256": "24f53110f938261b14d3f0f99fd2c0e072263f5affad7987722163449e3e8a0b"
+  },
+  "H4-flores": {
+   "clips": 100,
+   "signers": 1,
+   "signs": 1,
+   "roles": {
+    "continuous": 100
+   },
+   "file_list_sha256": "c2c4865862c568ff7f22903c624c96a8b74ab338e1eba1556cd93658f1adfb41"
+  },
+  "H4-fs": {
+   "clips": 240,
+   "signers": 15,
+   "signs": 1,
+   "roles": {
+    "fingerspelling": 240
+   },
+   "file_list_sha256": "c9ac3d0e3ed2f4a9330b8272c00c273ac5f7e890cd261ffa7460e0246f06f932"
+  }
+ },
+ "unknown_glosses_test": {
+  "count": 400,
+  "sha256": "b636d5363173e78432cb684f4cabffc565b5784a415d69a8c16a5ddf5586cd1d"
+ },
+ "unknown_glosses_dev": {
+  "count": 150,
+  "sha256": "478a32b7808ae248e1bac690ffd54d10e87141c4b83391ec6ee849e50ea2a96c"
+ }
+}

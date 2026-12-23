@@ -1,0 +1,76 @@
+# Sprint 05 (V4): evaluation protocol
+
+Committed 2026-12-23, before any V4 model was trained and before any holdout-4 clip was extracted or scored.
+Base: `72eb6ea` (the finished Sprint 2 branch, PR 75).
+
+## Two licence tracks
+
+| Track | Training data | Where its weights may go |
+| --- | --- | --- |
+| **L** (licence-clean) | PopSign v2.1 and FSBoard (CC BY 4.0) | public repository; may be shipped with attribution |
+| **R** (research) | Track L plus the ASL Citizen *train* split (Microsoft Research licence: non-commercial research, no redistribution) | **not published and not shippable** until the owner has Microsoft's permission |
+
+Anything distilled from, initialised from or selected by a track R model is also track R.
+
+## Cohorts
+
+File lists are fixed by `engine-v3/pipeline/plan_v4.py`. Counts and hashes: [`holdout-4.json`](../../engine-v3/vocabulary/holdout-4.json).
+
+| Cohort | Clips | Role |
+| --- | --- | --- |
+| PopSign `train` signers | rounds 0 and 1 | training, both tracks |
+| ASL Citizen `train` split, 35 signers | up to 31,783 | training, track R only |
+| PopSign `val` round 0 (8 signers) | 2,458 | development |
+| ASL Citizen `val` split (5 signers) | 1,137 known, 448 unknown | development: selection and thresholds for both tracks |
+| 2M-Flores-ASL `dev` | 60 videos | development, real continuous signing |
+| **H4-aslc**: ASL Citizen `test` split, 11 signers | 3,284 known (300 signs), 800 unknown (400 signs) | final test: unfamiliar webcam signers |
+| **H4-pop**: PopSign `test`, recordings nobody has used | 2,826, 10 signers | final test: isolated PopSign |
+| **H4-wlasl**: WLASL | 2,540 known, 400 unknown, 70 signers | final test: a data source new to the project |
+| **H4-flores**: 2M-Flores-ASL `devtest` | 100 videos | final test: real continuous signing |
+| **H4-fs**: FSBoard `test` signers | 240 windows | final test: fingerspelling |
+
+Limits, known in advance:
+
+* The 11 H4-aslc signers were scored once in October for V3.0 (1,204 known clips, file list not kept), so some clips
+  may repeat. No model was ever trained or tuned on these signers. The clips are independent of V4, but not new to the project.
+* The ten PopSign test signers are the same as in earlier holdouts. The recordings are new; the Adapt cohorts are excluded.
+* WLASL is matched by English word. A clip that shows another ASL variant of the word counts as an error for every system.
+* V4 development uses ASL Citizen *validation* signers for selection. Sprint 2 used them for diagnosis only.
+* Slovo `ne_test` was opened in Sprint 2. Results on it are reported as a regression check, not as independent evidence.
+
+**Unknown signs.** 550 ASL Citizen signs are removed from training altogether: 150 calibrate thresholds and 400 are only seen
+in the final test. ASL Citizen signs named like the 20 PopSign calibration and test unknowns are removed too.
+
+**Two-handed signs.** A sign counts as two-handed when, for most ASL Citizen *training* signers, both hands are visible in at
+least half of the frames that show a hand. The list is computed from the training split before the holdout is opened.
+
+## Systems
+
+* **V3.1**: production (`main`), and **S2**: the finished Sprint 2 engine (INT8, signing-hand selection, continuous decoder off).
+* V4 candidates, compared on development data. At most one per track is frozen and opened on holdout-4.
+
+## Measures
+
+* Clips: top-1, top-5, macro recall, results per sign, per signer and by handedness, calibration.
+* Operating point: correct, wrong and withheld suggestions per known sign; unknown signs accepted.
+* Streams through the real recognition worker: the same, plus stalls, low frame rate and false activations per minute.
+* Real continuous signing: suggested words that appear in the video's own gloss, words that do not, per minute.
+* Intervals resample signers.
+
+## Choosing the operating point
+
+One threshold set per model, fitted on development data only: maximise correct minus wrong suggestions, subject to the rate of
+accepted unknown signs being no higher than S2's on the same development clips, for PopSign and ASL Citizen separately.
+
+## Recommendation rule
+
+A V4 model is recommended over S2 only if, on holdout-4:
+
+1. correct suggestions rise on H4-aslc, with a 95 % interval of the paired difference above zero;
+2. correct suggestions on H4-pop do not fall by more than 1 point (lower interval bound above −1);
+3. false activations (wrong words + accepted unknown signs + fingerspelling + motion) do not rise in total. Any part that
+   rises is reported;
+4. the browser model is below 15 MB and its median inference is below 80 ms on the test machine.
+
+The sprint's targets are reported as met or missed: ≥ 60 % correct suggestions on unfamiliar webcam signers, ≥ 70 % on isolated
+PopSign, ≥ 30 % fewer false activations, ≥ 20 % fewer two-handed errors. Holdout-4 is opened once. Nothing is tuned afterwards.
