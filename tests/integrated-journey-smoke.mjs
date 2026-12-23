@@ -5,7 +5,7 @@
 //
 //   node tests/integrated-journey-smoke.mjs [ORIGIN] [SCREENSHOT_DIR]
 // ORIGIN must serve an export built with NEXT_PUBLIC_SIGNRELAY_EXPERIMENTS=1. CHROME and PLAYWRIGHT (a package name)
-// override the browser and the driver.
+// override the browser and the driver. CAMERA_FILE replaces the fake camera picture in the screenshots.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -18,7 +18,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "p
 const fixture = await build({ entryPoints: ["tests/fixtures/adapt-clips.ts"], bundle: true, format: "iife", globalName: "__clips", write: false });
 // A normal profile, because a private one is too small to cache the 13.7 MB network and would download it again each time.
 const profile = await mkdtemp(join(tmpdir(), "signrelay-journey-"));
-const context = await chromium.launchPersistentContext(profile, { executablePath: process.env.CHROME || undefined, args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"], viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, permissions: ["camera"], acceptDownloads: true });
+const context = await chromium.launchPersistentContext(profile, { executablePath: process.env.CHROME || undefined, args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", ...(process.env.CAMERA_FILE ? [`--use-file-for-fake-video-capture=${process.env.CAMERA_FILE}`] : [])], viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, permissions: ["camera"], acceptDownloads: true });
 await context.addInitScript({ content: `${fixture.outputFiles[0].text};window.__clips=__clips;` });
 await context.addInitScript(() => {
   if (!localStorage.getItem("signrelay.introduction.v1")) localStorage.setItem("signrelay.introduction.v1", '{"status":"completed"}');
@@ -79,7 +79,7 @@ const accessible = async name => {
     await page.waitForTimeout(250);
     const found = await page.evaluate(async source => {
       if (!window.axe) (0, eval)(source);
-      return (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map(item => `${item.id}: ${item.nodes[0].html.slice(0, 160)}`);
+      return (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map(item => `${item.id}: ${item.nodes[0].target} ${item.nodes[0].failureSummary}`);
     }, axe);
     violations.push(...found.map(item => `${name} (${colorScheme}) ${item}`));
   }

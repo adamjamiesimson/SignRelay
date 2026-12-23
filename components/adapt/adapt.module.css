@@ -4,6 +4,7 @@
 .panel h4 { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 1.0625rem; }
 .muted { color: var(--text-2); font-size: 1rem; line-height: 1.55; }
 .status { min-height: 1.5em; color: var(--text); font-size: 1rem; }
+.status:empty { min-height: 0; }
 .good { color: var(--accent); font-size: 1rem; }
 .panel > :global(.button), .fields > :global(.button) { justify-self: start; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }

@@ -32,7 +32,7 @@
 .stage-area { display: grid; justify-items: center; view-transition-name: stage; }
 /* The stage takes the camera's own shape: a hand near the edge is never cropped. */
 .camera-stage {
-  position: relative; width: min(100cqw, calc(max(120px, 100cqh - var(--below)) * var(--aspect, 1.3333))); aspect-ratio: var(--aspect, 1.3333);
+  position: relative; width: min(100cqw, calc(max(120px, 100cqh - var(--below) - var(--learning, 0px)) * var(--aspect, 1.3333))); aspect-ratio: var(--aspect, 1.3333);
   overflow: hidden; border-radius: var(--radius-lg); background: var(--stage); isolation: isolate;
 }
 .camera-stage video, .camera-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); }
@@ -103,6 +103,7 @@
 .relay-field input { flex: 1 1 120px; min-width: 0; }
 .relay-learn { display: flex; gap: 10px; align-items: center; min-height: 32px; font-size: 1rem; }
 .relay-learn input { flex: none; width: 24px; height: 24px; }
+.live:has(.relay-learn) { --learning: 24px; }
 .relay-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; color: var(--text-2); font-size: 1rem; }
 
 .relay-word { position: relative; display: inline-block; padding-bottom: 0.12em; }
@@ -182,7 +183,9 @@
 .personal-head strong { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; }
 .personal-more { border-top: 1px solid var(--line); }
 .personal-more + .personal-more { margin-top: -20px; }
-.personal-more summary { min-height: 48px; align-content: center; font-weight: 600; cursor: pointer; }
+.personal-more summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-weight: 600; cursor: pointer; }
+.personal-more summary::after { content: ""; width: 8px; height: 8px; margin: -4px 6px 0 12px; border: solid var(--text-2); border-width: 0 2px 2px 0; rotate: 45deg; }
+.personal-more[open] summary::after { margin-top: 4px; rotate: 225deg; }
 .personal-more p { margin-bottom: 12px; color: var(--text-2); }
 .sign-list { display: grid; gap: 6px; }
 .sign-list h3 { font-size: 1rem; letter-spacing: 0; }

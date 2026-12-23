@@ -1,5 +1,7 @@
 # Adding SignRelay Adapt to the app
 
+> The translator now includes Adapt as the experimental choice "Learn my signs": `components/workspace/personal.tsx` and the queue in `components/translator-experience.tsx`. [Integration report](../sprint-04-integration/REPORT.md)
+
 Adapt is a separate module. It does not import the translator UI, and the translator UI does not import it. You need three things from it: the store, the session and, if you want them, the ready-made components.
 
 | Path | What it is |

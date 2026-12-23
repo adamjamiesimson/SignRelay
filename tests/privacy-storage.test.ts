@@ -39,7 +39,7 @@ describe("untrusted and unavailable browser storage", () => {
     vi.stubGlobal("localStorage", { removeItem });
     expect(clearLocalSignRelayData()).toBe(false);
     expect(removeItem.mock.calls).toEqual([["signrelay.settings.v1"], ["signrelay.history.v1"], ["signrelay.language.v1"],
-      ["signrelay.introduction.v1"], ["signrelay.theme.v1"], ["signrelay.onboarding.v1"]]);
+      ["signrelay.introduction.v1"], ["signrelay.theme.v1"], ["signrelay.recognition.v1"], ["signrelay.onboarding.v1"]]);
     removeItem.mockImplementation(() => {});
     expect(clearLocalSignRelayData()).toBe(true);
   });
