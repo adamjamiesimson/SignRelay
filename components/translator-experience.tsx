@@ -43,6 +43,7 @@ import { isRecentDuplicate } from "@/lib/decoder";
 import { calibrationFrames, prepareCalibrationSequence } from "@/lib/personalized-recognition";
 import { AslV3Tracker } from "@/lib/asl-v3-tracker";
 import { VisionEngine } from "@/lib/vision-engine";
+import { NO_WEBGL } from "@/lib/webgl";
 import { RecognitionSession } from "@/lib/recognition-session";
 import { recognitionStatus, usefulFeedback } from "@/lib/recognition-status";
 import { ASL_ONLY, ASL_V3_ENABLED, isLanguageAvailable } from "@/lib/build-profile";
@@ -775,7 +776,9 @@ export function TranslatorExperience() {
       const name = error instanceof Error ? error.name : "";
       const permissionDenied = !loadingVision && (name === "NotAllowedError" || name === "PermissionDeniedError");
       setCameraState(permissionDenied ? "denied" : "error");
-      setCameraMessage(loadingVision
+      setCameraMessage(error instanceof Error && error.message === NO_WEBGL
+        ? "Hand tracking needs WebGL, and this browser has it turned off. Turn on graphics acceleration (hardware acceleration) in the browser's settings and restart it, or use another browser or device."
+        : loadingVision
         ? "The camera opened, but the tracking models could not load. Check your connection and start the camera again."
         : permissionDenied
         ? "Camera permission was denied. SignRelay cannot analyse video without it."

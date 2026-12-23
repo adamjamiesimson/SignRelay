@@ -2,6 +2,7 @@ import type { FaceLandmarker, GestureRecognizer, PoseLandmarker } from "@mediapi
 import { MAX_TRACKING_GAP_MS } from "./frame-timing";
 import type { Point, VisionFrame } from "./vision-types";
 import { VISION_ASSET_SOURCES } from "./vision-runtime.mjs";
+import { requireWebGl } from "./webgl";
 
 type AssetSource = typeof VISION_ASSET_SOURCES[number];
 
@@ -37,6 +38,7 @@ export class VisionEngine {
   /** Self-hosted assets first, so a venue without CDN access still works;
    * the CDN holds the same pinned bytes and is only a fallback. */
   static async create(onProgress?: (message: string) => void) {
+    if (typeof document !== "undefined") requireWebGl(() => document.createElement("canvas"));
     onProgress?.("Loading vision runtime");
     const vision = await import("@mediapipe/tasks-vision");
     let lastError: unknown = new Error("Vision models could not start");
