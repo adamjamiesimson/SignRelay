@@ -13,4 +13,5 @@ go(){ # NAME SPLIT "stream options" "worker options"
   $PY engine-v4/bench/report.py "$D/st/$1.json" "$D/out/live-$1.json" S2="$D/ev/$1-s2.json" main="$D/ev/$1-main.json" V4R="$D/ev/$1-R.json" V4L="$D/ev/$1-L.json"; }
 go aslc aslc_h4 "" ""; go pop pop_h4 "" ""; go wlasl wlasl_h4 "" ""; go fs fs_h4 "" ""; go flores flores_h4 "" ""; go motion ne_test "" ""
 go stall aslc_h4 "--limit 1100" "--stall 5000,700"; go fps8 aslc_h4 "--limit 1100" "--fps 8"; go loss aslc_h4 "--limit 1100 --loss 1" ""
-$PY engine-v4/bench/score_flores.py "$D/st/flores.json" "$PLANS/H4-flores.json" S2="$D/ev/flores-s2.json" main="$D/ev/flores-main.json" V4R="$D/ev/flores-R.json" V4L="$D/ev/flores-L.json"
+engine-v4/bench/run.sh "$D/st/flores" "$D/ev/flores-s2c.json" s2c
+$PY engine-v4/bench/score_flores.py "$D/st/flores.json" "$PLANS/H4-flores.json" S2="$D/ev/flores-s2.json" main="$D/ev/flores-main.json" V4R="$D/ev/flores-R.json" V4L="$D/ev/flores-L.json" S2cont="$D/ev/flores-s2c.json"

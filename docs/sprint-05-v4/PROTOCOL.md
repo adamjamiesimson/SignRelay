@@ -107,3 +107,10 @@ About 30 (R) and 55 (L) settings were tried, so the development numbers are opti
 | L `v4.0-l1` | 0.75 | 0.03 | 0.90 | 0.775 |
 
 The recommendation rule, the targets and the cohorts are unchanged.
+
+## Amendment 3 (2026-12-23, before any holdout-4 clip was scored)
+
+* 11 of the 60 development videos of 2M-Flores were processed; the rest were dropped to save time. No decision uses them.
+* On those 11 videos (3.1 minutes) every system, V4 included, suggested nothing: signers do not pause, so no sign ever closes.
+  Sprint 2's continuous decoder, tested so far only on *constructed* streams, is therefore added on H4-flores as a report-only
+  system (`S2cont`).
