@@ -368,6 +368,7 @@
   .guide-demo .signing-hand { width: 124px; height: 124px; }
 }
 @media (max-width: 400px) {
+  .workspace-bar { column-gap: 4px; }
   .guide-actions .button { flex: 1 1 auto; padding: 0 8px; }
   .guide-back { flex: 0 1 auto !important; margin-left: -8px; }
   .transcript-actions { gap: 0 2px; }

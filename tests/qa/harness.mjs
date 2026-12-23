@@ -47,12 +47,14 @@ export async function startRelay(server) {
     try {
       if (rule.delayMs) await pause(rule.delayMs);
       if (rule.status) { response.writeHead(rule.status, { "Cache-Control": "no-store" }); response.end(); return; }
-      const upstream = await fetch(server.origin + request.url), original = rule.body ? Buffer.from(rule.body) : Buffer.from(await upstream.arrayBuffer());
+      const known = !rule.script && !rule.body && request.headers["if-none-match"];
+      const upstream = await fetch(server.origin + request.url, { headers: known ? { "If-None-Match": known } : {} }), original = rule.body ? Buffer.from(rule.body) : Buffer.from(await upstream.arrayBuffer());
       // With a script, for browsers driven through WebDriver. WebKit also applies upgrade-insecure-requests
       // to 127.0.0.1, where there is no https (QA-020), so the page would load without any scripts.
       const adapt = text => text.replace(/;?\s*upgrade-insecure-requests/, "");
       const bytes = rule.script && upstream.headers.get("content-type")?.includes("text/html") ? Buffer.from(adapt(original.toString()).replace("<head>", () => `<head><script>${rule.script}</script>`)) : original;
       const headers = Object.fromEntries([...upstream.headers].filter(([name]) => !["connection", "keep-alive", "transfer-encoding", "content-length"].includes(name)).map(([name, value]) => [name, rule.script ? adapt(value) : value]));
+      if (upstream.status === 304) { response.writeHead(304, headers); response.end(); return; } // the browser may use its copy
       response.writeHead(upstream.status, { ...headers, "Content-Length": bytes.length });
       if (!rule.bytesPerSecond && !rule.cutAfter) { response.end(bytes); entry.bytes = bytes.length; return; }
       const chunk = Math.max(1024, Math.ceil((rule.bytesPerSecond ?? 1e9) / 20));

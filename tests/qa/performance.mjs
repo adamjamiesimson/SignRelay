@@ -38,9 +38,11 @@ export default area("performance", check => {
     app.server.rules.push({ match: /./, bytesPerSecond: 1_250_000 });
     return session(app, 5);
   });
-  check("the return visit downloads no model twice", { app: real({ relay: true }), limitMs: 120000 }, async app => {
-    await app.open(); await app.click("Start signing"); await app.active(); await until(() => modelReady(app), "Not ready", 60000);
-    const twice = app.server.log.filter(r => r.bytes > 100000).reduce((map, { url }) => map.set(url, (map.get(url) ?? 0) + 1), new Map());
-    return { requested_more_than_once: Object.fromEntries([...twice].filter(([, n]) => n > 1)) };
+  check("no large file is downloaded twice, in one visit or the next", { app: real({ relay: true }), limitMs: 120000 }, async app => {
+    const visit = async () => { await app.open(); await app.click("Start signing"); await app.active(); await until(() => modelReady(app), "Not ready", 60000); await pause(1000); };
+    const large = () => app.server.log.filter(r => r.bytes > 100000).map(r => r.url), mb = () => Number((app.server.log.reduce((sum, r) => sum + r.bytes, 0) / 1e6).toFixed(1));
+    await visit(); const first = large(), firstMb = mb(); await visit(); const all = large();
+    assert.deepEqual(all.filter((url, i) => all.indexOf(url) !== i), [], "Downloaded more than once");
+    return { first_visit_mb: firstMb, return_visit_mb: Number((mb() - firstMb).toFixed(1)), large_files: first.length };
   });
 });

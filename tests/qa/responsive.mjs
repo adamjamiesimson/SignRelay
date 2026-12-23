@@ -64,6 +64,13 @@ export default area("responsive", check => {
       await everySize(app, out, `guide-${name}`); await app.viewport(1280, 860); await leave();
     }
   });
+  check("the bar and the tabs keep one row at normal text size", async (app) => {
+    await app.start(); const rows = [];
+    for (const [w, h] of SIZES.filter(([w]) => w !== 342)) { await app.viewport(w, h); await pause(100);
+      const wrapped = await app.evaluate("['.workspace-bar', '.panel-tabs', '.speech-controls'].filter(s => { const e = document.querySelector(s), tops = [...e.children].filter(c => c.getClientRects().length).map(c => { const r = c.getBoundingClientRect(); return r.top + r.height / 2; }); return Math.max(...tops) - Math.min(...tops) > 12; })");
+      if (wrapped.length) rows.push(`${w}x${h}: ${wrapped.join(", ")}`); }
+    assert.deepEqual(rows, []);
+  });
   check("text at 200 % stays readable", async (app, { out }) => {
     await app.start(); await app.add("Hello"); await app.suggest("Water");
     await app.evaluate("document.documentElement.style.fontSize = '200%'");
