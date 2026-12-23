@@ -781,7 +781,7 @@ export function TranslatorExperience() {
       const permissionDenied = !loadingVision && (name === "NotAllowedError" || name === "PermissionDeniedError");
       setCameraState(permissionDenied ? "denied" : "error");
       setCameraMessage(error instanceof Error && error.message === NO_WEBGL
-        ? "Hand tracking needs WebGL, and this browser has it turned off. Turn on graphics acceleration (hardware acceleration) in the browser's settings and restart it, or use another browser or device."
+        ? "Hand tracking needs WebGL graphics, which are not available here. Update this browser, turn on graphics acceleration (hardware acceleration) in its settings and restart it, or use another browser or device."
         : loadingVision
         ? "The camera opened, but the tracking models could not load. Check your connection and start the camera again."
         : permissionDenied

@@ -5,7 +5,7 @@ import { MAX_TRACKING_GAP_MS } from "../lib/frame-timing";
 import { faceCuePoints } from "../lib/vision-engine";
 import { LOCAL_MODEL_PATH, LOCAL_WASM_PATH, VISION_MODELS } from "../lib/vision-runtime.mjs";
 import type { Point, VisionFrame } from "../lib/vision-types";
-import { requireWebGl } from "../lib/webgl";
+import { NO_WEBGL, requireWebGl } from "../lib/webgl";
 
 type Delegate = "CPU" | "GPU";
 type TrackingTasks = { hand: HandLandmarker; pose: PoseLandmarker };
@@ -41,7 +41,7 @@ async function loadTask(file: TaskFile) {
 }
 
 async function initialize(preferred?: Delegate) {
-  if (typeof OffscreenCanvas !== "function") throw new Error("This browser does not provide worker canvas support for ASL tracking");
+  if (typeof OffscreenCanvas !== "function") throw new Error(NO_WEBGL);
   requireWebGl(() => new OffscreenCanvas(1, 1));
   const [files, handBuffer, poseBuffer, faceBuffer] = await Promise.all([
     FilesetResolver.forVisionTasks(new URL(LOCAL_WASM_PATH, self.location.origin).href),
