@@ -4,12 +4,13 @@
  *   Adapt 3.1   the engine of PR #74, from its own commit
  *   Adapt 4.0   the engine of this checkout
  * The network's outputs come from the cache made by v4/cache.py, which matches the browser code to a cosine of 0.999998.
+ * "curve" holds what 4.0 would answer with other limits for suggesting, for v4/curve.py. It is never used to choose one.
  * Writes one small record per answer, without coordinates. Statistics: v4/score.py.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { AdaptEngine as OldEngine } from "adapt31";
 import { decide } from "../../engine-v3/web/decision.mjs";
-import { generalOnly, type Decision, type Recognition } from "../../lib/adapt/arbitration";
+import { arbitrate, generalOnly, type Decision, type Recognition } from "../../lib/adapt/arbitration";
 import type { LandmarkClip, PackedClip } from "../../lib/adapt/clip";
 import { AdaptEngine } from "../../lib/adapt/engine";
 import type { EmbeddingProvider, ProviderOutput } from "../../lib/adapt/provider";
@@ -49,6 +50,7 @@ function code(decision: Decision, truth: string) {
   if (decision.outcome === "suggest") return same(choice!.label, truth) ? 0 : choice!.source === "general" ? 2 : 1;
   return [choice!, ...alternatives].some(item => same(item.label, truth)) ? 3 : 4;
 }
+const CURVE = [0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95], limits = real.tuning!.limits;
 const records: object[] = [];
 let ms = 0, asked = 0;
 for (const [n, trial] of trials.entries()) if (n % parts === index) {
@@ -56,14 +58,15 @@ for (const [n, trial] of trials.entries()) if (n % parts === index) {
   const examples: PersonalExample[] = trial.signs.flatMap(({ label, examples: taken }) => taken.map((i, order) => ({ id: `${i}`, signId: label, createdAt: order, source: "teach", clip: blank, legacyRows: null, embedding: { model: real.model, values: output(i).embedding }, fingerprint: `${i}`, warnings: [] })));
   const config = { language: "asl" as const, enabled: true, signs, examples };
   await now.configure(config); await before.configure(config as never);
-  const answers = { general: "", old: "", now: "" }, shown: (string | null)[] = [];
+  const answers = { general: "", old: "", now: "" }, shown: (string | null)[] = [], curve = Object.fromEntries(CURVE.map(suggest => [suggest, ""]));
   for (const [q, i] of trial.queries.entries()) {
     const clip = [] as LandmarkClip, truth = rows[i].label; clips.clear(); clips.set(clip, i);
     // Adapt must not be credited for a word it only knows from the general vocabulary, nor blamed for a sign that has no name: truth is the recording's label.
     const old = (await before.recognise(clip)).recognition as Recognition, started = performance.now(), mine = (await now.recognise(clip)).recognition; ms += performance.now() - started; asked++;
     answers.general += code(generalOnly(old.general), truth); answers.old += code(old.decision, truth); answers.now += code(mine.decision, truth);
+    for (const suggest of CURVE) curve[suggest] += code(arbitrate(mine.general, mine.personal, { ...limits, suggest }), truth);
     shown.push(trial.truth[q] >= 0 || mine.decision.outcome !== "suggest" ? null : mine.decision.choice!.label);
   }
-  records.push({ signer: trial.signer, size: trial.size, turn: trial.turn, answers, shown });
+  records.push({ signer: trial.signer, size: trial.size, turn: trial.turn, answers, shown, curve });
 }
 writeFileSync(out, JSON.stringify(records)); console.log(`${records.length} vocabularies, ${asked} tests, ${(ms / asked).toFixed(2)} ms per match`);

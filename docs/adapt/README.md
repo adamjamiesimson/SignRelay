@@ -7,12 +7,12 @@ It is experimental and off by default. Keep a trial to about 25 signs per person
 ## How it works
 
 1. **Find the sign.** V3.1's segmenter cuts one complete sign out of the camera's landmarks: hands up, sign, hands at rest.
-2. **Run V3.1 once.** The frozen network returns its general answer and a 384-number embedding of the movement.
-3. **Compare with the user's signs.** Embeddings are first moved into a space where 32 directions that mostly show how one person varies are turned down (`lib/adapt/space.ts`). Each personal sign is the average of its examples there. With more than two examples, one that disagrees with the rest counts for less.
-4. **Decide.** One model estimates three chances together: it is your sign, it is the general word, or it is neither. The more likely "neither" is, the less Adapt says.
+2. **Run the general model once.** The frozen network returns its general answer and an embedding of the movement: 384 numbers in V3.1.
+3. **Compare with the user's signs.** Embeddings are first moved into a space where 32 directions that mostly show how one person varies are turned down (`lib/adapt/space.ts`). Each personal sign is the average of its examples there. With more than two examples, one that disagrees with the rest counts for less. If the sign has the name of a general word and the person signs it much the same way, the general model's own version counts as one more example.
+4. **Decide.** One model estimates three chances together: it is your sign, it is the general word, or it is neither. The model knows how many signs the person has taught and how crowded the space around this one is, so it gets more careful as the vocabulary grows. The more likely "neither" is, the less Adapt says.
 5. **The user confirms.** Adapt suggests one word, offers a choice or says nothing. It never adds a word.
 
-Learning is averaging. Nothing is trained on the user's device, V3.1's weights are only read, and adding or removing an example is immediate and exactly reversible.
+Learning is averaging. Nothing is trained on the user's device, the general model's weights are only read, and adding or removing an example is immediate and exactly reversible.
 
 When Adapt is off, it starts no worker and loads no model.
 
@@ -20,18 +20,19 @@ When there is no embedding (signs from the original panel, or the model did not 
 
 ### Decision rules (`lib/adapt/arbitration.ts`)
 
-The three chances depend on how similar the sign is to the closest personal sign, its lead over the other personal signs and over the general words, whether V3.1 names the same word, V3.1's own confidence and unknown score, and the number of examples.
+The three chances depend on how similar the sign is to the closest personal sign, its lead over the other personal signs and over the general words, whether the general model names the same word, that model's own confidence and unknown score, the number of examples, the number of taught signs, and how close the sign's nearest neighbour is.
 
 | Situation | Result |
 | --- | --- |
 | The likelier answer passes its own bar | Suggest it |
 | No answer passes, but the right one is probably among them | The user chooses |
+| Two taught signs are nearly the same movement, and neither is clearly closer | Both names are offered |
 | Anything else | No match |
 
 - **General words.** One is only suggested when V3.1's own policy accepts it. Adapt can hold a general suggestion back, never add one. Without personal signs, the result is exactly V3.1's.
 - **Other recognisers.** One without calibration (every language except ASL) can never be overruled automatically.
 - **Explanations.** Every decision carries a `reason` and a sentence for the user (`explanation`).
-- **Numbers.** Every fitted value is in `lib/adapt/calibration.ts`, written by `evaluation/adapt/fit_decision.py` from development signers only.
+- **Numbers.** Every fitted value belongs to one general model. V3.1's are in `lib/adapt/tuning-v31.ts` and `space-data.ts`, written by `evaluation/adapt/v4/fit.py` and `space_file.py` from development signers only. Landmark matching has its own in `calibration.ts`.
 
 ## What is checked while teaching
 
@@ -44,6 +45,23 @@ No number of recordings guarantees recognition, and the UI says so. After saving
 ## Learning from corrections
 
 This is off until the user turns it on. Even then, each correction has its own tick box. The recording must pass the checks above, and the stored example keeps what SignRelay had said. Correcting a word without the tick box learns nothing. The last learning action can be undone, one at a time, back through the recent ones.
+
+## Advice about saved signs
+
+`lib/adapt/learning.ts` looks at what is stored and says where another recording would help. It changes nothing by itself.
+
+- **Easily mixed up.** Each example is scored as if it had not been saved. Signs that would lose are marked.
+- **Record one more.** Asked for signs whose takes disagree most, not for every sign.
+- **Before saving.** The user is warned when a new example would probably harm another sign.
+- **Two signs mixed up twice.** Adapt asks for one more example of the sign that was missed, once. If the two are the same movement, it says that recordings won't help.
+
+## When the general model changes
+
+Every example keeps its landmarks, so a new model can read it again. The old model keeps matching until the new one has read them all, and its embeddings stay for a way back. [V4-HANDOFF.md](V4-HANDOFF.md) lists what a new model must provide.
+
+## Signer trial (draft)
+
+`app/adapt-trial/` is a guided evaluation for a future voluntary trial. It is **not approved**, has its own storage, sends nothing, and is left out of every public build. See [trial/README.md](trial/README.md).
 
 ## Privacy and storage
 
@@ -70,7 +88,11 @@ The original panel's signs are copied into Adapt the first time it opens. They a
 | Path | Purpose |
 | --- | --- |
 | `lib/adapt/engine.ts` | Matching and checks between recordings |
-| `lib/adapt/arbitration.ts`, `calibration.ts` | Decision rules and every fitted number |
+| `lib/adapt/arbitration.ts`, `calibration.ts` | Decision rules, numbers for landmark matching |
+| `lib/adapt/provider.ts`, `providers.ts` | What a general model must offer, and the list of models |
+| `lib/adapt/tuning.ts`, `tuning-v31.ts` | Every fitted number that belongs to one model |
+| `lib/adapt/learning.ts` | Advice about saved signs |
+| `lib/adapt/host.ts` | What runs in the worker, including the move to a new model |
 | `lib/adapt/space.ts`, `space-data.ts` | The space personal signs are compared in |
 | `lib/adapt/guidance.ts` | Teaching advice and review of saved examples |
 | `lib/adapt/quality.ts` | Checks on one recording |
@@ -78,6 +100,7 @@ The original panel's signs are copied into Adapt the first time it opens. They a
 | `lib/adapt/asl-v31-embedder.ts` | Reads the frozen V3.1 network, hash-checked |
 | `lib/adapt/store.ts`, `backend.ts`, `validate.ts`, `legacy.ts`, `backup.ts` | Storage, migration, backup |
 | `lib/adapt/session.ts`, `workers/adapt.worker.ts` | Connects a camera to matching in a worker |
+| `lib/adapt/trial/`, `components/adapt/trial/`, `app/adapt-trial/` | The draft signer trial |
 | `components/adapt/`, `app/adapt-lab/` | Components and the development page |
 | `evaluation/adapt/` | Cohorts, protocols, benchmarks, experiments and results |
 | `evaluation/tracking/`, `docs/adapt/handoff/` | Live tracking investigation, for the global recognition work |
@@ -88,10 +111,14 @@ The original panel's signs are copied into Adapt the first time it opens. They a
 npx vitest run tests/adapt-
 ```
 
-The browser test needs `npm run dev` in another terminal:
+The browser tests need a private build being served (see `.github/workflows/adapt-browser.yml`):
 
 ```bash
-node tests/adapt-browser-smoke.mjs http://localhost:3000
+node tests/adapt-browser-smoke.mjs http://localhost:3100
 ```
 
-It covers teaching, testing, correcting, undo, reload, deletion, encrypted backup and language separation with real IndexedDB, the real worker and real V3.1. Its hands are synthetic, so it proves the workflow, not recognition.
+```bash
+node tests/adapt-trial-smoke.mjs http://localhost:3100
+```
+
+The first covers teaching, testing, correcting, undo, reload, deletion, encrypted backup and language separation with real IndexedDB, the real worker and real V3.1. The second runs the whole trial, including complete deletion, and takes a few minutes. The hands are synthetic, so both prove the workflow, not recognition.
