@@ -2,7 +2,7 @@
 
 Adapt lets a person teach SignRelay their own signs from a few recordings, on their own device. It covers their way of signing a word, name signs, community signs, and private gestures that stand for a phrase.
 
-It is experimental and off by default. Keep a trial to about 25 signs per person: wrong suggestions for unknown signs rise with every sign taught. [EVALUATION-3.1.md](EVALUATION-3.1.md) has the current results and limits, and [EVALUATION.md](EVALUATION.md) the first version's. [INTEGRATION.md](INTEGRATION.md) explains how to add it to the app.
+It is experimental and off by default. Keep a trial to about 25 signs per person: wrong suggestions for unknown signs rise with every sign taught. [EVALUATION-4.md](EVALUATION-4.md) has the current results and limits, [EVALUATION-3.1.md](EVALUATION-3.1.md) and [EVALUATION.md](EVALUATION.md) those of earlier versions. [INTEGRATION.md](INTEGRATION.md) explains how to add it to the app.
 
 ## How it works
 
@@ -20,7 +20,7 @@ When there is no embedding (signs from the original panel, or the model did not 
 
 ### Decision rules (`lib/adapt/arbitration.ts`)
 
-The three chances depend on how similar the sign is to the closest personal sign, its lead over the other personal signs and over the general words, whether the general model names the same word, that model's own confidence and unknown score, the number of examples, the number of taught signs, and how close the sign's nearest neighbour is.
+The three chances depend on how similar the sign is to the closest personal sign, its lead over the other personal signs and over the general words, whether the general model names the same word, the number of examples, the number of taught signs, and how crowded the space around the sign is. The general model's own confidence and "unknown" score don't count: it only says "unknown" to signs it was trained to reject.
 
 | Situation | Result |
 | --- | --- |
@@ -32,7 +32,7 @@ The three chances depend on how similar the sign is to the closest personal sign
 - **General words.** One is only suggested when V3.1's own policy accepts it. Adapt can hold a general suggestion back, never add one. Without personal signs, the result is exactly V3.1's.
 - **Other recognisers.** One without calibration (every language except ASL) can never be overruled automatically.
 - **Explanations.** Every decision carries a `reason` and a sentence for the user (`explanation`).
-- **Numbers.** Every fitted value belongs to one general model. V3.1's are in `lib/adapt/tuning-v31.ts` and `space-data.ts`, written by `evaluation/adapt/v4/fit.py` and `space_file.py` from development signers only. Landmark matching has its own in `calibration.ts`.
+- **Numbers.** Every fitted value belongs to one general model. V3.1's are in `lib/adapt/tuning-v31.ts` and `space-data.ts`, written by `fit42.py`, `fit.py` and `space_file.py` in `evaluation/adapt/v4/` from development signers only. Landmark matching has its own in `calibration.ts`.
 
 ## What is checked while teaching
 

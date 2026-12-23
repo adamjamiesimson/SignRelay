@@ -58,12 +58,19 @@ To fit V4, run the V4 network over the development recordings and put `rows.json
 ```bash
 export ADAPT_MODEL=/path/to/v4 ADAPT_CACHE=/path/to/cache   # ADAPT_MODEL holds meta.json and policy-strict.json
 python evaluation/adapt/v4/space_file.py lib/adapt/space-data-v4.ts
-python evaluation/adapt/v4/trials.py trials.npz 1 0
 cp lib/adapt/tuning-v31.ts lib/adapt/tuning-v4.ts           # then point it at space-data-v4 and change its version
-python evaluation/adapt/v4/fit.py trials.npz --write lib/adapt/tuning-v4.ts
+python evaluation/adapt/v4/trials.py trials.npz 1 0
+python evaluation/adapt/v4/fit.py trials.npz --write lib/adapt/tuning-v4.ts       # numbers for other languages
+export ADAPT_TRIALS=/path/to/trials
+for k in 1 2 3 5; do for h in 0 .5 .9; do python evaluation/adapt/v4/trials.py $ADAPT_TRIALS/tH$k-$h.npz 1 0 $k $h; done; done
+python evaluation/adapt/v4/limits42.py 3                    # shows the limits; put them in fit42.py
+python evaluation/adapt/v4/fit42.py lib/adapt/tuning-v4.ts  # the decision, run last
 ```
 
-`fit.py` writes the decision and the limits. The advice limits (`advice`, when to ask for another take) and `general` are similarities or chances that belong to the model too, and need checking by hand.
+- **`rows.json` must mark the signs V4 was trained to reject** with `"oov_group": "train_as_unknown"`. They are left out of the fit. Otherwise the decision learns to trust a warning that new signs never get.
+- **The `.5` and `.9` runs hide taught words from the model's vocabulary.** On the development signers it knows 93 % of what is taught. Real personal signs are mostly new to it.
+
+`fit42.py` writes the decision and the limits. The advice limits (`advice`, when to ask for another take) and `general` are similarities or chances that belong to the model too, and need checking by hand.
 
 `providerProblem` refuses a provider whose tuning names another model, has another size, or is missing. Such a build falls back to V3.1 instead of giving odd matches.
 
@@ -89,9 +96,9 @@ Tested with both real networks in the shipped code (`evaluation/adapt/migration.
 
 ## 6. What would help personal signs most
 
-From the errors of 4.0 (see [EVALUATION-4.md](EVALUATION-4.md)):
+From the errors of Adapt 4 (see [EVALUATION-4.md](EVALUATION-4.md)):
 
-1. **Better rejection of unknown signs by the global model.** Even with nothing taught, V3.1 suggests a wrong word for 8 to 9 % of unknown signs on development signers. Adapt can only hold such words back at the cost of right ones.
+1. **A sense of "unknown" that works for signs the model never met.** V3.1 was trained to reject 10 particular signs. It says "unknown" with more than 0.5 to 75 % of their recordings, and to **none** of the recordings of 20 signs it never met. In use, its "unknown" score therefore says almost nothing. Even with nothing taught, V3.1 suggests a wrong word for 11 to 14 % of signs it never met (development signers). Adapt can only hold such words back at the cost of right ones. **Please measure V4 on unknown signs that appear nowhere in its training,** not on the ones it learned to reject. Our own first fit made that mistake.
 2. **An embedding that separates signs it was not trained on.** This limits large vocabularies more than any matching rule we tried.
 3. **Different embeddings for signs that differ in one detail.** 16 pairs, such as COUCH and PORCH or BIG and TALL, look the same to V3.1 however many examples there are (`evaluation/adapt/v4/twins.json`). Some of them may be the same movement in the recordings. A fluent signer should check.
 
