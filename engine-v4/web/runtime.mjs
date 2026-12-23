@@ -9,7 +9,7 @@ const hex = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest(
 export async function createV4(ort, files, sha256, sessionOptions = {}) {
   const meta = JSON.parse(files.meta), policy = JSON.parse(files.policy), C = meta.classes.length, D = meta.embedding.size;
   const proto = Uint8Array.from(atob(meta.prototypes_b64), c => c.charCodeAt(0)), prototypes = new Float32Array(proto.buffer);
-  if (meta.input.contract !== "clip4-1" || meta.input.tmax !== TMAX4 || meta.input.points !== N_POINTS4 || meta.unknown_index !== C || new Set(meta.classes).size !== C || prototypes.length !== C * D) throw new Error("V4 metadata does not match the input contract");
+  if (meta.input.contract !== "clip4-2" || meta.input.tmax !== TMAX4 || meta.input.points !== N_POINTS4 || meta.unknown_index !== C || new Set(meta.classes).size !== C || prototypes.length !== C * D) throw new Error("V4 metadata does not match the input contract");
   if (meta.model_sha256 !== sha256 || (await hex(files.model)) !== sha256) throw new Error("V4 model failed integrity verification");
   const session = await ort.InferenceSession.create(files.model, sessionOptions), full = { classes: meta.classes, policy, prototypes };
   return {

@@ -44,7 +44,7 @@ def main():
             s = ort.InferenceSession(p, providers=["CPUExecutionProvider"]); l = np.concatenate([s.run(["logits"], {"x": X[I[i:i + 32]], "valid": V[I[i:i + 32]], "fmask": M[I[i:i + 32]]})[0] for i in range(0, len(I), 32)]); ver[f"{sp}-{n}"] = {"max_abs_logit_error": float(np.abs(l - L).max()), "top1_agreement": float((l.argmax(1) == L.argmax(1)).mean())}
     P = prototypes(ms, a.cache, a.track, a.harmony); h, hf = sha(qp), sha(fp)
     pol = json.load(open(a.policy)) if a.policy else {"temperature": 1., "max_unknown": .5, "min_top1": .5, "min_margin": None, "min_proto": 0., "min_hand_frames": 3}; json.dump(pol, open(f"{a.out}/policy.json", "w"), indent=1); json.dump(pol, open(f"{a.out}/float/policy.json", "w"), indent=1)
-    meta = {"version": a.version, "track": a.track, "model_sha256": h, "float_sha256": hf, "classes": vocabulary()[0], "unknown_index": UNK, "input": {"contract": "clip4-1", "tmax": 48, "points": 55, "fps": 15},
+    meta = {"version": a.version, "track": a.track, "model_sha256": h, "float_sha256": hf, "classes": vocabulary()[0], "unknown_index": UNK, "input": {"contract": "clip4-2", "tmax": 48, "points": 55, "fps": 15},
             "embedding": {"id": f"asl-{a.version}:{hf[:12]}", "size": int(P.shape[1]), "metric": "cosine", "compatible_with": []}, "verification": ver, "prototypes_b64": base64.b64encode(P.astype(np.float32).tobytes()).decode(),
             "data": "PopSign ASL v2.1 and FSBoard, CC BY 4.0" + ("; ASL Citizen (Microsoft Research licence: non-commercial research only, do not redistribute)" if a.track == "R" else "")}
     for d in ("", "float/"): json.dump(meta, open(f"{a.out}/{d}meta.json", "w"))

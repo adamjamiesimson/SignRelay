@@ -52,7 +52,7 @@ describe("V4 embedding identity", () => {
     expect(lost).toEqual([bare]); expect(old.embeddingId).toBe("old");
   });
   it("refuses a model whose bytes do not match the pinned hash", async () => {
-    const meta = { classes: ["A", "B"], unknown_index: 2, embedding: { id: "x", size: 1 }, input: { contract: "clip4-1", tmax: 48, points: 55 }, model_sha256: "00", prototypes_b64: Buffer.from(Float32Array.of(1, 1).buffer).toString("base64") };
+    const meta = { classes: ["A", "B"], unknown_index: 2, embedding: { id: "x", size: 1 }, input: { contract: "clip4-2", tmax: 48, points: 55 }, model_sha256: "00", prototypes_b64: Buffer.from(Float32Array.of(1, 1).buffer).toString("base64") };
     await expect(createV4({}, { model: new Uint8Array(4), meta: JSON.stringify(meta), policy: "{}" }, "00")).rejects.toThrow("integrity");
   });
 });

@@ -20,20 +20,22 @@ export function gatherFrame4(hands, pose, face, width, height) {
 
 /** frames: Float32Array(86*3 or 55*3)[] with NaN for missing points -> the same frames cut to 55 points with hands in body-side slots. */
 export function assignHands(frames) {
-  const who = track(frames), vote = [[0, 0], [0, 0]];
+  const raw = track(frames), two = raw.map(w => w[0] >= 0 && w[1] >= 0), any = raw.filter(w => w[0] >= 0 || w[1] >= 0).length;
+  const solo = two.filter(Boolean).length < Math.max(2, 0.1 * any); // one hand in the clip: keep it in one slot
+  const who = solo ? raw.map(w => w.map(k => (k >= 0 ? 0 : -1))) : raw, vote = [[0, 0], [0, 0]];
   frames.forEach((f, t) => { for (const s of [0, 1]) {
     const k = who[t][s];
-    if (k < 0) continue;
+    if (k < 0 || (solo && two[t] && s)) continue;
     const d = WRIST.map(q => (seen(f, q) ? Math.hypot(f[q * 3] - f[s * 63], f[q * 3 + 1] - f[s * 63 + 1]) : NaN));
-    vote[k][s] += 0.5;
+    vote[k][s] += 1;
     if (Number.isFinite(d[0]) && Number.isFinite(d[1])) { if (Math.abs(d[0] - d[1]) > 0.03) vote[k][d[1] < d[0] ? 1 : 0] += 2; }
-    else if (Number.isFinite(d[0]) || Number.isFinite(d[1])) { const q = Number.isFinite(d[1]) ? 1 : 0; vote[k][d[q] < 0.08 ? q : 1 - q] += 1; }
+    else if (Number.isFinite(d[0]) || Number.isFinite(d[1])) { const q = Number.isFinite(d[1]) ? 1 : 0; if (d[q] < 0.08) vote[k][q] += 1; }
   } });
   const side = vote[0][0] + vote[1][1] >= vote[0][1] + vote[1][0] ? [0, 1] : [1, 0];
   return frames.map((f, t) => {
     const out = new Float32Array(N_POINTS4 * 3).fill(NaN);
     out.set(f.subarray(126, N_POINTS4 * 3), 126);
-    for (const s of [0, 1]) if (who[t][s] >= 0) out.set(f.subarray(s * 63, s * 63 + 63), side[who[t][s]] * 63);
+    for (const s of [0, 1]) if (who[t][s] >= 0) out.set(f.subarray(s * 63, s * 63 + 63), (solo && two[t] ? s : side[who[t][s]]) * 63);
     return out;
   });
 }

@@ -2,7 +2,7 @@
 
 V3.x puts each hand into the slot named by MediaPipe's per-frame Left/Right label and drops the second hand when both get the
 same label. For two-handed signing that swaps and loses hands. V4 keeps both, follows each physical hand by position, and gives
-it the slot of the body side it belongs to (nearest pose wrist, with the label as a tie-break). Mirrored by engine-v4/web/clip4.mjs.
+it the slot of the body side it belongs to (label and nearest pose wrist vote over the whole clip). Mirrored by engine-v4/web/clip4.mjs.
 
 Points: 0..20 hand on the side of pose point 15, 21..41 hand on the side of pose point 16, 42..54 pose (POSE order of engine-v3).
 """
@@ -32,19 +32,25 @@ def gather(z):
 
 
 def assign(p):
-    """Move each physical hand into the slot of its body side."""
-    who = track(p); vote = np.zeros((2, 2))
-    for t, s in zip(*np.nonzero(who >= 0)):
+    """Move each physical hand into the slot of its body side. The label votes in every frame, a pose wrist when it is clear.
+    When under a tenth of the frames show two hands, the clip has one hand: it stays in one slot although tracking broke or the label
+    flickered. (Chosen on training clips: bench/slots.md.)"""
+    who = track(p); vis = who >= 0; two = vis.all(1); solo = two.sum() < max(2, .1 * vis.any(1).sum())
+    if solo: who = np.where(vis, 0, -1)
+    vote = np.zeros((2, 2))
+    for t, s in zip(*np.nonzero(vis)):
+        if solo and two[t] and s: continue
         k = who[t, s]; w = p[t, s * 21, :2]; d = [np.hypot(*(p[t, q, :2] - w)) for q in WR]
-        vote[k, s] += .5
+        vote[k, s] += 1
         if np.isfinite(d[0]) and np.isfinite(d[1]):
             if abs(d[0] - d[1]) > .03: vote[k, int(d[1] < d[0])] += 2
         elif np.isfinite(d[0]) or np.isfinite(d[1]):
-            q = int(np.isfinite(d[1])); vote[k, q if d[q] < .08 else 1 - q] += 1
+            q = int(np.isfinite(d[1]))
+            if d[q] < .08: vote[k, q] += 1
     side = [0, 1] if vote[0, 0] + vote[1, 1] >= vote[0, 1] + vote[1, 0] else [1, 0]
     q = p.copy(); q[:, :42] = np.nan
-    for t, s in zip(*np.nonzero(who >= 0)):
-        k = side[who[t, s]]; q[t, k * 21:k * 21 + 21] = p[t, s * 21:s * 21 + 21]
+    for t, s in zip(*np.nonzero(vis)):
+        k = s if solo and two[t] else side[who[t, s]]; q[t, k * 21:k * 21 + 21] = p[t, s * 21:s * 21 + 21]
     return q
 
 
