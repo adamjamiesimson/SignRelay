@@ -280,6 +280,15 @@
    "purpose": "cross-dataset and unsupported-sign evaluation"
   },
   {
+   "cohort": "swl-lse-sessions",
+   "dataset": "swl-lse",
+   "sprint": "Sprint 07",
+   "recordings": 1070,
+   "signers": null,
+   "state": "reserved",
+   "purpose": "unsupported-sign and unknown-sign evaluation. Whole recording sessions, but signers are not published, so a person may also appear in the training part"
+  },
+  {
    "cohort": "flores-devtest-remainder",
    "dataset": "2m-flores-asl",
    "sprint": "Sprint 07",
@@ -363,6 +372,15 @@
    "state": "live"
   },
   {
+   "cohort": "minds-libras",
+   "dataset": "minds-libras",
+   "sprint": "Sprint 07",
+   "state": "reserved",
+   "recordings": 1200,
+   "signers": 12,
+   "note": "publisher's figures; nothing opened. 65 GB of video"
+  },
+  {
    "cohort": "slovo-reserved-repeaters",
    "dataset": "slovo",
    "sprint": "Sprint 07",
@@ -422,6 +440,26 @@
    "state": "released",
    "licence_track": "SA",
    "manifest": "manifests/slovo-train-candidates.jsonl.gz"
+  },
+  {
+   "cohort": "fsboard-dmk-train",
+   "dataset": "fsboard-dmk-v3",
+   "sprint": "Sprint 07",
+   "recordings": 410,
+   "signers": 71,
+   "state": "released",
+   "licence_track": "L",
+   "manifest": "manifests/fsboard-dmk-train.jsonl.gz"
+  },
+  {
+   "cohort": "swl-lse-train",
+   "dataset": "swl-lse",
+   "sprint": "Sprint 07",
+   "recordings": 6628,
+   "signers": 2,
+   "state": "released",
+   "licence_track": "L",
+   "manifest": "manifests/swl-lse-train.jsonl.gz"
   }
  ]
 }

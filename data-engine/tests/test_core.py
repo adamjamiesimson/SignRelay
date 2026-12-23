@@ -4,7 +4,7 @@ from unittest import mock
 
 import numpy as np
 
-from signdata import REPO, extract as X, fetch, hands as H, manifest, mocap, plans, protect, quality as Q, v31, vocab
+from signdata import REPO, extract as X, fetch, hands as H, manifest, mocap, plans, protect, quality as Q, swl, v31, vocab
 
 
 def hand(cx, cy, size=.05):
@@ -178,6 +178,32 @@ class OtherPlans(unittest.TestCase):
         keep, drop = plans.clean(rows); self.assertEqual([r["file"] for r in keep], ["fresh.mp4"]); self.assertTrue(drop[0]["removed_because"])
 
 
+class Swl(unittest.TestCase):
+    def frames(self, w, h, n=40):
+        """Two hands seen by a w x h camera, as the release stores them."""
+        def rec(**k): r = swl.Record(); r.__dict__.update(k); return r
+        P = lambda a, v=None: [rec(x=float(q[0]), y=float(q[1]), z=float(q[2]), visibility=v) for q in a]; out = []; base = hand(0, 0, .09) * [1, 1, 1] + np.array([[.01 * (i % 3), 0, .005 * (i % 4)] for i in range(21)])
+        for t in range(n):
+            im = lambda cx: np.stack([cx + base[:, 0] * 900 / w, .5 + base[:, 1] * 900 / h, base[:, 2]], -1); body = np.full((33, 3), .5); body[11], body[12], body[15], body[16] = (.7, .4, 0), (.3, .4, 0), im(.7)[0], im(.3)[0]
+            out.append({"hands": rec(hand_landmarks=[P(im(.3)), P(im(.7))], hand_world_landmarks=[P(base), P(base)], handedness=[[rec(category_name="Right", score=.9)], [rec(category_name="Left", score=.9)]]), "pose": rec(pose_landmarks=[P(body, .9)], pose_world_landmarks=[P(body, .9)])})
+        return out
+
+    def test_shape_and_identity(self):
+        for name, (w, h) in (("9:16", (1080, 1920)), ("4:3", (640, 480)), ("16:9", (1280, 720))):
+            ow, oh, res, info = swl.convert(self.frames(w, h), None); self.assertEqual((info["image_shape"], info["frames"], info["hand_count"]), (name, 20, 2)); self.assertEqual((ow, oh), swl.SHAPES[name]); self.assertTrue((res["left_right"] == [1, 0]).all())
+
+    def test_a_pickle_cannot_run_code(self):
+        import pickle
+        class Evil:
+            def __reduce__(self): return os.getcwd, ()
+        with self.assertRaisesRegex(pickle.UnpicklingError, "refused"): swl.safe_load(pickle.dumps(Evil()))
+        self.assertEqual(swl.safe_load(pickle.dumps([1, {"a": 2.5}])), [1, {"a": 2.5}])
+
+    def test_sessions_are_reserved_whole(self):
+        r = [str(10 ** 15 + s * 10 ** 10 + i * 10 ** 7) for s in range(60) for i in range(3)] + ["recX"]; ses = swl.sessions(r); self.assertEqual(len(set(ses.values())), 61); self.assertEqual(ses["recX"], "reference"); held = set(swl.reserved(r)); self.assertTrue(0 < len(held) < 90)
+        self.assertFalse({ses[x] for x in held} & {ses[x] for x in r if x not in held})
+
+
 def rig(frames=60, fps=60, scale=1., drop=()):
     """A minimal Mixamo-like skeleton: arms straight down at first, both forearms raised in the middle."""
     B = mocap.B; bones, parents, rest = [], [], {}
@@ -246,6 +272,12 @@ class Fetch(unittest.TestCase):
         import hashlib
         sha = hashlib.sha256(self.data).hexdigest(); dest = os.path.join(self.out, "f.bin"); os.makedirs(self.out); open(dest + ".partial", "wb").write(self.data[:1000])
         self.assertFalse(fetch.download(self.url + "f.bin", dest, sha)["cached"]); self.assertEqual(open(dest, "rb").read(), self.data); self.assertTrue(fetch.download(self.url + "f.bin", dest, sha)["cached"])
+
+    def test_parts(self):
+        import hashlib
+        dest = os.path.join(self.out, "p.bin"); os.makedirs(self.out); open(dest + ".part1of3", "wb").write(self.data[100_000:150_000])
+        r = fetch.download_parts(self.url + "f.bin", dest, md5=hashlib.md5(self.data).hexdigest(), parts=3); self.assertEqual(open(dest, "rb").read(), self.data); self.assertEqual(r["sha256"], hashlib.sha256(self.data).hexdigest()); self.assertEqual(os.listdir(self.out), ["p.bin"])
+        with self.assertRaisesRegex(RuntimeError, "integrity"): fetch.download_parts(self.url + "f.bin", dest + "2", md5="0" * 32, parts=2)
 
     def test_bad_checksum_is_kept_aside(self):
         dest = os.path.join(self.out, "f.bin")

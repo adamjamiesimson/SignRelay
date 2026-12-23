@@ -60,6 +60,14 @@ MediaPipe gives x and y as shares of width and height, but z in units of image *
 - V3.1's own input must not be changed. It would need retraining.
 - The both-hands row also reflects who used which device and which signs they made.
 
+## SWL-LSE
+
+`signdata/swl.py` converts MediaPipe output that the authors published. Three things differ from our own extraction:
+
+- **Body model:** they used MediaPipe's Heavy pose model, SignRelay uses Lite.
+- **Image shape:** it was not published. Comparing hand landmarks in the image with the metric ones gives width / height. On 1,140 Slovo clips of known shape this found the right one of five shapes in 98.4 % of cases. In SWL-LSE every session centres on 1.0, so all recordings are treated as square.
+- **Frame rate:** it was not published. 30 fps is assumed and every second frame is kept, so speeds are uncertain.
+
 ## Motion capture
 
 `signdata/mocap.py` turns the Studio Galt archive into the same format with a virtual camera. These rows have `synthetic: true`.

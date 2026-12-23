@@ -17,7 +17,11 @@ SOURCES = {
     "slma": [("https://github.com/StudioGalt/Sign-Language-Mocap-Archive/releases/download/2026-12-01/SLMA-2026-12-01-json.zip", "slma/json.zip", "5c775c941d31710fcccaa69743451b94ff0de09641a398615f3465cef61aaff3")],
     "slovo": [("https://rndml-team-cv.obs.ru-moscow-1.hc.sbercloud.ru/datasets/slovo/slovo.zip#annotations.csv", "slovo/annotations.csv", "8e5595d6431974dd7e93ad21f41dec0401c0e8686bcafbdc093c5edebbdfba49")],
     "fsboard-dmk-v3": [("https://signdata.cc.gatech.edu/data/fsboard/dmk_v3/metadata/dmk_v3-train.json", "fsboard/dmk_v3-train.json", "fcabb89d682fbc31af1427d120c7c228ac6a4cebe69cbf2b5b6d793a1782f4fc")],
+    "swl-lse": [("https://zenodo.org/api/records/13691887/files/ANNOTATIONS.zip/content", "swl/ANNOTATIONS.zip", "3597eaea816d57b8c8ef4686c5a8a39fedc65febbab178dea1f7b12d7cbe25be"),
+                ("https://zenodo.org/api/records/13691887/files/videos_ref_annotations.csv/content", "swl/videos_ref_annotations.csv", "45350fe557548e7ed0cbef4f84dd639608ed6e1b73fc896d469bf1152a771318"),
+                ("https://zenodo.org/api/records/13691887/files/MEDIAPIPE.zip/content", "swl/MEDIAPIPE.zip", "06c8592b3fd1aa821a0d572f437f81ac654ae3fdc8ac975c4e336e5b767a9249")],
 }
+LARGE = {"swl/MEDIAPIPE.zip"}      # fetched over four connections
 NOTES = {"slovo": "Clips are read one at a time from the 16 GB archive by `signdata extract`, so the archive itself is never downloaded."}
 
 
@@ -69,7 +73,7 @@ def acquire(a):
     if a.dataset not in SOURCES: raise SystemExit(f"{entry['name']}: no automatic download. Tier {entry['tier']} ({TIERS[entry['tier']]}). {entry['next_step']}")
     for url, dest, sha in SOURCES[a.dataset]:
         whole, _, member = url.partition("#"); dest = os.path.join(data_home(), dest)      # url#member: one file inside a remote zip
-        r = fetch.extract_member(whole, member, dest, sha) if member else fetch.download(url, dest, sha256=sha); fetch.record(data_home(), a.dataset, None, url, r); print(json.dumps(r))
+        r = fetch.extract_member(whole, member, dest, sha) if member else fetch.download_parts(url, dest, sha) if os.path.relpath(dest, data_home()) in LARGE else fetch.download(url, dest, sha256=sha); fetch.record(data_home(), a.dataset, None, url, r); print(json.dumps(r))
     if a.dataset in NOTES: print(NOTES[a.dataset])
     return 0
 

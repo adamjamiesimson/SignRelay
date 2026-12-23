@@ -51,6 +51,8 @@ Reserved in `protection/reserve.json`:
 | Slovo, 69 people nobody has used | 1,825 clips | Cross-dataset and unsupported-sign tests |
 | FSBoard, 19 validation and test people who are not in PopSign | 15,372 clips | Fingerspelling as negative movement. V4 tests on some of them already |
 | 2M-Flores devtest, the rest | 916 videos | Continuous signing. Same signers as V4's sample |
+| SWL-LSE, 64 of 338 recording sessions | 1,070 recordings | Unknown Spanish signs. Signers are not published, so a person may also be in the training part |
+| MINDS-Libras | all, 12 people | Personalisation on signs the network has never seen |
 | WLASL | all | V4's test |
 | Sem-Lex | all, later only its test split | The next real ASL webcam test, once the owner has accepted its terms |
 

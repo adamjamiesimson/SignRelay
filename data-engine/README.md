@@ -24,6 +24,7 @@ export SIGNDATA_HOME=~/signdata
 | `python -m signdata plan slovo` | Choose clips to extract. Reserved people never get in |
 | `python -m signdata extract PLAN OUT` | Video to landmarks. Stop and restart at any time |
 | `python -m signdata refresh OUT` | Recompute hand identity from stored detections, without video |
+| `python -m signdata swl` | SWL-LSE's published MediaPipe files to landmarks |
 | `python -m signdata mocap` | Studio Galt motion capture to synthetic landmarks |
 | `python -m signdata manifest slma` | Landmarks to manifest, quality report and exclusion list |
 | `python -m signdata validate FILE` | Check a manifest against the schema in `signdata/manifest.py` |

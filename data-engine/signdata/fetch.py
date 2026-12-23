@@ -51,6 +51,34 @@ def download(url, dest, sha256=None, size=None, tries=6, timeout=3600):
     return {"path": dest, "bytes": n, "sha256": got, "cached": False}
 
 
+def download_parts(url, dest, sha256=None, md5=None, parts=4, tries=8):
+    """Like download(), over a few byte-range connections. Each part resumes on its own. For large files on slow public servers:
+    keep `parts` small. Zenodo publishes md5, so that can be checked as well."""
+    from concurrent.futures import ThreadPoolExecutor
+    if os.path.exists(dest): return download(url, dest, sha256)
+    size = RemoteFile(url).size; os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True); edge = [size * i // parts for i in range(parts + 1)]; names = [f"{dest}.part{i}of{parts}" for i in range(parts)]
+
+    def one(i):
+        for attempt in range(tries):
+            have = os.path.getsize(names[i]) if os.path.exists(names[i]) else 0; want = edge[i + 1] - edge[i]
+            if have >= want: return
+            with open(names[i], "ab") as f: subprocess.run(["curl", "-sSL", "--fail", "-A", UA, "-m", "3600", "--speed-limit", "20000", "--speed-time", "60", "-r", f"{edge[i] + have}-{edge[i + 1] - 1}", url], stdout=f, stderr=subprocess.DEVNULL)
+            if os.path.getsize(names[i]) == want: return
+            time.sleep(min(60, 2 ** attempt))
+        raise RuntimeError(f"{url}: part {i} did not complete")
+
+    with ThreadPoolExecutor(parts) as ex: list(ex.map(one, range(parts)))
+    a, b = hashlib.sha256(), hashlib.md5()
+    with open(dest + ".partial", "wb") as out:
+        for n in names:
+            with open(n, "rb") as f:
+                while c := f.read(1 << 22): out.write(c); a.update(c); b.update(c)
+    if os.path.getsize(dest + ".partial") != size or (sha256 and a.hexdigest() != sha256) or (md5 and b.hexdigest() != md5):
+        os.replace(dest + ".partial", dest + ".bad"); [os.remove(n) for n in names]; raise RuntimeError(f"{url}: integrity check failed; kept as {dest}.bad")
+    os.replace(dest + ".partial", dest); [os.remove(n) for n in names]
+    return {"path": dest, "bytes": size, "sha256": a.hexdigest(), "cached": False}
+
+
 def record(home, dataset_id, version, url, result):
     """Append to HOME/<dataset>/acquired.jsonl: what was fetched, from where, when. One line per distinct file."""
     path = os.path.join(home, dataset_id, "acquired.jsonl"); os.makedirs(os.path.dirname(path), exist_ok=True)

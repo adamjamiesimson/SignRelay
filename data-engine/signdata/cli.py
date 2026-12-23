@@ -17,7 +17,8 @@ def main(argv=None):
     p = add("extract", "video plan -> landmarks"); p.add_argument("plan"); p.add_argument("outdir"); p.add_argument("--workers", type=int, default=4); p.add_argument("--limit", type=int, default=0); p.add_argument("--retry-errors", action="store_true")
     p = add("refresh", "recompute hand identity from stored observations"); p.add_argument("outdir")
     p = add("mocap", "Studio Galt archive -> synthetic landmarks"); p.add_argument("--views", type=int, default=2); p.add_argument("--workers", type=int, default=4)
-    p = add("manifest", "extracted clips -> manifest, quality report, exclusions"); p.add_argument("source", choices=["slovo", "slma", "fsboard"]); p.add_argument("--out", default=ROOT)
+    p = add("swl", "SWL-LSE's published MediaPipe output -> landmarks"); p.add_argument("--workers", type=int, default=4)
+    p = add("manifest", "extracted clips -> manifest, quality report, exclusions"); p.add_argument("source", choices=["slovo", "slma", "fsboard", "swl"]); p.add_argument("--out", default=ROOT)
     p = add("validate", "check manifests against the schema"); p.add_argument("files", nargs="+")
     p = add("check", "leakage check for a plan or manifest"); p.add_argument("file"); p.add_argument("--purpose", choices=["train", "test"], required=True); p.add_argument("--model"); p.add_argument("--dataset"); p.add_argument("--json"); p.add_argument("--clean", help="train only: write the plan without its conflicting rows here, and the removed rows next to it")
     p = add("vocabulary", "coverage of the 523 classes"); p.add_argument("--popsign-index", required=True); p.add_argument("--aslc", required=True, help="folder with ASL Citizen's train/val/test split CSVs"); p.add_argument("--out", default=ROOT)
@@ -36,9 +37,12 @@ def main(argv=None):
     if a.cmd == "mocap":
         from . import build
         build.slma_process(os.path.join(home, "slma", "json.zip"), os.path.join(home, "lm", "slma"), tuple(range(a.views)), a.workers)
+    if a.cmd == "swl":
+        from . import swl
+        swl.process(home, os.path.join(home, "lm", "swl"), a.workers)
     if a.cmd == "manifest":
         from . import build
-        rows, rep = build.slovo(os.path.join(home, "lm", "slovo"), a.out) if a.source == "slovo" else build.fsboard(os.path.join(home, "lm", "fsboard"), a.out) if a.source == "fsboard" else build.slma(os.path.join(home, "lm", "slma"), a.out, classes())
+        rows, rep = build.slovo(os.path.join(home, "lm", "slovo"), a.out) if a.source == "slovo" else build.fsboard(os.path.join(home, "lm", "fsboard"), a.out) if a.source == "fsboard" else build.swl(os.path.join(home, "lm", "swl"), a.out) if a.source == "swl" else build.slma(os.path.join(home, "lm", "slma"), a.out, classes())
         print(json.dumps({k: v for k, v in rep.items() if k != "pairs"}, indent=1, ensure_ascii=False))
     if a.cmd == "validate":
         from . import manifest

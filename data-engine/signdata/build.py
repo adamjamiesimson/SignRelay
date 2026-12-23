@@ -9,7 +9,8 @@ norm = lambda s: re.sub("[^A-Z]", "", s.upper())
 TRACK = {"L": "licence allows training and shipping with attribution", "SA": "licence allows training; share-alike effect on weights needs the owner's decision before shipping", "R": "research only: weights must not be shipped"}
 
 
-LMDIR = {"fsboard-dmk-v3": "fsboard"}      # folder under SIGNDATA_HOME/lm, where it is not the dataset id
+URL_SWL = "https://zenodo.org/records/13691887/files/MEDIAPIPE.zip"
+LMDIR = {"fsboard-dmk-v3": "fsboard", "swl-lse": "swl"}      # folder under SIGNDATA_HOME/lm, where it is not the dataset id
 
 
 def licences(): return json.load(open(os.path.join(ROOT, "registry", "licences.json")))["licences"]
@@ -55,6 +56,15 @@ def fsboard(lmdir, outdir=ROOT):
     row = lambda r: {"recording_id": os.path.splitext(r["file"])[0], "signer_id": protect.identity("fsboard-dmk-v3", r["signer"]), "session_id": "_".join(r["file"].split("_")[:4]), "kind": "segment", "sign_language": "ase", "label_original": r["label_original"], "environment": "phone selfie, portrait",
                      "segment": {"start_s": r["window_start"], "end_s": round(r["window_start"] + r["window_dur"], 3)}, "duration_s": r["window_dur"], "provenance": {"url": f"{plans.FSB}/video_clips/dmk_v3-train/{r['file']}", "sha256": r.get("sha256"), "version": "dmk_v3"}}
     return assemble("fsboard-dmk-v3", "cc-by-4.0", recs, load, outdir, "fsboard-dmk-train", row, "negative")
+
+
+# ---------------------------------------------------------------- SWL-LSE
+def swl(lmdir, outdir=ROOT):
+    recs = sorted(X.statuses(lmdir).values(), key=lambda r: r["key"]); load = lambda r: X.load(os.path.join(lmdir, r["key"] + ".npz"))
+    row = lambda r: {"recording_id": r["recording"], "signer_id": "swl-lse:" + r["signer"], "session_id": r["session"], "kind": "landmarks", "sign_language": "ssp", "label_original": r["label_original"], "fps": None, "width": None, "height": None,
+                     "environment": "studio reference recording" if r["signer"] == "reference" else "own webcam or phone (crowdsourced)",
+                     "provenance": {"zip_url": URL_SWL, "zip_member": f"MEDIAPIPE/{r['recording']}.pkl", "sha256": r.get("sha256"), "version": "zenodo 13691887", "publisher_split": r["publisher_split"], "image_shape": "square, measured from the landmarks", "timebase": "assumed 30 fps"}}
+    return assemble("swl-lse", "cc-by-4.0", recs, load, outdir, "swl-lse-train", row, "negative")
 
 
 # ---------------------------------------------------------------- Studio Galt mocap archive
