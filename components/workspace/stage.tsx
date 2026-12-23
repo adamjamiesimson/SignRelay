@@ -47,7 +47,7 @@ export function Stage({ videoRef, canvasRef, camera, cameraMessage, pausedWhileA
           {camera === "loading" && <p>{cameraMessage}</p>}
           {failed && !guided && <p>{cameraMessage}</p>}
           {camera === "denied" && !guided && <p>Open the camera or lock icon beside the address, allow the camera, then retry.</p>}
-          {camera === "error" && !online && <p>You are offline. Tracking has to be downloaded once before it works without a connection.</p>}
+          {camera === "error" && !online && <p>You are offline. Starting the camera needs a connection. Once it is on, it keeps working without one.</p>}
           {guided && camera === "idle" && <p>Camera is off</p>}
           {!guided && camera === "idle" && <button type="button" className="button primary large" onClick={onStart}>Start camera</button>}
           {!guided && camera === "idle" && <p>{pausedWhileAway ? cameraMessage : "Video stays on this device."}</p>}
