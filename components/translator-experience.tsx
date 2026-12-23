@@ -87,6 +87,9 @@ type RecognitionState = "listening" | "processing" | "uncertain";
 type Panel = "transcript" | "signs" | "history";
 type GuideState = GuideProgress & { replay: boolean; resumed: boolean };
 
+const HIDDEN_CAMERA_MS = 60_000;
+const HIDDEN_CAMERA_MESSAGE = "The camera was turned off because this page was out of view.";
+
 const EMPTY_DETECTION: DetectionStatus = {
   person: false,
   hands: false,
@@ -816,8 +819,16 @@ export function TranslatorExperience() {
   };
 
   useEffect(() => {
+    let away: number | undefined;
     const resume = () => {
       resetRecognition();
+      // Nothing is analysed while the page is hidden, so the camera has no reason to stay on for long.
+      window.clearTimeout(away);
+      if (document.hidden && (engineRef.current || cameraPendingRef.current)) away = window.setTimeout(() => {
+        if (!document.hidden) return;
+        stopCamera();
+        setCameraMessage(HIDDEN_CAMERA_MESSAGE);
+      }, HIDDEN_CAMERA_MS);
       cameraProgressRef.current = performance.now();
       if (document.hidden) {
         if (captureStateRef.current !== "saving") captureGenerationRef.current++;
@@ -841,6 +852,7 @@ export function TranslatorExperience() {
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("pagehide", stopCamera);
     return () => {
+      window.clearTimeout(away);
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("pagehide", stopCamera);
     };
@@ -1286,7 +1298,7 @@ export function TranslatorExperience() {
         <main className="workspace-page" id="main" data-asl-engine={selected === "asl" ? (useAslV3 ? "v3.1" : "engine-1") : undefined}>
           <div className="workspace-title sr-only"><h1>Live sign recognition</h1><p>{model.language}</p></div>
           <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
-          <p className="sr-only" role="status" aria-live="polite">{cameraState === "active" ? "Camera on. Hand tracking is running." : cameraState === "idle" ? "Camera off." : cameraMessage}</p>
+          <p className="sr-only" role="status" aria-live="polite">{cameraState === "active" ? "Camera on. Hand tracking is running." : cameraState === "idle" ? (cameraMessage === HIDDEN_CAMERA_MESSAGE ? cameraMessage : "Camera off.") : cameraMessage}</p>
 
           <section className="live" aria-labelledby="camera-title">
             <h2 id="camera-title" className="sr-only" ref={cameraHeadingRef} tabIndex={-1}>Camera</h2>
@@ -1294,7 +1306,7 @@ export function TranslatorExperience() {
             <div className="live-camera" hidden={figure} data-quiet={(guide?.withoutCamera && !exampleWord) || undefined}>
               {demonstration && <DemonstrationStage word={practiceWord} />}
               <div className="stage-area" hidden={demonstration}>
-                <Stage videoRef={videoRef} canvasRef={canvasRef} camera={cameraState} cameraMessage={cameraMessage} online={online} guided={Boolean(guide)}
+                <Stage videoRef={videoRef} canvasRef={canvasRef} camera={cameraState} cameraMessage={cameraMessage} pausedWhileAway={cameraMessage === HIDDEN_CAMERA_MESSAGE} online={online} guided={Boolean(guide)}
                   showPoints={settings.showOverlay} onPoints={show => changeSettings({ showOverlay: show })} onStart={() => void requestCamera()} onStop={stopCamera}
                   advice={advice} recording={{ state: calibrationState, countdown, word: calibrationWord.text }}
                   framing={guide?.step === "position" ? (detection.person ? "found" : "waiting") : null} />
