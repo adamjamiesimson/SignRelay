@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { startChrome } from "../../scripts/diagnostics/chrome-session.mjs";
 
 export { assert };
-const instruments = readFileSync(new URL("./page-instruments.js", import.meta.url), "utf8");
+export const instruments = readFileSync(new URL("./page-instruments.js", import.meta.url), "utf8");
 export const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 /** Wait for a state, never for a duration. `reason` becomes the failure message. */
@@ -37,9 +37,9 @@ export async function serve(port) {
 /**
  * A relay in front of a server, for slow, failing and changed files. Unlike the
  * browser's own emulation it also applies to workers. Change `rules` at any time:
- * { match: RegExp, status?, delayMs?, bytesPerSecond?, cutAfter?, body? }
+ * { match: RegExp, status?, delayMs?, bytesPerSecond?, cutAfter?, body?, script? } (script: added to the start of HTML pages)
  */
-async function startRelay(server) {
+export async function startRelay(server) {
   const port = await freePort(), rules = [], log = [];
   const http = createHttpServer(async (request, response) => {
     const rule = rules.find(({ match }) => match.test(request.url)) ?? {};
@@ -47,8 +47,12 @@ async function startRelay(server) {
     try {
       if (rule.delayMs) await pause(rule.delayMs);
       if (rule.status) { response.writeHead(rule.status, { "Cache-Control": "no-store" }); response.end(); return; }
-      const upstream = await fetch(server.origin + request.url), bytes = rule.body ? Buffer.from(rule.body) : Buffer.from(await upstream.arrayBuffer());
-      const headers = Object.fromEntries([...upstream.headers].filter(([name]) => !["connection", "keep-alive", "transfer-encoding", "content-length"].includes(name)));
+      const upstream = await fetch(server.origin + request.url), original = rule.body ? Buffer.from(rule.body) : Buffer.from(await upstream.arrayBuffer());
+      // With a script, for browsers driven through WebDriver. WebKit also applies upgrade-insecure-requests
+      // to 127.0.0.1, where there is no https (QA-020), so the page would load without any scripts.
+      const adapt = text => text.replace(/;?\s*upgrade-insecure-requests/, "");
+      const bytes = rule.script && upstream.headers.get("content-type")?.includes("text/html") ? Buffer.from(adapt(original.toString()).replace("<head>", () => `<head><script>${rule.script}</script>`)) : original;
+      const headers = Object.fromEntries([...upstream.headers].filter(([name]) => !["connection", "keep-alive", "transfer-encoding", "content-length"].includes(name)).map(([name, value]) => [name, rule.script ? adapt(value) : value]));
       response.writeHead(upstream.status, { ...headers, "Content-Length": bytes.length });
       if (!rule.bytesPerSecond && !rule.cutAfter) { response.end(bytes); entry.bytes = bytes.length; return; }
       const chunk = Math.max(1024, Math.ceil((rule.bytesPerSecond ?? 1e9) / 20));

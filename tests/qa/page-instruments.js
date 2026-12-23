@@ -13,8 +13,9 @@
   // ---- Camera ----
   const devices = navigator.mediaDevices;
   if (devices) {
+    // On the prototype: WebKit ignores a replacement on the object itself.
     const native = devices.getUserMedia.bind(devices);
-    devices.getUserMedia = async constraints => {
+    MediaDevices.prototype.getUserMedia = async constraints => {
       qa.constraints.push(constraints);
       if (qa.cameraError) throw new DOMException("Raised by a QA check", qa.cameraError);
       const stream = await native(constraints);
