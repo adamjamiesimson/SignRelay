@@ -10,6 +10,7 @@ import { AdaptEngine } from "../lib/adapt/engine";
 import { providerProblem, splitProvider, type EmbeddingProvider, type ProviderSource } from "../lib/adapt/provider";
 import { AdaptSession } from "../lib/adapt/session";
 import { AdaptStore } from "../lib/adapt/store";
+import { limitsFor } from "../lib/adapt/tuning";
 import { v31Adapt31Tuning, v31Adapt5Tuning, v31Tuning } from "../lib/adapt/tuning-v31";
 import { v4lAdapt31Tuning, v4lAdapt42Tuning, v4lAdapt5Tuning, v4lWithV31WordsTuning } from "../lib/adapt/tuning-v4l";
 import { ADAPT_ENGINES } from "../scripts/adapt-engines.mjs";
@@ -52,6 +53,12 @@ describe("named configurations", () => {
     expect([...ADAPT_ENGINES].sort()).toEqual(Object.keys(CONFIGURATIONS).sort());
     const files = (adapt?: string, engine?: string) => unusedAdaptFiles({ NEXT_PUBLIC_SIGNRELAY_ADAPT: adapt, NEXT_PUBLIC_SIGNRELAY_ADAPT_ENGINE: engine } as never);
     expect(files()).toEqual([...ADAPT_FILES, ...V4L_FILES]); expect(files("0", "v4l-adapt5")).toEqual([...ADAPT_FILES, ...V4L_FILES]); expect(files("1")).toEqual(V4L_FILES); expect(files("1", "v31-adapt5")).toEqual(V4L_FILES); expect(files("1", "v31-v4l-adapt5")).toEqual([]);
+  });
+  it("ask instead of suggesting where no general word vouches for a match, in Adapt 5 only", () => {
+    for (const tuning of [v31Adapt5Tuning("m"), v4lAdapt5Tuning("m"), v4lWithV31WordsTuning("m", "w")]) {
+      expect(limitsFor(tuning, true)).toBe(tuning.limits); expect(limitsFor(tuning, false).suggest).toBeGreaterThan(tuning.limits.suggest); expect(limitsFor(tuning, false).ask).toBeLessThan(limitsFor(tuning, false).suggest);
+    }
+    for (const tuning of [v31Tuning("m"), v31Adapt31Tuning("m"), v4lAdapt42Tuning("m")]) expect(limitsFor(tuning, false)).toBe(tuning.limits);
   });
   it("use numbers fitted for the model they come with", () => {
     for (const tuning of [v31Tuning, v31Adapt31Tuning, v31Adapt5Tuning]) expect(providerProblem(fakeProvider(place(384, 0), undefined, { model: EMBEDDING_MODEL, tuning: tuning(EMBEDDING_MODEL) }))).toBeNull();

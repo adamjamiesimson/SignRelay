@@ -13,7 +13,7 @@ import { createAslV4lEmbedder } from "../../lib/adapt/asl-v4l-embedder";
 import type { LandmarkClip, PackedClip } from "../../lib/adapt/clip";
 import { AdaptEngine } from "../../lib/adapt/engine";
 import { splitProvider, type EmbeddingProvider, type ProviderOutput } from "../../lib/adapt/provider";
-import type { Tuning } from "../../lib/adapt/tuning";
+import { limitsFor, type Tuning } from "../../lib/adapt/tuning";
 import { v31Adapt31Tuning, v31Adapt5Tuning, v31Tuning } from "../../lib/adapt/tuning-v31";
 import { v4lAdapt31Tuning, v4lAdapt42Tuning, v4lAdapt5Tuning, v4lWithV31WordsTuning } from "../../lib/adapt/tuning-v4l";
 import { labelKey, type PersonalExample, type PersonalSign } from "../../lib/adapt/types";
@@ -77,7 +77,7 @@ for (const [n, trial] of trials.entries()) if (n % parts === index) {
     for (const item of engines) {
       const started = performance.now(), { recognition } = await item.engine.recognise(clip); item.ms += performance.now() - started;
       answers[item.name] += code(recognition.decision, truth);
-      const { ask, option } = item.provider.tuning!.limits;
+      const { ask, option } = limitsFor(item.provider.tuning!, language === "asl");
       for (const suggest of SUGGEST) for (const general of GENERAL) grid[item.name] += code(arbitrate(recognition.general, recognition.personal, { suggest, general, ask, option }), truth);
       if (item.name !== "v31-adapt31") continue;
       answers.general += code(generalOnly(recognition.general), truth);

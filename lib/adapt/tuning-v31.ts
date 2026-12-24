@@ -24,8 +24,10 @@ export const v31Tuning = (model: string): Tuning => ({ model, version: "asl-v3.1
     sameMovement: 0.8, weakLead: 0.1, harmfulChange: 0.03 },
 });
 
+/** Outside ASL, chosen on LSFB development signs: at .50, one in five signs that nobody had taught got a suggestion (docs/sprint-11/ADAPT5_REPORT.md). Fitted nowhere on that data. */
+const limitsAlone: Tuning["limits"] = { suggest: 0.80, general: 0.55, ask: 0.50, option: 0.15 };
 /** Adapt 5's rule for limits with 4.2's evidence (evaluation/adapt/v5/policy.py): suggests a little earlier and asks again where the answer is likely among the options. */
-export const v31Adapt5Tuning = (model: string): Tuning => ({ ...v31Tuning(model), version: "asl-v3.1/adapt-5", limits: { suggest: 0.45, general: 0.55, ask: 0.50, option: 0.15 } });
+export const v31Adapt5Tuning = (model: string): Tuning => ({ ...v31Tuning(model), version: "asl-v3.1/adapt-5", limits: { suggest: 0.45, general: 0.55, ask: 0.50, option: 0.15 }, limitsAlone });
 /** Adapt 3.1 exactly: its space, evidence, limits and advice, as frozen in PR #74 (docs/adapt/EVALUATION-3.1.md). `personalOnly` had four kinds of evidence, and nothing knew how many signs there are. */
 export const v31Adapt31Tuning = (model: string): Tuning => ({ ...v31Tuning(model), version: "asl-v3.1/adapt-3.1", space: firstSpace ??= decodeSpace(FIRST_SPACE), wordAsExample: null, twins: false,
   joint: {

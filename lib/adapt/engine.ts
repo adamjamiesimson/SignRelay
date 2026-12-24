@@ -10,7 +10,7 @@ import { confusionAdvice, impact, selfTest, standFor, wordVector, type Candidate
 import type { EmbeddingProvider, GeneralOutput } from "./provider";
 import { assessRecording, type QualityIssue, type QualityReport } from "./quality";
 import { dot, prototypeOf, toSpace } from "./space";
-import { featureValues, jointConfidence, logit, probability, type Evidence, type Tuning } from "./tuning";
+import { featureValues, jointConfidence, limitsFor, logit, probability, type Evidence, type Tuning } from "./tuning";
 import { embeddingFor, labelKey, type Movement, type PersonalExample, type PersonalSign, type SignKind, type StoredEmbedding } from "./types";
 import { LEGACY_ROW_VALUES } from "./validate";
 
@@ -182,7 +182,7 @@ export class AdaptEngine {
     if (!this.config.enabled) { const general = view ? generalSignal(view, null, tuning!) : external; return { recognition: { decision: generalOnly(general), general, personal: [] }, embedding }; }
     const { personal, generalConfidence } = this.match(clip, output ? toSpace(tuning!.space, output.embedding) : null, view);
     const general = view ? generalSignal(view, generalConfidence, tuning!) : external;
-    return { recognition: { decision: arbitrate(general, personal, tuning?.limits ?? LANDMARK_DECISION), general, personal: personal.slice(0, 5) }, embedding };
+    return { recognition: { decision: arbitrate(general, personal, tuning ? limitsFor(tuning, !!view) : LANDMARK_DECISION), general, personal: personal.slice(0, 5) }, embedding };
   }
 
   /** Quality of a recording by itself, and against everything already taught. */

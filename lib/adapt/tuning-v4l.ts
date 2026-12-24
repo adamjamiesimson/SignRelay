@@ -28,6 +28,9 @@ const jointWithV31Words: Tuning["joint"] = {
   other: { bias: -7.0749, weights: [7.5500, 3.1415, -8.0940, -6.1604, -0.0185, 0.2287, -0.1041, -0.6368, 0.7498] },
 };
 
+/** Outside ASL, chosen on LSFB development signs: at .50, one in five signs that nobody had taught got a suggestion (docs/sprint-11/ADAPT5_REPORT.md). Fitted nowhere on that data. */
+const limitsAlone: Tuning["limits"] = { suggest: 0.80, general: 0.55, ask: 0.50, option: 0.15 };
+
 /** Adapt 3.1's evidence and limits. */
 export const v4lAdapt31Tuning = (model: string): Tuning => ({ ...shared(model), version: "asl-v4.0-l1/adapt-3.1", wordAsExample: null, twins: false,
   joint: {
@@ -39,7 +42,7 @@ export const v4lAdapt31Tuning = (model: string): Tuning => ({ ...shared(model), 
     bias: -1.4370, weights: [0.9160, 6.5968, 6.9864, -0.3419] },
   limits: { suggest: 0.82, general: 0.60, ask: 0.62, option: 0.15 } });
 export const v4lAdapt42Tuning = (model: string): Tuning => ({ ...shared(model), version: "asl-v4.0-l1/adapt-4.2", wordAsExample, joint, personalOnly, limits: { suggest: 0.50, general: 0.55, ask: 0.60, option: 0.15 } });
-export const v4lAdapt5Tuning = (model: string): Tuning => ({ ...shared(model), version: "asl-v4.0-l1/adapt-5", wordAsExample, joint, personalOnly, limits: { suggest: 0.50, general: 0.55, ask: 0.55, option: 0.15 } });
+export const v4lAdapt5Tuning = (model: string): Tuning => ({ ...shared(model), version: "asl-v4.0-l1/adapt-5", wordAsExample, joint, personalOnly, limits: { suggest: 0.50, general: 0.55, ask: 0.55, option: 0.15 }, limitsAlone });
 /** @param words id of the model whose general words this was fitted with. */
-export const v4lWithV31WordsTuning = (model: string, words: string): Tuning => ({ ...shared(model), words, version: "asl-v3.1+asl-v4.0-l1/adapt-5", wordAsExample, joint: jointWithV31Words, personalOnly, limits: { suggest: 0.45, general: 0.50, ask: 0.55, option: 0.15 },
+export const v4lWithV31WordsTuning = (model: string, words: string): Tuning => ({ ...shared(model), words, version: "asl-v3.1+asl-v4.0-l1/adapt-5", wordAsExample, joint: jointWithV31Words, personalOnly, limits: { suggest: 0.45, general: 0.50, ask: 0.55, option: 0.15 }, limitsAlone,
   general: { bias: -2.134, weights: [0.6567, -10.122, 1.402] } });

@@ -46,10 +46,14 @@ export type Tuning = {
   /** P(the model's top word is right) from [top, pUnknown, proto], before anything was taught. */
   general: Logistic;
   limits: Limits;
+  /** Limits for languages without general words, where nothing else vouches for a match. `limits` when missing. */
+  limitsAlone?: Limits;
   /** Offer both of two signs with one movement (Advice.sameMovement) instead of choosing. On unless false. */
   twins?: boolean;
   advice: Advice;
 };
+/** The limits for a recording: with general words of the same language, or without. */
+export const limitsFor = (tuning: Pick<Tuning, "limits" | "limitsAlone">, words: boolean): Limits => words ? tuning.limits : tuning.limitsAlone ?? tuning.limits;
 export type Limits = {
   /** Confidence needed to suggest one of the user's signs. */
   suggest: number;

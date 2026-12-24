@@ -13,12 +13,18 @@ NAMES = {"general": "V3.1 alone", "v31-adapt31": "A V3.1 + Adapt 3.1", "v31-adap
 MEASURES = {"right": (0,), "wrong": (1, 2), "wrong personal sign": (1,), "question with the right answer": (3,), "question without it": (4,)}; R = 1000
 
 
+def both_hands(D):
+    """Share of the frames with hands that show both."""
+    h = np.isfinite(np.array(D.pts[:, :, [0, 21], 0], np.float32)) & (np.arange(D.pts.shape[1]) < D.len[:, None])[:, :, None]; return h.all(2).sum(1) / np.maximum(1, h.any(2).sum(1))
+
+
 def tables(P, D, files):
     F = [json.load(open(f)) for f in files]; A = {(r["signer"], r["size"], r["turn"]): r for f in F for r in f["records"]}; shape = (len(F[0]["suggest"]), len(F[0]["general"])); T = collections.defaultdict(list); systems = [n for n in NAMES if n in next(iter(A.values()))["answers"]]
+    two = both_hands(D)
     for t in P["trials"]:
         r = A[t["signer"], t["size"], t["turn"]]; truth = np.array(t["truth"]); inside = {s["label"] for s in t["signs"]}; N = unit(np.array([D.E[s["examples"]].mean(0) for s in t["signs"]])); near = (N @ N.T - 2 * np.eye(len(N))).max(1) >= SIMILAR; q = t["queries"]
         dec = lambda s: np.frombuffer(s.encode(), np.uint8) - 48; own = np.stack([dec(r["answers"][s]) for s in systems], 1); cur = np.stack([dec(r["grid"][s]).reshape(len(q), *shape) for s in systems if s != "general"], 1); labels = [D.label[i] for i in q]
-        T[t["size"]].append((np.full(len(q), t["signer"]), np.array(labels), np.where(truth >= 0, 0, -truth), D.rejected[q], np.array([k >= 0 and near[k] for k in truth]), np.array([bool({next(iter(p - {l})) for p in TWINS if l in p} & inside) for l in labels]), own, cur))
+        hands = [two[i] for i in q]; T[t["size"]].append((np.full(len(q), t["signer"]), np.array(labels), np.where(truth >= 0, 0, -truth), D.rejected[q], np.array([k >= 0 and near[k] for k in truth]), np.array([bool({next(iter(p - {l})) for p in TWINS if l in p} & inside) for l in labels]), np.array(hands), own, cur))
     return systems, F[0], {n: [np.concatenate(x) for x in zip(*v)] for n, v in T.items()}
 
 
@@ -38,26 +44,36 @@ def equal(R, K, W, right, known, wrong, words=True):
     return (np.nan, np.nan) if len(r) < 2 else (line(w, r, wrong), line(r, w, right))
 
 
+def rates(systems, ref, S, L, own, cur, t, k, u, ci):
+    """Every system at A's rates, for the taught recordings `t`. The limits come from the same people's untaught recordings, whatever `t` is."""
+    words = k.any(); both = set(S[t]) & set(S[u]) & (set(S[k]) if words else set(S[t])); there = np.isin(S, sorted(both)); t, k, u = t & there, k & there, u & there      # a person without tests of one kind can't be compared at equal rates
+    if len(both) < 3: return None
+    w = np.random.default_rng(9).integers(len(both), size=(R, len(both))); V = {}; e = {}; n = len(systems) - 1
+    for name, m, c in (("right", t, (0,)), ("known", k if words else t, (0,)), ("wrong", u, (1, 2))):
+        every = np.concatenate([np.isin(own[m][:, ref], c)[:, None], np.isin(cur[m], c).reshape(m.sum(), -1)], 1); p, bo = resample(S[m], L[m], every, np.random.default_rng(10)); V[name] = np.concatenate([p.mean(0)[None], bo[np.arange(R)[:, None], w].mean(1)])      # row 0 is the point
+    G3 = {x: V[x][:, 1:].reshape(R + 1, n, *cur.shape[2:]) for x in V}; A = {x: V[x][:, 0] for x in V}
+    for i, name in enumerate(systems[1:]):
+        v = np.array([equal(*(G3[x][b_, i] for x in ("right", "known", "wrong")), *(A[x][b_] for x in ("right", "known", "wrong")), words) for b_ in range(R + 1)]); d = v - np.stack([A["right"], A["wrong"]], 1)
+        one = lambda j: dict(pct=round(float(v[0, j]) * 100, 1), minusA=round(float(d[0, j]) * 100, 1), minusA95=ci(d[1:, j]), found=round(float(np.isfinite(d[1:, j]).mean()), 2))
+        e[name] = {"taught right": one(0), "never met wrong": one(1)}
+    return len(both), e
+
+
 def main(plan, out, files):
     P = json.load(open(plan)); D = Data(P["cache"]); systems, limits, T = tables(P, D, files); ref = systems.index("v31-adapt31"); res = dict(examples=P["examples"], sizes={}); ci = lambda x: [round(float(z) * 100, 1) for z in np.nanpercentile(x, (2.5, 97.5))]
-    for size, (S, L, G, rej, sim, tw, own, cur) in sorted(T.items()):
-        rng = np.random.default_rng(5); b = dict(signers=len(set(S)), tests=len(S)); groups = {"taught": G == 0, "taught, similar to another": (G == 0) & sim, "taught, similar, not one movement": (G == 0) & sim & ~tw, "other known words": G == 1, "never met": (G == 2) & ~rej, "trained as unknown": (G == 2) & rej}
+    for size, (S, L, G, rej, sim, tw, hands, own, cur) in sorted(T.items()):
+        rng = np.random.default_rng(5); b = dict(signers=len(set(S)), tests=len(S)); groups = {"taught": G == 0, "taught, similar to another": (G == 0) & sim, "taught, similar, not one movement": (G == 0) & sim & ~tw, "taught, two hands": (G == 0) & (hands > .5), "taught, one hand": (G == 0) & (hands < .2), "other known words": G == 1, "never met": (G == 2) & ~rej, "trained as unknown": (G == 2) & rej}
         for name, m in groups.items():
             if m.sum() < 20: continue
             g = b[name] = dict(tests=int(m.sum()))
             for what, cs in MEASURES.items():
                 p, bo = resample(S[m], L[m], np.isin(own[m], cs), np.random.default_rng(7)); w = np.random.default_rng(8).integers(p.shape[0], size=(R, p.shape[0])); bm = bo[np.arange(R)[:, None], w].mean(1)
                 g[what] = {n: dict(pct=round(float(p[:, i].mean()) * 100, 1), ci95=ci(bm[:, i]), **({} if i == ref else dict(minusA=round(float((p[:, i] - p[:, ref]).mean()) * 100, 1), minusA95=ci(bm[:, i] - bm[:, ref]))), worst=round(float(p[:, i].min() if what == "right" else p[:, i].max()) * 100, 1)) for i, n in enumerate(systems)}
-        t, k, u = groups["taught"], groups["other known words"], groups["never met"]
-        words = k.any(); both = set(S[t]) & set(S[u]) & (set(S[k]) if words else set(S[t])); there = np.isin(S, sorted(both)); t, k, u = t & there, k & there, u & there      # a person without tests of one kind can't be compared at equal rates
-        if len(both) >= 3:
-            w = np.random.default_rng(9).integers(len(both), size=(R, len(both))); V = {}
-            for name, m, c in (("right", t, (0,)), ("known", k if words else t, (0,)), ("wrong", u, (1, 2))):
-                every = np.concatenate([np.isin(own[m][:, ref], c)[:, None], np.isin(cur[m], c).reshape(m.sum(), -1)], 1); p, bo = resample(S[m], L[m], every, np.random.default_rng(10)); V[name] = np.concatenate([p.mean(0)[None], bo[np.arange(R)[:, None], w].mean(1)])      # row 0 is the point
-            b["people compared at equal rates"] = len(both); e = b["at A's rates"] = {}; n = len(systems) - 1; G3 = {x: V[x][:, 1:].reshape(R + 1, n, *cur.shape[2:]) for x in V}; A = {x: V[x][:, 0] for x in V}
-            for i, name in enumerate(systems[1:]):
-                v = np.array([equal(*(G3[x][b_, i] for x in ("right", "known", "wrong")), *(A[x][b_] for x in ("right", "known", "wrong")), words) for b_ in range(R + 1)]); d = v - np.stack([A["right"], A["wrong"]], 1); one = lambda j: dict(pct=round(float(v[0, j]) * 100, 1), minusA=round(float(d[0, j]) * 100, 1), minusA95=ci(d[1:, j]), found=round(float(np.isfinite(d[1:, j]).mean()), 2))
-                e[name] = {"taught right": one(0), "never met wrong": one(1)}
+        k, u = groups["other known words"], groups["never met"]; b["at A's rates"] = {}
+        for name in ("taught", "taught, two hands", "taught, one hand", "taught, similar to another"):
+            r = rates(systems, ref, S, L, own, cur, groups[name], k, u, ci)
+            if r and name == "taught": b["people compared at equal rates"], b["at A's rates"] = r
+            elif r: b.setdefault("at A's rates, by kind of sign", {})[name] = dict(people=r[0], **{n: v["taught right"] for n, v in r[1].items()})
         res["sizes"][size] = b
     json.dump(clean(res), open(out, "w"), indent=1, allow_nan=False); show(res)
 

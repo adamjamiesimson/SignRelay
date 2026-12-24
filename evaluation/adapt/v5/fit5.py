@@ -57,15 +57,18 @@ const joint: Tuning["joint"] = {joint(V4, E42, "")};
 /** V3.1's general words, V4 L for the user's own signs. */
 const jointWithV31Words: Tuning["joint"] = {joint(M, E42, "")};
 
+/** Outside ASL, chosen on LSFB development signs: at .50, one in five signs that nobody had taught got a suggestion (docs/sprint-11/ADAPT5_REPORT.md). Fitted nowhere on that data. */
+const limitsAlone: Tuning["limits"] = {{ suggest: 0.80, general: 0.55, ask: 0.50, option: 0.15 }};
+
 /** Adapt 3.1's evidence and limits. */
 export const v4lAdapt31Tuning = (model: string): Tuning => ({{ ...shared(model), version: "asl-v4.0-l1/adapt-3.1", wordAsExample: null, twins: false,
   joint: {joint(V40, E31, "  ")},
   personalOnly: {alone(V40, ["sim", "next", "general", "logk"])},
   limits: {old((.82, .60, .62))} }});
 export const v4lAdapt42Tuning = (model: string): Tuning => ({{ ...shared(model), version: "asl-v4.0-l1/adapt-4.2", wordAsExample, joint, personalOnly, limits: {old((.50, .55, .60))} }});
-export const v4lAdapt5Tuning = (model: string): Tuning => ({{ ...shared(model), version: "asl-v4.0-l1/adapt-5", wordAsExample, joint, personalOnly, limits: {old(LIMITS5["V4 L"])} }});
+export const v4lAdapt5Tuning = (model: string): Tuning => ({{ ...shared(model), version: "asl-v4.0-l1/adapt-5", wordAsExample, joint, personalOnly, limits: {old(LIMITS5["V4 L"])}, limitsAlone }});
 /** @param words id of the model whose general words this was fitted with. */
-export const v4lWithV31WordsTuning = (model: string, words: string): Tuning => ({{ ...shared(model), words, version: "asl-v3.1+asl-v4.0-l1/adapt-5", wordAsExample, joint: jointWithV31Words, personalOnly, limits: {old(LIMITS5["words"])},
+export const v4lWithV31WordsTuning = (model: string, words: string): Tuning => ({{ ...shared(model), words, version: "asl-v3.1+asl-v4.0-l1/adapt-5", wordAsExample, joint: jointWithV31Words, personalOnly, limits: {old(LIMITS5["words"])}, limitsAlone,
   general: {{ bias: -2.134, weights: [0.6567, -10.122, 1.402] }} }});
 '''
     open(f"{LIB}/tuning-v4l.ts", "w").write(text); print(text)
