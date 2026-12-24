@@ -74,6 +74,8 @@ jobs:
         run: |
           test -d out
           test -f out/index.html
+          test -f out/sw.js
+          test -f out/workers/ort-wasm-simd-threaded.wasm
           test -f out/workers/ort-wasm-simd-threaded.jsep.wasm
           test -f out/workers/ort-wasm-simd-threaded.jsep.mjs
           test ! -e out/field-test.html

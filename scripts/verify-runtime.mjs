@@ -106,7 +106,7 @@ export function verifyRuntime({ root, wasmSource, ortSource, expectedAslPins, ex
   }
   if (pinsSha && (!names.has("model.json") || !names.has("labels.json")))
     fail("models/asl2000-tgcn/sha256.txt does not pin the model and labels", "restore the committed ASL model checksum list");
-  for (const file of ["ort-wasm-simd-threaded.jsep.wasm", "ort-wasm-simd-threaded.jsep.mjs"]) {
+  for (const file of ["ort-wasm-simd-threaded.wasm", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.jsep.wasm", "ort-wasm-simd-threaded.jsep.mjs"]) {
     const digest = record(`workers/${file}`, join(root, "workers", file));
     if (!digest) fail(`missing workers/${file}`, "run npm run build:worker (copies the locked onnxruntime-web files)");
     else if (digest !== fileSha(join(ortSource, file))) fail(`workers/${file} differs from the installed onnxruntime-web`, "run npm ci && npm run build:worker");
@@ -121,6 +121,7 @@ export function verifyRuntime({ root, wasmSource, ortSource, expectedAslPins, ex
   if (!templateWorker) fail("missing workers/template-matching.worker.js", "run npm run build:worker and rebuild the export");
   else if (expectedTemplateWorker !== undefined && templateWorker !== expectedTemplateWorker)
     fail("workers/template-matching.worker.js differs from the built bundle", "run npm run build:worker and rebuild the export");
+  if (!record("sw.js", join(root, "sw.js"))) fail("missing sw.js", "run node scripts/service-worker.mjs after the export; without it nothing works offline, and a returning visitor keeps an old one");
   const evidence = evaluated.find(entry => entry.worker_sha256 === worker);
   manifest.real_video_evidence = evidence ? { outcome: evidence.outcome, evidence: evidence.evidence } : null;
   if (profile === "full" && sourceRoot) {
