@@ -72,4 +72,12 @@ V4.1 L is recommended over V4 L and S2 only if, on the final test:
 
 ## Amendments
 
-None yet.
+**1. 24 December 2026, 14:05 UTC, before the runs it describes. No final test clip has been scored.** After the first ablations
+([EXPERIMENTS.md](EXPERIMENTS.md)):
+
+- 13,008 more PopSign training clips are added (`engine-v4/ledger/plan_more.py`, list hash in `train-more-v41.json`). People of PopSign's training split only, and no
+  recording that any evaluation, Adapt's included, has used. Reason: doubling the phone clips gave the largest gain in right suggestions at equal false activations.
+- The candidate is an ensemble of up to four track L networks, one of which may be the unchanged V3.1 member of V4 L. Members are chosen on development results.
+- The input contract `clip4-3` passes the camera's shape to the model, which gives every member the depth unit it was trained on.
+
+Cohorts, measures, threshold rule, recommendation rule and targets are unchanged.
