@@ -367,13 +367,17 @@
   .relay-decision .button.primary { min-width: 0; padding: 0 20px; }
 }
 @media (max-width: 640px) {
-  .language-current > span, .private-mark > span { display: none; }
+  .language-current > span { display: none; }
   .private-mark { margin: 0; }
   .workspace-bar-actions { gap: 0; }
   .sheet-body { padding-inline: 20px; }
   .guide-demo { grid-template-columns: 124px minmax(0, 1fr); gap: 14px; }
   .guide-demo .signing-hand { width: 124px; height: 124px; }
 }
+@media (max-width: 760px) { .private-mark > span { display: none; } }
+/* The mark alone where the name would push the controls onto a second row. */
+@media (max-width: 374px) { .workspace-bar:not([data-guiding]) .brand-wordmark { display: none; } }
+@media (max-width: 380px) { .workspace-bar:has(.private-mark) .brand-wordmark { display: none; } }
 @media (max-width: 400px) {
   .workspace-bar { column-gap: 4px; }
   .guide-actions .button { flex: 1 1 auto; padding: 0 8px; }

@@ -135,6 +135,15 @@ Object.assign(checks, {
     await until(async () => { const now = await using(); return now && now !== first; }, "The camera did not change"); await pause(500);
     assert.equal(await evaluate("window.__qa.liveTracks()"), 1); assert.equal(await camera(), "active"); assert.deepEqual(await words(), ["Hello"]); return { from: first, to: await using() };
   },
+  "the camera starts and stops twenty times": async () => { // QA-027: one crash was once seen while tracking started.
+    instrument({ tracking: "real" }); await open(); await click("Start signing"); const frames = [];
+    for (let i = 0; i < 20; i++) {
+      await until(async () => await camera() === "active", `Start ${i + 1} failed`, 58000);
+      const before = await evaluate("window.__qa.frameTimes.length"); await until(async () => await evaluate("window.__qa.frameTimes.length") > before + 2, `No hand tracking after start ${i + 1}`, 30000); frames.push(i);
+      await click("Pause camera"); await click("Start camera");
+    }
+    assert.deepEqual(await evaluate("window.__qa.errors"), []); return { starts: frames.length };
+  },
   // Last: it stops the server.
   "a return visit without a connection opens the translator": async () => {
     instrument({ recognition: "real" }); await open("/?perf"); if (!await evaluate("'serviceWorker' in navigator")) return { service_worker: "not available in this browser build" };

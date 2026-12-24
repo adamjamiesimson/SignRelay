@@ -66,9 +66,12 @@ export default area("responsive", check => {
   });
   check("the bar and the tabs keep one row at normal text size", async (app) => {
     await app.start(); const rows = [];
-    for (const [w, h] of SIZES.filter(([w]) => w !== 342)) { await app.viewport(w, h); await pause(100);
+    for (const kind of ["", "private "]) {
+    if (kind) { await app.viewport(1280, 860); await app.click("Settings"); await app.click("Start a private session"); await app.click("Close settings"); }
+    for (const [w, h] of [...SIZES.filter(([w]) => w !== 342), [360, 740], [375, 667], [760, 900]]) { await app.viewport(w, h); await pause(100);
       const wrapped = await app.evaluate("['.workspace-bar', '.panel-tabs', '.speech-controls'].filter(s => { const e = document.querySelector(s), tops = [...e.children].filter(c => c.getClientRects().length).map(c => { const r = c.getBoundingClientRect(); return r.top + r.height / 2; }); return Math.max(...tops) - Math.min(...tops) > 12; })");
-      if (wrapped.length) rows.push(`${w}x${h}: ${wrapped.join(", ")}`); }
+      if (wrapped.length) rows.push(`${kind}${w}x${h}: ${wrapped.join(", ")}`); }
+    }
     assert.deepEqual(rows, []);
   });
   check("text at 200 % stays readable", async (app, { out }) => {
