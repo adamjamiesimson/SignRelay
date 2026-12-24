@@ -1,0 +1,267 @@
+{
+ "what": "The same people, signs and tests, with only the first examples kept (development signers). Percent.",
+ "results": {
+  "signs with 5 examples": {
+   "10 signs": {
+    "signers": 17,
+    "examples": {
+     "1": {
+      "v31-adapt31": {
+       "right": 80.1,
+       "wrong": 1.5,
+       "never met wrong": 14.2
+      },
+      "v31-adapt5": {
+       "right": 90.3,
+       "wrong": 1.5,
+       "never met wrong": 15.8
+      },
+      "v31-v4l-adapt5": {
+       "right": 91.9,
+       "wrong": 1.6,
+       "never met wrong": 16.1
+      }
+     },
+     "3": {
+      "v31-adapt31": {
+       "right": 86.1,
+       "wrong": 0.6,
+       "never met wrong": 14.2
+      },
+      "v31-adapt5": {
+       "right": 92.0,
+       "wrong": 1.0,
+       "never met wrong": 15.1
+      },
+      "v31-v4l-adapt5": {
+       "right": 93.4,
+       "wrong": 0.5,
+       "never met wrong": 15.4
+      }
+     },
+     "5": {
+      "v31-adapt31": {
+       "right": 86.6,
+       "wrong": 0.3,
+       "never met wrong": 14.2
+      },
+      "v31-adapt5": {
+       "right": 92.1,
+       "wrong": 0.5,
+       "never met wrong": 14.8
+      },
+      "v31-v4l-adapt5": {
+       "right": 93.6,
+       "wrong": 0.4,
+       "never met wrong": 14.9
+      }
+     }
+    }
+   },
+   "25 signs": {
+    "signers": 7,
+    "examples": {
+     "1": {
+      "v31-adapt31": {
+       "right": 80.4,
+       "wrong": 1.0,
+       "never met wrong": 34.4
+      },
+      "v31-adapt5": {
+       "right": 86.4,
+       "wrong": 1.6,
+       "never met wrong": 35.1
+      },
+      "v31-v4l-adapt5": {
+       "right": 86.3,
+       "wrong": 1.9,
+       "never met wrong": 35.1
+      }
+     },
+     "3": {
+      "v31-adapt31": {
+       "right": 87.4,
+       "wrong": 0.2,
+       "never met wrong": 32.1
+      },
+      "v31-adapt5": {
+       "right": 90.4,
+       "wrong": 1.3,
+       "never met wrong": 37.6
+      },
+      "v31-v4l-adapt5": {
+       "right": 90.3,
+       "wrong": 1.3,
+       "never met wrong": 34.9
+      }
+     },
+     "5": {
+      "v31-adapt31": {
+       "right": 87.4,
+       "wrong": 0.3,
+       "never met wrong": 32.4
+      },
+      "v31-adapt5": {
+       "right": 90.4,
+       "wrong": 0.9,
+       "never met wrong": 34.0
+      },
+      "v31-v4l-adapt5": {
+       "right": 90.8,
+       "wrong": 0.9,
+       "never met wrong": 34.1
+      }
+     }
+    }
+   }
+  },
+  "signs with 10 examples": {
+   "5 signs": {
+    "signers": 6,
+    "examples": {
+     "1": {
+      "v31-adapt31": {
+       "right": 77.5,
+       "wrong": 1.0,
+       "never met wrong": 11.8
+      },
+      "v31-adapt5": {
+       "right": 91.1,
+       "wrong": 0.7,
+       "never met wrong": 14.3
+      },
+      "v31-v4l-adapt5": {
+       "right": 94.0,
+       "wrong": 0.7,
+       "never met wrong": 14.2
+      }
+     },
+     "3": {
+      "v31-adapt31": {
+       "right": 82.3,
+       "wrong": 0.4,
+       "never met wrong": 11.7
+      },
+      "v31-adapt5": {
+       "right": 92.8,
+       "wrong": 0.4,
+       "never met wrong": 12.4
+      },
+      "v31-v4l-adapt5": {
+       "right": 96.2,
+       "wrong": 0.6,
+       "never met wrong": 13.0
+      }
+     },
+     "5": {
+      "v31-adapt31": {
+       "right": 83.4,
+       "wrong": 0.4,
+       "never met wrong": 11.7
+      },
+      "v31-adapt5": {
+       "right": 93.0,
+       "wrong": 0.4,
+       "never met wrong": 12.4
+      },
+      "v31-v4l-adapt5": {
+       "right": 96.1,
+       "wrong": 0.4,
+       "never met wrong": 13.1
+      }
+     },
+     "10": {
+      "v31-adapt31": {
+       "right": 82.4,
+       "wrong": 0.1,
+       "never met wrong": 11.6
+      },
+      "v31-adapt5": {
+       "right": 93.3,
+       "wrong": 0.1,
+       "never met wrong": 12.3
+      },
+      "v31-v4l-adapt5": {
+       "right": 95.4,
+       "wrong": 0.3,
+       "never met wrong": 12.6
+      }
+     }
+    }
+   },
+   "10 signs": {
+    "signers": 6,
+    "examples": {
+     "1": {
+      "v31-adapt31": {
+       "right": 73.4,
+       "wrong": 2.7,
+       "never met wrong": 10.9
+      },
+      "v31-adapt5": {
+       "right": 87.6,
+       "wrong": 1.8,
+       "never met wrong": 12.1
+      },
+      "v31-v4l-adapt5": {
+       "right": 90.7,
+       "wrong": 1.4,
+       "never met wrong": 12.4
+      }
+     },
+     "3": {
+      "v31-adapt31": {
+       "right": 78.6,
+       "wrong": 1.1,
+       "never met wrong": 10.8
+      },
+      "v31-adapt5": {
+       "right": 89.0,
+       "wrong": 1.0,
+       "never met wrong": 11.3
+      },
+      "v31-v4l-adapt5": {
+       "right": 92.5,
+       "wrong": 0.8,
+       "never met wrong": 12.3
+      }
+     },
+     "5": {
+      "v31-adapt31": {
+       "right": 79.0,
+       "wrong": 0.7,
+       "never met wrong": 10.8
+      },
+      "v31-adapt5": {
+       "right": 90.2,
+       "wrong": 0.7,
+       "never met wrong": 11.7
+      },
+      "v31-v4l-adapt5": {
+       "right": 92.5,
+       "wrong": 0.7,
+       "never met wrong": 11.9
+      }
+     },
+     "10": {
+      "v31-adapt31": {
+       "right": 78.6,
+       "wrong": 0.2,
+       "never met wrong": 10.3
+      },
+      "v31-adapt5": {
+       "right": 90.0,
+       "wrong": 0.6,
+       "never met wrong": 11.6
+      },
+      "v31-v4l-adapt5": {
+       "right": 91.9,
+       "wrong": 0.7,
+       "never met wrong": 11.1
+      }
+     }
+    }
+   }
+  }
+ }
+}

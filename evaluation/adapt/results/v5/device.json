@@ -1,0 +1,304 @@
+{
+ "note": "Synthetic hands, restricted desktop processor. Not a phone.",
+ "configurations": {
+  "v31-adapt31": {
+   "1 core": {
+    "startMs": 1925,
+    "firstAnswerMs": 186,
+    "sizes": [
+     {
+      "signs": 20,
+      "examples": 3,
+      "moveMs": 1947,
+      "msPerRecording": 32.4,
+      "answerMs": {
+       "median": 20.3,
+       "p95": 24.2
+      },
+      "model": "ASL V3.1"
+     },
+     {
+      "signs": 100,
+      "examples": 3,
+      "moveMs": 5803,
+      "msPerRecording": 19.3,
+      "answerMs": {
+       "median": 19.7,
+       "p95": 21.4
+      },
+      "model": "ASL V3.1"
+     },
+     {
+      "signs": 250,
+      "examples": 5,
+      "moveMs": 24290,
+      "msPerRecording": 19.4,
+      "answerMs": {
+       "median": 21.3,
+       "p95": 23.9
+      },
+      "model": "ASL V3.1"
+     }
+    ],
+    "memoryMb": {
+     "before": 280,
+     "started": 454,
+     "with signs": 532
+    }
+   },
+   "downloads": {
+    "/workers/adapt.worker.js": {
+     "mb": 0.35,
+     "gzipMb": 0.13
+    },
+    "/models/asl-v31/policy-strict.json": {
+     "mb": 0,
+     "gzipMb": 0
+    },
+    "/models/asl-v31/meta.json": {
+     "mb": 1.08,
+     "gzipMb": 0.8
+    },
+    "/models/asl-v31/model.onnx": {
+     "mb": 13.74,
+     "gzipMb": 12.69
+    },
+    "/workers/ort-wasm-simd-threaded.mjs": {
+     "mb": 0.02,
+     "gzipMb": 0.01
+    },
+    "/workers/ort-wasm-simd-threaded.wasm": {
+     "mb": 11.91,
+     "gzipMb": 3.11
+    }
+   },
+   "1/4 core": {
+    "shareGiven": 0.26,
+    "startMs": 4818,
+    "firstAnswerMs": 613,
+    "sizes": [
+     {
+      "signs": 20,
+      "examples": 3,
+      "moveMs": 7065,
+      "msPerRecording": 117.8,
+      "answerMs": {
+       "median": 88.3,
+       "p95": 106.7
+      },
+      "model": "ASL V3.1"
+     }
+    ],
+    "memoryMb": {
+     "before": 281,
+     "started": 458,
+     "with signs": 461
+    }
+   }
+  },
+  "v4l-adapt5": {
+   "1 core": {
+    "startMs": 2104,
+    "firstAnswerMs": 157,
+    "sizes": [
+     {
+      "signs": 20,
+      "examples": 3,
+      "moveMs": 2061,
+      "msPerRecording": 34.4,
+      "answerMs": {
+       "median": 21.5,
+       "p95": 28.9
+      },
+      "model": "ASL V4 L"
+     },
+     {
+      "signs": 100,
+      "examples": 3,
+      "moveMs": 6251,
+      "msPerRecording": 20.8,
+      "answerMs": {
+       "median": 21.4,
+       "p95": 24.9
+      },
+      "model": "ASL V4 L"
+     },
+     {
+      "signs": 250,
+      "examples": 5,
+      "moveMs": 26310,
+      "msPerRecording": 21,
+      "answerMs": {
+       "median": 23.8,
+       "p95": 32
+      },
+      "model": "ASL V4 L"
+     }
+    ],
+    "memoryMb": {
+     "before": 283,
+     "started": 435,
+     "with signs": 536
+    }
+   },
+   "downloads": {
+    "/workers/adapt.worker.js": {
+     "mb": 0.35,
+     "gzipMb": 0.13
+    },
+    "/models/asl-v4l/policy.json": {
+     "mb": 0,
+     "gzipMb": 0
+    },
+    "/models/asl-v4l/meta.json": {
+     "mb": 1.79,
+     "gzipMb": 1.33
+    },
+    "/models/asl-v4l/model.onnx": {
+     "mb": 6.24,
+     "gzipMb": 5.07
+    },
+    "/workers/ort-wasm-simd-threaded.mjs": {
+     "mb": 0.02,
+     "gzipMb": 0.01
+    },
+    "/workers/ort-wasm-simd-threaded.wasm": {
+     "mb": 11.91,
+     "gzipMb": 3.11
+    }
+   },
+   "1/4 core": {
+    "shareGiven": 0.26,
+    "startMs": 5882,
+    "firstAnswerMs": 608,
+    "sizes": [
+     {
+      "signs": 20,
+      "examples": 3,
+      "moveMs": 7296,
+      "msPerRecording": 121.6,
+      "answerMs": {
+       "median": 102.7,
+       "p95": 125.4
+      },
+      "model": "ASL V4 L"
+     }
+    ],
+    "memoryMb": {
+     "before": 283,
+     "started": 438,
+     "with signs": 446
+    }
+   }
+  },
+  "v31-v4l-adapt5": {
+   "1 core": {
+    "startMs": 1814,
+    "firstAnswerMs": 177,
+    "sizes": [
+     {
+      "signs": 20,
+      "examples": 3,
+      "moveMs": 3372,
+      "msPerRecording": 56.2,
+      "answerMs": {
+       "median": 40.2,
+       "p95": 45.8
+      },
+      "model": "ASL V3.1 + ASL V4 L"
+     },
+     {
+      "signs": 100,
+      "examples": 3,
+      "moveMs": 6200,
+      "msPerRecording": 20.7,
+      "answerMs": {
+       "median": 39.5,
+       "p95": 42.9
+      },
+      "model": "ASL V3.1 + ASL V4 L"
+     },
+     {
+      "signs": 250,
+      "examples": 5,
+      "moveMs": 26197,
+      "msPerRecording": 21,
+      "answerMs": {
+       "median": 42.6,
+       "p95": 46.7
+      },
+      "model": "ASL V3.1 + ASL V4 L"
+     }
+    ],
+    "loadedWhenTaughtMs": 924,
+    "memoryMb": {
+     "before": 283,
+     "started": 460,
+     "with signs": 570
+    }
+   },
+   "downloads": {
+    "/workers/adapt.worker.js": {
+     "mb": 0.35,
+     "gzipMb": 0.13
+    },
+    "/models/asl-v31/meta.json": {
+     "mb": 1.08,
+     "gzipMb": 0.8
+    },
+    "/models/asl-v31/policy-strict.json": {
+     "mb": 0,
+     "gzipMb": 0
+    },
+    "/models/asl-v31/model.onnx": {
+     "mb": 13.74,
+     "gzipMb": 12.69
+    },
+    "/workers/ort-wasm-simd-threaded.mjs": {
+     "mb": 0.02,
+     "gzipMb": 0.01
+    },
+    "/workers/ort-wasm-simd-threaded.wasm": {
+     "mb": 11.91,
+     "gzipMb": 3.11
+    },
+    "/models/asl-v4l/policy.json": {
+     "mb": 0,
+     "gzipMb": 0
+    },
+    "/models/asl-v4l/meta.json": {
+     "mb": 1.79,
+     "gzipMb": 1.33
+    },
+    "/models/asl-v4l/model.onnx": {
+     "mb": 6.24,
+     "gzipMb": 5.07
+    }
+   },
+   "1/4 core": {
+    "shareGiven": 0.27,
+    "startMs": 4798,
+    "firstAnswerMs": 565,
+    "sizes": [
+     {
+      "signs": 20,
+      "examples": 3,
+      "moveMs": 13292,
+      "msPerRecording": 221.5,
+      "answerMs": {
+       "median": 187.5,
+       "p95": 206.3
+      },
+      "model": "ASL V3.1 + ASL V4 L"
+     }
+    ],
+    "loadedWhenTaughtMs": 3733,
+    "memoryMb": {
+     "before": 283,
+     "started": 463,
+     "with signs": 498
+    }
+   }
+  }
+ }
+}

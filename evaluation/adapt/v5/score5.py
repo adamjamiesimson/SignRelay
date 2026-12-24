@@ -20,11 +20,11 @@ def both_hands(D):
 
 def tables(P, D, files):
     F = [json.load(open(f)) for f in files]; A = {(r["signer"], r["size"], r["turn"]): r for f in F for r in f["records"]}; shape = (len(F[0]["suggest"]), len(F[0]["general"])); T = collections.defaultdict(list); systems = [n for n in NAMES if n in next(iter(A.values()))["answers"]]
-    two = both_hands(D)
+    two = both_hands(D); D.day = np.array([bool(r.get("new_day")) for r in D.rows])
     for t in P["trials"]:
         r = A[t["signer"], t["size"], t["turn"]]; truth = np.array(t["truth"]); inside = {s["label"] for s in t["signs"]}; N = unit(np.array([D.E[s["examples"]].mean(0) for s in t["signs"]])); near = (N @ N.T - 2 * np.eye(len(N))).max(1) >= SIMILAR; q = t["queries"]
         dec = lambda s: np.frombuffer(s.encode(), np.uint8) - 48; own = np.stack([dec(r["answers"][s]) for s in systems], 1); cur = np.stack([dec(r["grid"][s]).reshape(len(q), *shape) for s in systems if s != "general"], 1); labels = [D.label[i] for i in q]
-        hands = [two[i] for i in q]; T[t["size"]].append((np.full(len(q), t["signer"]), np.array(labels), np.where(truth >= 0, 0, -truth), D.rejected[q], np.array([k >= 0 and near[k] for k in truth]), np.array([bool({next(iter(p - {l})) for p in TWINS if l in p} & inside) for l in labels]), np.array(hands), own, cur))
+        hands = [two[i] for i in q]; T[t["size"]].append((np.full(len(q), t["signer"]), np.array(labels), np.where(truth >= 0, 0, -truth), D.rejected[q], np.array([k >= 0 and near[k] for k in truth]), np.array([bool({next(iter(p - {l})) for p in TWINS if l in p} & inside) for l in labels]), np.array(hands), D.day[q], own, cur))
     return systems, F[0], {n: [np.concatenate(x) for x in zip(*v)] for n, v in T.items()}
 
 
@@ -61,16 +61,16 @@ def rates(systems, ref, S, L, own, cur, t, k, u, ci):
 
 def main(plan, out, files):
     P = json.load(open(plan)); D = Data(P["cache"]); systems, limits, T = tables(P, D, files); ref = systems.index("v31-adapt31"); res = dict(examples=P["examples"], sizes={}); ci = lambda x: [round(float(z) * 100, 1) for z in np.nanpercentile(x, (2.5, 97.5))]
-    for size, (S, L, G, rej, sim, tw, hands, own, cur) in sorted(T.items()):
-        rng = np.random.default_rng(5); b = dict(signers=len(set(S)), tests=len(S)); groups = {"taught": G == 0, "taught, similar to another": (G == 0) & sim, "taught, similar, not one movement": (G == 0) & sim & ~tw, "taught, two hands": (G == 0) & (hands > .5), "taught, one hand": (G == 0) & (hands < .2), "other known words": G == 1, "never met": (G == 2) & ~rej, "trained as unknown": (G == 2) & rej}
+    for size, (S, L, G, rej, sim, tw, hands, day, own, cur) in sorted(T.items()):
+        rng = np.random.default_rng(5); b = dict(signers=len(set(S)), tests=len(S)); groups = {"taught": G == 0, "taught, similar to another": (G == 0) & sim, "taught, similar, not one movement": (G == 0) & sim & ~tw, "taught, two hands": (G == 0) & (hands > .5), "taught, one hand": (G == 0) & (hands < .2), "taught, another day": (G == 0) & day, "other known words": G == 1, "never met": (G == 2) & ~rej, "trained as unknown": (G == 2) & rej}
         for name, m in groups.items():
             if m.sum() < 20: continue
             g = b[name] = dict(tests=int(m.sum()))
             for what, cs in MEASURES.items():
                 p, bo = resample(S[m], L[m], np.isin(own[m], cs), np.random.default_rng(7)); w = np.random.default_rng(8).integers(p.shape[0], size=(R, p.shape[0])); bm = bo[np.arange(R)[:, None], w].mean(1)
-                g[what] = {n: dict(pct=round(float(p[:, i].mean()) * 100, 1), ci95=ci(bm[:, i]), **({} if i == ref else dict(minusA=round(float((p[:, i] - p[:, ref]).mean()) * 100, 1), minusA95=ci(bm[:, i] - bm[:, ref]))), worst=round(float(p[:, i].min() if what == "right" else p[:, i].max()) * 100, 1)) for i, n in enumerate(systems)}
+                g[what] = {n: dict(pct=round(float(p[:, i].mean()) * 100, 1), ci95=ci(bm[:, i]), **({} if i == ref else dict(minusA=round(float((p[:, i] - p[:, ref]).mean()) * 100, 1), minusA95=ci(bm[:, i] - bm[:, ref]))), people=[round(float(z) * 100, 1) for z in np.percentile(p[:, i], (0, 25, 50, 75, 100))]) for i, n in enumerate(systems)}
         k, u = groups["other known words"], groups["never met"]; b["at A's rates"] = {}
-        for name in ("taught", "taught, two hands", "taught, one hand", "taught, similar to another"):
+        for name in ("taught", "taught, two hands", "taught, one hand", "taught, another day", "taught, similar to another"):
             r = rates(systems, ref, S, L, own, cur, groups[name], k, u, ci)
             if r and name == "taught": b["people compared at equal rates"], b["at A's rates"] = r
             elif r: b.setdefault("at A's rates, by kind of sign", {})[name] = dict(people=r[0], **{n: v["taught right"] for n, v in r[1].items()})
