@@ -8,7 +8,7 @@ says what I could and could not verify.
 | PopSign v2.1, 27,714 training clips and those behind V3.1 | CC BY 4.0 | Name the source, link the licence, say it was changed | Publisher's data card |
 | FSBoard, 735 windows | CC BY 4.0 | same | Publisher's data card |
 | SWL-LSE, 6,628 landmark clips | CC BY 4.0 | same | Zenodo record. The people in it were not asked by us about this use |
-| Studio Galt motion capture: base-hand shapes, and words in some members | CC0 | none | Publisher's page |
+| Studio Galt motion capture: base-hand shapes only | CC0 | none | Publisher's page |
 | V3.1 weights as start, member and teacher | SignRelay's own, trained on PopSign and FSBoard | its attribution | V3.1's exact training list was not kept; its plan is the upper bound ([audit](OVERLAP-AUDIT.md)) |
 | Hand marks for 523 words (`hands523.py`) | written for this project | none | from general knowledge of ASL, not from restricted recordings |
 | MediaPipe hand and pose landmarkers | Apache 2.0 | licence notice, already shipped with the app | |

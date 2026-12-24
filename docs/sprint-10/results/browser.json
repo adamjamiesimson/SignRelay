@@ -1,0 +1,151 @@
+{
+ "cpu": "Intel(R) Xeon(R) Processor",
+ "cores": 4,
+ "browser": "159.0.8154.112",
+ "runs": [
+  {
+   "name": "S2",
+   "threads": 1,
+   "cpu_slowdown": 1,
+   "bytes": 3897287,
+   "load_ms": 299,
+   "prepare_ms": 0.1,
+   "median_ms": 9.4,
+   "p95_ms": 11.8,
+   "clips": 55,
+   "same_answers": true
+  },
+  {
+   "name": "V4L",
+   "threads": 1,
+   "cpu_slowdown": 1,
+   "bytes": 6236114,
+   "load_ms": 452,
+   "prepare_ms": 0.2,
+   "median_ms": 15.4,
+   "p95_ms": 26.9,
+   "clips": 55,
+   "same_answers": true
+  },
+  {
+   "name": "V41",
+   "threads": 1,
+   "cpu_slowdown": 1,
+   "bytes": 8497289,
+   "load_ms": 482,
+   "prepare_ms": 0.2,
+   "median_ms": 21.4,
+   "p95_ms": 23.5,
+   "clips": 55,
+   "same_answers": true
+  },
+  {
+   "name": "S2",
+   "threads": 1,
+   "cpu_slowdown": 4,
+   "bytes": 3897287,
+   "load_ms": 1657,
+   "prepare_ms": 0.5,
+   "median_ms": 43.4,
+   "p95_ms": 69.5,
+   "clips": 55,
+   "same_answers": true
+  },
+  {
+   "name": "V4L",
+   "threads": 1,
+   "cpu_slowdown": 4,
+   "bytes": 6236114,
+   "load_ms": 1755,
+   "prepare_ms": 0.8,
+   "median_ms": 71.6,
+   "p95_ms": 112.8,
+   "clips": 55,
+   "same_answers": true
+  },
+  {
+   "name": "V41",
+   "threads": 1,
+   "cpu_slowdown": 4,
+   "bytes": 8497289,
+   "load_ms": 1945,
+   "prepare_ms": 0.9,
+   "median_ms": 96.2,
+   "p95_ms": 99.7,
+   "clips": 55,
+   "same_answers": true
+  },
+  {
+   "name": "S2",
+   "threads": 4,
+   "cpu_slowdown": 1,
+   "bytes": 3897287,
+   "load_ms": 354,
+   "prepare_ms": 0.1,
+   "median_ms": 12.4,
+   "p95_ms": 18.2,
+   "clips": 55,
+   "same_answers": true
+  },
+  {
+   "name": "V4L",
+   "threads": 4,
+   "cpu_slowdown": 1,
+   "bytes": 6236114,
+   "load_ms": 417,
+   "prepare_ms": 0.2,
+   "median_ms": 13,
+   "p95_ms": 27.4,
+   "clips": 55,
+   "same_answers": true
+  },
+  {
+   "name": "V41",
+   "threads": 4,
+   "cpu_slowdown": 1,
+   "bytes": 8497289,
+   "load_ms": 524,
+   "prepare_ms": 0.2,
+   "median_ms": 18.5,
+   "p95_ms": 39.3,
+   "clips": 55,
+   "same_answers": true
+  },
+  {
+   "name": "S2",
+   "threads": 4,
+   "cpu_slowdown": 4,
+   "bytes": 3897287,
+   "load_ms": 1265,
+   "prepare_ms": 0.6,
+   "median_ms": 30.6,
+   "p95_ms": 52.2,
+   "clips": 55,
+   "same_answers": true
+  },
+  {
+   "name": "V4L",
+   "threads": 4,
+   "cpu_slowdown": 4,
+   "bytes": 6236114,
+   "load_ms": 1570,
+   "prepare_ms": 0.8,
+   "median_ms": 49.5,
+   "p95_ms": 72.2,
+   "clips": 55,
+   "same_answers": true
+  },
+  {
+   "name": "V41",
+   "threads": 4,
+   "cpu_slowdown": 4,
+   "bytes": 8497289,
+   "load_ms": 2056,
+   "prepare_ms": 1,
+   "median_ms": 70.2,
+   "p95_ms": 89,
+   "clips": 55,
+   "same_answers": true
+  }
+ ]
+}

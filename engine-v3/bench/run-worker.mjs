@@ -44,9 +44,12 @@ async function advance(t) {
   while (due.length && due[0].at <= t) { const next = due.shift(); clock = Math.max(clock, next.at); next.run(); await settle(); }
   clock = t;
 }
+let failed;
 async function classify(clip) {
   computing++;
-  try { return await infer(clip); } finally { if (!--computing) idle(); }
+  try { return await infer(clip); }
+  catch (error) { failed ??= error; throw error; } // the worker would swallow it, and a broken run would look like a silent model
+  finally { if (!--computing) idle(); }
 }
 /** The camera's shape for a clip4-3 model. A person's recordings can come from two cameras, so it is read from the sign being shown. */
 function aspectNow() { const T = spec.streams[current].truth, t = clock - began; return (T.findLast(s => s.clip[0] <= t) ?? T[0]).aspect; }
@@ -128,6 +131,7 @@ for (const [index, stream] of spec.streams.entries()) {
   for (const c of cuts.slice(cut0)) c.t -= base + 1000;
   for (const [k, v] of Object.entries(last ?? {})) if (typeof v === "number") totals[k] = k === "queuePeak" ? Math.max(totals[k] ?? 0, v) : (totals[k] ?? 0) + v;
 }
+if (failed) { console.error(failed); process.exit(1); }
 if (SEG) { writeFileSync(`${SEG}.json`, JSON.stringify(cuts)); writeFileSync(`${SEG}.bin`, Buffer.concat(cutFrames.map(f => Buffer.from(f.buffer)))); }
 writeFileSync(out, JSON.stringify({ prefix, root, ms: MS, load: LOAD, stats: totals, events }));
 console.log(JSON.stringify({ events: events.length, runs, resets: totals.trackingResets, stale: totals.suggestionsStale, skipped: totals.segmentsSkipped, dropped: totals.phraseBatchesDropped, phrases: totals.phrases }));

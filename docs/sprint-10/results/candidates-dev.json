@@ -1,0 +1,296 @@
+{
+ "val": {
+  "V4L": {
+   "best guess": 80.8,
+   "right shown": 52.4,
+   "wrong shown": 2.2,
+   "unknown accepted": 15.1,
+   "false activations": 90
+  },
+  "A": {
+   "best guess": 81.4,
+   "right shown": 52.0,
+   "wrong shown": 2.1,
+   "unknown accepted": 14.7,
+   "false activations": 86,
+   "difference": {
+    "best guess": [
+     0.7,
+     -0.4,
+     1.7
+    ],
+    "right shown": [
+     -0.4,
+     -2.1,
+     1.4
+    ],
+    "wrong shown": [
+     -0.1,
+     -0.6,
+     0.4
+    ],
+    "unknown accepted": [
+     -0.4,
+     -3.1,
+     1.2
+    ]
+   }
+  },
+  "B": {
+   "best guess": 81.5,
+   "right shown": 53.4,
+   "wrong shown": 2.2,
+   "unknown accepted": 14.3,
+   "false activations": 88,
+   "difference": {
+    "best guess": [
+     0.8,
+     0.0,
+     1.5
+    ],
+    "right shown": [
+     0.9,
+     -0.8,
+     2.8
+    ],
+    "wrong shown": [
+     0.0,
+     -0.4,
+     0.4
+    ],
+    "unknown accepted": [
+     -0.8,
+     -2.9,
+     1.2
+    ]
+   }
+  },
+  "C": {
+   "best guess": 81.4,
+   "right shown": 52.0,
+   "wrong shown": 2.2,
+   "unknown accepted": 15.1,
+   "false activations": 89,
+   "difference": {
+    "best guess": [
+     0.7,
+     -0.4,
+     1.7
+    ],
+    "right shown": [
+     -0.4,
+     -2.2,
+     1.5
+    ],
+    "wrong shown": [
+     -0.0,
+     -0.6,
+     0.5
+    ],
+    "unknown accepted": [
+     0.0,
+     -2.9,
+     1.6
+    ]
+   }
+  }
+ },
+ "aslc_dev4": {
+  "V4L": {
+   "best guess": 61.4,
+   "right shown": 35.6,
+   "wrong shown": 4.9,
+   "unknown accepted": 4.7,
+   "false activations": 29
+  },
+  "A": {
+   "best guess": 68.8,
+   "right shown": 40.0,
+   "wrong shown": 3.5,
+   "unknown accepted": 2.9,
+   "false activations": 20,
+   "difference": {
+    "best guess": [
+     7.4,
+     5.7,
+     10.0
+    ],
+    "right shown": [
+     4.4,
+     1.3,
+     6.5
+    ],
+    "wrong shown": [
+     -1.4,
+     -2.4,
+     -0.3
+    ],
+    "unknown accepted": [
+     -1.8,
+     -4.9,
+     0.9
+    ]
+   }
+  },
+  "B": {
+   "best guess": 67.2,
+   "right shown": 39.1,
+   "wrong shown": 4.2,
+   "unknown accepted": 4.7,
+   "false activations": 26,
+   "difference": {
+    "best guess": [
+     5.8,
+     4.2,
+     7.9
+    ],
+    "right shown": [
+     3.5,
+     1.6,
+     5.2
+    ],
+    "wrong shown": [
+     -0.7,
+     -2.2,
+     0.9
+    ],
+    "unknown accepted": [
+     0.0,
+     -1.6,
+     1.6
+    ]
+   }
+  },
+  "C": {
+   "best guess": 67.0,
+   "right shown": 40.9,
+   "wrong shown": 3.7,
+   "unknown accepted": 5.9,
+   "false activations": 26,
+   "difference": {
+    "best guess": [
+     5.6,
+     3.6,
+     8.8
+    ],
+    "right shown": [
+     5.3,
+     3.5,
+     7.2
+    ],
+    "wrong shown": [
+     -1.2,
+     -2.5,
+     0.8
+    ],
+    "unknown accepted": [
+     1.2,
+     -2.4,
+     2.0
+    ]
+   }
+  }
+ },
+ "aslc_dev5": {
+  "V4L": {
+   "best guess": 61.2,
+   "right shown": 33.7,
+   "wrong shown": 2.5,
+   "unknown accepted": 7.5,
+   "false activations": 89
+  },
+  "A": {
+   "best guess": 67.2,
+   "right shown": 36.7,
+   "wrong shown": 2.5,
+   "unknown accepted": 7.5,
+   "false activations": 89,
+   "difference": {
+    "best guess": [
+     6.0,
+     4.4,
+     7.3
+    ],
+    "right shown": [
+     2.9,
+     2.4,
+     3.8
+    ],
+    "wrong shown": [
+     0.0,
+     -0.4,
+     0.6
+    ],
+    "unknown accepted": [
+     0.0,
+     -1.4,
+     1.2
+    ]
+   }
+  },
+  "B": {
+   "best guess": 65.9,
+   "right shown": 36.9,
+   "wrong shown": 2.6,
+   "unknown accepted": 8.0,
+   "false activations": 94,
+   "difference": {
+    "best guess": [
+     4.7,
+     3.5,
+     5.8
+    ],
+    "right shown": [
+     3.2,
+     2.2,
+     4.5
+    ],
+    "wrong shown": [
+     0.1,
+     -0.4,
+     0.7
+    ],
+    "unknown accepted": [
+     0.5,
+     -0.9,
+     1.9
+    ]
+   }
+  },
+  "C": {
+   "best guess": 67.1,
+   "right shown": 39.5,
+   "wrong shown": 3.0,
+   "unknown accepted": 8.7,
+   "false activations": 106,
+   "difference": {
+    "best guess": [
+     5.9,
+     4.8,
+     6.9
+    ],
+    "right shown": [
+     5.8,
+     4.6,
+     7.0
+    ],
+    "wrong shown": [
+     0.6,
+     -0.1,
+     1.4
+    ],
+    "unknown accepted": [
+     1.2,
+     0.0,
+     2.5
+    ]
+   }
+  }
+ },
+ "members": {
+  "A": "g-tcn f-tcn g-v31 orig-bal",
+  "B": "g-tcn g-v31 orig-bal",
+  "C": "g-tcn f-tcn orig-bal"
+ },
+ "note": "development, own thresholds, V4L first; A was frozen as v4.1-l1"
+}
