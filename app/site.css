@@ -64,6 +64,7 @@
 
 
 /* ---------- Home ---------- */
+.page-notice { width: min(var(--page), 100% - var(--gutter) * 2); margin: 0 auto; }
 .landing { width: min(var(--page), 100% - var(--gutter) * 2); margin: 0 auto; }
 .hero {
   display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 6vw, 96px);

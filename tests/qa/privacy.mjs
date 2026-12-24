@@ -29,8 +29,10 @@ export default area("privacy", check => {
   check("every stored item is listed in the privacy policy", async app => {
     await app.start(); await app.add("Hello"); await app.autoSpeak(true); await app.language("bsl"); await app.language("asl"); await app.active(); await app.add("Again"); await pause(200);
     const stored = await app.evaluate("(async () => [...Object.keys(localStorage), ...Object.keys(sessionStorage), ...(await indexedDB.databases()).map(d => d.name), ...await caches.keys()])()");
+    // A build is stored under its version, which the policy cannot know.
+    const named = name => name.replace(/^(signrelay-app-)[0-9a-f]{16}$/, "$1");
     const policy = await (await fetch(`${app.origin}/privacy`)).text();
-    assert.deepEqual(stored.filter(name => !policy.includes(name)), [], "Stored but not in the policy");
+    assert.deepEqual(stored.filter(name => !policy.includes(named(name))), [], "Stored but not in the policy");
     return { stored };
   });
 

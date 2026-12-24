@@ -10,7 +10,7 @@ import { openApp } from "./harness.mjs";
 const args = process.argv.slice(2), executable = !args.length || args[0].startsWith("--") ? process.env.CHROME : args.shift();
 if (!executable) throw new Error("Usage: node tests/qa/run.mjs <chrome> [--area a,b] [--extended] [--jobs n] [--out dir]");
 const option = name => { const at = args.indexOf(`--${name}`); return at < 0 ? undefined : args[at + 1]; };
-const FAST = ["transcript", "speech", "recognition", "camera", "onboarding", "personal", "storage", "privacy", "offline", "responsive", "accessibility"];
+const FAST = ["transcript", "speech", "recognition", "camera", "onboarding", "personal", "storage", "session", "privacy", "offline", "responsive", "accessibility"];
 const EXTENDED = ["performance", "soak"];
 const names = option("area")?.split(",") ?? (args.includes("--extended") ? [...FAST, ...EXTENDED] : FAST);
 const out = option("out") ?? "outputs/qa";

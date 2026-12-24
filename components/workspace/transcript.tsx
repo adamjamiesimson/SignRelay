@@ -16,6 +16,9 @@ type Props = {
   canUndo: boolean;
   autoSpeak: boolean;
   message: string;
+  privately: boolean;
+  /** Words an older version of SignRelay left on this device without asking. */
+  earlier: { count: number; createdAt: number; onSave: () => void; onDelete: () => void } | null;
   storageMessage: string;
   onSelect: (id: string | null) => void;
   onEdit: (id: string) => void;
@@ -32,7 +35,7 @@ type Props = {
   onAutoSpeak: (on: boolean) => void;
 };
 
-export function Transcript({ headingRef, entries, editingId, selectedId, canUndo, autoSpeak, message, storageMessage,
+export function Transcript({ headingRef, entries, editingId, selectedId, canUndo, autoSpeak, message, privately, earlier, storageMessage,
   onSelect, onEdit, onChange, onFinishEdit, onRemove, onUndo, speaking, onSpeak, onStop, onCopy, onClear, onAutoSpeak }: Props) {
   const body = useRef<HTMLDivElement>(null);
   const selected = entries.find(entry => entry.id === selectedId) ?? null;
@@ -48,6 +51,15 @@ export function Transcript({ headingRef, entries, editingId, selectedId, canUndo
   return (
     <section className="transcript-panel" aria-labelledby="transcript-title">
       <h2 id="transcript-title" className="sr-only" ref={headingRef} tabIndex={-1}>Transcript</h2>
+      {earlier && (
+        <div className="notice compact earlier-words" role="note">
+          <p>{earlier.count === 1 ? "A word" : `${earlier.count} words`} from <time dateTime={new Date(earlier.createdAt).toISOString()}>{new Date(earlier.createdAt).toLocaleDateString(undefined, { dateStyle: "medium" })}</time> {earlier.count === 1 ? "was" : "were"} left on this device.</p>
+          <div className="sheet-actions">
+            <button type="button" className="button secondary small" onClick={earlier.onSave}>Move to History</button>
+            <button type="button" className="button quiet small" onClick={earlier.onDelete}>Delete</button>
+          </div>
+        </div>
+      )}
       <div className="transcript-body" ref={body} data-length={count > 24 ? "long" : count > 9 ? "medium" : "short"}>
         {!count ? <p className="transcript-empty">Words you add appear here.</p> : (
           <ol className="transcript-list" aria-label="Your words" dir="auto">
@@ -92,7 +104,7 @@ export function Transcript({ headingRef, entries, editingId, selectedId, canUndo
             <span className="toolbar-gap" />
             <IconButton tool="edit" label="Undo" title="Undo last change" disabled={!canUndo} onClick={onUndo}><Undo2 size={20} /></IconButton>
             <IconButton tool="keep" label="Copy" title="Copy transcript" disabled={!count} onClick={onCopy}><Copy size={19} /></IconButton>
-            <button type="button" className="button quiet tool-keep" disabled={!count} onClick={onClear}>Save &amp; clear</button>
+            <button type="button" className="button quiet tool-keep" disabled={!count} onClick={onClear}>{privately ? "Clear" : <>Save &amp; clear</>}</button>
           </div>
         )}
         <div className="speech-controls tool-voice">

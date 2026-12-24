@@ -241,6 +241,8 @@ details[open] > summary > svg:last-child { rotate: 180deg; }
 .modal-body h2 { font-size: 1.5rem; }
 .modal-body p { color: var(--text-2); }
 .modal-note { font-size: 1rem; }
+.modal.wide { width: min(560px, calc(100vw - 32px)); }
+@media (max-width: 520px) { .modal.wide .modal-actions { flex-direction: column-reverse; } }
 .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding-top: 6px; }
 
 @media (prefers-reduced-motion: no-preference) {

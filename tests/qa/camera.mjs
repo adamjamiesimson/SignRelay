@@ -96,11 +96,51 @@ export default area("camera", check => {
     assert.match(text, /webgl|graphics|hardware acceleration/i, `The page only says: ${text.replace(/\s+/g, " ")}`);
   });
 
-  check("a second camera can be chosen", { defect: "QA-013", app: { chromeArgs: ["--use-fake-device-for-media-stream=device-count=2"] } }, async app => {
-    await app.start();
-    assert.equal(await app.evaluate("navigator.mediaDevices.enumerateDevices().then(d => d.filter(x => x.kind === 'videoinput').length)"), 2);
-    await app.click("Settings");
-    await until(() => app.evaluate("[...document.querySelectorAll('dialog select, dialog [role=radiogroup], dialog button')].some(e => /camera/i.test(e.getAttribute('aria-label') ?? '') || /switch camera/i.test(e.textContent))"), "Two cameras are connected and there is no way to choose", 1000);
+  const TWO = { chromeArgs: ["--use-fake-device-for-media-stream=device-count=2"] };
+  const using = app => app.evaluate("document.querySelector('video').srcObject?.getVideoTracks()[0]?.label ?? null");
+  const cameraList = "document.querySelector('.select-field select')";
+  check("another camera can be chosen without losing a word, and is remembered", { app: TWO }, async app => {
+    await app.start(); await app.add("Hello"); await app.suggest("Yes");
+    const first = await using(app); await until(() => app.evaluate(`${cameraList}?.options.length === 2`), "Two cameras are connected and there is no way to choose");
+    await app.evaluate(`(() => { const s = ${cameraList}; s.value = [...s.options].find(o => o.value !== s.value).value; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await until(async () => { const now = await using(app); return now && now !== first; }, "The camera did not change"); const second = await using(app);
+    assert.equal(await app.evaluate("window.__qa.liveTracks()"), 1, "The first camera is still on"); assert.equal(await app.camera(), "active");
+    assert.deepEqual([await app.words(), await app.waiting()], [["Hello"], ["Yes"]]);
+    const frames = await app.evaluate("window.__qa.frames"); await until(async () => await app.evaluate("window.__qa.frames") > frames + 5, "Recognition did not go on");
+    await app.reload(); await app.click("Start signing"); await app.active(); assert.equal(await using(app), second, "The choice was not remembered");
+    // The button on the picture goes to the next one.
+    await app.evaluate("[...document.querySelectorAll('.stage-button')].find(b => /^Use /.test(b.title)).click()"); await until(async () => await using(app) === first, "The button did not switch");
+  });
+  check("a chosen camera that is gone is replaced by another one, with a note", { app: TWO }, async app => {
+    await app.open(); await app.evaluate("localStorage.setItem('signrelay.camera.v1', JSON.stringify({ id: 'unplugged', label: 'Desk camera' }))"); await app.reload();
+    await app.click("Start signing"); await app.active(); assert.ok(await using(app));
+    await until(() => app.sees("/usual camera is not connected/"), "Nothing says that this is another camera");
+  });
+  check("a camera that can't be opened leaves the current one running", { app: TWO }, async app => {
+    await app.start(); const first = await using(app); await until(() => app.evaluate(`${cameraList}?.options.length === 2`), "No choice");
+    await app.evaluate(`(() => { const s = ${cameraList}, other = [...s.options].find(o => o.value !== s.value).value; const get = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      MediaDevices.prototype.getUserMedia = c => c.video.deviceId?.exact === other ? Promise.reject(new DOMException('busy', 'NotReadableError')) : get(c); s.value = other; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await until(() => app.sees("/could not be used/"), "A failed change was silent"); assert.equal(await using(app), first); assert.equal(await app.camera(), "active"); assert.equal(await app.evaluate("window.__qa.liveTracks()"), 1);
+  });
+  check("a camera taken by a call is explained and comes back by itself", async app => {
+    await app.start(); await app.add("Hello");
+    await app.evaluate("void Object.defineProperty(document.querySelector('video').srcObject.getVideoTracks()[0], 'muted', { configurable: true, get: () => window.__muted ?? true }); void Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', { configurable: true, get: () => window.__muted === false ? performance.now() / 1000 : 5 })");
+    await until(() => app.sees("/another app or a call is using the camera/i"), "Nothing explains the still picture"); await pause(9500);
+    assert.equal(await app.camera(), "active", "Gave up on a camera that was only borrowed");
+    await app.evaluate("window.__muted = false"); await until(async () => !(await app.sees("/another app or a call/i")), "The explanation stays"); assert.deepEqual(await app.words(), ["Hello"]);
+  });
+  check("waking from sleep is not mistaken for a broken camera", { app: { init: "(() => { const native = requestAnimationFrame; let held = []; window.requestAnimationFrame = run => window.__asleep ? held.push(run) : native(run); window.__wake = () => { window.__asleep = false; const all = held; held = []; all.forEach(run => native(run)); }; })()" } }, async app => {
+    await app.start(); await app.add("Hello");
+    await app.evaluate("(() => { window.__asleep = true; const at = document.querySelector('video').currentTime; Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', { configurable: true, get: () => window.__late ? performance.now() / 1000 : at }); })()"); await pause(9000);
+    await app.evaluate("setTimeout(() => { window.__late = true; }, 1500); window.__wake()"); await pause(2500);
+    assert.equal(await app.camera(), "active"); assert.deepEqual(await app.words(), ["Hello"]);
+  });
+  check("words that waited when the tab was hidden can be brought back", async app => {
+    await app.start(); await app.suggest("Hello"); await app.emit("Yes"); await pause(100);
+    await app.evaluate("(() => { window.__hidden = true; Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__hidden }); document.dispatchEvent(new Event('visibilitychange')); })()"); await pause(200);
+    await app.evaluate("window.__hidden = false; document.dispatchEvent(new Event('visibilitychange'))");
+    await until(() => app.sees("/2 words were waiting when you left/"), "The words vanished without a message"); assert.deepEqual(await app.words(), []);
+    await app.click("Bring them back"); await until(async () => (await app.waiting()).join() === "Hello,Yes", "The words did not come back");
   });
 
   check("the preview keeps the camera's shape when the device turns", async app => {

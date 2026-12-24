@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties, type RefObject } from "react";
-import { CameraOff, Eye, EyeOff, Pause } from "lucide-react";
+import { CameraOff, Eye, EyeOff, Pause, SwitchCamera } from "lucide-react";
 import type { CameraPhase } from "@/lib/recognition-status";
 import type { CalibrationState } from "./signs";
 
@@ -13,6 +13,12 @@ type Props = {
   /** The camera went off by itself while the page was hidden. */
   pausedWhileAway: boolean;
   online: boolean;
+  /** Everything this language needs is on this device. */
+  ready: boolean;
+  language: string;
+  /** A camera on the back of a phone is not a mirror. */
+  facing: "user" | "environment" | null;
+  onSwitch: { label: string; run: () => void } | null;
   /** The introduction asks for the camera in its own panel. */
   guided: boolean;
   showPoints: boolean;
@@ -26,14 +32,14 @@ type Props = {
   framing: "waiting" | "found" | null;
 };
 
-export function Stage({ videoRef, canvasRef, camera, cameraMessage, pausedWhileAway, online, guided, showPoints, onPoints, onStart, onStop, advice, recording, framing }: Props) {
+export function Stage({ videoRef, canvasRef, camera, cameraMessage, pausedWhileAway, online, ready, language, facing, onSwitch, guided, showPoints, onPoints, onStart, onStop, advice, recording, framing }: Props) {
   const [aspect, setAspect] = useState(4 / 3);
   const busy = camera === "requesting" || camera === "loading";
   const failed = camera === "denied" || camera === "error";
   const capturing = recording.state === "countdown" || recording.state === "recording" || recording.state === "saving";
   return (
-    <div className="camera-stage" data-camera={camera} style={{ "--aspect": aspect } as CSSProperties}>
-      <video ref={videoRef} muted playsInline aria-label="Mirrored live camera preview"
+    <div className="camera-stage" data-camera={camera} data-facing={facing ?? undefined} style={{ "--aspect": aspect } as CSSProperties}>
+      <video ref={videoRef} muted playsInline aria-label={facing === "environment" ? "Live camera preview" : "Mirrored live camera preview"}
         onResize={event => { const { videoWidth: w, videoHeight: h } = event.currentTarget; if (w && h) setAspect(w / h); }}
         onLoadedMetadata={event => { const { videoWidth: w, videoHeight: h } = event.currentTarget; if (w && h) setAspect(w / h); }} />
       <canvas ref={canvasRef} aria-hidden="true" />
@@ -47,7 +53,7 @@ export function Stage({ videoRef, canvasRef, camera, cameraMessage, pausedWhileA
           {camera === "loading" && <p>{cameraMessage}</p>}
           {failed && !guided && <p>{cameraMessage}</p>}
           {camera === "denied" && !guided && <p>Open the camera or lock icon beside the address, allow the camera, then retry.</p>}
-          {camera === "error" && !online && <p>You are offline. Starting the camera needs a connection. Once it is on, it keeps working without one.</p>}
+          {!online && !ready && (camera === "error" || camera === "idle") && <p>You are offline, and {language} is not on this device yet. Start it once with a connection.</p>}
           {guided && camera === "idle" && <p>Camera is off</p>}
           {!guided && camera === "idle" && <button type="button" className="button primary large" onClick={onStart}>Start camera</button>}
           {!guided && camera === "idle" && <p>{pausedWhileAway ? cameraMessage : "Video stays on this device."}</p>}
@@ -76,6 +82,7 @@ export function Stage({ videoRef, canvasRef, camera, cameraMessage, pausedWhileA
             <button type="button" className="stage-button" onClick={() => onPoints(!showPoints)} aria-pressed={showPoints} title={showPoints ? "Hide tracking points" : "Show tracking points"}>
               {showPoints ? <Eye aria-hidden="true" size={20} /> : <EyeOff aria-hidden="true" size={20} />}<span className="sr-only">Tracking points</span>
             </button>
+            {onSwitch && <button type="button" className="stage-button" onClick={onSwitch.run} title={onSwitch.label}><SwitchCamera aria-hidden="true" size={20} /><span className="sr-only">{onSwitch.label}</span></button>}
             <button type="button" className="stage-button" onClick={onStop} title="Pause camera"><Pause aria-hidden="true" size={20} /><span className="sr-only">Pause camera</span></button>
           </div>
         </>

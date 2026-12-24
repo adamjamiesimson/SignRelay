@@ -12,10 +12,10 @@ import { SigningHand, type DemoPhase } from "./figure/signing-hand";
 import { useReducedMotion } from "./figure/use-motion";
 import { RelayWord } from "./figure/word";
 
-type Props = { selected: LanguageId; onSelect: (language: LanguageId) => unknown; onStart: () => void };
+type Props = { selected: LanguageId; onSelect: (language: LanguageId) => unknown; onStart: () => void; reachable: LanguageId[] | null };
 const ORDER: readonly SignName[] = ["YES", "HELLO", "NO"];
 
-export function Landing({ selected, onSelect, onStart }: Props) {
+export function Landing({ selected, onSelect, onStart, reachable }: Props) {
   return (
     <div className="landing">
       <section className="hero" aria-labelledby="hero-title">
@@ -35,7 +35,7 @@ export function Landing({ selected, onSelect, onStart }: Props) {
           <h2 id="languages-title">Choose your language</h2>
           <Link className="text-link" href="/languages">What each one can do <ArrowRight aria-hidden="true" size={18} /></Link>
         </div>
-        <LanguagePicker selected={selected} onSelect={onSelect} />
+        <LanguagePicker reachable={reachable} selected={selected} onSelect={onSelect} />
         <div className="language-continue">
           <button type="button" className="button primary" onClick={onStart}>Continue with {MODEL_ADAPTERS[selected].shortName}</button>
         </div>

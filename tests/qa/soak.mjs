@@ -55,8 +55,7 @@ export default area("soak", check => {
       for (let i = 0; i < 12; i++) await act(); const after = await settled();
       result[name] = { heap_mb: [before.heap_mb, after.heap_mb], chrome_mb: [before.chrome_mb, after.chrome_mb], nodes: [before.nodes, after.nodes], listeners: [before.listeners, after.listeners], workers: [before.workers, after.workers] };
       assert.equal(after.tracks, 0, `${name}: the camera is still on`); assert.ok(after.workers <= before.workers, `${name}: workers ${before.workers} → ${after.workers}`);
-      // QA-024: each start of the main-thread tracker (BSL here) leaves three small canvases, with two listeners each.
-      assert.ok(after.listeners - before.listeners < (name === "language" ? 90 : 15), `${name}: listeners ${before.listeners} → ${after.listeners}`);
+      assert.ok(after.listeners - before.listeners < 15, `${name}: listeners ${before.listeners} → ${after.listeners}`);
       assert.ok(after.heap_mb - before.heap_mb < 8, `${name}: heap ${before.heap_mb} → ${after.heap_mb} MB`);
     }
     return result;

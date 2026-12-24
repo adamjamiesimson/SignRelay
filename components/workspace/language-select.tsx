@@ -6,10 +6,11 @@ import { LANGUAGE_LIST, MODEL_ADAPTERS, type LanguageId } from "@/lib/model-adap
 
 /** A native select under a quiet label: the platform's own list on phones, and
  * no custom keyboard behaviour to learn. */
-export function WorkspaceLanguageSwitcher({ selected, onChange }: { selected: LanguageId; onChange: (language: LanguageId) => void }) {
+export function WorkspaceLanguageSwitcher({ selected, reachable, onChange }: { selected: LanguageId; reachable: LanguageId[] | null; onChange: (language: LanguageId) => void }) {
+  const away = (id: LanguageId) => reachable !== null && id !== selected && !reachable.includes(id);
   const option = (language: (typeof LANGUAGE_LIST)[number]) => (
-    <option key={language.id} value={language.id} disabled={!isLanguageAvailable(language.id)}>
-      {language.shortName} · {language.language}{isLanguageAvailable(language.id) ? "" : ` (${OUT_OF_PROFILE_LABEL.toLowerCase()})`}
+    <option key={language.id} value={language.id} disabled={!isLanguageAvailable(language.id) || away(language.id)}>
+      {language.shortName} · {language.language}{isLanguageAvailable(language.id) ? "" : ` (${OUT_OF_PROFILE_LABEL.toLowerCase()})`}{isLanguageAvailable(language.id) && away(language.id) ? " (needs a connection)" : ""}
     </option>
   );
   return (

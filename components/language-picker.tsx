@@ -37,13 +37,14 @@ export function LanguageStatus({ language }: { language: ModelAdapter }) {
 
 const Mark = () => <span className="language-check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>;
 
-type Props = { selected: LanguageId; onSelect: (language: LanguageId) => unknown };
+type Props = { selected: LanguageId; onSelect: (language: LanguageId) => unknown; /** Without a connection: the languages this device can still open. */ reachable?: LanguageId[] | null };
 
 /** Two radio groups sharing one selection: languages with experimental
  * automatic recognition, and those that use only signs a person teaches. */
-export function LanguagePicker({ selected, onSelect, idPrefix = "" }: Props & { idPrefix?: string }) {
+export function LanguagePicker({ selected, onSelect, reachable = null, idPrefix = "" }: Props & { idPrefix?: string }) {
   const [query, setQuery] = useState("");
   const [showTaught, setShowTaught] = useState(false);
+  const away = (id: LanguageId) => reachable !== null && isLanguageAvailable(id) && !reachable.includes(id);
   const search = normalise(query.trim());
   const automatic = useMemo(() => AUTOMATIC_IDS.map(id => MODEL_ADAPTERS[id]).filter(language => matches(language, search)), [search]);
   const taught = useMemo(() => TAUGHT.filter(language => matches(language, search)), [search]);
@@ -70,7 +71,7 @@ export function LanguagePicker({ selected, onSelect, idPrefix = "" }: Props & { 
             render={language => <>
               <strong>{language.shortName}</strong>
               <span className="language-name">{language.language}</span>
-              <span className="language-meta">{isLanguageAvailable(language.id) ? vocabularyLabel(language) : OUT_OF_PROFILE_LABEL}<Mark /></span>
+              <span className="language-meta">{away(language.id) ? "Needs a connection" : isLanguageAvailable(language.id) ? vocabularyLabel(language) : OUT_OF_PROFILE_LABEL}<Mark /></span>
             </>} />
         )}
       </section>
@@ -85,7 +86,7 @@ export function LanguagePicker({ selected, onSelect, idPrefix = "" }: Props & { 
             render={language => <>
               <strong>{language.shortName}</strong>
               <span className="language-name">{language.language}</span>
-              <span className="language-meta">{!isLanguageAvailable(language.id) && OUT_OF_PROFILE_LABEL}<Mark /></span>
+              <span className="language-meta">{away(language.id) ? "Needs a connection" : !isLanguageAvailable(language.id) && OUT_OF_PROFILE_LABEL}<Mark /></span>
             </>} />
         ) : (
           <button type="button" className="button ghost small" onClick={() => setShowTaught(true)}>

@@ -1,6 +1,7 @@
 import { isLanguageId, type LanguageId } from "./model-adapters";
 import { GUIDE_KEY } from "./onboarding";
 import { RECOGNITION_KEY } from "./recognition-mode";
+import { CAMERA_KEY } from "./camera";
 import { THEME_KEY } from "./theme";
 
 export type TranscriptEntry = {
@@ -26,12 +27,13 @@ export type SpeechSettings = {
   volume: number;
   rate: number;
   showOverlay: boolean;
+  /** Keep words that were not saved after the tab is closed (lib/session-words.ts). Off unless someone asks for it. */
+  keepWords: boolean;
 };
 
 const SETTINGS_KEY = "signrelay.settings.v1";
 const HISTORY_KEY = "signrelay.history.v1";
 const LANGUAGE_KEY = "signrelay.language.v1";
-const DRAFT_KEY = "signrelay.transcript.v1";
 /** The tour before the interactive introduction; only ever removed now. */
 const OLD_TOUR_KEY = "signrelay.onboarding.v1";
 
@@ -40,6 +42,7 @@ export const DEFAULT_SETTINGS: SpeechSettings = {
   volume: 0.9,
   rate: 0.95,
   showOverlay: true,
+  keepWords: false,
 };
 
 export function loadSettings(): SpeechSettings {
@@ -49,6 +52,7 @@ export function loadSettings(): SpeechSettings {
     return {
       autoSpeak: typeof value?.autoSpeak === "boolean" ? value.autoSpeak : false,
       showOverlay: typeof value?.showOverlay === "boolean" ? value.showOverlay : true,
+      keepWords: value?.keepWords === true,
       volume: Number.isFinite(value?.volume) ? Math.max(0, Math.min(1, value.volume)) : DEFAULT_SETTINGS.volume,
       rate: Number.isFinite(value?.rate) ? Math.max(0.5, Math.min(2, value.rate)) : DEFAULT_SETTINGS.rate,
     };
@@ -92,25 +96,6 @@ export function saveSession(session: TranscriptSession) {
   } catch { return false; }
 }
 
-/** The transcript on screen, kept so that a reload or a closed tab doesn't lose words someone has added. */
-export function saveDraft(session: TranscriptSession) {
-  try {
-    if (session.entries.length) localStorage.setItem(DRAFT_KEY, JSON.stringify(session)); else localStorage.removeItem(DRAFT_KEY);
-    return true;
-  } catch { return false; }
-}
-export function loadDraft(): TranscriptSession | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const draft: unknown = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null");
-    if (!validSession(draft)) return null;
-    // An edit that was open when the page closed may have left a word empty.
-    // Signing order counts from the start of each visit, so an old one would put new words before these.
-    const entries = draft.entries.filter(entry => entry.text.trim()).map(entry => ({ ...entry, order: undefined }));
-    return entries.length ? { ...draft, entries } : null;
-  } catch { return null; }
-}
-
 function parseHistory(raw: string | null): TranscriptSession[] {
   try {
     const history: unknown = JSON.parse(raw ?? "[]");
@@ -119,6 +104,8 @@ function parseHistory(raw: string | null): TranscriptSession[] {
     return [];
   }
 }
+
+export const parseSession = (value: unknown): TranscriptSession | null => validSession(value) ? value : null;
 
 function validSession(value: unknown): value is TranscriptSession {
   if (!value || typeof value !== "object") return false;
@@ -133,7 +120,7 @@ function validSession(value: unknown): value is TranscriptSession {
 
 export function clearLocalSignRelayData() {
   let cleared = true;
-  for (const key of [SETTINGS_KEY, HISTORY_KEY, DRAFT_KEY, LANGUAGE_KEY, GUIDE_KEY, THEME_KEY, RECOGNITION_KEY, OLD_TOUR_KEY]) {
+  for (const key of [SETTINGS_KEY, HISTORY_KEY, LANGUAGE_KEY, GUIDE_KEY, THEME_KEY, RECOGNITION_KEY, CAMERA_KEY, OLD_TOUR_KEY]) {
     try { localStorage.removeItem(key); } catch { cleared = false; }
   }
   return cleared;

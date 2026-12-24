@@ -14,11 +14,34 @@ export default area("offline", check => {
     return { restart_offline: await app.camera() };
   });
 
-  check("a return visit without a connection opens the translator", { defect: "QA-011", app: { recognition: "real", tracking: "real" }, limitMs: 60000 }, async app => {
-    await app.start(); await until(() => app.evaluate("window.__qa.frames > 10"), "Recognition did not run");
+  const kept = (app, language = "ASL") => until(() => app.evaluate(`[...document.querySelectorAll('#settings-offline + p')].some(p => /${language}/.test(p.textContent))`), "The page never said that this language is ready offline", 40000);
+  check("a return visit without a connection opens the translator and recognises with what is stored", { app: { recognition: "real", tracking: "real" }, limitMs: 90000 }, async app => {
+    await app.start(); await kept(app);
     await app.server.stop();
     await app.send("Page.navigate", { url: app.origin }); await pause(1500);
     assert.ok(await app.evaluate("!!document.querySelector('#main')"), "The browser shows its own error page");
+    await app.hydrated(); await app.click("Start signing"); await app.active();
+    await until(() => app.evaluate("window.__qa.frames > 20"), "Recognition did not run");
+    await until(async () => await app.evaluate("document.querySelector('.recognition-state').dataset.status") === "waiting-for-hands", "Recognition never became ready", 30000);
+    // Languages that were never opened are marked, and can't be chosen by mistake.
+    await app.evaluate("dispatchEvent(new Event('offline'))"); await app.evaluate("Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false }); dispatchEvent(new Event('offline'))");
+    await until(() => app.evaluate("(() => { const o = [...document.querySelectorAll('.workspace-language-switcher option')].find(o => o.value === 'bsl'); return o.disabled && /needs a connection/.test(o.textContent); })()"), "BSL is offered although it can't load");
+    for (const path of ["/privacy", "/how-it-works", "/languages"]) { await app.send("Page.navigate", { url: app.origin + path }); await pause(500); assert.ok(await app.evaluate("!!document.querySelector('h1')"), `${path} does not open offline`); }
+  });
+  check("what is stored for offline use is only this site's own published files", { app: { recognition: "real", tracking: "real" }, limitMs: 60000 }, async app => {
+    await app.start(); await app.suggest("Zebrafish"); await app.click("Add to transcript: Zebrafish"); await app.click("Save & clear"); await kept(app);
+    const paths = await app.evaluate("(async () => (await Promise.all((await caches.keys()).map(async name => (await (await caches.open(name)).keys()).map(r => new URL(r.url).pathname + new URL(r.url).search)))).flat())()");
+    assert.ok(paths.length > 20);
+    for (const path of paths) { const answer = await fetch(app.origin + path, { method: "HEAD" }); assert.equal(answer.status, 200, `${path} is not one of the site's files`); }
+    await app.click("Settings"); await app.click("Remove downloads");
+    await until(() => app.evaluate("caches.keys().then(names => names.length === 0)"), "Removing downloads left some behind");
+    assert.equal(await app.evaluate("JSON.parse(localStorage.getItem('signrelay.history.v1')).length"), 1, "Removing downloads removed a transcript");
+  });
+  check("a download that breaks off carries on where it stopped", { app: { relay: true, recognition: "real", tracking: "real" }, limitMs: 60000 }, async app => {
+    const rule = { match: /hand_landmarker/, bytesPerSecond: 8e6, cutAfter: 2e6 }; app.server.rules.push(rule);
+    await app.open(); await app.click("Start signing");
+    await until(() => app.server.log.some(entry => /hand_landmarker/.test(entry.path ?? entry.url)), "Never requested"); await pause(600); app.server.rules.length = 0;
+    await app.active();
   });
 
   check("tracking that can't download is explained, and works once back online", { app: { tracking: "real" }, limitMs: 60000 }, async app => {

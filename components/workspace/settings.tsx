@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import type { SpeechSettings } from "@/lib/browser-storage";
+import { MODEL_ADAPTERS, type LanguageId } from "@/lib/model-adapters";
 import { RECOGNITION_MODES, type RecognitionMode } from "@/lib/recognition-mode";
 import { loadTheme, saveTheme, type Theme } from "@/lib/theme";
 
@@ -14,6 +15,12 @@ type Props = {
   onChange: (changes: Partial<SpeechSettings>) => void;
   onTestVoice: () => void;
   camera: ReactNode;
+  /** Only with a choice to make. */
+  cameras: { list: { id: string; name: string }[]; current: string | null; onChange: (id: string) => void } | null;
+  offline: { languages: LanguageId[]; bytes: number; onRemove: () => void };
+  privately: boolean;
+  onPrivate: () => void;
+  onEnd: () => void;
   /** Only in builds with experiments. `active` differs from `mode` when the choice does not exist for this language. */
   recognition: { mode: RecognitionMode; active: RecognitionMode; language: string; onChange: (mode: RecognitionMode) => void } | null;
   about: ReactNode;
@@ -59,6 +66,13 @@ export function SettingsSheet(props: Props) {
 
         <section aria-labelledby="settings-camera">
           <h3 id="settings-camera">Camera</h3>
+          {props.cameras && (
+            <label className="select-field"><span>Use this camera</span>
+              <select value={props.cameras.current ?? ""} onChange={event => props.cameras?.onChange(event.target.value)}>
+                {props.cameras.current === null && <option value="" disabled>Choose a camera</option>}
+                {props.cameras.list.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              </select><ChevronDown aria-hidden="true" size={18} /></label>
+          )}
           <label className="switch-row">
             <input type="checkbox" checked={settings.showOverlay} onChange={event => onChange({ showOverlay: event.target.checked })} />
             <span>Show tracking points on my hands</span>
@@ -86,9 +100,28 @@ export function SettingsSheet(props: Props) {
           </div>
         </section>
 
+        {props.offline.languages.length > 0 && (
+          <section aria-labelledby="settings-offline">
+            <h3 id="settings-offline">Without a connection</h3>
+            <p>Ready on this device: {props.offline.languages.map(id => MODEL_ADAPTERS[id].shortName).join(", ")}. This uses {Math.max(1, Math.round(props.offline.bytes / 1e6))} MB.</p>
+            <button type="button" className="button secondary small" onClick={props.offline.onRemove}>Remove downloads</button>
+          </section>
+        )}
+
         <section className="privacy-disclosure" aria-labelledby="privacy-heading">
           <h3 id="privacy-heading">Your data</h3>
-          <p>Camera frames are read on this device and discarded. Transcripts, settings and personal signs stay in this browser until you clear them.</p>
+          <p>Camera pictures are read on this device and discarded. {settings.keepWords && !props.privately ? "Words you have not saved stay in this browser for up to 30 days." : "Words you have not saved stay in this tab only."} Saved transcripts, personal signs and settings stay in this browser until you clear them.</p>
+          {props.privately ? <p><strong>Private session.</strong> Nothing from it is saved, and saved transcripts and personal signs are not used.</p> : (
+            <label className="switch-row">
+              <input type="checkbox" checked={settings.keepWords} onChange={event => onChange({ keepWords: event.target.checked })} aria-describedby="keep-words-hint" />
+              <span>Keep unsaved words after I close the tab</span>
+            </label>
+          )}
+          {!props.privately && <p className="field-hint" id="keep-words-hint">Leave this off on a device you share.</p>}
+          <div className="sheet-actions">
+            {!props.privately && <button type="button" className="button secondary small" onClick={props.onPrivate}>Start a private session</button>}
+            <button type="button" className="button secondary small" onClick={props.onEnd}>End session</button>
+          </div>
           <button type="button" className="button danger small" onClick={props.onClearData}>Clear local data</button>
           {props.privacyMessage && <p role="status" className="sheet-status">{props.privacyMessage}</p>}
         </section>
