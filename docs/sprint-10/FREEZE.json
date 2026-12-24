@@ -1,0 +1,72 @@
+{
+ "written": "2026-12-24, before any clip of aslc_h5 or pop_h5 was scored",
+ "protocol": "PROTOCOL.md with amendment 1",
+ "models": {
+  "V41": {
+   "version": "v4.1-l1",
+   "track": "L",
+   "members": [
+    "g-tcn",
+    "f-tcn",
+    "g-v31",
+    "orig-bal (V3.1 member, unchanged)"
+   ],
+   "weights_sha256": {
+    "g-tcn": "d4ee36264539120f7510746054e57778d1cb2ce033c5fb812a8c8425063c72d1",
+    "f-tcn": "df430222c85ccd5b188859067251f97e0290186c0f1128b0614834daba8ae75c",
+    "g-v31": "85026e0f75929e6c219b3a92fac2aee89e29d6516338b4dc771708ec10477ccb",
+    "orig-bal": "731c6916e31f4fc8fbd61d37793caad4b66594555190ead2695816bf2ac4db43"
+   },
+   "model.onnx": "382cb806f2f76c77c35c1233644dff5fd57dd89bb943c03aef392d38d737a8fc",
+   "meta.json": "d4a4ad85e2e28c1d0ab998df130b3fb1151a1dd4c92b372022d56a89efed9f99",
+   "policy.json": "80165e15f9422c65f00b6e4fc29243b61cf29099badeefb363d453e74e5f8912",
+   "policy": {
+    "temperature": 0.9,
+    "max_unknown": 0.1,
+    "min_top1": 0.85,
+    "min_margin": null,
+    "min_proto": 0.75,
+    "min_hand_frames": 3
+   },
+   "embedding_id": "asl-v4.1-l1:84a3741678b7"
+  }
+ },
+ "chosen_by": "Development results of three combinations (results/candidates-dev.json): most right best guesses and fewest false activations. Thresholds from PopSign val and FSBoard windows only",
+ "baselines": {
+  "V4L": {
+   "version": "v4.0-l1",
+   "model.onnx": "7027be80cedb1d6111b61a9fc85464d8a8216a44c1339c56019278c9d0fe437f",
+   "policy.json": "f98ed9e532f0ba4427e76baa0a4b0a994faf250e0043bf8eba9540911fbd3b7d"
+  },
+  "S2": {
+   "model.onnx": "30bba4c01d33100c085d4ced73b0690705d12a79321b12e94d0afc6af7cd5ca2"
+  },
+  "main": {
+   "model.onnx": "b3e05424f4674d8235ac8bc51970cef6822e12ac629c4a02bca596bc7f5d3090"
+  }
+ },
+ "cohorts": {
+  "aslc_dev5": {
+   "clips": 2373,
+   "signers": 12,
+   "known": 1773,
+   "signs": 901,
+   "list_sha256": "75e6c5caafd351b1502bb21cf5c1ef05f474e111f4953affa32bd2e81611d843"
+  },
+  "aslc_h5": {
+   "clips": 2370,
+   "signers": 22,
+   "known": 1370,
+   "signs": 1301,
+   "list_sha256": "13402076f8fd99ba093b936526388a9e9b3af19eda76d0933bbc6d17a4402d79"
+  },
+  "pop_h5": {
+   "clips": 1679,
+   "signers": 10,
+   "known": 1566,
+   "signs": 537,
+   "list_sha256": "54222489464eadb6accd425bc945705bdbc8d86084cc118b999ad8ec7bb6edd5"
+  }
+ },
+ "opened": {}
+}

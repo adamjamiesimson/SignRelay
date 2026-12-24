@@ -1,0 +1,66 @@
+{
+ "videos": 100,
+ "minutes": 34.0,
+ "gloss tokens": 1950,
+ "gloss tokens per second": 0.96,
+ "video-word pairs in the vocabulary": 415,
+ "share of distinct gloss words in the vocabulary": 0.261,
+ "seconds the hands stay in view, median and 90th percentile": [
+  3.3,
+  13.4
+ ],
+ "share of frames without a hand": 0.022,
+ "windows": 21267,
+ "models": {
+  "L": {
+   "average precision": 0.053,
+   "AUC": 0.734,
+   "words found (%) at 1, 2, 5 wrong words per minute": [
+    3.6,
+    4.3,
+    8.9
+   ],
+   "chance (glosses swapped between videos)": {
+    "average precision": 0.01,
+    "AUC": 0.547,
+    "words found (%) at 1, 2, 5 wrong words per minute": [
+     0.23,
+     0.46,
+     0.99
+    ]
+   },
+   "windows with a best word above 0.9": 0.001,
+   "windows called unknown": 0.038,
+   "best window length of true words (frames)": {
+    "12": 294,
+    "20": 95,
+    "32": 26
+   }
+  },
+  "R": {
+   "average precision": 0.069,
+   "AUC": 0.749,
+   "words found (%) at 1, 2, 5 wrong words per minute": [
+    2.7,
+    5.5,
+    11.1
+   ],
+   "chance (glosses swapped between videos)": {
+    "average precision": 0.009,
+    "AUC": 0.524,
+    "words found (%) at 1, 2, 5 wrong words per minute": [
+     0.24,
+     0.55,
+     1.0
+    ]
+   },
+   "windows with a best word above 0.9": 0.002,
+   "windows called unknown": 0.323,
+   "best window length of true words (frames)": {
+    "12": 328,
+    "20": 65,
+    "32": 22
+   }
+  }
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "split": "aslc_dev4",
+ "aspect": {
+  "1.0": 1585
+ },
+ "median depth per palm": 0.506,
+ "variants": {
+  "as delivered": {
+   "top1": 63.2,
+   "difference": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "correct_at_5pct_unknown": 35.1,
+   "two_handed_top1": 55.6
+  },
+  "corrected (z x width / longer side)": {
+   "top1": 63.2,
+   "difference": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "correct_at_5pct_unknown": 35.1,
+   "two_handed_top1": 55.6
+  },
+  "corrected, then x 1/0.75 (depth as on a 3:4 training phone)": {
+   "top1": 64.5,
+   "difference": [
+    1.2,
+    0.1,
+    1.9
+   ],
+   "correct_at_5pct_unknown": 36.9,
+   "two_handed_top1": 57.7
+  },
+  "x 1/0.5625 (9:16 phone)": {
+   "top1": 64.3,
+   "difference": [
+    1.1,
+    -0.8,
+    2.3
+   ],
+   "correct_at_5pct_unknown": 34.6,
+   "two_handed_top1": 58.2
+  },
+  "depth per palm set to the training median": {
+   "top1": 64.2,
+   "difference": [
+    1.0,
+    -0.5,
+    1.7
+   ],
+   "correct_at_5pct_unknown": 30.3,
+   "two_handed_top1": 57.5
+  },
+  "z = 0": {
+   "top1": 56.1,
+   "difference": [
+    -7.1,
+    -9.1,
+    -5.8
+   ],
+   "correct_at_5pct_unknown": 30.3,
+   "two_handed_top1": 45.6
+  },
+  "sign flipped (control)": {
+   "top1": 45.1,
+   "difference": [
+    -18.1,
+    -19.2,
+    -16.8
+   ],
+   "correct_at_5pct_unknown": 25.9,
+   "two_handed_top1": 32.2
+  }
+ }
+}

@@ -1,6 +1,8 @@
 // Replay landmark streams through the complete recognition worker (its message protocol, queue, expiry, segmenter and
 // decoder) on a virtual clock, with the real model and a chosen inference time.
 //        [--v4]: --model holds a V4 model (55-point input, policy.json)
+//        [--segments PREFIX]: run no model; write the frames of every sign the worker closes and the time its answer would appear, so that
+//        many models and policies can be compared on exactly the worker's own cuts (engine-v4/bench/segments.py)
 //   node engine-v3/bench/run-worker.mjs PREFIX OUT.json --native DIR [--root REPO] [--model DIR] [--ms PER_WINDOW] [--load MS]
 //        [--continuous true|false] [--stall PERIOD,LENGTH] [--both-hands] [--fps N] [--part K/N]   (streams with index % N == K, to run in parallel)
 // --root points at another checkout (for example main) to compare worker versions on identical input.
@@ -14,7 +16,7 @@ import { build } from "esbuild";
 import { signingHand } from "../web/hands.mjs";
 import { decide } from "../web/decision.mjs";
 import { N_POINTS, prepareClip, TMAX } from "../web/preprocess.mjs";
-import { N_POINTS4, prepareClip4, TMAX4 } from "../../engine-v4/web/clip4.mjs";
+import { prepareInput } from "../../engine-v4/web/runtime.mjs";
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -26,6 +28,7 @@ const BOTH = args.includes("--both-hands"); // V3.1 before sprint 02: do not mas
 const [part, parts] = option("--part", "0/1").split("/").map(Number);
 const continuous = option("--continuous", "");
 const ort = createRequire(`${resolve(option("--native", process.env.ORT_NATIVE))}/`)("onnxruntime-node");
+const SEG = option("--segments", ""), cuts = [], cutFrames = []; let current = 0, began = 0;
 const session = await ort.InferenceSession.create(`${dir}/model.onnx`, { intraOpNumThreads: 1, interOpNumThreads: 1 });
 const meta = JSON.parse(readFileSync(`${dir}/meta.json`, "utf8"));
 meta.policy = JSON.parse(readFileSync(`${dir}/${V4 ? "policy" : "policy-strict"}.json`, "utf8"));
@@ -41,24 +44,30 @@ async function advance(t) {
   while (due.length && due[0].at <= t) { const next = due.shift(); clock = Math.max(clock, next.at); next.run(); await settle(); }
   clock = t;
 }
+let failed;
 async function classify(clip) {
   computing++;
-  try { return await infer(clip); } finally { if (!--computing) idle(); }
+  try { return await infer(clip); }
+  catch (error) { failed ??= error; throw error; } // the worker would swallow it, and a broken run would look like a silent model
+  finally { if (!--computing) idle(); }
 }
+/** The camera's shape for a clip4-3 model. A person's recordings can come from two cameras, so it is read from the sign being shown. */
+function aspectNow() { const T = spec.streams[current].truth, t = clock - began; return (T.findLast(s => s.clip[0] <= t) ?? T[0]).aspect; }
 async function infer(clip) {
-  const p = V4 ? prepareClip4(clip) : prepareClip(BOTH ? clip : signingHand(clip));
-  if (!p) return null;
-  const [T, N] = V4 ? [TMAX4, N_POINTS4] : [TMAX, N_POINTS];
-  const r = await session.run({ x: new ort.Tensor("float32", p.x, [1, T, N, 3]),
-    valid: new ort.Tensor("float32", p.valid, [1, T, N]), fmask: new ort.Tensor("float32", p.fmask, [1, T]) });
+  let input;
+  if (V4) input = prepareInput(clip, meta.input.contract, aspectNow());
+  else { const p = prepareClip(BOTH ? clip : signingHand(clip)); input = p && { x: [p.x, [1, TMAX, N_POINTS, 3]], valid: [p.valid, [1, TMAX, N_POINTS]], fmask: [p.fmask, [1, TMAX]] }; }
+  if (!input) return null;
+  const r = await session.run(Object.fromEntries(Object.entries(input).map(([k, [data, dims]]) => [k, new ort.Tensor("float32", data, dims)])));
   return decide(r.logits.data, r.embedding.data, meta);
 }
 let runs = 0;
 globalThis.__bench = {
   warm: () => later(LOAD, MS),
   async recognize(clip, options) {
-    const at = clock, d = await classify(clip); runs++;
+    const at = clock, d = SEG ? null : await classify(clip); runs++;
     await later(at + MS - clock);
+    if (SEG) { cuts.push({ stream: current, t: clock, n: clip.length }); for (const f of clip) cutFrames.push(Float32Array.from(f.subarray(0, 165))); return null; }
     options.signal?.throwIfAborted();
     options.onDecision?.({ status: d.status, best: d.best, top3: [], pTop1: 0, pUnknown: 0, proto: 0, handFrames: 0, reason: "" });
     return d.status === "accepted" ? { label: d.label, text: d.label, confidence: d.scores.p_top1 } : null;
@@ -93,7 +102,7 @@ const events = [], totals = {};
 for (const [index, stream] of spec.streams.entries()) {
   if (index % parts !== part) continue;
   const data = Buffer.alloc(stream.n * W * 4); readSync(fd, data, 0, data.length, stream.offset * W * 4);
-  const base = clock + 60000;
+  const base = clock + 60000; current = index; began = base + 1000; const cut0 = cuts.length;
   await advance(base);
   await self.onmessage({ data: { type: "templates", language: "asl", templates: [], session: index, aslEngine: "v3.1", diagnostics: true,
     ...(continuous ? { aslContinuous: continuous === "true" } : {}) } });
@@ -119,8 +128,11 @@ for (const [index, stream] of spec.streams.entries()) {
     await settle(); drain();
   }
   await advance(clock + 5000); drain();
+  for (const c of cuts.slice(cut0)) c.t -= base + 1000;
   for (const [k, v] of Object.entries(last ?? {})) if (typeof v === "number") totals[k] = k === "queuePeak" ? Math.max(totals[k] ?? 0, v) : (totals[k] ?? 0) + v;
 }
+if (failed) { console.error(failed); process.exit(1); }
+if (SEG) { writeFileSync(`${SEG}.json`, JSON.stringify(cuts)); writeFileSync(`${SEG}.bin`, Buffer.concat(cutFrames.map(f => Buffer.from(f.buffer)))); }
 writeFileSync(out, JSON.stringify({ prefix, root, ms: MS, load: LOAD, stats: totals, events }));
 console.log(JSON.stringify({ events: events.length, runs, resets: totals.trackingResets, stale: totals.suggestionsStale, skipped: totals.segmentsSkipped, dropped: totals.phraseBatchesDropped, phrases: totals.phrases }));
 process.exit(0);

@@ -1,0 +1,32 @@
+{
+ "aslc_h5": {
+  "signs": 1370,
+  "best guess right, clip": 63.8,
+  "best guess right, live": 62.6,
+  "suggested": 34.0,
+  "unknown gate": 0.2,
+  "word gate": 25.0,
+  "prototype gate": 3.4,
+  "segmentation": 2.3,
+  "classification": 35.0,
+  "calibration": 0.0,
+  "ranking": 28.6,
+  "false activations": 110,
+  "thresholds fitted here": null
+ },
+ "pop_h5": {
+  "signs": 1566,
+  "best guess right, clip": 83.8,
+  "best guess right, live": 82.2,
+  "suggested": 51.5,
+  "unknown gate": 0.6,
+  "word gate": 29.0,
+  "prototype gate": 1.2,
+  "segmentation": 2.9,
+  "classification": 14.9,
+  "calibration": 0.0,
+  "ranking": 30.8,
+  "false activations": 57,
+  "thresholds fitted here": null
+ }
+}

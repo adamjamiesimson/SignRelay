@@ -1,0 +1,1697 @@
+{
+ "note": "final test: aslc_h5, pop_h5 (new recordings). The others are repeats of spent tests. vs_first = against S2, vs_v4l = against V4 L; points with 95 % intervals over people",
+ "aslc_h5": {
+  "S2": {
+   "signs": 1370,
+   "correct": 427,
+   "wrong": 48,
+   "duplicate": 0,
+   "unknown": 1000,
+   "unknown_accepted": 54,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 48,
+   "minutes": 99.64,
+   "recall": 0.3117,
+   "wrong_rate": 0.035,
+   "precision": 0.8989,
+   "delay_p50": 601,
+   "delay_p95": 672,
+   "unknown_far": 0.054,
+   "false_activations_per_min": 1.024,
+   "per_signer_recall": {
+    "P1": 0.5,
+    "P16": 0.312,
+    "P20": 0.314,
+    "P23": 0.286,
+    "P24": 0.2,
+    "P25": 0.312,
+    "P27": 0.348,
+    "P28": 0.25,
+    "P29": 0.209,
+    "P30": 0.409,
+    "P31": 0.299,
+    "P32": 0.25,
+    "P34": 0.333,
+    "P36": 0.263,
+    "P37": 0.384,
+    "P40": 0.431,
+    "P41": 1.0,
+    "P43": 0.155,
+    "P44": 0.0,
+    "P45": 0.0,
+    "P7": 0.207,
+    "P8": 0.375
+   }
+  },
+  "main": {
+   "signs": 1370,
+   "correct": 397,
+   "wrong": 38,
+   "duplicate": 0,
+   "unknown": 1000,
+   "unknown_accepted": 51,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 38,
+   "minutes": 99.64,
+   "recall": 0.2898,
+   "wrong_rate": 0.0277,
+   "precision": 0.9126,
+   "delay_p50": 601,
+   "delay_p95": 672,
+   "unknown_far": 0.051,
+   "false_activations_per_min": 0.893,
+   "vs_first": {
+    "right": [
+     -2.19,
+     -3.97,
+     -0.52
+    ],
+    "wrong": [
+     -0.73,
+     -1.78,
+     0.13
+    ],
+    "unknown_accepted": [
+     -0.3,
+     -1.3,
+     0.99
+    ],
+    "false_per_min": [
+     -0.13,
+     -0.28,
+     0.03
+    ]
+   },
+   "per_signer_recall": {
+    "P1": 0.5,
+    "P16": 0.278,
+    "P20": 0.286,
+    "P23": 0.25,
+    "P24": 0.2,
+    "P25": 0.312,
+    "P27": 0.296,
+    "P28": 0.188,
+    "P29": 0.216,
+    "P30": 0.403,
+    "P31": 0.312,
+    "P32": 0.25,
+    "P34": 0.292,
+    "P36": 0.184,
+    "P37": 0.341,
+    "P40": 0.353,
+    "P41": 1.0,
+    "P43": 0.19,
+    "P44": 0.0,
+    "P45": 0.0,
+    "P7": 0.215,
+    "P8": 0.375
+   }
+  },
+  "V4L": {
+   "signs": 1370,
+   "correct": 426,
+   "wrong": 37,
+   "duplicate": 0,
+   "unknown": 1000,
+   "unknown_accepted": 60,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 37,
+   "minutes": 99.64,
+   "recall": 0.3109,
+   "wrong_rate": 0.027,
+   "precision": 0.9201,
+   "delay_p50": 601,
+   "delay_p95": 673,
+   "unknown_far": 0.06,
+   "false_activations_per_min": 0.973,
+   "vs_first": {
+    "right": [
+     -0.07,
+     -2.1,
+     1.88
+    ],
+    "wrong": [
+     -0.8,
+     -1.57,
+     -0.07
+    ],
+    "unknown_accepted": [
+     0.6,
+     -0.64,
+     2.26
+    ],
+    "false_per_min": [
+     -0.05,
+     -0.22,
+     0.13
+    ]
+   },
+   "per_signer_recall": {
+    "P1": 0.5,
+    "P16": 0.307,
+    "P20": 0.257,
+    "P23": 0.25,
+    "P24": 0.2,
+    "P25": 0.438,
+    "P27": 0.281,
+    "P28": 0.25,
+    "P29": 0.23,
+    "P30": 0.409,
+    "P31": 0.326,
+    "P32": 0.25,
+    "P34": 0.333,
+    "P36": 0.263,
+    "P37": 0.37,
+    "P40": 0.392,
+    "P41": 1.0,
+    "P43": 0.259,
+    "P44": 0.0,
+    "P45": 0.0,
+    "P7": 0.24,
+    "P8": 0.375
+   }
+  },
+  "V41": {
+   "signs": 1370,
+   "correct": 465,
+   "wrong": 32,
+   "duplicate": 0,
+   "unknown": 1000,
+   "unknown_accepted": 77,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 32,
+   "minutes": 99.64,
+   "recall": 0.3394,
+   "wrong_rate": 0.0234,
+   "precision": 0.9356,
+   "delay_p50": 601,
+   "delay_p95": 673,
+   "unknown_far": 0.077,
+   "false_activations_per_min": 1.094,
+   "vs_first": {
+    "right": [
+     2.77,
+     1.13,
+     4.49
+    ],
+    "wrong": [
+     -1.17,
+     -2.0,
+     -0.28
+    ],
+    "unknown_accepted": [
+     2.3,
+     0.99,
+     3.78
+    ],
+    "false_per_min": [
+     0.07,
+     -0.12,
+     0.28
+    ]
+   },
+   "per_signer_recall": {
+    "P1": 0.5,
+    "P16": 0.324,
+    "P20": 0.371,
+    "P23": 0.304,
+    "P24": 0.2,
+    "P25": 0.438,
+    "P27": 0.363,
+    "P28": 0.25,
+    "P29": 0.266,
+    "P30": 0.45,
+    "P31": 0.326,
+    "P32": 0.25,
+    "P34": 0.375,
+    "P36": 0.263,
+    "P37": 0.428,
+    "P40": 0.392,
+    "P41": 1.0,
+    "P43": 0.276,
+    "P44": 0.0,
+    "P45": 0.0,
+    "P7": 0.215,
+    "P8": 0.375
+   },
+   "vs_v4l": {
+    "right": [
+     2.85,
+     1.0,
+     4.66
+    ],
+    "wrong": [
+     -0.36,
+     -0.89,
+     0.29
+    ],
+    "unknown_accepted": [
+     1.7,
+     0.79,
+     2.52
+    ],
+    "false_per_min": [
+     0.12,
+     0.02,
+     0.24
+    ]
+   }
+  }
+ },
+ "pop_h5": {
+  "S2": {
+   "signs": 1566,
+   "correct": 765,
+   "wrong": 56,
+   "duplicate": 0,
+   "unknown": 113,
+   "unknown_accepted": 12,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 56,
+   "minutes": 70.01,
+   "recall": 0.4885,
+   "wrong_rate": 0.0358,
+   "precision": 0.9318,
+   "delay_p50": 601,
+   "delay_p95": 672,
+   "unknown_far": 0.1062,
+   "false_activations_per_min": 0.971,
+   "per_signer_recall": {
+    "111c": 0.508,
+    "16f0": 0.547,
+    "3d3f": 0.461,
+    "616e": 0.644,
+    "66d7": 0.418,
+    "66e7": 0.466,
+    "933d": 0.721,
+    "a1ba": 0.572,
+    "af36": 0.279,
+    "af6d": 0.244
+   }
+  },
+  "main": {
+   "signs": 1566,
+   "correct": 744,
+   "wrong": 58,
+   "duplicate": 0,
+   "unknown": 113,
+   "unknown_accepted": 12,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 58,
+   "minutes": 70.01,
+   "recall": 0.4751,
+   "wrong_rate": 0.037,
+   "precision": 0.9277,
+   "delay_p50": 601,
+   "delay_p95": 670,
+   "unknown_far": 0.1062,
+   "false_activations_per_min": 1.0,
+   "vs_first": {
+    "right": [
+     -1.34,
+     -1.9,
+     -0.67
+    ],
+    "wrong": [
+     0.13,
+     -0.13,
+     0.52
+    ],
+    "unknown_accepted": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "false_per_min": [
+     0.03,
+     -0.03,
+     0.12
+    ]
+   },
+   "per_signer_recall": {
+    "111c": 0.5,
+    "16f0": 0.553,
+    "3d3f": 0.449,
+    "616e": 0.644,
+    "66d7": 0.402,
+    "66e7": 0.445,
+    "933d": 0.699,
+    "a1ba": 0.545,
+    "af36": 0.265,
+    "af6d": 0.232
+   }
+  },
+  "V4L": {
+   "signs": 1566,
+   "correct": 780,
+   "wrong": 46,
+   "duplicate": 0,
+   "unknown": 113,
+   "unknown_accepted": 14,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 46,
+   "minutes": 70.01,
+   "recall": 0.4981,
+   "wrong_rate": 0.0294,
+   "precision": 0.9443,
+   "delay_p50": 601,
+   "delay_p95": 671,
+   "unknown_far": 0.1239,
+   "false_activations_per_min": 0.857,
+   "vs_first": {
+    "right": [
+     0.96,
+     -0.96,
+     3.24
+    ],
+    "wrong": [
+     -0.64,
+     -1.44,
+     0.58
+    ],
+    "unknown_accepted": [
+     1.77,
+     0.0,
+     5.26
+    ],
+    "false_per_min": [
+     -0.11,
+     -0.32,
+     0.15
+    ]
+   },
+   "per_signer_recall": {
+    "111c": 0.516,
+    "16f0": 0.553,
+    "3d3f": 0.509,
+    "616e": 0.686,
+    "66d7": 0.414,
+    "66e7": 0.466,
+    "933d": 0.691,
+    "a1ba": 0.541,
+    "af36": 0.279,
+    "af6d": 0.317
+   }
+  },
+  "V41": {
+   "signs": 1566,
+   "correct": 803,
+   "wrong": 42,
+   "duplicate": 0,
+   "unknown": 113,
+   "unknown_accepted": 16,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 42,
+   "minutes": 70.01,
+   "recall": 0.5128,
+   "wrong_rate": 0.0268,
+   "precision": 0.9503,
+   "delay_p50": 601,
+   "delay_p95": 671,
+   "unknown_far": 0.1416,
+   "false_activations_per_min": 0.828,
+   "vs_first": {
+    "right": [
+     2.43,
+     -0.93,
+     6.24
+    ],
+    "wrong": [
+     -0.89,
+     -1.73,
+     0.42
+    ],
+    "unknown_accepted": [
+     3.54,
+     0.0,
+     10.26
+    ],
+    "false_per_min": [
+     -0.14,
+     -0.35,
+     0.13
+    ]
+   },
+   "per_signer_recall": {
+    "111c": 0.547,
+    "16f0": 0.534,
+    "3d3f": 0.569,
+    "616e": 0.669,
+    "66d7": 0.438,
+    "66e7": 0.473,
+    "933d": 0.654,
+    "a1ba": 0.554,
+    "af36": 0.265,
+    "af6d": 0.378
+   },
+   "vs_v4l": {
+    "right": [
+     1.47,
+     -0.51,
+     3.29
+    ],
+    "wrong": [
+     -0.26,
+     -0.56,
+     0.06
+    ],
+    "unknown_accepted": [
+     1.77,
+     0.0,
+     6.0
+    ],
+    "false_per_min": [
+     -0.03,
+     -0.08,
+     0.03
+    ]
+   }
+  }
+ },
+ "aslc_h4": {
+  "S2": {
+   "signs": 3284,
+   "correct": 1035,
+   "wrong": 108,
+   "duplicate": 31,
+   "unknown": 800,
+   "unknown_accepted": 60,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 106,
+   "minutes": 176.64,
+   "recall": 0.3152,
+   "wrong_rate": 0.0329,
+   "precision": 0.9055,
+   "delay_p50": 600,
+   "delay_p95": 671,
+   "unknown_far": 0.075,
+   "false_activations_per_min": 0.957,
+   "per_signer_recall": {
+    "P15": 0.408,
+    "P17": 0.349,
+    "P18": 0.3,
+    "P22": 0.21,
+    "P35": 0.365,
+    "P42": 0.357,
+    "P47": 0.389,
+    "P48": 0.289,
+    "P49": 0.262,
+    "P6": 0.248,
+    "P9": 0.293
+   }
+  },
+  "main": {
+   "signs": 3284,
+   "correct": 963,
+   "wrong": 95,
+   "duplicate": 28,
+   "unknown": 800,
+   "unknown_accepted": 46,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 93,
+   "minutes": 176.64,
+   "recall": 0.2932,
+   "wrong_rate": 0.0289,
+   "precision": 0.9102,
+   "delay_p50": 600,
+   "delay_p95": 671,
+   "unknown_far": 0.0575,
+   "false_activations_per_min": 0.798,
+   "vs_first": {
+    "right": [
+     -2.19,
+     -3.59,
+     -0.88
+    ],
+    "wrong": [
+     -0.4,
+     -0.83,
+     0.03
+    ],
+    "unknown_accepted": [
+     -1.75,
+     -2.89,
+     -0.71
+    ],
+    "false_per_min": [
+     -0.16,
+     -0.27,
+     -0.06
+    ]
+   },
+   "per_signer_recall": {
+    "P15": 0.363,
+    "P17": 0.326,
+    "P18": 0.27,
+    "P22": 0.2,
+    "P35": 0.309,
+    "P42": 0.33,
+    "P47": 0.334,
+    "P48": 0.292,
+    "P49": 0.246,
+    "P6": 0.262,
+    "P9": 0.297
+   }
+  },
+  "V4L": {
+   "signs": 3284,
+   "correct": 1056,
+   "wrong": 107,
+   "duplicate": 31,
+   "unknown": 800,
+   "unknown_accepted": 57,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 105,
+   "minutes": 176.64,
+   "recall": 0.3216,
+   "wrong_rate": 0.0326,
+   "precision": 0.908,
+   "delay_p50": 600,
+   "delay_p95": 672,
+   "unknown_far": 0.0712,
+   "false_activations_per_min": 0.928,
+   "vs_first": {
+    "right": [
+     0.64,
+     -0.98,
+     2.25
+    ],
+    "wrong": [
+     -0.03,
+     -0.58,
+     0.46
+    ],
+    "unknown_accepted": [
+     -0.38,
+     -1.54,
+     0.75
+    ],
+    "false_per_min": [
+     -0.03,
+     -0.17,
+     0.1
+    ]
+   },
+   "per_signer_recall": {
+    "P15": 0.394,
+    "P17": 0.375,
+    "P18": 0.263,
+    "P22": 0.24,
+    "P35": 0.342,
+    "P42": 0.343,
+    "P47": 0.365,
+    "P48": 0.329,
+    "P49": 0.306,
+    "P6": 0.275,
+    "P9": 0.307
+   }
+  },
+  "V41": {
+   "signs": 3284,
+   "correct": 1176,
+   "wrong": 97,
+   "duplicate": 33,
+   "unknown": 800,
+   "unknown_accepted": 54,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 96,
+   "minutes": 176.64,
+   "recall": 0.3581,
+   "wrong_rate": 0.0295,
+   "precision": 0.9238,
+   "delay_p50": 600,
+   "delay_p95": 672,
+   "unknown_far": 0.0675,
+   "false_activations_per_min": 0.86,
+   "vs_first": {
+    "right": [
+     4.29,
+     2.71,
+     5.81
+    ],
+    "wrong": [
+     -0.33,
+     -0.74,
+     0.12
+    ],
+    "unknown_accepted": [
+     -0.75,
+     -1.85,
+     0.25
+    ],
+    "false_per_min": [
+     -0.1,
+     -0.18,
+     -0.01
+    ]
+   },
+   "per_signer_recall": {
+    "P15": 0.455,
+    "P17": 0.395,
+    "P18": 0.32,
+    "P22": 0.263,
+    "P35": 0.379,
+    "P42": 0.374,
+    "P47": 0.389,
+    "P48": 0.365,
+    "P49": 0.339,
+    "P6": 0.315,
+    "P9": 0.347
+   },
+   "vs_v4l": {
+    "right": [
+     3.65,
+     2.98,
+     4.43
+    ],
+    "wrong": [
+     -0.3,
+     -0.73,
+     0.18
+    ],
+    "unknown_accepted": [
+     -0.38,
+     -1.38,
+     0.82
+    ],
+    "false_per_min": [
+     -0.07,
+     -0.17,
+     0.03
+    ]
+   }
+  }
+ },
+ "pop_h4": {
+  "S2": {
+   "signs": 2746,
+   "correct": 1318,
+   "wrong": 101,
+   "duplicate": 1,
+   "unknown": 80,
+   "unknown_accepted": 11,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 100,
+   "minutes": 120.92,
+   "recall": 0.48,
+   "wrong_rate": 0.0368,
+   "precision": 0.9288,
+   "delay_p50": 601,
+   "delay_p95": 671,
+   "unknown_far": 0.1375,
+   "false_activations_per_min": 0.926,
+   "per_signer_recall": {
+    "111c": 0.43,
+    "16f0": 0.5,
+    "3d3f": 0.536,
+    "616e": 0.587,
+    "66d7": 0.429,
+    "66e7": 0.45,
+    "933d": 0.695,
+    "a1ba": 0.564,
+    "af36": 0.341,
+    "af6d": 0.17
+   }
+  },
+  "main": {
+   "signs": 2746,
+   "correct": 1297,
+   "wrong": 95,
+   "duplicate": 1,
+   "unknown": 80,
+   "unknown_accepted": 11,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 94,
+   "minutes": 120.92,
+   "recall": 0.4723,
+   "wrong_rate": 0.0346,
+   "precision": 0.9318,
+   "delay_p50": 601,
+   "delay_p95": 671,
+   "unknown_far": 0.1375,
+   "false_activations_per_min": 0.877,
+   "vs_first": {
+    "right": [
+     -0.76,
+     -1.4,
+     -0.17
+    ],
+    "wrong": [
+     -0.22,
+     -0.4,
+     -0.03
+    ],
+    "unknown_accepted": [
+     0.0,
+     -2.86,
+     5.38
+    ],
+    "false_per_min": [
+     -0.05,
+     -0.1,
+     0.0
+    ]
+   },
+   "per_signer_recall": {
+    "111c": 0.42,
+    "16f0": 0.482,
+    "3d3f": 0.536,
+    "616e": 0.587,
+    "66d7": 0.42,
+    "66e7": 0.426,
+    "933d": 0.684,
+    "a1ba": 0.571,
+    "af36": 0.324,
+    "af6d": 0.166
+   }
+  },
+  "V4L": {
+   "signs": 2746,
+   "correct": 1383,
+   "wrong": 82,
+   "duplicate": 2,
+   "unknown": 80,
+   "unknown_accepted": 8,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 82,
+   "minutes": 120.92,
+   "recall": 0.5036,
+   "wrong_rate": 0.0299,
+   "precision": 0.944,
+   "delay_p50": 601,
+   "delay_p95": 671,
+   "unknown_far": 0.1,
+   "false_activations_per_min": 0.744,
+   "vs_first": {
+    "right": [
+     2.37,
+     0.66,
+     5.01
+    ],
+    "wrong": [
+     -0.69,
+     -1.19,
+     -0.11
+    ],
+    "unknown_accepted": [
+     -3.75,
+     -6.54,
+     0.0
+    ],
+    "false_per_min": [
+     -0.18,
+     -0.31,
+     -0.03
+    ]
+   },
+   "per_signer_recall": {
+    "111c": 0.454,
+    "16f0": 0.518,
+    "3d3f": 0.566,
+    "616e": 0.602,
+    "66d7": 0.427,
+    "66e7": 0.494,
+    "933d": 0.71,
+    "a1ba": 0.564,
+    "af36": 0.335,
+    "af6d": 0.302
+   }
+  },
+  "V41": {
+   "signs": 2746,
+   "correct": 1403,
+   "wrong": 72,
+   "duplicate": 1,
+   "unknown": 80,
+   "unknown_accepted": 7,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 72,
+   "minutes": 120.92,
+   "recall": 0.5109,
+   "wrong_rate": 0.0262,
+   "precision": 0.9512,
+   "delay_p50": 601,
+   "delay_p95": 672,
+   "unknown_far": 0.0875,
+   "false_activations_per_min": 0.653,
+   "vs_first": {
+    "right": [
+     3.1,
+     -0.09,
+     8.2
+    ],
+    "wrong": [
+     -1.06,
+     -1.49,
+     -0.64
+    ],
+    "unknown_accepted": [
+     -5.0,
+     -9.68,
+     0.0
+    ],
+    "false_per_min": [
+     -0.27,
+     -0.4,
+     -0.17
+    ]
+   },
+   "per_signer_recall": {
+    "111c": 0.478,
+    "16f0": 0.493,
+    "3d3f": 0.584,
+    "616e": 0.607,
+    "66d7": 0.406,
+    "66e7": 0.494,
+    "933d": 0.684,
+    "a1ba": 0.576,
+    "af36": 0.335,
+    "af6d": 0.417
+   },
+   "vs_v4l": {
+    "right": [
+     0.73,
+     -1.12,
+     3.33
+    ],
+    "wrong": [
+     -0.36,
+     -0.71,
+     -0.08
+    ],
+    "unknown_accepted": [
+     -1.25,
+     -8.33,
+     2.33
+    ],
+    "false_per_min": [
+     -0.09,
+     -0.19,
+     -0.02
+    ]
+   }
+  }
+ },
+ "wlasl_h4": {
+  "S2": {
+   "signs": 2469,
+   "correct": 585,
+   "wrong": 68,
+   "duplicate": 0,
+   "unknown": 392,
+   "unknown_accepted": 32,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 68,
+   "minutes": 114.22,
+   "recall": 0.2369,
+   "wrong_rate": 0.0275,
+   "precision": 0.8959,
+   "delay_p50": 600,
+   "delay_p95": 673,
+   "unknown_far": 0.0816,
+   "false_activations_per_min": 0.876,
+   "per_signer_recall": {
+    "w0": 0.296,
+    "w1": 1.0,
+    "w10": 0.145,
+    "w100": 0.2,
+    "w101": 0.071,
+    "w102": 0.6,
+    "w103": 0.182,
+    "w106": 0.444,
+    "w107": 0.25,
+    "w108": 0.375,
+    "w11": 0.152,
+    "w115": 0.286,
+    "w116": 0.267,
+    "w117": 0.429,
+    "w118": 0.379,
+    "w119": 0.0,
+    "w12": 0.244,
+    "w13": 0.288,
+    "w15": 0.25,
+    "w17": 0.667,
+    "w19": 0.333,
+    "w2": 0.338,
+    "w21": 0.321,
+    "w22": 0.0,
+    "w26": 0.158,
+    "w27": 0.333,
+    "w28": 0.308,
+    "w29": 0.0,
+    "w3": 0.333,
+    "w31": 0.254,
+    "w32": 0.232,
+    "w33": 0.0,
+    "w34": 0.0,
+    "w35": 0.444,
+    "w36": 0.284,
+    "w37": 0.235,
+    "w38": 0.213,
+    "w39": 0.154,
+    "w4": 0.189,
+    "w41": 0.253,
+    "w42": 0.1,
+    "w45": 0.0,
+    "w46": 0.286,
+    "w48": 0.0,
+    "w52": 0.167,
+    "w53": 0.0,
+    "w56": 0.381,
+    "w57": 0.0,
+    "w59": 0.194,
+    "w6": 0.167,
+    "w60": 0.25,
+    "w63": 0.222,
+    "w66": 0.0,
+    "w70": 0.222,
+    "w75": 1.0,
+    "w8": 0.125,
+    "w88": 0.343,
+    "w89": 0.167,
+    "w90": 0.22,
+    "w91": 0.333,
+    "w92": 0.25,
+    "w93": 0.462,
+    "w94": 0.417,
+    "w95": 0.333,
+    "w96": 0.0,
+    "w97": 0.375,
+    "w98": 0.167,
+    "w99": 0.3
+   }
+  },
+  "main": {
+   "signs": 2469,
+   "correct": 527,
+   "wrong": 57,
+   "duplicate": 0,
+   "unknown": 392,
+   "unknown_accepted": 28,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 57,
+   "minutes": 114.22,
+   "recall": 0.2134,
+   "wrong_rate": 0.0231,
+   "precision": 0.9024,
+   "delay_p50": 601,
+   "delay_p95": 673,
+   "unknown_far": 0.0714,
+   "false_activations_per_min": 0.744,
+   "vs_first": {
+    "right": [
+     -2.35,
+     -3.61,
+     -1.08
+    ],
+    "wrong": [
+     -0.45,
+     -0.95,
+     0.07
+    ],
+    "unknown_accepted": [
+     -1.02,
+     -2.96,
+     0.91
+    ],
+    "false_per_min": [
+     -0.13,
+     -0.25,
+     0.0
+    ]
+   },
+   "per_signer_recall": {
+    "w0": 0.296,
+    "w1": 1.0,
+    "w10": 0.107,
+    "w100": 0.2,
+    "w101": 0.071,
+    "w102": 0.4,
+    "w103": 0.091,
+    "w106": 0.444,
+    "w107": 0.25,
+    "w108": 0.125,
+    "w11": 0.126,
+    "w115": 0.229,
+    "w116": 0.2,
+    "w117": 0.143,
+    "w118": 0.345,
+    "w119": 0.0,
+    "w12": 0.24,
+    "w13": 0.225,
+    "w15": 0.25,
+    "w17": 0.333,
+    "w19": 0.167,
+    "w2": 0.257,
+    "w21": 0.284,
+    "w22": 0.0,
+    "w26": 0.105,
+    "w27": 0.333,
+    "w28": 0.308,
+    "w29": 0.0,
+    "w3": 0.444,
+    "w31": 0.296,
+    "w32": 0.246,
+    "w33": 0.0,
+    "w34": 0.0,
+    "w35": 0.333,
+    "w36": 0.294,
+    "w37": 0.206,
+    "w38": 0.176,
+    "w39": 0.192,
+    "w4": 0.216,
+    "w41": 0.231,
+    "w42": 0.1,
+    "w45": 0.0,
+    "w46": 0.214,
+    "w48": 0.0,
+    "w52": 0.194,
+    "w53": 0.0,
+    "w56": 0.333,
+    "w57": 0.0,
+    "w59": 0.177,
+    "w6": 0.167,
+    "w60": 0.167,
+    "w63": 0.222,
+    "w66": 0.0,
+    "w70": 0.222,
+    "w75": 1.0,
+    "w8": 0.125,
+    "w88": 0.229,
+    "w89": 0.167,
+    "w90": 0.237,
+    "w91": 0.667,
+    "w92": 0.375,
+    "w93": 0.308,
+    "w94": 0.375,
+    "w95": 0.333,
+    "w96": 0.0,
+    "w97": 0.375,
+    "w98": 0.083,
+    "w99": 0.3
+   }
+  },
+  "V4L": {
+   "signs": 2469,
+   "correct": 597,
+   "wrong": 48,
+   "duplicate": 0,
+   "unknown": 392,
+   "unknown_accepted": 28,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 48,
+   "minutes": 114.22,
+   "recall": 0.2418,
+   "wrong_rate": 0.0194,
+   "precision": 0.9256,
+   "delay_p50": 601,
+   "delay_p95": 673,
+   "unknown_far": 0.0714,
+   "false_activations_per_min": 0.665,
+   "vs_first": {
+    "right": [
+     0.49,
+     -0.98,
+     1.9
+    ],
+    "wrong": [
+     -0.81,
+     -1.38,
+     -0.18
+    ],
+    "unknown_accepted": [
+     -1.02,
+     -3.39,
+     1.59
+    ],
+    "false_per_min": [
+     -0.21,
+     -0.39,
+     -0.03
+    ]
+   },
+   "per_signer_recall": {
+    "w0": 0.296,
+    "w1": 1.0,
+    "w10": 0.145,
+    "w100": 0.2,
+    "w101": 0.071,
+    "w102": 0.4,
+    "w103": 0.091,
+    "w106": 0.444,
+    "w107": 0.25,
+    "w108": 0.25,
+    "w11": 0.163,
+    "w115": 0.229,
+    "w116": 0.333,
+    "w117": 0.143,
+    "w118": 0.431,
+    "w119": 0.0,
+    "w12": 0.26,
+    "w13": 0.262,
+    "w15": 0.167,
+    "w17": 0.333,
+    "w19": 0.417,
+    "w2": 0.324,
+    "w21": 0.259,
+    "w22": 0.0,
+    "w26": 0.105,
+    "w27": 0.5,
+    "w28": 0.308,
+    "w29": 0.5,
+    "w3": 0.333,
+    "w31": 0.338,
+    "w32": 0.246,
+    "w33": 0.0,
+    "w34": 0.0,
+    "w35": 0.444,
+    "w36": 0.294,
+    "w37": 0.235,
+    "w38": 0.241,
+    "w39": 0.192,
+    "w4": 0.234,
+    "w41": 0.209,
+    "w42": 0.1,
+    "w45": 0.071,
+    "w46": 0.143,
+    "w48": 0.0,
+    "w52": 0.306,
+    "w53": 0.0,
+    "w56": 0.381,
+    "w57": 0.0,
+    "w59": 0.21,
+    "w6": 0.315,
+    "w60": 0.25,
+    "w63": 0.222,
+    "w66": 0.0,
+    "w70": 0.111,
+    "w75": 1.0,
+    "w8": 0.062,
+    "w88": 0.257,
+    "w89": 0.167,
+    "w90": 0.254,
+    "w91": 0.333,
+    "w92": 0.375,
+    "w93": 0.308,
+    "w94": 0.333,
+    "w95": 0.333,
+    "w96": 0.0,
+    "w97": 0.375,
+    "w98": 0.083,
+    "w99": 0.2
+   }
+  },
+  "V41": {
+   "signs": 2469,
+   "correct": 694,
+   "wrong": 40,
+   "duplicate": 0,
+   "unknown": 392,
+   "unknown_accepted": 30,
+   "motion_items": 0,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 40,
+   "minutes": 114.22,
+   "recall": 0.2811,
+   "wrong_rate": 0.0162,
+   "precision": 0.9455,
+   "delay_p50": 601,
+   "delay_p95": 673,
+   "unknown_far": 0.0765,
+   "false_activations_per_min": 0.613,
+   "vs_first": {
+    "right": [
+     4.41,
+     2.97,
+     6.03
+    ],
+    "wrong": [
+     -1.13,
+     -1.62,
+     -0.63
+    ],
+    "unknown_accepted": [
+     -0.51,
+     -2.61,
+     1.77
+    ],
+    "false_per_min": [
+     -0.26,
+     -0.41,
+     -0.1
+    ]
+   },
+   "per_signer_recall": {
+    "w0": 0.333,
+    "w1": 1.0,
+    "w10": 0.176,
+    "w100": 0.2,
+    "w101": 0.143,
+    "w102": 0.4,
+    "w103": 0.091,
+    "w106": 0.556,
+    "w107": 0.25,
+    "w108": 0.25,
+    "w11": 0.188,
+    "w115": 0.257,
+    "w116": 0.4,
+    "w117": 0.286,
+    "w118": 0.483,
+    "w119": 1.0,
+    "w12": 0.31,
+    "w13": 0.293,
+    "w15": 0.25,
+    "w17": 0.333,
+    "w19": 0.333,
+    "w2": 0.392,
+    "w21": 0.346,
+    "w22": 0.0,
+    "w26": 0.105,
+    "w27": 0.667,
+    "w28": 0.308,
+    "w29": 0.5,
+    "w3": 0.333,
+    "w31": 0.352,
+    "w32": 0.275,
+    "w33": 0.0,
+    "w34": 0.0,
+    "w35": 0.333,
+    "w36": 0.314,
+    "w37": 0.235,
+    "w38": 0.278,
+    "w39": 0.269,
+    "w4": 0.252,
+    "w41": 0.264,
+    "w42": 0.3,
+    "w45": 0.071,
+    "w46": 0.357,
+    "w48": 0.0,
+    "w52": 0.444,
+    "w53": 0.0,
+    "w56": 0.333,
+    "w57": 0.0,
+    "w59": 0.21,
+    "w6": 0.333,
+    "w60": 0.333,
+    "w63": 0.222,
+    "w66": 0.0,
+    "w70": 0.222,
+    "w75": 1.0,
+    "w8": 0.188,
+    "w88": 0.343,
+    "w89": 0.167,
+    "w90": 0.322,
+    "w91": 0.333,
+    "w92": 0.25,
+    "w93": 0.462,
+    "w94": 0.333,
+    "w95": 0.333,
+    "w96": 0.0,
+    "w97": 0.625,
+    "w98": 0.083,
+    "w99": 0.4
+   },
+   "vs_v4l": {
+    "right": [
+     3.93,
+     3.06,
+     4.99
+    ],
+    "wrong": [
+     -0.32,
+     -0.68,
+     0.0
+    ],
+    "unknown_accepted": [
+     0.51,
+     -1.33,
+     2.19
+    ],
+    "false_per_min": [
+     -0.05,
+     -0.16,
+     0.05
+    ]
+   }
+  }
+ },
+ "fs_h4": {
+  "S2": {
+   "signs": 0,
+   "correct": 0,
+   "wrong": 0,
+   "duplicate": 0,
+   "unknown": 0,
+   "unknown_accepted": 0,
+   "motion_items": 240,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 0,
+   "minutes": 8.06,
+   "false_per_min": 0.0,
+   "false_activations_per_min": 0.0,
+   "per_signer_recall": {}
+  },
+  "main": {
+   "signs": 0,
+   "correct": 0,
+   "wrong": 0,
+   "duplicate": 0,
+   "unknown": 0,
+   "unknown_accepted": 0,
+   "motion_items": 240,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 0,
+   "minutes": 8.06,
+   "false_per_min": 0.0,
+   "false_activations_per_min": 0.0,
+   "vs_first": {
+    "right": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wrong": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unknown_accepted": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "false_per_min": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "per_signer_recall": {}
+  },
+  "V4L": {
+   "signs": 0,
+   "correct": 0,
+   "wrong": 0,
+   "duplicate": 0,
+   "unknown": 0,
+   "unknown_accepted": 0,
+   "motion_items": 240,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 0,
+   "minutes": 8.06,
+   "false_per_min": 0.0,
+   "false_activations_per_min": 0.0,
+   "vs_first": {
+    "right": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wrong": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unknown_accepted": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "false_per_min": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "per_signer_recall": {}
+  },
+  "V41": {
+   "signs": 0,
+   "correct": 0,
+   "wrong": 0,
+   "duplicate": 0,
+   "unknown": 0,
+   "unknown_accepted": 0,
+   "motion_items": 240,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 0,
+   "minutes": 8.06,
+   "false_per_min": 0.0,
+   "false_activations_per_min": 0.0,
+   "vs_first": {
+    "right": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wrong": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unknown_accepted": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "false_per_min": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "per_signer_recall": {}
+  }
+ },
+ "ne_test": {
+  "S2": {
+   "signs": 0,
+   "correct": 0,
+   "wrong": 0,
+   "duplicate": 0,
+   "unknown": 0,
+   "unknown_accepted": 0,
+   "motion_items": 235,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 0,
+   "minutes": 7.08,
+   "false_per_min": 0.0,
+   "false_activations_per_min": 0.0,
+   "per_signer_recall": {}
+  },
+  "main": {
+   "signs": 0,
+   "correct": 0,
+   "wrong": 0,
+   "duplicate": 0,
+   "unknown": 0,
+   "unknown_accepted": 0,
+   "motion_items": 235,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 0,
+   "minutes": 7.08,
+   "false_per_min": 0.0,
+   "false_activations_per_min": 0.0,
+   "vs_first": {
+    "right": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wrong": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unknown_accepted": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "false_per_min": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "per_signer_recall": {}
+  },
+  "V4L": {
+   "signs": 0,
+   "correct": 0,
+   "wrong": 0,
+   "duplicate": 0,
+   "unknown": 0,
+   "unknown_accepted": 0,
+   "motion_items": 235,
+   "motion_accepts": 0,
+   "stray": 0,
+   "wrong_signs": 0,
+   "minutes": 7.08,
+   "false_per_min": 0.0,
+   "false_activations_per_min": 0.0,
+   "vs_first": {
+    "right": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wrong": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unknown_accepted": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "false_per_min": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "per_signer_recall": {}
+  },
+  "V41": {
+   "signs": 0,
+   "correct": 0,
+   "wrong": 0,
+   "duplicate": 0,
+   "unknown": 0,
+   "unknown_accepted": 0,
+   "motion_items": 235,
+   "motion_accepts": 1,
+   "stray": 0,
+   "wrong_signs": 0,
+   "minutes": 7.08,
+   "false_per_min": 0.1412,
+   "false_activations_per_min": 0.141,
+   "vs_first": {
+    "right": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wrong": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "unknown_accepted": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "false_per_min": [
+     0.14,
+     0.0,
+     0.21
+    ]
+   },
+   "per_signer_recall": {}
+  }
+ },
+ "false_activations": {
+  "aslc_h5": {
+   "S2": 102,
+   "main": 89,
+   "V4L": 97,
+   "V41": 109
+  },
+  "pop_h5": {
+   "S2": 68,
+   "main": 70,
+   "V4L": 60,
+   "V41": 58
+  },
+  "aslc_h4": {
+   "S2": 169,
+   "main": 141,
+   "V4L": 164,
+   "V41": 152
+  },
+  "pop_h4": {
+   "S2": 112,
+   "main": 106,
+   "V4L": 90,
+   "V41": 79
+  },
+  "wlasl_h4": {
+   "S2": 100,
+   "main": 85,
+   "V4L": 76,
+   "V41": 70
+  },
+  "fs_h4": {
+   "S2": 0,
+   "main": 0,
+   "V4L": 0,
+   "V41": 0
+  },
+  "ne_test": {
+   "S2": 0,
+   "main": 0,
+   "V4L": 0,
+   "V41": 1
+  },
+  "final test (aslc_h5+pop_h5+fs_h4+ne_test)": {
+   "S2": 170,
+   "main": 159,
+   "V4L": 157,
+   "V41": 168
+  },
+  "repeat of V4 rule (aslc_h4+pop_h4+fs_h4+ne_test)": {
+   "S2": 281,
+   "main": 247,
+   "V4L": 254,
+   "V41": 232
+  }
+ }
+}

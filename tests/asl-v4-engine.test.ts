@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import * as ort from "onnxruntime-web";
 import { describe, expect, it } from "vitest";
 import { assignHands, gatherFrame4, prepareClip4 } from "../engine-v4/web/clip4.mjs";
-import { createV4, reembed, similarity } from "../engine-v4/web/runtime.mjs";
+import { aspectOf, createV4, prepareInput, reembed, similarity } from "../engine-v4/web/runtime.mjs";
 
 const hand = (x: number) => Array.from({ length: 21 }, (_, j) => ({ x: x + j * 0.002, y: 0.5 + j * 0.003, z: 0 }));
 const label = (categoryName: string, score: number) => [{ categoryName, score }];
@@ -36,6 +36,25 @@ describe("V4 two-handed input", () => {
     expect(both).toBe(20);
   });
   it("returns nothing without a hand", () => expect(prepareClip4([frame(), frame()])).toBeNull());
+});
+
+describe("V4.1 depth unit (clip4-3)", () => {
+  const deep = () => { const f = frame(0.7); f[2] = 0.2; return f; };
+  it("adds the camera's shape and leaves the frames and points alone", () => {
+    const clip = [deep(), deep(), deep()], a = prepareInput(clip, "clip4-2", undefined)!, b = prepareInput(clip, "clip4-3", aspectOf(1080, 1920))!;
+    expect(Object.keys(a)).toEqual(["x", "valid", "fmask"]);
+    expect(b.aspect).toEqual([Float32Array.of(0.5625), [1]]); expect(b.x).toEqual(a.x); expect(clip[0][2]).toBeCloseTo(0.2, 6);
+    expect([aspectOf(1280, 720), aspectOf(480, 640)]).toEqual([1, 0.75]);
+  });
+  it("refuses to guess the camera's shape", () => {
+    for (const aspect of [undefined, 0, 1.78, NaN]) expect(() => prepareInput([deep()], "clip4-3", aspect)).toThrow("aspect");
+  });
+  it("does not move a stored example whose camera is unknown", async () => {
+    const model = { contract: "clip4-3", embeddingId: "new", recognize: async () => ({ embedding: Float32Array.of(0, 1), embeddingId: "new" }) };
+    const old = { embeddingId: "old", clip: [deep()], embedding: Float32Array.of(1, 0) };
+    const { moved, lost } = await reembed([old, { ...old, aspect: 0.75 }], model);
+    expect(lost).toEqual([old]); expect(moved).toHaveLength(1);
+  });
 });
 
 describe("V4 embedding identity", () => {

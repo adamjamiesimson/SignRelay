@@ -1,0 +1,10 @@
+{
+ "clips": 13008,
+ "people": 58,
+ "signs": 542,
+ "left_out": {
+  "held already": 14807,
+  "used in an evaluation": 12337
+ },
+ "list_sha256": "220ce855d8474f9ec798ccf75c35e110104093533949ab77380fc2e3af9f2654"
+}

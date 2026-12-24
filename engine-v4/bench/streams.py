@@ -22,7 +22,7 @@ for signer in sorted(by):
     for i in by[signer]:
         p = np.full((o[i + 1] - o[i], 86, 3), np.nan, np.float32); p[:, :55] = raw[o[i]:o[i + 1]]; h = np.nonzero(np.isfinite(p[:, [0, 21], 0]).any(1))[0]; s, e = (h[0], h[-1]) if len(h) else (0, len(p) - 1)
         if a.loss and len(h) > 8 and rng.random() < a.loss: q = int(rng.integers(h[0] + 2, h[-1] - 4)); p[q:q + 4, :42] = np.nan
-        T.append({"key": meta[i]["key"], "label": classes[y[i]] if y[i] >= 0 else None, "role": "motion" if motion or flores else "known" if y[i] >= 0 else "unknown", "hands": int(len(h)), "start": (n + int(s)) * STEP, "end": (n + int(e)) * STEP, "clip": [n * STEP, (n + len(p)) * STEP]})
+        T.append({"key": meta[i]["key"], "label": classes[y[i]] if y[i] >= 0 else None, "role": "motion" if motion or flores else "known" if y[i] >= 0 else "unknown", "hands": int(len(h)), "aspect": round(meta[i]["width"] / max(meta[i]["width"], meta[i]["height"]), 4), "start": (n + int(s)) * STEP, "end": (n + int(e)) * STEP, "clip": [n * STEP, (n + len(p)) * STEP]})
         F += [p, rest(p[-1], 15)]; D += [dr[o[i]:o[i + 1]], np.zeros(15, np.int8)]; n += len(p) + 15
     F, D = np.concatenate(F), np.concatenate(D); k = rng.random(len(F)) >= .1; k[0] = True; t = np.arange(len(F))[k] * STEP + rng.uniform(-8, 8, k.sum()); F, D = F[k], D[k]
     X.append(F); S.append(D); streams.append({"signer": signer, "offset": pos, "n": len(F), "t": [round(float(v), 1) for v in t], "truth": T}); pos += len(F)

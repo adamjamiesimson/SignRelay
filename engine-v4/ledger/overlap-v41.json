@@ -1,0 +1,374 @@
+{
+ "trained": {
+  "recordings": 41760,
+  "signers": 113,
+  "added": 12907
+ },
+ "evaluations": {
+  "fs-cal": {
+   "recordings": 120,
+   "signers": 15,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {}
+  },
+  "pop-val": {
+   "recordings": 2458,
+   "signers": 8,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-dev4": 2148,
+    "adapt31-scale": 438,
+    "adapt3-dev": 86,
+    "adapt31-dev2": 391,
+    "replay-s2-calibration": 4,
+    "replay-s2-holdout": 4
+   }
+  },
+  "pop-val-neg": {
+   "recordings": 132,
+   "signers": 7,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-dev4": 115,
+    "adapt31-dev2": 115,
+    "adapt31-scale": 31,
+    "adapt3-dev": 35
+   }
+  },
+  "holdout-1": {
+   "recordings": 3111,
+   "signers": 10,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-dev4": 2898,
+    "adapt31-fresh": 1016,
+    "adapt3-eval": 132,
+    "replay-s2-holdout": 5
+   }
+  },
+  "holdout-2-pop": {
+   "recordings": 3043,
+   "signers": 10,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-dev4": 2903,
+    "adapt31-fresh": 1023,
+    "adapt3-eval": 125,
+    "replay-s2-holdout": 2
+   }
+  },
+  "holdout-3-pop": {
+   "recordings": 3010,
+   "signers": 10,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-dev4": 2946,
+    "adapt31-fresh": 1052,
+    "adapt3-eval": 128,
+    "replay-s2-holdout": 2
+   }
+  },
+  "holdout-3-aslc": {
+   "recordings": 1604,
+   "signers": 34,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "v41-aslc-dev5": 509,
+    "adapt4-aslc": 152,
+    "adapt4-aslc2": 144
+   }
+  },
+  "aslc-dev-s2": {
+   "recordings": 752,
+   "signers": 5,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "v4-dev-aslc": 612,
+    "adapt4-aslc2": 196
+   }
+  },
+  "slovo-noevent": {
+   "recordings": 400,
+   "signers": 56,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {}
+  },
+  "adapt3-dev": {
+   "recordings": 1287,
+   "signers": 4,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-dev4": 633,
+    "adapt31-scale": 154,
+    "adapt31-dev2": 393,
+    "pop-val": 86,
+    "pop-val-neg": 35,
+    "replay-s2-holdout": 1,
+    "replay-s2-calibration": 2
+   }
+  },
+  "adapt3-eval": {
+   "recordings": 1881,
+   "signers": 6,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-dev4": 1881,
+    "holdout-1": 132,
+    "holdout-2-pop": 125,
+    "holdout-3-pop": 128,
+    "replay-s2-holdout": 2
+   }
+  },
+  "adapt31-dev2": {
+   "recordings": 3498,
+   "signers": 8,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-dev4": 3493,
+    "adapt31-scale": 403,
+    "adapt3-dev": 393,
+    "pop-val-neg": 115,
+    "pop-val": 391,
+    "replay-s2-calibration": 11,
+    "replay-s2-holdout": 6
+   }
+  },
+  "adapt31-fresh": {
+   "recordings": 4836,
+   "signers": 4,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-dev4": 4836,
+    "holdout-3-pop": 1052,
+    "holdout-1": 1016,
+    "holdout-2-pop": 1023,
+    "replay-s2-holdout": 4
+   }
+  },
+  "adapt31-scale": {
+   "recordings": 1930,
+   "signers": 1,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-dev4": 1914,
+    "adapt3-dev": 154,
+    "adapt31-dev2": 403,
+    "pop-val": 438,
+    "pop-val-neg": 31,
+    "replay-s2-calibration": 3,
+    "replay-s2-holdout": 3
+   }
+  },
+  "adapt3-slovo": {
+   "recordings": 360,
+   "signers": 4,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {}
+  },
+  "adapt4-dev4": {
+   "recordings": 23678,
+   "signers": 18,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt31-dev2": 3493,
+    "adapt31-fresh": 4836,
+    "adapt31-scale": 1914,
+    "adapt3-dev": 633,
+    "holdout-2-pop": 2903,
+    "adapt3-eval": 1881,
+    "pop-val": 2148,
+    "holdout-3-pop": 2946,
+    "holdout-1": 2898,
+    "holdout-4-pop": 227,
+    "pop-val-neg": 115,
+    "replay-s2-calibration": 19,
+    "replay-s2-holdout": 21
+   }
+  },
+  "adapt4-new": {
+   "recordings": 15039,
+   "signers": 8,
+   "trained_recordings": 1699,
+   "trained_signers": 8,
+   "in_other_evaluations": {}
+  },
+  "adapt4-aslc": {
+   "recordings": 5448,
+   "signers": 8,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "holdout-3-aslc": 152,
+    "holdout-4-aslc": 551,
+    "v41-aslc-dev5": 149
+   }
+  },
+  "v4-dev-aslc": {
+   "recordings": 1585,
+   "signers": 5,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-aslc2": 437,
+    "aslc-dev-s2": 612
+   }
+  },
+  "v4-dev-flores": {
+   "recordings": 60,
+   "signers": 1,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {}
+  },
+  "holdout-4-aslc": {
+   "recordings": 4084,
+   "signers": 11,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-aslc2": 825,
+    "adapt4-aslc": 551
+   }
+  },
+  "holdout-4-pop": {
+   "recordings": 2826,
+   "signers": 10,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "adapt4-dev4": 227,
+    "replay-s2-holdout": 3
+   }
+  },
+  "holdout-4-wlasl": {
+   "recordings": 2940,
+   "signers": 70,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {}
+  },
+  "holdout-4-flores": {
+   "recordings": 100,
+   "signers": 1,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {}
+  },
+  "holdout-4-fs": {
+   "recordings": 240,
+   "signers": 15,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {}
+  },
+  "oct-project": {
+   "recordings": 6,
+   "signers": 2,
+   "trained_recordings": 0,
+   "trained_signers": 2,
+   "in_other_evaluations": {}
+  },
+  "oct-development": {
+   "recordings": 5,
+   "signers": 4,
+   "trained_recordings": 0,
+   "trained_signers": 3,
+   "in_other_evaluations": {}
+  },
+  "oct-reserved": {
+   "recordings": 5,
+   "signers": 4,
+   "trained_recordings": 0,
+   "trained_signers": 2,
+   "in_other_evaluations": {}
+  },
+  "replay-s2-calibration": {
+   "recordings": 52,
+   "signers": 8,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "replay-s2-holdout": 32,
+    "adapt4-dev4": 19,
+    "adapt31-dev2": 11,
+    "pop-val": 4,
+    "adapt31-scale": 3,
+    "adapt3-dev": 2
+   }
+  },
+  "replay-s2-holdout": {
+   "recordings": 74,
+   "signers": 16,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "replay-s2-calibration": 32,
+    "adapt4-dev4": 21,
+    "pop-val": 4,
+    "adapt31-dev2": 6,
+    "adapt3-eval": 2,
+    "adapt31-scale": 3,
+    "holdout-2-pop": 2,
+    "adapt31-fresh": 4,
+    "adapt3-dev": 1,
+    "holdout-1": 5,
+    "holdout-3-pop": 2,
+    "holdout-4-pop": 3
+   }
+  },
+  "adapt4-aslc2": {
+   "recordings": 8400,
+   "signers": 14,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "holdout-4-aslc": 825,
+    "v4-dev-aslc": 437,
+    "aslc-dev-s2": 196,
+    "v41-aslc-dev5": 266,
+    "holdout-3-aslc": 144
+   }
+  },
+  "v41-aslc-dev5": {
+   "recordings": 2373,
+   "signers": 12,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {
+    "holdout-3-aslc": 509,
+    "adapt4-aslc2": 266,
+    "adapt4-aslc": 149
+   }
+  },
+  "v41-aslc-h5": {
+   "recordings": 2370,
+   "signers": 22,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {}
+  },
+  "v41-pop-h5": {
+   "recordings": 1679,
+   "signers": 10,
+   "trained_recordings": 0,
+   "trained_signers": 0,
+   "in_other_evaluations": {}
+  }
+ }
+}

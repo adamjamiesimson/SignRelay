@@ -108,7 +108,7 @@ class Tracker:
 
 def download(url, dest):
     for attempt in range(6):
-        r = subprocess.run(["curl", "-sSL", "--fail", "-m", "300", "-A", "SignRelay-research", "-o", dest, url],
+        r = subprocess.run(["curl", "-sSL", "--fail", "-m", "300", "-A", "sign-dataset-research/1.0", "-o", dest, url],
                            capture_output=True, text=True)
         if r.returncode == 0: return
         if "404" in r.stderr: raise FileNotFoundError(url)

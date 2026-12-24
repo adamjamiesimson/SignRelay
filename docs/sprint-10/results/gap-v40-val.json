@@ -1,0 +1,17 @@
+{
+ "val": {
+  "signs": 544,
+  "best guess right, clip": 81.2,
+  "best guess right, live": 80.3,
+  "suggested": 51.5,
+  "unknown gate": 0.9,
+  "word gate": 23.2,
+  "prototype gate": 4.8,
+  "segmentation": 2.2,
+  "classification": 17.5,
+  "calibration": 0.0,
+  "ranking": 28.9,
+  "false activations": 24,
+  "thresholds fitted here": null
+ }
+}
