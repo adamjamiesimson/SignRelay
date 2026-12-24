@@ -10,7 +10,7 @@ Two tracks, never mixed. **Track L** may use only material whose licence allows 
 | [PopSign v2.1](https://signdata.cc.gatech.edu/) | ASL | CC BY 4.0, publisher's data card | phone clips, one visible hand in 97 % of frames | the 523 words, UNKNOWN |
 | [FSBoard](https://signdata.cc.gatech.edu/) | ASL fingerspelling | CC BY 4.0 | short windows | UNKNOWN |
 | [SWL-LSE](https://zenodo.org/records/13691887) | **Spanish** Sign Language | CC BY 4.0, Zenodo record | 6,628 webcam and phone clips, 300 signs, both hands | geometry of a real second hand; a separate output with Spanish sign numbers that is deleted before export. Never labelled ASL and never "unknown ASL" |
-| Studio Galt motion capture | ASL | CC0 | 4,306 rendered views of ASL signs | geometry of base hands; words of the vocabulary; other ASL signs as UNKNOWN |
+| Studio Galt motion capture | ASL | CC0 | 4,306 rendered views of ASL signs | geometry of base hands. As words and as UNKNOWN it was tried and **not** used in `v4.1-l1` |
 
 Attribution for CC BY sources ships in the model card.
 
