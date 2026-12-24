@@ -26,6 +26,6 @@ for s in sorted(by):
     for _ in range(per):
         w = [p for p in q if q[p]]
         if not w: break
-        p = min(w, key=lambda p: (c[p], sha(s, p))); c[p] += 1; P.append(dict(q[p].pop(0), split="train_more"))
+        p = min(w, key=lambda p: (c[p], sha(s, p))); c[p] += 1; P.append(q[p].pop(0))
 P.sort(key=lambda r: sha("o", r["file"])); json.dump(P, open(f"{D}/v41/plans/train_more.json", "w"))
 reg = {"clips": len(P), "people": len({r["signer"] for r in P}), "signs": len({r["sign"] for r in P}), "left_out": dict(out), "list_sha256": hashlib.sha256("\n".join(sorted(r["file"] for r in P)).encode()).hexdigest()}; json.dump(reg, open(f"{HERE}/train-more-v41.json", "w"), indent=1); print(reg)

@@ -72,7 +72,7 @@ V4.1 L is recommended over V4 L and S2 only if, on the final test:
 
 ## Amendments
 
-**1. 24 December 2026, 14:05 UTC, before the runs it describes. No final test clip has been scored.** After the first ablations
+**1. 24 December 2026, 13:56 UTC, before the runs it describes. No final test clip has been scored.** After the first ablations
 ([EXPERIMENTS.md](EXPERIMENTS.md)):
 
 - 13,008 more PopSign training clips are added (`engine-v4/ledger/plan_more.py`, list hash in `train-more-v41.json`). People of PopSign's training split only, and no
