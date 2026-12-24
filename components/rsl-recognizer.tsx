@@ -1,5 +1,6 @@
 "use client";
 
+import { loadCameraChoice, openCamera } from "@/lib/camera";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RSL_FRAMES, RSL_LABELS, RSL_SIZE, rslLetterbox, type RslInput, type RslOutput, type RslPrediction } from "@/lib/rsl-video";
 
@@ -56,7 +57,7 @@ export function RslRecognizer({ onBack }: { onBack: () => void }) {
     const token = ++generation.current;
     setState("loading"); setResult(null); setMessage("Opening camera and loading 141 MB of pretrained weights. This may take a minute.");
     try {
-      const camera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      const { stream: camera } = await openCamera({ width: { ideal: 640 }, height: { ideal: 480 } }, loadCameraChoice());
       if (token !== generation.current) { camera.getTracks().forEach(track => track.stop()); return; }
       stream.current = camera;
       camera.getVideoTracks().forEach(track => track.addEventListener("ended", () => {

@@ -953,7 +953,7 @@ export function TranslatorExperience() {
     streamRef.current = stream;
     setCameraId(id);
     setFacing(side);
-    for (const track of stream.getVideoTracks()) track.addEventListener("ended", () => {
+    for (const track of stream.getTracks()) track.addEventListener("ended", () => {
       if (streamRef.current !== stream) return; // Already replaced or let go.
       stopCamera();
       setCameraState("error");

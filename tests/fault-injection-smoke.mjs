@@ -115,7 +115,8 @@ try {
   trackerFault = "missing";
   await open();
   await until(() => text("/tracking models could not load/"), "Missing model was not reported", 600);
-  assert.equal(injectedTrackerFaults, 1, "Expected interception of the actual tracking worker's hand model request");
+  // Tracking loads before the camera question is answered; when that fails, starting the camera tries exactly once more.
+  assert.equal(injectedTrackerFaults, 2, "Expected the early request and one retry of the actual tracking worker's hand model");
   assert.equal(await liveTracks(), 0, "The camera must be released when tracking cannot start");
   trackerFault = null;
   await click((await has("Retry camera")) ? "Retry camera" : "Start camera");
@@ -127,7 +128,7 @@ try {
   trackerFault = "corrupt";
   await open();
   await until(() => text("/tracking models could not load/"), "Corrupted model was not reported", 600);
-  assert.equal(injectedTrackerFaults, 2, "Expected fingerprint verification against corrupted worker asset bytes");
+  assert.equal(injectedTrackerFaults, 4, "Expected fingerprint verification against corrupted worker asset bytes");
   assert.equal(await liveTracks(), 0, "The camera must be released when the model is corrupted");
   trackerFault = null;
   await click((await has("Retry camera")) ? "Retry camera" : "Start camera");

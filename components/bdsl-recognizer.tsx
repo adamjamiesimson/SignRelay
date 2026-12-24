@@ -1,5 +1,6 @@
 "use client";
 
+import { loadCameraChoice, openCamera } from "@/lib/camera";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BdslFrame, BdslInput, BdslOutput, BdslPrediction } from "@/lib/bdsl-video";
 
@@ -52,7 +53,7 @@ export function BdslRecognizer({ onBack }: { onBack: () => void }) {
     const token = ++generation.current;
     setState("loading"); setResult(null); setMessage("Opening camera and loading 97 MB of model weights…");
     try {
-      const camera = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } });
+      const { stream: camera } = await openCamera({ width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, loadCameraChoice());
       if (token !== generation.current) { camera.getTracks().forEach(track => track.stop()); return; }
       stream.current = camera;
       camera.getVideoTracks().forEach(track => track.addEventListener("ended", () => {

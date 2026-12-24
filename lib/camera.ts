@@ -43,7 +43,7 @@ export async function openCamera(size: MediaTrackConstraints, choice: Camera | n
   const standard = () => open({ facingMode: "user" });
   const known = (cameras: Camera[]) => choice && (cameras.find(({ id }) => id === choice.id) ?? cameras.find(({ label }) => label !== "" && label === choice.label));
   const describe = (stream: MediaStream, fellBack: boolean): OpenCamera => {
-    const track = stream.getVideoTracks()[0], settings = track?.getSettings?.() ?? {};
+    const track = stream.getTracks()[0], settings = track?.getSettings?.() ?? {};
     return { stream, id: settings.deviceId ?? null, facing: settings.facingMode === "environment" || settings.facingMode === "user" ? settings.facingMode : facingOf(track?.label ?? ""), fellBack };
   };
   if (!choice) return describe(await standard(), false);
@@ -52,7 +52,7 @@ export async function openCamera(size: MediaTrackConstraints, choice: Camera | n
   try { return describe(await open({ deviceId: { exact: before?.id ?? choice.id } }), false); }
   catch (error) { if (!missing(error)) throw error; }
   const stream = await standard(), after = known(await listCameras());
-  if (!after || after.id === stream.getVideoTracks()[0]?.getSettings?.().deviceId) return describe(stream, !after);
+  if (!after || after.id === stream.getTracks()[0]?.getSettings?.().deviceId) return describe(stream, !after);
   stream.getTracks().forEach(track => track.stop()); // Phones open one camera at a time.
   return describe(await open({ deviceId: { exact: after.id } }).catch(standard), false);
 }

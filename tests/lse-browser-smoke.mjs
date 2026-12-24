@@ -40,10 +40,14 @@ try {
     await click("Spanish Sign Language");
     return await evaluate("Array.from(document.querySelectorAll('.language-row [role=radio]')).some(b => b.textContent.includes('Spanish Sign Language') && b.getAttribute('aria-checked') === 'true')");
   }, "Spanish language choice did not hydrate");
+  const weights = () => requests.map(request => new URL(request.url).pathname).filter(path => path.endsWith(".onnx"));
+  assert.deepEqual(weights(), [], "Choosing a language must not download weights");
   await click("Start signing");
   await until(() => evaluate("document.querySelector('.workspace-title p')?.textContent === 'Spanish Sign Language'"), "Spanish workspace missing");
   assert.match(await evaluate("document.querySelector('.honesty-banner')?.textContent"), /300 isolated signs/);
-  assert.equal(requests.filter(request => request.url.endsWith("model.onnx")).length, 0, "Weights must load only after signing");
+  // Starting loads this language ahead of the first sign, once, and no other language.
+  await until(() => weights().length > 0, "The Spanish model did not start loading");
+  assert.deepEqual(weights(), ["/models/lse300-swl/model.onnx"]);
   await mkdir("outputs", { recursive: true });
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   assert(await evaluate("document.documentElement.scrollWidth <= 390"), "Mobile overflow");
