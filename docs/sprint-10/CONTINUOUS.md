@@ -33,7 +33,7 @@ Every window of 0.8, 1.3 and 2.1 seconds was scored (21,267 windows), and each w
 
 * There is a real signal, five to eight times chance, but it is far too weak to use.
 * **Better isolated recognition hardly helps.** R is 27 points better than L on isolated webcam signs, and almost level here.
-* The scores collapse: only 0.1 to 0.2 % of windows have a word above 0.9, against about half of isolated signs. Fluent signs are shorter (the 0.8-second window
+* The scores collapse: only 0.1 to 0.2 % of windows have a word above 0.9, against 16 % (webcam) and 28 % (phone) for isolated signs with V4 L. Fluent signs are shorter (the 0.8-second window
   wins for 7 in 10 true words), start and end in their neighbours' positions, and movement between signs looks like nothing the models were trained on.
 * Loose glossing adds to the misses, because a gloss may name a variant that is not the vocabulary's sign. This share is unknown.
 

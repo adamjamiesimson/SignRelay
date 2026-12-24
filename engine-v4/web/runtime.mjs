@@ -3,21 +3,35 @@
 import { decide } from "../../engine-v3/web/decision.mjs";
 import { N_POINTS4, prepareClip4, TMAX4 } from "./clip4.mjs";
 
+/** clip4-2: z as MediaPipe gives it, in image widths. clip4-3 (V4.1): the same frames, but the model wants z in the unit of x and y, the longer
+ * side, so it must also know the camera's shape. Frames are stored the same way for both; only this file converts. */
+export const CONTRACTS = ["clip4-2", "clip4-3"];
+/** width / longer side of the camera image: 1 for landscape and square, 0.75 for a 3:4 portrait phone. */
+export const aspectOf = (width, height) => width / Math.max(width, height);
+
 const hex = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), b => b.toString(16).padStart(2, "0")).join("");
+
+/** The model input for a contract. A clip4-3 model without the camera's shape is an error, never a guess. */
+export function prepareInput(frames, contract, aspect) {
+  if (contract === "clip4-3" && !(aspect > 0 && aspect <= 1)) throw new Error("This model needs the camera's aspect (width / longer side)");
+  const p = prepareClip4(frames);
+  if (p && contract === "clip4-3") for (let k = 2; k < p.x.length; k += 3) p.x[k] *= aspect;
+  return p;
+}
 
 /** ort: onnxruntime-web or -node. files: { model: Uint8Array, meta: string, policy: string }. sha256: the pinned hash of the model. */
 export async function createV4(ort, files, sha256, sessionOptions = {}) {
   const meta = JSON.parse(files.meta), policy = JSON.parse(files.policy), C = meta.classes.length, D = meta.embedding.size;
   const proto = Uint8Array.from(atob(meta.prototypes_b64), c => c.charCodeAt(0)), prototypes = new Float32Array(proto.buffer);
-  if (meta.input.contract !== "clip4-2" || meta.input.tmax !== TMAX4 || meta.input.points !== N_POINTS4 || meta.unknown_index !== C || new Set(meta.classes).size !== C || prototypes.length !== C * D) throw new Error("V4 metadata does not match the input contract");
+  if (!CONTRACTS.includes(meta.input.contract) || meta.input.tmax !== TMAX4 || meta.input.points !== N_POINTS4 || meta.unknown_index !== C || new Set(meta.classes).size !== C || prototypes.length !== C * D) throw new Error("V4 metadata does not match the input contract");
   if (meta.model_sha256 !== sha256 || (await hex(files.model)) !== sha256) throw new Error("V4 model failed integrity verification");
   const session = await ort.InferenceSession.create(files.model, sessionOptions), full = { classes: meta.classes, policy, prototypes };
   return {
-    embeddingId: meta.embedding.id, embeddingSize: D, classes: meta.classes, prototypes, track: meta.track,
+    embeddingId: meta.embedding.id, embeddingSize: D, classes: meta.classes, prototypes, track: meta.track, contract: meta.input.contract,
     release: () => session.release(),
-    /** frames: Float32Array(258)[] at 15 Hz -> null (no hand) or { accepted, decision, embedding, embeddingId }. */
-    async recognize(frames) {
-      const p = prepareClip4(frames); if (!p) return null;
+    /** frames: Float32Array(258)[] at 15 Hz, aspect: aspectOf(camera), needed for clip4-3 -> null (no hand) or { accepted, decision, embedding, embeddingId }. */
+    async recognize(frames, { aspect } = {}) {
+      const p = prepareInput(frames, meta.input.contract, aspect); if (!p) return null;
       const hands = frames.filter(f => Number.isFinite(f[0]) || Number.isFinite(f[63])).length;
       const input = { x: new ort.Tensor("float32", p.x, [1, TMAX4, N_POINTS4, 3]), valid: new ort.Tensor("float32", p.valid, [1, TMAX4, N_POINTS4]), fmask: new ort.Tensor("float32", p.fmask, [1, TMAX4]) };
       const out = await session.run(input), logits = Float32Array.from(out.logits.data), embedding = Float32Array.from(out.embedding.data);
@@ -36,13 +50,13 @@ export function similarity(a, b) {
   return d / Math.sqrt(x * y || 1);
 }
 
-/** Move stored examples to `model` by recomputing them from their landmark clips. Examples without a clip are returned in `lost`,
- * never converted: no mapping between two embedding spaces is attempted. Nothing is modified in place. */
+/** Move stored examples to `model` by recomputing them from their landmark clips. Examples without a clip, or without the camera's
+ * `aspect` when the model needs it, are returned in `lost`, never converted: no mapping between two embedding spaces is attempted. Nothing is modified in place. */
 export async function reembed(examples, model) {
   const moved = [], lost = [];
   for (const e of examples) {
     if (e.embeddingId === model.embeddingId) { moved.push(e); continue; }
-    const r = e.clip?.length ? await model.recognize(e.clip) : null;
+    const r = e.clip?.length && (model.contract !== "clip4-3" || e.aspect) ? await model.recognize(e.clip, { aspect: e.aspect }) : null;
     if (r) moved.push({ ...e, embedding: r.embedding, embeddingId: r.embeddingId }); else lost.push(e);
   }
   return { moved, lost };
