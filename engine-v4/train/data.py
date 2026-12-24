@@ -40,6 +40,15 @@ def eval_batch(cache, split, limit=None):
 def augment(x, ln, one_handed, g, second=.0, strength=1.):
     """x [B,L,55,3] float (NaN missing), ln [B]. Returns x, valid, fmask at TMAX. All randomness from torch generator g.
     one_handed [B]: clip may receive a synthetic second hand (PopSign signers hold the phone in the other hand)."""
+    q, v, fm = augment_time(x, ln, g); B = len(q); R = lambda *s: torch.rand(*s, generator=g)
+    # body frame of the clip, for second hands and noise
+    sh = v[:, :, 49] & v[:, :, 50]; ns = sh.sum(1).clamp(min=1)[:, None]; mid = ((q[:, :, 49, :2] + q[:, :, 50, :2]) / 2 * sh[..., None]).sum(1) / ns; sw = ((q[:, :, 49, :2] - q[:, :, 50, :2]).norm(dim=-1) * sh).sum(1) / ns[:, 0]; sw = torch.where(sh.any(1), sw.clamp(min=.05), torch.full_like(sw, .3))
+    if second > 0: q, v = add_hand(q, v, fm, one_handed & sh.any(1) & (R(B) < second), mid, sw, g)
+    return augment_space(q, v, fm, sw, g, strength)
+
+
+def augment_time(x, ln, g):
+    """Random speed, edges and camera rate -> q, v (bool), fm (bool) at TMAX."""
     B, L = x.shape[:2]; R = lambda *s: torch.rand(*s, generator=g); U = lambda a, b, *s: a + (b - a) * R(*s); dev = torch.arange(B)
     # time: random speed, edge jitter, smooth local warp; long results are squeezed to TMAX exactly as at inference
     a = U(-2, 3, B).floor().clamp(min=0); b = ln - 1 - U(-2, 3, B).floor().clamp(min=0); short = b - a < 4; a = torch.where(short, torch.zeros_like(a), a); b = torch.where(short, (ln - 1).float(), b.float())
@@ -51,9 +60,12 @@ def augment(x, ln, one_handed, g, second=.0, strength=1.):
     top = (ln - 1)[:, None]; i0 = torch.minimum(k.round().long().clamp(min=0), top); i1 = torch.minimum(k2.round().long(), top)
     A, Z = x[dev[:, None], i0], x[dev[:, None], i1]; w = w[..., None, None]; q = A * (1 - w) + Z * w; near = torch.where(w <= .5, A, Z); q = torch.where(torch.isfinite(q), q, near)
     fm = (torch.arange(TMAX)[None] < m[:, None]); v = torch.isfinite(q).all(-1) & fm[..., None]; q = torch.where(v[..., None], q, torch.zeros(()))
-    # body frame of the clip, for second hands and noise
-    sh = v[:, :, 49] & v[:, :, 50]; ns = sh.sum(1).clamp(min=1)[:, None]; mid = ((q[:, :, 49, :2] + q[:, :, 50, :2]) / 2 * sh[..., None]).sum(1) / ns; sw = ((q[:, :, 49, :2] - q[:, :, 50, :2]).norm(dim=-1) * sh).sum(1) / ns[:, 0]; sw = torch.where(sh.any(1), sw.clamp(min=.05), torch.full_like(sw, .3))
-    if second > 0: q, v = add_hand(q, v, fm, one_handed & sh.any(1) & (R(B) < second), mid, sw, g)
+    return q, v, fm
+
+
+def augment_space(q, v, fm, sw, g, strength=1.):
+    """Mirror, geometry, noise and tracking loss."""
+    m = fm.sum(1); B = len(q); R = lambda *s: torch.rand(*s, generator=g); U = lambda a, b, *s: a + (b - a) * R(*s)
     # mirror (left- and right-handed signers)
     f = R(B) < .5; qm, vm = q[:, :, MIR].clone(), v[:, :, MIR]; qm[..., 0] = -qm[..., 0]; q = torch.where(f[:, None, None, None], qm, q); v = torch.where(f[:, None, None], vm, v)
     # geometry: rotation, scale, shear, aspect, plus a small shift of each hand relative to the body, plus landmark noise

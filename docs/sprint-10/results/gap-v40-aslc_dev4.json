@@ -1,0 +1,21 @@
+{
+ "aslc_dev4": {
+  "signs": 430,
+  "best guess right, clip": 63.0,
+  "best guess right, live": 61.4,
+  "suggested": 35.6,
+  "unknown gate": 0.9,
+  "word gate": 19.1,
+  "prototype gate": 5.8,
+  "segmentation": 2.8,
+  "classification": 35.8,
+  "calibration": 3.3,
+  "ranking": 22.5,
+  "false activations": 29,
+  "thresholds fitted here": [
+   0.01,
+   0.94,
+   0
+  ]
+ }
+}

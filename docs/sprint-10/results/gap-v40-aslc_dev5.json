@@ -1,0 +1,17 @@
+{
+ "aslc_dev5": {
+  "signs": 1773,
+  "best guess right, clip": 62.3,
+  "best guess right, live": 61.2,
+  "suggested": 33.7,
+  "unknown gate": 0.2,
+  "word gate": 20.7,
+  "prototype gate": 6.5,
+  "segmentation": 3.0,
+  "classification": 35.8,
+  "calibration": 0.0,
+  "ranking": 27.5,
+  "false activations": 89,
+  "thresholds fitted here": null
+ }
+}

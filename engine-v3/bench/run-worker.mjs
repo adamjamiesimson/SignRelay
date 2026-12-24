@@ -1,6 +1,8 @@
 // Replay landmark streams through the complete recognition worker (its message protocol, queue, expiry, segmenter and
 // decoder) on a virtual clock, with the real model and a chosen inference time.
 //        [--v4]: --model holds a V4 model (55-point input, policy.json)
+//        [--segments PREFIX]: run no model; write the frames of every sign the worker closes and the time its answer would appear, so that
+//        many models and policies can be compared on exactly the worker's own cuts (engine-v4/bench/segments.py)
 //   node engine-v3/bench/run-worker.mjs PREFIX OUT.json --native DIR [--root REPO] [--model DIR] [--ms PER_WINDOW] [--load MS]
 //        [--continuous true|false] [--stall PERIOD,LENGTH] [--both-hands] [--fps N] [--part K/N]   (streams with index % N == K, to run in parallel)
 // --root points at another checkout (for example main) to compare worker versions on identical input.
@@ -26,6 +28,7 @@ const BOTH = args.includes("--both-hands"); // V3.1 before sprint 02: do not mas
 const [part, parts] = option("--part", "0/1").split("/").map(Number);
 const continuous = option("--continuous", "");
 const ort = createRequire(`${resolve(option("--native", process.env.ORT_NATIVE))}/`)("onnxruntime-node");
+const SEG = option("--segments", ""), cuts = [], cutFrames = []; let current = 0;
 const session = await ort.InferenceSession.create(`${dir}/model.onnx`, { intraOpNumThreads: 1, interOpNumThreads: 1 });
 const meta = JSON.parse(readFileSync(`${dir}/meta.json`, "utf8"));
 meta.policy = JSON.parse(readFileSync(`${dir}/${V4 ? "policy" : "policy-strict"}.json`, "utf8"));
@@ -57,8 +60,9 @@ let runs = 0;
 globalThis.__bench = {
   warm: () => later(LOAD, MS),
   async recognize(clip, options) {
-    const at = clock, d = await classify(clip); runs++;
+    const at = clock, d = SEG ? null : await classify(clip); runs++;
     await later(at + MS - clock);
+    if (SEG) { cuts.push({ stream: current, t: clock, n: clip.length }); for (const f of clip) cutFrames.push(Float32Array.from(f.subarray(0, 165))); return null; }
     options.signal?.throwIfAborted();
     options.onDecision?.({ status: d.status, best: d.best, top3: [], pTop1: 0, pUnknown: 0, proto: 0, handFrames: 0, reason: "" });
     return d.status === "accepted" ? { label: d.label, text: d.label, confidence: d.scores.p_top1 } : null;
@@ -93,7 +97,7 @@ const events = [], totals = {};
 for (const [index, stream] of spec.streams.entries()) {
   if (index % parts !== part) continue;
   const data = Buffer.alloc(stream.n * W * 4); readSync(fd, data, 0, data.length, stream.offset * W * 4);
-  const base = clock + 60000;
+  const base = clock + 60000; current = index; const cut0 = cuts.length;
   await advance(base);
   await self.onmessage({ data: { type: "templates", language: "asl", templates: [], session: index, aslEngine: "v3.1", diagnostics: true,
     ...(continuous ? { aslContinuous: continuous === "true" } : {}) } });
@@ -119,8 +123,10 @@ for (const [index, stream] of spec.streams.entries()) {
     await settle(); drain();
   }
   await advance(clock + 5000); drain();
+  for (const c of cuts.slice(cut0)) c.t -= base + 1000;
   for (const [k, v] of Object.entries(last ?? {})) if (typeof v === "number") totals[k] = k === "queuePeak" ? Math.max(totals[k] ?? 0, v) : (totals[k] ?? 0) + v;
 }
+if (SEG) { writeFileSync(`${SEG}.json`, JSON.stringify(cuts)); writeFileSync(`${SEG}.bin`, Buffer.concat(cutFrames.map(f => Buffer.from(f.buffer)))); }
 writeFileSync(out, JSON.stringify({ prefix, root, ms: MS, load: LOAD, stats: totals, events }));
 console.log(JSON.stringify({ events: events.length, runs, resets: totals.trackingResets, stale: totals.suggestionsStale, skipped: totals.segmentsSkipped, dropped: totals.phraseBatchesDropped, phrases: totals.phrases }));
 process.exit(0);

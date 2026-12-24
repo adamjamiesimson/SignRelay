@@ -1,0 +1,21 @@
+{
+ "pop_h4": {
+  "signs": 2746,
+  "best guess right, clip": 81.4,
+  "best guess right, live": 79.8,
+  "suggested": 50.4,
+  "unknown gate": 0.5,
+  "word gate": 23.6,
+  "prototype gate": 5.3,
+  "segmentation": 3.6,
+  "classification": 16.6,
+  "calibration": 0.6,
+  "ranking": 28.8,
+  "false activations": 93,
+  "thresholds fitted here": [
+   0.02,
+   0.94,
+   0
+  ]
+ }
+}
