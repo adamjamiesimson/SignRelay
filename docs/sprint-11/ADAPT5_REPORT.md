@@ -6,9 +6,17 @@ Sprint 11, 24 December 2026. Branch `sprint/adapt-v5`, on top of PR #79. Rules w
 
 **Yes, but by less than the bar set for replacing Adapt 3.1.** On 22 ASL signers whose recordings neither model was trained on, using V4 L for the user's own signs gets **4.0 points more of them right** [+1.4, +6.7] at the same error rates (25 signs, one example each). The rule, fixed before scoring, asked for at least 5. At 10, 50 and 100 signs the gain is 5.5, 4.9 and 5.2 points.
 
-@@RECOMMENDATION@@
+**Recommendation: keep V3.1 with Adapt 3.1 as the default. Keep V4 L for personal signs as the candidate for the next test.** It is the first change since version 3.1 that improved recognition on people neither model was trained on.
+All three independent sets point the same way, two of them clearly. New ASL signers with three examples per sign should decide.
 
-- **It is the model, not the rules.** V3.1 with the same new rules gains nothing at equal error rates (−0.6 points at 25 signs, −2.0 at 100).
+| Independent test, at the same error rates | People | Taught signs right: today | With V4 L |
+| --- | --- | --- | --- |
+| ASL Citizen, 25 signs, 1 example | 22 | 72.7 % | **+4.0** [+1.4, +6.7] |
+| French Belgian signs (LSFB), 10 signs, 3 examples | 14 | 27.2 % | **+6.0** [+2.3, +10.3] |
+| Brazilian signs (MINDS), 10 signs, 3 examples | 12 | 89.0 % | +3.4 [−1.9, +8.9] |
+
+
+- **It is the model, not the new rules.** V3.1 with the same new rules gains nothing at equal error rates (−0.6 points at 25 signs, −2.0 at 100).
 - **Most of the gain is on signs made with two hands:** +5.5 points, against +2.1 for one hand (25 signs).
 - **PR #80's gain of 10 points** (79 → 90 %) came mostly from ten signs V3.1 had been trained to reject. Without them the difference is 1.8 points.
 - **The cost is modest:** 8 MB more to download, about 20 ms more per sign on a desktop core, and about 40 MB more memory.
@@ -70,7 +78,28 @@ This was worked out **after** the test had been scored, so it needs confirming, 
 
 ## Unseen signs in other languages
 
-@@UNSEEN@@
+This is what personal recognition is for: signs that no model knows, taught with three examples. Both sets were new to both models and to all earlier evaluations, and were scored once (after commit `8b6292e`).
+
+| 10 taught signs, 3 examples | LSFB: A | LSFB: F | MINDS: A | MINDS: F |
+| --- | --- | --- | --- | --- |
+| Taught: right word suggested | 27.2 | **40.2** | 89.0 | **92.9** |
+| Taught: right word among the options asked | 10.6 | 17.9 | 2.8 | 3.1 |
+| Taught: wrong word | 3.0 | 5.4 | 1.0 | 0.8 |
+| Never met: wrong word | 5.1 | 9.3 | 13.1 | 16.7 |
+| Never met: pointless question | 7.6 | 17.5 | 6.7 | 15.5 |
+| **Taught right at A's error rate** | | **+6.0** [+2.3, +10.3] | | +3.4 [−1.9, +8.9] |
+
+- **Studio or conversation makes the difference.** MINDS signs were recorded one at a time in a studio. LSFB signs were cut out of real conversations, where they are short and run into each other. There, even with V4 L, fewer than half of the taught signs are recognised.
+- **LSFB at other sizes:** +7.2 at 5 signs, +4.6 [+1.2, +8.2] at 25, +2.4 [−1.4, +6.4] at 50, +1.9 [−2.2, +7.4] at 100 (4 people). With one example: +6.3 at 10 signs and +5.3 at 25.
+- **V3.1 with the new rules gains nothing here either** (−1.0 at 10 signs, −3.9 at 25).
+- **V4 L with 3.1's simpler rules (C) did as well or better on LSFB** (+7.7 at 10 signs, +8.3 at 25). The extra evidence of 4.2 and 5 about vocabulary size and crowding was learned on ASL and does not carry over. A next version should start from C outside ASL.
+- **The new limits held on LSFB** (9 % wrong words for never-met signs, 7 % on the development half), but are **too loose for MINDS** (17 %).
+
+## Different people, other days
+
+- **People differ a lot, and V4 L helps the weakest too.** ASL, 25 signs, taught signs right at each version's own limits: from 53 to 90 % of a person's signs with A (median 72 %), from 60 to 92 % with F (median 81 %).
+  With LSFB, 10 signs: 10 to 46 % with A, 18 to 54 % with F.
+- **Signs taught on one day and made on another** (LSFB test, 10 signs): 23.4 % right with A, 35.5 % with F. At equal error rates +6.3 [+0.8, +11.8].
 
 ## Large vocabularies
 
@@ -143,7 +172,7 @@ The same people, signs and tests, keeping only the first examples (development, 
 | LSFB test, 14 people; MINDS, 12 people | nobody | nobody | Confirming outside ASL, once |
 
 - **Tests A and C are a second look.** They were scored for earlier Adapt versions, A was also studied during Adapt 4.2, and 3 people of C helped choose V4. They are independent of both models' training, not of Adapt's history. The version that never influenced anything (C) shows the same gain.
-- **They are now used up** for Adapt with V4 L. The next version needs new ASL signers.
+- **All test sets are now used up** for Adapt with V4 L: A, C, MINDS and the LSFB test. The dataset ledger of PR #77 should record that. The next decision needs new ASL signers.
 - **V4 R was not used** in any comparison, file or build.
 
 ## What was built
@@ -214,16 +243,28 @@ Chromium on one desktop core, and on a quarter of one to imitate a slow device. 
 
 ## Targets
 
-@@TARGETS@@
+| Target | Reached? | Result (independent people unless noted) |
+| --- | --- | --- |
+| ≥ 85 % of taught signs right, 3 examples | On clearly recorded signs | MINDS 92.9 %, but today's version also gets 89.0 %. LSFB 40.2 %. ASL development 87–98 % up to 100 signs |
+| ≥ 5 points better at equal error rates | **Not at the main size** | ASL +4.0 at 25 signs. +5.5 at 10, +5.2 at 100. LSFB +6.0. MINDS +3.4 |
+| < 2 % wrong word for taught signs | Up to 50 signs in ASL | 1.6 % at 25, 1.9 % at 50, 2.5 % at 100. LSFB 5.4 % |
+| < 7 % wrong word for unknown signs at 100 signs | **No** | 13.6 %. Stricter limit: 9.0 %. V3.1 alone: 6.5 % |
+| < 10 % at 250 signs | **No** | 14.2 % (3 people) |
+| Better on similar signs | Outside ASL only | LSFB test +14.5 [+4.2, +32.3] at 10 signs, few tests. ASL: no reliable difference |
+| General recognition not worse | Mixed | Untaught general words right 28.4 % against 28.2 %, but wrong 7.4 % against 5.4 %. Level with the stricter limit |
+| Practical in a browser | Yes on a desktop | 40 ms per sign. Not tested on a phone |
 
 ## Limits
 
-- **One example only** in the independent ASL result. Three examples were confirmed only outside ASL.
+- **One example only** in the independent ASL result. Three examples could only be confirmed outside ASL.
+- **Every version looks better on PopSign than on new people.** V3.1 already knows most of the words taught there, which real personal signs won't be.
 - **Isolated signs.** People recorded one sign at a time on request. Real conversation is harder.
 - **No phone was tested,** and no Deaf signer has tried this version.
-- **The new limits for languages other than ASL** were chosen on French Belgian signs, and only checked on Brazilian and other French Belgian ones.
+- **The new limits for languages other than ASL** were chosen on French Belgian signs, and are too loose for the Brazilian ones.
 
 ## Reproduce
+
+The fitting step also needs `ADAPT_CACHE` (V4 L's embeddings of the development signers) and `ADAPT_MODEL` (its `meta.json` and policy).
 
 ```bash
 python evaluation/adapt/v5/audit.py                      # who has met whom

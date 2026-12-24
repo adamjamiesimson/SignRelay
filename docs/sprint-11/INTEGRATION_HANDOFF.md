@@ -2,7 +2,7 @@
 
 For the engineer who maintains the app. Results and reasons are in [ADAPT5_REPORT.md](ADAPT5_REPORT.md). How to add Adapt to the app at all is in [docs/adapt/INTEGRATION.md](../adapt/INTEGRATION.md).
 
-**Recommendation:** @@RECOMMENDATION@@
+**Recommendation:** keep the default, V3.1 with Adapt 3.1's rules. Offer `v31-v4l-adapt5` only in a private trial with people who agreed to it. V4 L is the first model that made personal signs better on independent signers, but by less than the bar set beforehand, and only one example per sign could be tested in ASL.
 
 ## What you have to do
 
@@ -38,7 +38,16 @@ NEXT_PUBLIC_SIGNRELAY_ADAPT=1 NEXT_PUBLIC_SIGNRELAY_ADAPT_ENGINE=v31-v4l-adapt5 
 
 If V4 L can't be downloaded, or a file isn't the reviewed one, Adapt goes on with V3.1 and 3.1's rules.
 
-@@COST@@
+**What it costs** (desktop Chromium, synthetic hands, no phone tested):
+
+| | Default | `v31-v4l-adapt5` |
+| --- | --- | --- |
+| Extra download, once there is a saved sign | – | 8.0 MB (6.4 MB compressed) |
+| Time per sign, one core | 20 ms | 40 ms |
+| Time per sign, quarter of a core | 88 ms | 188 ms |
+| Browser memory | 532 MB | 570 MB |
+| Moving 300 recordings, in the background | – | 6 s |
+| Extra storage per recording | – | 2.6 KB |
 
 ## Saved signs are safe
 
@@ -65,9 +74,20 @@ All optional. Existing code keeps working.
 
 ## Settings to keep together
 
-@@LIMITS@@
+In `lib/adapt/tuning-v31.ts` and `tuning-v4l.ts`:
 
-These limits belong to exactly these model files. Don't change one alone, and don't copy them to another model.
+| | `suggest` | `general` | `ask` | `option` |
+| --- | --- | --- | --- | --- |
+| Default (3.1) | .82 | .60 | .62 | .15 |
+| `v31-v4l-adapt5`, ASL, as tested | .45 | .50 | .55 | .15 |
+| `v31-v4l-adapt5`, ASL, **suggested for a trial** | **.65** | .50 | .55 | .15 |
+| `v31-v4l-adapt5`, other languages | .80 | – | .50 | .15 |
+
+- **Why .65:** at .45 people get more of their signs, but also more wrong words than today. At .65, V4 L was better than today's version or level with it on every measure at 10 and 25 signs.
+  The value was chosen on development signers, but after the test had been scored, so confirm it with new signers. To use it, change `suggest` in `v4lWithV31WordsTuning`.
+- **Vocabulary limit for a first trial:** 25 signs per person, three examples each.
+
+These limits belong to exactly these model files. Don't copy them to another model.
 
 ## Adding a later model
 
@@ -93,4 +113,7 @@ The second needs a private build being served, as in `.github/workflows/adapt-br
 
 ## Not done
 
-@@NOTDONE@@
+- **No test on a real phone.** Try `v31-v4l-adapt5` on a cheap Android phone before any trial: it keeps two models in memory.
+- **No Deaf signer has tried it.** The signer trial from PR #79 is unchanged, still a draft and not approved.
+- **The tracker still drops a second hand** that gets the first one's label. Keeping it, as `gatherFrame4` in `engine-v4` does, would help new recordings a little. Check first that V3.1's own answers don't change.
+- **New ASL signers are needed** for the next decision, with three or more recordings per sign on different days. Every ASL test person is used up for V4 L.

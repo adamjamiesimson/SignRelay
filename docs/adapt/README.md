@@ -2,9 +2,11 @@
 
 Adapt lets a person teach SignRelay their own signs from a few recordings, on their own device. It covers their way of signing a word, name signs, community signs, and private gestures that stand for a phrase.
 
-It is experimental and off by default. Keep a trial to about 25 signs per person: the more signs are taught, the fewer are recognised. On independent signers, version 4.2 recognised signs no better than 3.1, but asked far fewer pointless questions. [EVALUATION-4.md](EVALUATION-4.md) has the current results and limits, [EVALUATION-3.1.md](EVALUATION-3.1.md) and [EVALUATION.md](EVALUATION.md) those of earlier versions. [INTEGRATION.md](INTEGRATION.md) explains how to add it to the app.
+It is experimental and off by default. The version in use is 3.1 on the V3.1 model. A newer model, V4 L, recognised taught signs better on independent signers and can be chosen for tests: see the [Adapt 5 report](../sprint-11/ADAPT5_REPORT.md) and its [integration handoff](../sprint-11/INTEGRATION_HANDOFF.md). Keep a trial to about 25 signs per person: the more signs are taught, the fewer are recognised. On independent signers, version 4.2 recognised signs no better than 3.1, but asked far fewer pointless questions. [EVALUATION-4.md](EVALUATION-4.md) has the current results and limits, [EVALUATION-3.1.md](EVALUATION-3.1.md) and [EVALUATION.md](EVALUATION.md) those of earlier versions. [INTEGRATION.md](INTEGRATION.md) explains how to add it to the app.
 
 ## How it works
+
+This describes the rules of 4.2 and 5. Those of 3.1, the default, have no word as an extra example, don't count the signs a person has taught, and don't offer two names for one movement.
 
 1. **Find the sign.** V3.1's segmenter cuts one complete sign out of the camera's landmarks: hands up, sign, hands at rest.
 2. **Run the general model once.** The frozen network returns its general answer and an embedding of the movement: 384 numbers in V3.1.
