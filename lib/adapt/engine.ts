@@ -1,11 +1,11 @@
 import type { LanguageId } from "../model-adapters";
 import { arbitrate, generalOnly, sameWord, type GeneralSignal, type PersonalMatch, type Recognition } from "./arbitration";
 import { LANDMARK_CONFIDENCE, LANDMARK_DECISION, LANDMARK_LIMITS } from "./calibration";
-import { unpackClip, type LandmarkClip, type PackedClip } from "./clip";
+import { bothHands, unpackClip, type LandmarkClip, type PackedClip } from "./clip";
 import { describe, describeLegacyRows, STEPS, type Descriptor } from "./descriptor";
 import { dtwDistance } from "./dtw";
 import { legacyAspect } from "./legacy";
-import { guide, reviewExamples, type ExampleNote, type Guidance, type Rival } from "./guidance";
+import { guide, oneHanded, reviewExamples, type ExampleNote, type Guidance, type Rival } from "./guidance";
 import { confusionAdvice, impact, selfTest, standFor, wordVector, type Candidate, type Confusion, type ConfusionAdvice, type Impact, type SignReport } from "./learning";
 import type { EmbeddingProvider, GeneralOutput } from "./provider";
 import { assessRecording, type QualityIssue, type QualityReport } from "./quality";
@@ -182,7 +182,7 @@ export class AdaptEngine {
   }
 
   /** Quality of a recording by itself, and against everything already taught. */
-  async assess(clip: LandmarkClip, target: AssessmentTarget, rawEnds = true): Promise<Assessment> {
+  async assess(clip: LandmarkClip, target: AssessmentTarget, rawEnds = true, secondHandLost = false): Promise<Assessment> {
     const descriptor = describe(clip);
     const report = assessRecording(clip, descriptor, target.movement, rawEnds);
     if (!report.ok || !descriptor) return { report, embedding: null };
@@ -197,6 +197,8 @@ export class AdaptEngine {
     const vector = output && toSpace(active!.provider.tuning!.space, output.embedding), saved = own?.vectors.map(item => item.vector) ?? [];
     const prototype = prototypeOf([...saved, ...this.takeVectors(target)]);
     const similarity = vector && prototype ? dot(vector, prototype) : null;
+    // The recording has one hand where there were two, and nothing can bring the other back later.
+    if (secondHandLost && !issues.some(issue => issue.code === "landmark-loss")) issues.push({ code: "landmark-loss", severity: "warn", message: "SignRelay lost track of which hand is which, so one hand is missing from part of this take. Face the camera and keep your hands apart where the sign allows it, or keep the take if the sign crosses them." });
     const siblings = [...takes, ...own?.descriptors ?? []];
     const distance = siblings.length ? nearest(descriptor, siblings) : null;
     const clash = this.otherSign(clip, vector, target, similarity, distance);
@@ -312,6 +314,12 @@ export class AdaptEngine {
   /** The same, pausing after each sign. With hundreds of signs it takes seconds, and matching must not wait for it. */
   *reviewSteps(): Generator<void, ExampleNote[]> {
     const advice = this.active?.provider.tuning!.advice, taught = this.entries.flatMap(entry => entry.prototype ? [{ id: entry.sign.id, text: entry.sign.text, vector: entry.prototype, taught: true }] : []), notes: ExampleNote[] = [];
+    const unread = new Set(this.active ? this.config.examples.filter(example => !this.stored(example, this.active!.provider.model) && (!example.clip || this.refused.has(`${this.active!.provider.model} ${example.id}`))).map(example => example.id) : []);
+    for (const exampleId of unread) notes.push({ exampleId, code: "unread" });
+    for (const entry of this.entries) {
+      const shares = this.config.examples.flatMap(({ id, signId, clip }) => signId === entry.sign.id && clip ? [{ id, both: bothHands(unpackClip(clip)) }] : []);
+      notes.push(...oneHanded(shares).map(exampleId => ({ exampleId, code: "one-hand" as const }))); yield;
+    }
     if (advice) for (const entry of this.entries) { notes.push(...reviewExamples(entry.vectors, taught.filter(rival => rival.id !== entry.sign.id), advice)); yield; }
     return notes;
   }

@@ -21,7 +21,7 @@ export type AdaptRequest =
   | { type: "upgrade"; id: number }
   | { type: "configure"; id: number; config: EngineConfig }
   | { type: "recognise"; id: number; clip: LandmarkClip; external?: GeneralSignal | null }
-  | { type: "assess"; id: number; clip: LandmarkClip; target: AssessmentTarget; rawEnds: boolean }
+  | { type: "assess"; id: number; clip: LandmarkClip; target: AssessmentTarget; rawEnds: boolean; secondHandLost?: boolean }
   | { type: "guide"; id: number; target: AssessmentTarget }
   | { type: "review"; id: number }
   | { type: "backfill"; id: number; count: number }
@@ -40,8 +40,12 @@ export type AdaptReplies = {
   review: ExampleNote[];
 };
 export type AdaptResponse = { id: number; result?: AdaptReplies[keyof AdaptReplies]; error?: string };
+/** What the camera showed of a take that its recording does not. */
+export type Seen = { secondHandLost: boolean };
 type Port = Pick<Worker, "postMessage" | "terminate" | "onmessage" | "onerror">;
 
+/** Share of a take's hand frames without the second hand from which it is worth another try (docs/sprint-11/ADAPT5_REPORT.md, second hand). */
+const SECOND_HAND_LOST = 0.1;
 const REPLY_TIMEOUT_MS = 15_000;
 const START_TIMEOUT_MS = 120_000;
 /** Recordings read per request, so that recognition gets its turn in between, and how many to collect before writing them. */
@@ -57,7 +61,9 @@ export class AdaptSession {
   status: EngineStatus = { state: "off", network: false };
   observation: Observation | null = null;
 
-  private takes: ((clip: LandmarkClip) => void) | null = null;
+  private takes: ((clip: LandmarkClip, seen: Seen) => void) | null = null;
+  /** Frames since the last sign with a hand, and those where the second hand got the first one's label and was dropped (frameFeatures). */
+  private hands = { frames: 0, lost: 0 };
   private external: (() => GeneralSignal | null) | null = null;
   private segmenter = new AslV31Segmenter();
   private worker: Port | null = null;
@@ -85,7 +91,7 @@ export class AdaptSession {
   onStatus(listener: () => void) { this.statusListeners.add(listener); return () => { this.statusListeners.delete(listener); }; }
 
   /** While teaching: completed signs go to `listener` instead of being recognised. Returns a stop function. */
-  captureTakes(listener: (clip: LandmarkClip) => void) { this.takes = listener; return () => { if (this.takes === listener) this.takes = null; }; }
+  captureTakes(listener: (clip: LandmarkClip, seen: Seen) => void) { this.takes = listener; return () => { if (this.takes === listener) this.takes = null; }; }
   /** Supplies the app's own result for the same sign, for languages without V3.1 (docs/adapt/INTEGRATION.md). */
   setGeneralSource(read: (() => GeneralSignal | null) | null) { this.external = read; }
 
@@ -93,8 +99,11 @@ export class AdaptSession {
   pushFrame(frame: VisionFrame, aspect?: number) {
     if (this.closed || this.status.state === "off") return { reason: "hands" as const };
     const { reason, clip } = this.segmenter.observe(frame.timestamp, frameFeatures(frame, aspect));
+    if (frame.hands.length) this.hands.frames++;
+    if (frame.hands.length === 2 && frame.hands[0].handedness !== "Unknown" && frame.hands[0].handedness === frame.hands[1].handedness) this.hands.lost++;
     if (clip) {
-      if (this.takes) this.takes(clip);
+      const seen = { secondHandLost: this.hands.lost > this.hands.frames * SECOND_HAND_LOST }; this.hands = { frames: 0, lost: 0 };
+      if (this.takes) this.takes(clip, seen);
       else void this.recognise(clip).catch(() => { /* reported through status */ });
     }
     return { reason };
@@ -112,9 +121,9 @@ export class AdaptSession {
     return observation;
   }
 
-  async assess(clip: LandmarkClip, target: AssessmentTarget, rawEnds = true) {
+  async assess(clip: LandmarkClip, target: AssessmentTarget, rawEnds = true, { secondHandLost }: Partial<Seen> = {}) {
     await this.configured;
-    return this.call("assess", { clip, target, rawEnds });
+    return this.call("assess", { clip, target, rawEnds, secondHandLost });
   }
 
   /** What to do next while teaching (lib/adapt/guidance.ts). Null when there is no measured basis for advice. */
@@ -128,7 +137,7 @@ export class AdaptSession {
   noteConfusion(confusion: Confusion) { this.confusions = [...this.confusions.slice(-99), confusion]; }
 
   /** Call on camera stop, tracking loss or language change: a sign never spans a break. */
-  reset() { this.segmenter.reset(); this.forget(); }
+  reset() { this.segmenter.reset(); this.hands = { frames: 0, lost: 0 }; this.forget(); }
   forget() { this.generation++; this.observation = null; }
 
   close() {

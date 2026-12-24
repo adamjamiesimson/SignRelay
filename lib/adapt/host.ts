@@ -43,7 +43,7 @@ export class EngineHost {
       }
       case "backfill": return this.settle(await engine.backfill(request.count));
       case "recognise": return engine.recognise(request.clip, request.external);
-      case "assess": return engine.assess(request.clip, request.target, request.rawEnds);
+      case "assess": return engine.assess(request.clip, request.target, request.rawEnds, request.secondHandLost);
       case "guide": return engine.guide(request.target);
     }
   }

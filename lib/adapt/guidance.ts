@@ -65,7 +65,14 @@ export function guide(items: Take[], rivals: Rival[], limits: Advice): Guidance 
 }
 
 /** Problems among saved examples. Nothing is changed or deleted without the user. */
-export type ExampleNote = { exampleId: string; code: "looks-like-other" | "near-copy"; text?: string };
+export type ExampleNote = { exampleId: string; code: "looks-like-other" | "near-copy" | "one-hand" | "unread"; text?: string };
+/** A take with one hand among takes with two was not seen whole. Shares of hand frames that show both hands. */
+const TWO_HANDS = 0.6, ONE_HAND = 0.2;
+export function oneHanded(shares: { id: string; both: number }[]): string[] {
+  const missing = shares.filter(item => item.both <= ONE_HAND), whole = shares.filter(item => item.both >= TWO_HANDS);
+  // When most takes show one hand, the sign has one, and the other hand merely came into view.
+  return whole.length >= missing.length ? missing.map(item => item.id).slice(0, whole.length) : [];
+}
 export function reviewExamples(examples: { id: string; vector: Float32Array }[], rivals: Rival[], limits: Advice): ExampleNote[] {
   const vectors = examples.map(example => example.vector), question = questionable(vectors, rivals, limits);
   const notes: ExampleNote[] = question ? [{ exampleId: examples[question.index].id, code: "looks-like-other", text: question.text }] : [];

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { unpackClip, packClip, type LandmarkClip, type PackedClip } from "@/lib/adapt/clip";
 import type { Guidance } from "@/lib/adapt/guidance";
 import type { QualityReport } from "@/lib/adapt/quality";
-import { MOVEMENT_LABELS, type Embedding } from "@/lib/adapt/session";
+import { MOVEMENT_LABELS, type Embedding, type Seen } from "@/lib/adapt/session";
 import { SIGN_KIND_LABELS, SIGN_KINDS, type Movement, type PersonalSign, type SignKind } from "@/lib/adapt/types";
 import { LIMITS } from "@/lib/adapt/validate";
 import { message, useAdapt } from "./adapt-provider";
@@ -44,11 +44,11 @@ export function TeachSign({ sign, cameraReady, onClose }: { sign?: PersonalSign;
     if (!session || !recording || !cameraReady) return;
     let queue = Promise.resolve();
     let active = true;
-    const assess = async (clip: LandmarkClip) => {
+    const assess = async (clip: LandmarkClip, seen: Seen) => {
       setChecking(true);
       try {
         const { report, embedding } = await session.assess(clip, { signId: sign?.id, label, kind, movement,
-          takes: takesRef.current.filter(take => take.included).map(take => ({ clip: take.packed, embedding: take.embedding })) });
+          takes: takesRef.current.filter(take => take.included).map(take => ({ clip: take.packed, embedding: take.embedding })) }, true, seen);
         if (!active) return;
         const take: Take = { id: nextTake.current++, packed: packClip(clip), embedding, report, included: !report.issues.length };
         update([...takesRef.current, take]);
@@ -57,7 +57,7 @@ export function TeachSign({ sign, cameraReady, onClose }: { sign?: PersonalSign;
       finally { setChecking(false); }
     };
     // One at a time, so each take is compared with the ones accepted before it.
-    const stop = session.captureTakes(clip => { queue = queue.then(() => assess(clip)); });
+    const stop = session.captureTakes((clip, seen) => { queue = queue.then(() => assess(clip, seen)); });
     return () => { active = false; stop(); };
   }, [session, recording, cameraReady, sign?.id, label, kind, movement]);
 

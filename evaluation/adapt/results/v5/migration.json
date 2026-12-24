@@ -1,0 +1,113 @@
+{
+ "note": "One development signer. Shows that nothing is lost, not how well signs are recognised.",
+ "signs": 20,
+ "recordings": 60,
+ "steps": {
+  "from Adapt 3.1 (PR #74)": [
+   {
+    "step": "taught in the older app",
+    "unchanged": true,
+    "made": 60,
+    "right": 57,
+    "of": 60,
+    "answeredByEmbedding": 60
+   },
+   {
+    "step": "upgraded to V3.1 words with V4 L signs",
+    "unchanged": true,
+    "made": {
+     "byV31": 60,
+     "byV4L": 60
+    },
+    "meanwhile": {
+     "pending": 52,
+     "matchedWith": "asl-v3.1:b3e05424f467",
+     "right": 57,
+     "of": 60,
+     "answeredByEmbedding": 60
+    },
+    "matchedWith": "asl-v4.0-l1:c035dbab16b5",
+    "right": 56,
+    "of": 60,
+    "answeredByEmbedding": 60
+   },
+   {
+    "step": "back in the older app",
+    "unchanged": true,
+    "made": 60,
+    "right": 57,
+    "of": 60,
+    "answeredByEmbedding": 60
+   },
+   {
+    "step": "upgraded again",
+    "unchanged": true,
+    "made": {
+     "byV31": 60,
+     "byV4L": 60
+    },
+    "meanwhile": {
+     "pending": 52,
+     "matchedWith": "asl-v3.1:b3e05424f467",
+     "right": 57,
+     "of": 60,
+     "answeredByEmbedding": 60
+    },
+    "matchedWith": "asl-v4.0-l1:c035dbab16b5",
+    "right": 56,
+    "of": 60,
+    "answeredByEmbedding": 60
+   }
+  ],
+  "from Adapt 4.2 (PR #79)": [
+   {
+    "step": "taught in the older app",
+    "unchanged": true,
+    "made": 60,
+    "right": 55,
+    "of": 60,
+    "answeredByEmbedding": 60
+   },
+   {
+    "step": "upgraded to V3.1 words with V4 L signs",
+    "unchanged": true,
+    "made": {
+     "byV31": 60,
+     "byV4L": 60
+    },
+    "meanwhile": {
+     "pending": 52,
+     "matchedWith": "asl-v3.1:b3e05424f467",
+     "right": 57,
+     "of": 60,
+     "answeredByEmbedding": 60
+    },
+    "matchedWith": "asl-v4.0-l1:c035dbab16b5",
+    "right": 56,
+    "of": 60,
+    "answeredByEmbedding": 60
+   },
+   {
+    "step": "back in the older app",
+    "unchanged": true,
+    "made": 0,
+    "right": 55,
+    "of": 60,
+    "answeredByEmbedding": 60
+   },
+   {
+    "step": "upgraded again",
+    "unchanged": true,
+    "made": {
+     "byV31": 0,
+     "byV4L": 0
+    },
+    "meanwhile": null,
+    "matchedWith": "asl-v4.0-l1:c035dbab16b5",
+    "right": 56,
+    "of": 60,
+    "answeredByEmbedding": 60
+   }
+  ]
+ }
+}
