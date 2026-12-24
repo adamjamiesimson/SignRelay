@@ -1,0 +1,68 @@
+{
+ "original": {
+  "frames": 53.0,
+  "width / old width": 1.0,
+  "height / old height": 1.0,
+  "hand z / old z": 1.0,
+  "pose z / old z": 1.0,
+  "expected if z is in widths": 1.0,
+  "expected if z is in longer sides": 1.0,
+  "z x width / metric scale": 0.28,
+  "z x longer side / metric scale": 0.465
+ },
+ "0.5625": {
+  "frames": 50.0,
+  "width / old width": 1.0,
+  "height / old height": 1.333,
+  "hand z / old z": 1.0,
+  "pose z / old z": 0.979,
+  "expected if z is in widths": 1.0,
+  "expected if z is in longer sides": 0.75,
+  "z x width / metric scale": 0.283,
+  "z x longer side / metric scale": 0.502
+ },
+ "0.75": {
+  "frames": 53.0,
+  "width / old width": 1.0,
+  "height / old height": 1.0,
+  "hand z / old z": 1.0,
+  "pose z / old z": 1.0,
+  "expected if z is in widths": 1.0,
+  "expected if z is in longer sides": 1.0,
+  "z x width / metric scale": 0.28,
+  "z x longer side / metric scale": 0.373
+ },
+ "1.0": {
+  "frames": 53.0,
+  "width / old width": 1.333,
+  "height / old height": 1.0,
+  "hand z / old z": 0.75,
+  "pose z / old z": 0.762,
+  "expected if z is in widths": 0.75,
+  "expected if z is in longer sides": 1.0,
+  "z x width / metric scale": 0.28,
+  "z x longer side / metric scale": 0.28
+ },
+ "1.3333333333333333": {
+  "frames": 49.0,
+  "width / old width": 1.778,
+  "height / old height": 1.0,
+  "hand z / old z": 0.546,
+  "pose z / old z": 0.587,
+  "expected if z is in widths": 0.562,
+  "expected if z is in longer sides": 1.0,
+  "z x width / metric scale": 0.286,
+  "z x longer side / metric scale": 0.286
+ },
+ "1.7777777777777777": {
+  "frames": 46.0,
+  "width / old width": 2.37,
+  "height / old height": 1.0,
+  "hand z / old z": 0.364,
+  "pose z / old z": 0.455,
+  "expected if z is in widths": 0.422,
+  "expected if z is in longer sides": 0.75,
+  "z x width / metric scale": 0.29,
+  "z x longer side / metric scale": 0.29
+ }
+}

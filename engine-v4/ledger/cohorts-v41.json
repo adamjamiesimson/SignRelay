@@ -1,0 +1,23 @@
+{
+ "aslc_dev5": {
+  "clips": 2373,
+  "signers": 12,
+  "known": 1773,
+  "signs": 901,
+  "list_sha256": "75e6c5caafd351b1502bb21cf5c1ef05f474e111f4953affa32bd2e81611d843"
+ },
+ "aslc_h5": {
+  "clips": 2370,
+  "signers": 22,
+  "known": 1370,
+  "signs": 1301,
+  "list_sha256": "13402076f8fd99ba093b936526388a9e9b3af19eda76d0933bbc6d17a4402d79"
+ },
+ "pop_h5": {
+  "clips": 1679,
+  "signers": 10,
+  "known": 1566,
+  "signs": 537,
+  "list_sha256": "54222489464eadb6accd425bc945705bdbc8d86084cc118b999ad8ec7bb6edd5"
+ }
+}
