@@ -1,0 +1,56 @@
+# Training experiments for the distributable track
+
+All numbers here are **development results** and optimistic. One network per row: temporal convolutions, 2.1 M parameters, 12 epochs, seed 0, no V3.1 teacher,
+unless stated. Scored on the live worker's own cuts. Differences in points, 95 % intervals over people. Raw: `results/ablations*.json`.
+One seed per arm: treat differences under about 1.5 points as noise, as V4 measured.
+
+"At 5 %" means right suggestions when false activations are worth 5 % of the known signs, so accepting more words cannot raise it.
+
+## What helped
+
+| Change | Measure | Phone (8 people) | Webcam A (5) | Webcam B (12) |
+| --- | --- | --- | --- | --- |
+| **Depth in the unit of x and y** | best guess | −0.1 (−1.1 to 0.8) | +0.5 (−1.3 to 2.2) | **+1.8 (0.7 to 3.0)** |
+| **Second hand that fits the word** | best guess | −0.5 (−1.5 to 0.4) | **+3.5 (2.0 to 5.3)** | **+1.4 (0.4 to 2.7)** |
+| | at 5 % | −2.0 (−3.5 to −0.1) | **+3.0 (0.9 to 5.5)** | +0.5 (−0.7 to 1.4) |
+| **Spanish signing as a side task** | best guess | +0.5 (−0.8 to 2.4) | −0.7 (−3.3 to 0.6) | **+3.3 (1.9 to 4.4)** |
+| | two-handed words | 0.0 (−1.4 to 1.6) | +2.3 (−0.8 to 4.0) | **+4.8 (2.4 to 6.8)** |
+| | at 5 % | **+1.9 (0.4 to 2.9)** | +1.9 (−0.9 to 3.9) | **+3.1 (1.3 to 5.0)** |
+| *These three together* | best guess | −0.1 (−1.4 to 1.6) | **+3.3 (0.0 to 5.1)** | **+6.5 (4.2 to 8.8)** |
+| | two-handed words | −0.9 (−3.0 to 1.6) | **+5.5 (1.1 to 8.0)** | **+8.9 (6.5 to 12.3)** |
+| | at 5 % | −0.7 (−1.7 to 0.5) | **+9.1 (6.6 to 11.6)** | **+3.9 (1.5 to 6.5)** |
+| **Training twice as long** (24 epochs) | best guess | **+5.6 (4.2 to 7.1)** | **+5.1 (2.9 to 9.2)** | **+4.7 (2.3 to 7.3)** |
+| | at 5 % | **+7.5 (6.3 to 8.5)** | +0.5 (−1.2 to 1.9) | **+4.6 (3.0 to 6.0)** |
+| Twice the phone clips, same number of steps | best guess | +1.2 (−0.6 to 3.0) | +1.2 (−1.7 to 4.3) | +0.8 (−0.8 to 2.0) |
+| | at 5 % | **+3.5 (2.4 to 5.1)** | **+5.1 (3.7 to 6.6)** | +1.4 (0.1 to 3.5) |
+
+**The second hand.** PopSign signers hold the phone, so V4 L saw almost no second hands and ignored them. Each of the 523 words was marked from general
+knowledge of ASL as one-handed (147), both hands move (156), made on a still base hand (84) or unsure (136), in `hands523.py`. Words of the second group get a mirrored
+partner hand, words of the third a base hand whose shape and place come from real two-handed Spanish signing or motion capture. The marks have not been checked by a Deaf signer.
+
+**Spanish signing** trains a separate output with 300 Spanish sign numbers, which is deleted before export. No Spanish sign is called ASL or "unknown ASL".
+
+## What did not help
+
+| Change | Phone, best guess | Webcam A | Webcam B | Verdict |
+| --- | --- | --- | --- | --- |
+| No depth | −2.0 (−3.0 to −0.7) | 0.0 | +0.8 | Depth stays |
+| Second hand more often (90 %) | −1.9 (−2.8 to −0.5) | −2.1 (−3.3 to −1.2) | +0.6 | Not used |
+| Motion capture words and outside signs as UNKNOWN | −0.4 | 0.0 | −0.5 | Mixed: at 5 % it is +1.4 on phones, −7.0 on webcam A, −0.7 on webcam B. One signer only |
+| Virtual camera | +0.5 | −1.9 | −0.3 | Not used |
+| No label smoothing (meant to help rejection) | −1.3 | −0.9 | −1.0 | Not used |
+
+## Learning movement without labels
+
+`pre41.py` pretrains the encoder on 26,885 clips from all four permitted sources without reading a label. Then it is trained like the row "three together".
+
+| Encoder start | Extra computing | Phone, best guess | Webcam A | Webcam B |
+| --- | --- | --- | --- | --- |
+| All tasks: rebuild a hidden hand, forecast, order in time, two views of one clip, how the hands work together | 45 min | **+2.5 (1.3 to 3.4)** | **+2.6 (1.3 to 4.6)** | +1.8 (−0.4 to 4.0) |
+| Rebuild and forecast only | 20 min | −0.3 (−1.4 to 0.5) | +0.5 (−5.5 to 4.2) | **−2.3 (−3.9 to −0.5)** |
+| **Control: no pretraining, 24 epochs instead of 12** | **about 20 min** | **+5.6** | **+5.1** | **+4.7** |
+
+**Pretraining looks useful until it is compared with the same computing time spent on ordinary training.** The control beats it by 3.2 (2.4 to 4.3), 2.6 (1.5 to 5.2) and
+2.9 (2.1 to 3.9) points. With 27,000 clips, most of them labelled, it is not the lever. It could be with far more unlabelled signing.
+"Two views" includes a changed camera, a changed speed and lost tracking, so camera invariance was part of it. Signer invariance was not trained: the Spanish data has session
+numbers, not checked identities.
