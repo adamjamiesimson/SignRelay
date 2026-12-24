@@ -10,7 +10,7 @@ Sprint 11, 24 December 2026. Branch `sprint/adapt-v5`, on top of PR #79. Rules w
 
 - **It is the model, not the rules.** V3.1 with the same new rules gains nothing at equal error rates (−0.6 points at 25 signs, −2.0 at 100).
 - **Most of the gain is on signs made with two hands:** +5.5 points, against +2.1 for one hand (25 signs).
-- **PR #80's 11 points** (79 → 90 %) came mostly from ten signs V3.1 had been trained to reject. Without them the difference is 1.8 points.
+- **PR #80's gain of 10 points** (79 → 90 %) came mostly from ten signs V3.1 had been trained to reject. Without them the difference is 1.8 points.
 - **The cost is modest:** 8 MB more to download, about 20 ms more per sign on a desktop core, and about 40 MB more memory.
 
 ## Independent ASL result
@@ -53,6 +53,18 @@ Brackets are 95 % intervals over people and signs. The two test sets agree when 
 All numbers in percent. Every configuration with V4 L is clearly better than A at equal error rates, and none with V3.1 is.
 
 **F's own limits are not a free upgrade.** They give 7.8 points more taught signs right and a third of the pointless questions, but also 2.8 points more wrong words for never-met signs and 2.0 for other general words.
+
+**With a stricter limit, F is better or level on every count at 10 and 25 signs.** Suggesting taught signs from .65 instead of .45 was chosen on development signers, to match A's error rates there. On the test:
+
+| | 10 signs: A | F at .65 | 25 signs: A | F at .65 | 100 signs: A | F at .65 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Taught: right word suggested | 76.3 | **83.0** | 72.7 | **75.3** | **66.1** | 59.4 |
+| Taught: wrong word | 0.8 | 0.5 | 1.5 | 0.9 | 3.1 | 1.4 |
+| Never met: wrong word | 8.5 | 8.7 | 10.0 | 9.0 | 14.6 | 9.0 |
+| Never met: pointless question | 6.7 | 5.2 | 10.6 | 6.8 | 21.2 | 8.6 |
+| Other general words: right | 28.6 | 27.9 | 28.2 | 28.4 | 26.2 | 29.2 |
+
+This was worked out **after** the test had been scored, so it needs confirming, and the frozen code keeps .45. (`v5/strict.py`)
 
 **E needs only one model** and does nearly as well as F. It replaces V3.1 for general words too, which this sprint did not set out to judge.
 
@@ -115,7 +127,8 @@ The same people, signs and tests, keeping only the first examples (development, 
 - **Checking landmarks after V4 L doesn't help** (−0.4 points [−1.3, +0.5]), so no such stage was built.
 - **The pairs that fail are mostly one movement with two names:** BIG/TALL, DEER/MOOSE, WAS/WERE, ALOT/MUCH, GENTLE/SOFT, BREAK/BROKEN. No feature separates them, so Adapt still asks, which is the honest answer. A fluent signer should check the list (`results/v5/similar-signs.json`).
 - **On the ASL tests** there was no reliable difference for similar signs: +4.1 [−3.8, +11.5] at 100 signs.
-@@TWOHANDS@@
+- **Outside ASL, V4 L does separate look-alikes better:** 79.1 % against 72.5 % on 1,433 French Belgian tests (+6.6 [+4.1, +8.8]). Those signs mostly use two hands and are new to both models.
+  How the two hands move together gave 59.2 % alone. Adding all landmark checks to V4 L gave +1.1 [−0.3, +2.7], so again no extra stage (`results/v5/similar-signs-lsfb-dev.json`).
 
 ## Who has met whom
 
@@ -169,7 +182,15 @@ Recordings, labels and settings were byte for byte the same after every step. Wh
 
 ### When the second hand is missing
 
-@@SECOND@@
+When the tracker calls both hands "left" or both "right", Adapt's recording keeps only one. On 2,478 French Belgian recordings where the dropped hand was still available:
+
+- **It is common:** 25 % of recordings lost the second hand in more than a tenth of their frames, and 5 % in more than 30 %.
+- **It hurts a little:** with the hand put back, V4 L got 61.2 % of the affected signs right instead of 57.7 %, and V3.1 50.5 % instead of 49.8 % (281 tests, too few to be sure).
+- **Old and new recordings mix safely:** signs taught without the hand and tested with it did no worse than today.
+
+So stored signs stay valid, and nobody has to start over. The hand can't be recovered from an old recording. Adapt marks a saved recording when one hand is missing that the sign's other
+recordings show, and warns during teaching when the hand is gone for more than 30 % of the frames. **Worth fixing at the source:** the tracker could keep the second hand, as V4's own `gatherFrame4` does. That is in
+files this sprint did not touch.
 
 ## Speed, size and memory
 

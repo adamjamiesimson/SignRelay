@@ -1,0 +1,112 @@
+{
+ "limits": {
+  "suggest": 0.65,
+  "general": 0.5
+ },
+ "test": {
+  "10": {
+   "A": {
+    "right": 76.3,
+    "wrong taught": 0.8,
+    "known": 28.6,
+    "known wrong": 4.2,
+    "never": 8.5,
+    "asked": 6.7
+   },
+   "F": {
+    "right": 87.4,
+    "wrong taught": 1.0,
+    "known": 27.9,
+    "known wrong": 6.0,
+    "never": 11.6,
+    "asked": 3.1
+   },
+   "F, strict": {
+    "right": 83.0,
+    "wrong taught": 0.5,
+    "known": 27.9,
+    "known wrong": 4.5,
+    "never": 8.7,
+    "asked": 5.2
+   }
+  },
+  "25": {
+   "A": {
+    "right": 72.7,
+    "wrong taught": 1.5,
+    "known": 28.2,
+    "known wrong": 5.4,
+    "never": 10.0,
+    "asked": 10.6
+   },
+   "F": {
+    "right": 80.5,
+    "wrong taught": 1.6,
+    "known": 28.4,
+    "known wrong": 7.4,
+    "never": 12.8,
+    "asked": 4.0
+   },
+   "F, strict": {
+    "right": 75.3,
+    "wrong taught": 0.9,
+    "known": 28.4,
+    "known wrong": 5.0,
+    "never": 9.0,
+    "asked": 6.8
+   }
+  },
+  "50": {
+   "A": {
+    "right": 69.9,
+    "wrong taught": 1.7,
+    "known": 27.5,
+    "known wrong": 6.8,
+    "never": 11.9,
+    "asked": 14.7
+   },
+   "F": {
+    "right": 75.5,
+    "wrong taught": 1.9,
+    "known": 29.1,
+    "known wrong": 7.3,
+    "never": 13.1,
+    "asked": 4.9
+   },
+   "F, strict": {
+    "right": 68.5,
+    "wrong taught": 1.1,
+    "known": 29.1,
+    "known wrong": 5.0,
+    "never": 8.9,
+    "asked": 7.9
+   }
+  },
+  "100": {
+   "A": {
+    "right": 66.1,
+    "wrong taught": 3.1,
+    "known": 26.2,
+    "known wrong": 8.6,
+    "never": 14.6,
+    "asked": 21.2
+   },
+   "F": {
+    "right": 69.0,
+    "wrong taught": 2.5,
+    "known": 29.2,
+    "known wrong": 7.5,
+    "never": 13.6,
+    "asked": 5.1
+   },
+   "F, strict": {
+    "right": 59.4,
+    "wrong taught": 1.4,
+    "known": 29.2,
+    "known wrong": 5.3,
+    "never": 9.0,
+    "asked": 8.6
+   }
+  }
+ }
+}

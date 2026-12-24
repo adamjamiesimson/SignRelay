@@ -75,12 +75,17 @@ def main(plan, out, files):
             if r and name == "taught": b["people compared at equal rates"], b["at A's rates"] = r
             elif r: b.setdefault("at A's rates, by kind of sign", {})[name] = dict(people=r[0], **{n: v["taught right"] for n, v in r[1].items()})
         res["sizes"][size] = b
-    json.dump(clean(res), open(out, "w"), indent=1, allow_nan=False); show(res)
+    write(clean(res), out); show(res)
 
 
 def clean(x):
     """NaN becomes null: this system can't reach A's rates with any limit."""
     return {k: clean(v) for k, v in x.items()} if isinstance(x, dict) else [clean(v) for v in x] if isinstance(x, list) else None if isinstance(x, float) and x != x else x
+
+
+def write(r, out):
+    """One line per vocabulary size and group, or a diff has 30,000 lines."""
+    line = lambda x: json.dumps(x, allow_nan=False, separators=(",", ":")); sizes = ",\n".join(f' "{n}": {{\n' + ",\n".join(f"  {line(k)}: {line(v)}" for k, v in b.items()) + "}" for n, b in r["sizes"].items()); open(out, "w").write(f'{{"examples": {r["examples"]}, "sizes": {{\n{sizes}\n}}}}\n')
 
 
 def show(r):
