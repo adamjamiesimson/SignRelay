@@ -328,6 +328,7 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
   }
   // The camera is being asked for: load now, so that waiting for the person and downloading happen at the same time.
   if (event.data.type === "prepare") {
+    self.postMessage({ type: "preparing", session: event.data.session } satisfies WorkerMessage);
     if (useAslV31) submitV3(event.data.timestamp);
     else {
       const language = activeLanguage;

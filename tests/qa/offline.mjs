@@ -28,7 +28,7 @@ export default area("offline", check => {
     await until(() => app.evaluate("(() => { const o = [...document.querySelectorAll('.workspace-language-switcher option')].find(o => o.value === 'bsl'); return o.disabled && /needs a connection/.test(o.textContent); })()"), "BSL is offered although it can't load");
     for (const path of ["/privacy", "/how-it-works", "/languages"]) { await app.send("Page.navigate", { url: app.origin + path }); await pause(500); assert.ok(await app.evaluate("!!document.querySelector('h1')"), `${path} does not open offline`); }
   });
-  check("what is stored for offline use is only this site's own published files", { app: { recognition: "real", tracking: "real" }, limitMs: 60000 }, async app => {
+  check("what is stored for offline use is only this site's own published files", { app: { recognition: "real", tracking: "real" }, limitMs: 90000 }, async app => {
     await app.start(); await app.suggest("Zebrafish"); await app.click("Add to transcript: Zebrafish"); await app.click("Save & clear"); await kept(app);
     const paths = await app.evaluate("(async () => (await Promise.all((await caches.keys()).map(async name => (await (await caches.open(name)).keys()).map(r => new URL(r.url).pathname + new URL(r.url).search)))).flat())()");
     assert.ok(paths.length > 20);
@@ -36,6 +36,9 @@ export default area("offline", check => {
     await app.click("Settings"); await app.click("Remove downloads");
     await until(() => app.evaluate("caches.keys().then(names => names.length === 0)"), "Removing downloads left some behind");
     assert.equal(await app.evaluate("JSON.parse(localStorage.getItem('signrelay.history.v1')).length"), 1, "Removing downloads removed a transcript");
+    await pause(1500); assert.deepEqual(await app.evaluate("caches.keys()"), [], "Something was stored again");
+    // Starting the language on the next visit makes it ready again.
+    await app.reload(); await app.click("Start signing"); await app.active(); await kept(app);
   });
   check("a download that breaks off carries on where it stopped", { app: { relay: true, recognition: "real", tracking: "real" }, limitMs: 60000 }, async app => {
     const rule = { match: /hand_landmarker/, bytesPerSecond: 8e6, cutAfter: 2e6 }; app.server.rules.push(rule);

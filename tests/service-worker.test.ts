@@ -33,7 +33,7 @@ async function install(root: string, browser = { caches: new Map<string, Map<str
   });
   const caches = {
     open: async (name: string) => { if (!browser.caches.has(name)) browser.caches.set(name, new Map()); return cache(browser.caches.get(name)!); },
-    match: async (request: string) => { for (const entries of browser.caches.values()) if (entries.has(key(request))) return entries.get(key(request))!.clone(); },
+    match: async (request: string, { cacheName }: { cacheName?: string } = {}) => { for (const [name, entries] of browser.caches) if ((!cacheName || name === cacheName) && entries.has(key(request))) return entries.get(key(request))!.clone(); },
     keys: async () => [...browser.caches.keys()], has: async (name: string) => browser.caches.has(name), delete: async (name: string) => browser.caches.delete(name),
   };
   const fetch = async (request: string | { url: string; headers?: Headers }, options: { headers?: Record<string, string> } = {}) => {
@@ -71,6 +71,18 @@ describe("what a build stores", () => {
 });
 
 describe("the service worker", () => {
+  it("stores nothing that was on its way when downloads were removed, and the pages again when a language is started", async () => {
+    const site = await install(build());
+    const download = site.get(MODEL);
+    expect(await site.message({ type: "remove" })).toBe(true);
+    await download;
+    expect([...site.browser.caches.keys()]).toEqual([]);
+    expect(await site.message({ type: "inventory" })).toMatchObject({ app: false, stored: {} });
+    expect([...site.browser.caches.keys()]).toEqual([]); // Asking must not create empty stores either.
+    expect(await site.message({ type: "keep", paths: [MODEL] })).toMatchObject({ app: true, stored: { [MODEL]: 7 } });
+    site.state.online = false;
+    expect(await text(await site.open("/"))).toBe("home");
+  });
   it("opens the app without a connection, with any model that was used before", async () => {
     const site = await install(build());
     expect(await text(await site.get(MODEL))).toBe("weights");
@@ -106,7 +118,7 @@ describe("the service worker", () => {
   it("leaves resumed downloads, other sites and uploads alone", async () => {
     const site = await install(build());
     expect(await site.get(MODEL, { headers: { range: "bytes=5-" } })).toBeUndefined();
-    expect(site.browser.caches.get("signrelay-files")?.size).toBe(0);
+    expect(site.browser.caches.has("signrelay-files")).toBe(false);
   });
   it("fetches what is missing when asked, and reports what is there", async () => {
     const site = await install(build());

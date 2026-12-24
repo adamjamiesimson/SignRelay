@@ -201,6 +201,7 @@ export function TranslatorExperience() {
   const [cameraTaken, setCameraTaken] = useState(false);
   const cameraChoiceRef = useRef<Camera | null>(null);
   const [inventory, setInventory] = useState<Inventory | null>(null);
+  const downloadsRemovedRef = useRef(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const cameraHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -1109,7 +1110,7 @@ export function TranslatorExperience() {
   // What this language was started with, for the next time without a connection. Later than recognition itself needs the line.
   useEffect(() => {
     if (cameraState !== "active" || preparing || !online) return;
-    const timer = window.setTimeout(() => void keepLanguage(selected).then(found => { if (found) setInventory(found); }), 8000);
+    const timer = window.setTimeout(() => { if (!downloadsRemovedRef.current) void keepLanguage(selected).then(found => { if (found) setInventory(found); }); }, 8000);
     return () => window.clearTimeout(timer);
   }, [cameraState, online, preparing, selected]);
   // Someone in the introduction has read on as far as the camera: use the time.
@@ -1584,7 +1585,14 @@ export function TranslatorExperience() {
       : everything ? "Session ended. Everything SignRelay kept in this browser was deleted." : save ? "Session ended. Your words are in History on this device." : "Session ended. Its words were deleted.");
   };
 
+  /** Not stored again by itself while this page is open. */
+  const removeOffline = () => {
+    downloadsRemovedRef.current = true;
+    void removeDownloads().then(() => readInventory()).then(setInventory);
+  };
+
   const clearAllLocalData = async () => {
+    downloadsRemovedRef.current = true;
     speech.stop();
     const localDataCleared = [clearLocalSignRelayData(), clearAllWords(), await removeDownloads()].every(Boolean);
     await forgetServiceWorker();
@@ -1673,7 +1681,7 @@ export function TranslatorExperience() {
       onReplay={openGuide} onHome={returnHome}
       recognition={EXPERIMENTS_ENABLED && !clipWorkspace ? { mode: chosenMode, active: mode, onChange: changeMode, language: model.shortName } : null}
       privately={privately} onPrivate={startPrivateSession} onEnd={() => { setSettingsOpen(false); setEnding(true); }}
-      offline={{ languages: offlineReady, bytes: storedBytes(inventory), onRemove: () => void removeDownloads().then(() => readInventory()).then(setInventory) }}
+      offline={{ languages: offlineReady, bytes: storedBytes(inventory), onRemove: removeOffline }}
       cameras={clipWorkspace || cameras.length < 2 ? null : { list: cameras.map((camera, index) => ({ id: camera.id, name: cameraName(camera, index) })), current: cameraId,
         onChange: id => { const camera = cameras.find(item => item.id === id); if (camera) void switchCamera(camera); } }}
       camera={clipWorkspace ? null : <>

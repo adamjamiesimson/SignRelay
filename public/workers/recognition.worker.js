@@ -18709,6 +18709,7 @@ self.onmessage = async (event) => {
     return;
   }
   if (event.data.type === "prepare") {
+    self.postMessage({ type: "preparing", session: event.data.session });
     if (useAslV31) submitV3(event.data.timestamp);
     else {
       const language = activeLanguage;

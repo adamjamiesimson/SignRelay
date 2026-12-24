@@ -83,7 +83,9 @@ export type WorkerRejection = {
 };
 
 export type WorkerMessage = WorkerAnalysis | WorkerConfirmation | WorkerSuggestion | WorkerRejection
-  | { type: "fault"; session?: number; message: string };
+  | { type: "fault"; session?: number; message: string }
+  /** Sent before a model starts loading, which can keep the worker from answering for a while. */
+  | { type: "preparing"; session?: number };
 
 export type CalibrationTemplate = {
   id: string;

@@ -56,7 +56,6 @@ export class RecognitionSession {
     }
     if (message.type === "prepare") {
       if (!this.worker) return;
-      this.preparing = true; // Starting a model can keep the worker from answering the first frames.
       try { this.worker.postMessage({ ...message, session: this.session }); } catch { /* The first frame starts loading instead. */ }
       return;
     }
@@ -108,8 +107,11 @@ export class RecognitionSession {
       this.worker = worker;
       this.preparing = false;
       worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
-        if (worker !== this.worker || event.data.session !== this.session) return;
+        if (worker !== this.worker) return;
         const message = event.data;
+        // From the worker itself, so that one that never answers is still replaced after a few seconds.
+        if (message.type === "preparing") { this.preparing = true; return; }
+        if (message.session !== this.session) return;
         if (message.type === "fault") { this.recover(message.message); return; }
         const waiting = this.waiting;
         if (message.type === "analysis" && waiting && message.frameId === waiting.id) {

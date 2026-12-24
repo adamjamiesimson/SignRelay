@@ -42,7 +42,7 @@ export function registerServiceWorker() {
   navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => { /* The site works without it, online. */ });
 }
 
-async function ask(message: { type: "inventory" } | { type: "keep"; paths: string[] }, ms: number): Promise<Inventory | null> {
+async function ask(message: { type: "inventory" } | { type: "remove" } | { type: "keep"; paths: string[] }, ms: number): Promise<Inventory | null> {
   if (!supported()) return null;
   const worker = (await navigator.serviceWorker.getRegistration().catch(() => undefined))?.active;
   if (!worker) return null;
@@ -62,7 +62,7 @@ export async function keepLanguage(language: LanguageId) {
   const inventory = await readInventory();
   if (!inventory || savesData()) return inventory;
   const paths = filesFor(inventory, language).filter(path => inventory.files[path] !== undefined && inventory.stored[path] === undefined);
-  if (!paths.length) return inventory;
+  if (!paths.length && inventory.app) return inventory;
   const bytes = paths.reduce((sum, path) => sum + inventory.files[path], 0);
   const { quota = Infinity, usage = 0 }: StorageEstimate = await navigator.storage?.estimate?.().catch(() => ({})) ?? {};
   if (quota - usage < bytes * 3) return inventory;
@@ -72,6 +72,8 @@ export async function keepLanguage(language: LanguageId) {
 /** Models and pages stored for use without a connection. Nothing in them is personal. */
 export async function removeDownloads() {
   if (typeof caches !== "object") return true;
+  // The service worker first: it may be storing something at this moment.
+  await ask({ type: "remove" }, 3000);
   try { await Promise.all((await caches.keys()).filter(name => name.startsWith("signrelay-")).map(name => caches.delete(name))); return true; } catch { return false; }
 }
 /** After `removeDownloads`, the pages are stored again on the next visit, which registers a fresh worker. */

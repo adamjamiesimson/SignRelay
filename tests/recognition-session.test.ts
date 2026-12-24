@@ -45,6 +45,17 @@ describe("ongoing recognition sessions", () => {
     workers[0].acknowledge(undefined, true); send(3); vi.advanceTimersByTime(90000);
     expect(workers).toHaveLength(2);
   });
+  it("waits for a model that loads ahead of the first frame only once the worker says that it does", () => {
+    session.postMessage({ type: "prepare", timestamp: 1 });
+    send(1); vi.advanceTimersByTime(8000);
+    expect(workers).toHaveLength(2); // It never answered at all.
+    session.postMessage({ type: "prepare", timestamp: 2 });
+    workers[1].onmessage?.({ data: { type: "preparing", session: 0 } } as MessageEvent<WorkerMessage>);
+    send(2); vi.advanceTimersByTime(60000);
+    expect(workers).toHaveLength(2);
+    workers[1].acknowledge(); send(3); vi.advanceTimersByTime(8000);
+    expect(workers).toHaveLength(3);
+  });
   it("restarts a hung worker with the selected language and saved templates", () => {
     const templates = [{ id: "saved", language: "bsl" as const, gloss: "HELLO", text: "Hello", createdAt: 1, frames: [[1]] }];
     session.postMessage({ type: "templates", language: "bsl", templates });
