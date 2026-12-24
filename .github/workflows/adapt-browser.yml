@@ -9,6 +9,8 @@ on:
       - 'lib/adapt/**'
       - 'workers/adapt.worker.ts'
       - 'scripts/prepare-export.mjs'
+      - 'scripts/adapt-*.mjs'
+      - 'engine-v4/**'
       - 'scripts/exclude-private-routes.mjs'
       - 'tests/adapt-*.mjs'
       - 'tests/fixtures/adapt-*'
@@ -51,3 +53,4 @@ jobs:
           node scripts/serve-export.mjs --port 3100 & sleep 2
           node tests/adapt-browser-smoke.mjs http://localhost:3100
           node tests/adapt-trial-smoke.mjs http://localhost:3100
+          node tests/adapt-v4l-smoke.mjs http://localhost:3100

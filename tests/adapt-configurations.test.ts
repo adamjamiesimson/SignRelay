@@ -91,6 +91,13 @@ describe("words from V3.1, personal signs with V4 L", () => {
     const again = pair(), fourth = start(store, again.sources); await settled(fourth); await vi.waitFor(() => expect(fourth.status.model).toContain(V4L_MODEL)); expect(again.v4l.calls).toBe(0); fourth.close();
     expect(store.signs().flatMap(sign => store.examples(sign.id).map(example => example.clip))).toEqual(recordings);
   });
+  it("does not let V3.1 read again what V4 L has read, unless V4 L fails", async () => {
+    const store = await open(), up = pair(), first = start(store, up.sources); await teach(store); await vi.waitFor(() => expect(stored(store).every(([model]) => model === V4L_MODEL)).toBe(true)); await settled(first); first.close();
+    for (const sign of store.signs()) await store.cacheEmbeddings(store.examples(sign.id).map(({ id, embedding }) => ({ exampleId: id, embedding: embedding! }))); const bare = store.signs().flatMap(sign => store.examples(sign.id)).map(example => ({ ...example, previous: undefined }));
+    (store as unknown as { state: { examples: Map<string, unknown> } }).state.examples = new Map(bare.map(example => [example.id, example]));
+    const again = pair(), second = start(store, again.sources); await settled(second); await vi.waitFor(() => expect(second.status.model).toContain(V4L_MODEL)); expect([again.v31.calls, again.v4l.calls]).toEqual([0, 0]); expect((await second.recognise(syntheticClip("circle", 9))).recognition.personal[0]).toMatchObject({ method: "embedding", sign: { label: "CIRCLE" } }); second.close();
+    const broken = pair({ fail: true }), third = start(store, broken.sources); await settled(third); await vi.waitFor(() => expect(broken.v31.calls).toBe(9)); await settled(third); expect((await third.recognise(syntheticClip("circle", 9))).recognition.personal[0]).toMatchObject({ method: "embedding", sign: { label: "CIRCLE" } }); third.close();
+  });
   it("keeps matching when the disk is full, and stores the rest once there is room", async () => {
     const backend = new MemoryBackend(), store = await open(backend), first = start(store, [pair().sources[1]]); await teach(store); await settled(first); first.close();
     const write = vi.spyOn(backend, "apply").mockImplementation(() => Promise.reject(new DOMException("full", "QuotaExceededError")));

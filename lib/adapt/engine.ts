@@ -78,8 +78,12 @@ export class AdaptEngine {
 
   constructor(provider: EmbeddingProvider | null = null) { this.setProviders(provider ? [provider] : []); }
 
+  /** A model that is about to be loaded. Recordings it has read already need no other reader. */
+  private expected: string | null = null;
+
   /** @param providers newest first, already checked with `providerProblem`. */
-  setProviders(providers: EmbeddingProvider[]) {
+  setProviders(providers: EmbeddingProvider[], expected: string | null = null) {
+    this.expected = expected;
     this.loaded = providers.map(provider => {
       const { labels, prototypes, size, tuning } = provider, words = new Float32Array(prototypes.length);
       if (!tuning) throw new Error(`${provider.name} has no fitted limits for personal signs.`);
@@ -116,7 +120,7 @@ export class AdaptEngine {
   private missing(target = this.loaded[0]) {
     if (!target) return [];
     const { model } = target.provider;
-    return this.config.examples.filter(example => example.clip && !this.stored(example, model) && !this.refused.has(`${model} ${example.id}`));
+    return this.config.examples.filter(example => example.clip && !this.stored(example, model) && !(this.expected && this.stored(example, this.expected)) && !this.refused.has(`${model} ${example.id}`));
   }
 
   private async embedMissing(count: number): Promise<Computed> {

@@ -48,11 +48,12 @@ def main(plan, out, files):
                 p, bo = resample(S[m], L[m], np.isin(own[m], cs), np.random.default_rng(7)); w = np.random.default_rng(8).integers(p.shape[0], size=(R, p.shape[0])); bm = bo[np.arange(R)[:, None], w].mean(1)
                 g[what] = {n: dict(pct=round(float(p[:, i].mean()) * 100, 1), ci95=ci(bm[:, i]), **({} if i == ref else dict(minusA=round(float((p[:, i] - p[:, ref]).mean()) * 100, 1), minusA95=ci(bm[:, i] - bm[:, ref]))), worst=round(float(p[:, i].min() if what == "right" else p[:, i].max()) * 100, 1)) for i, n in enumerate(systems)}
         t, k, u = groups["taught"], groups["other known words"], groups["never met"]
-        if u.sum() >= 20 and k.sum() >= 20 and len(set(S[u])) == len(set(S[t])) == len(set(S[k])):
-            w = np.random.default_rng(9).integers(len(set(S)), size=(R, len(set(S)))); V = {}
+        both = set(S[t]) & set(S[k]) & set(S[u]); there = np.isin(S, sorted(both)); t, k, u = t & there, k & there, u & there      # a person without tests of one kind can't be compared at equal rates
+        if len(both) >= 3:
+            w = np.random.default_rng(9).integers(len(both), size=(R, len(both))); V = {}
             for name, m, c in (("right", t, (0,)), ("known", k, (0,)), ("wrong", u, (1, 2))):
-                both = np.concatenate([np.isin(own[m][:, ref], c)[:, None], np.isin(cur[m], c).reshape(m.sum(), -1)], 1); p, bo = resample(S[m], L[m], both, np.random.default_rng(10)); V[name] = np.concatenate([p.mean(0)[None], bo[np.arange(R)[:, None], w].mean(1)])      # row 0 is the point
-            e = b["at A's rates"] = {}; n = len(systems) - 1; G3 = {x: V[x][:, 1:].reshape(R + 1, n, *cur.shape[2:]) for x in V}; A = {x: V[x][:, 0] for x in V}
+                every = np.concatenate([np.isin(own[m][:, ref], c)[:, None], np.isin(cur[m], c).reshape(m.sum(), -1)], 1); p, bo = resample(S[m], L[m], every, np.random.default_rng(10)); V[name] = np.concatenate([p.mean(0)[None], bo[np.arange(R)[:, None], w].mean(1)])      # row 0 is the point
+            b["people compared at equal rates"] = len(both); e = b["at A's rates"] = {}; n = len(systems) - 1; G3 = {x: V[x][:, 1:].reshape(R + 1, n, *cur.shape[2:]) for x in V}; A = {x: V[x][:, 0] for x in V}
             for i, name in enumerate(systems[1:]):
                 v = np.array([equal(*(G3[x][b_, i] for x in ("right", "known", "wrong")), *(A[x][b_] for x in ("right", "known", "wrong"))) for b_ in range(R + 1)]); d = v - np.stack([A["right"], A["wrong"]], 1); one = lambda j: dict(pct=round(float(v[0, j]) * 100, 1), minusA=round(float(d[0, j]) * 100, 1), minusA95=ci(d[1:, j]), found=round(float(np.isfinite(d[1:, j]).mean()), 2))
                 e[name] = {"taught right": one(0), "never met wrong": one(1)}

@@ -63,7 +63,7 @@ export class EngineHost {
     if (typeof this.choose === "function") this.sources = this.choose(configuration);
     if (!loadNetwork) return { network: false };
     const { provider, problems } = await loadProvider(this.sources.filter(source => !source.whenTaught));
-    if (provider) { this.current = provider; this.engine.setProviders([provider]); }
+    if (provider) { this.current = provider; this.engine.setProviders([provider], this.better?.model); }
     // Landmark matching still works without a model, so this is not fatal.
     return { network: !!provider, ...(provider ? { model: provider.name } : {}), ...(problems.length ? { problem: problems.join(" ") } : {}) };
   }
@@ -79,7 +79,7 @@ export class EngineHost {
     const { provider, problems } = await loadProvider([source], [this.current!]);
     // In turn with everything else, so that no answer mixes two models.
     const swap = this.work.then(() => {
-      if (!provider) return;
+      if (!provider) { this.engine.setProviders([this.current!]); return; }
       this.close(this.older, provider); this.older = this.current; this.current = provider;
       this.engine.setProviders([provider, this.older!]);
     });

@@ -1,0 +1,10 @@
+{
+ "recordings": 627,
+ "refused": 0,
+ "cosine": {
+  "lowest": 0.999795,
+  "median": 0.999957
+ },
+ "sameAfterStoring": 627,
+ "msInNode": 24.4
+}

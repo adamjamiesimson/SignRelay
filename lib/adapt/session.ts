@@ -48,8 +48,8 @@ type Port = Pick<Worker, "postMessage" | "terminate" | "onmessage" | "onerror">;
 const SECOND_HAND_LOST = 0.1;
 const REPLY_TIMEOUT_MS = 15_000;
 const START_TIMEOUT_MS = 120_000;
-/** Recordings read per request, so that recognition gets its turn in between, and how many to collect before writing them. */
-const BACKFILL_BATCH = 8, SAVE_BATCH = 256;
+/** Recordings read per request, so that recognition gets its turn in between, and how many to collect, or how long to wait, before writing them: closing the page loses only what was not written. */
+const BACKFILL_BATCH = 8, SAVE_BATCH = 256, SAVE_MS = 1500;
 
 /**
  * Connects a camera to personal recognition for one language. Feed it tracked frames; it
@@ -207,13 +207,13 @@ export class AdaptSession {
     if (this.filling) return;
     this.filling = true;
     const worker = this.worker;
-    let unsaved: Embedded["embeddings"] = [];
+    let unsaved: Embedded["embeddings"] = [], savedAt = performance.now();
     try {
       while (state.pending && worker === this.worker && !this.closed) {
         this.setStatus({ ...this.status, model: state.name ?? undefined, updating: state.pending });
         const next: Embedded = await this.call("backfill", { count: BACKFILL_BATCH });
         unsaved.push(...next.embeddings);
-        if (unsaved.length >= SAVE_BATCH) { const ready = unsaved; unsaved = []; await this.keep(ready); }
+        if (unsaved.length >= SAVE_BATCH || performance.now() - savedAt > SAVE_MS) { const ready = unsaved; unsaved = []; await this.keep(ready); savedAt = performance.now(); }
         state = next.state;
       }
     } catch { /* the worker stopped; it starts over from what was saved */ }
