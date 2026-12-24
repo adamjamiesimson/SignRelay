@@ -16,7 +16,8 @@ import { build } from "esbuild";
 import { signingHand } from "../web/hands.mjs";
 import { decide } from "../web/decision.mjs";
 import { N_POINTS, prepareClip, TMAX } from "../web/preprocess.mjs";
-import { N_POINTS4, prepareClip4, TMAX4 } from "../../engine-v4/web/clip4.mjs";
+import { N_POINTS4, TMAX4 } from "../../engine-v4/web/clip4.mjs";
+import { prepareInput } from "../../engine-v4/web/runtime.mjs";
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -28,7 +29,7 @@ const BOTH = args.includes("--both-hands"); // V3.1 before sprint 02: do not mas
 const [part, parts] = option("--part", "0/1").split("/").map(Number);
 const continuous = option("--continuous", "");
 const ort = createRequire(`${resolve(option("--native", process.env.ORT_NATIVE))}/`)("onnxruntime-node");
-const SEG = option("--segments", ""), cuts = [], cutFrames = []; let current = 0;
+const SEG = option("--segments", ""), cuts = [], cutFrames = []; let current = 0, began = 0;
 const session = await ort.InferenceSession.create(`${dir}/model.onnx`, { intraOpNumThreads: 1, interOpNumThreads: 1 });
 const meta = JSON.parse(readFileSync(`${dir}/meta.json`, "utf8"));
 meta.policy = JSON.parse(readFileSync(`${dir}/${V4 ? "policy" : "policy-strict"}.json`, "utf8"));
@@ -48,8 +49,10 @@ async function classify(clip) {
   computing++;
   try { return await infer(clip); } finally { if (!--computing) idle(); }
 }
+/** The camera's shape for a clip4-3 model. A person's recordings can come from two cameras, so it is read from the sign being shown. */
+function aspectNow() { const T = spec.streams[current].truth, t = clock - began; return (T.findLast(s => s.clip[0] <= t) ?? T[0]).aspect; }
 async function infer(clip) {
-  const p = V4 ? prepareClip4(clip) : prepareClip(BOTH ? clip : signingHand(clip));
+  const p = V4 ? prepareInput(clip, meta.input.contract, aspectNow()) : prepareClip(BOTH ? clip : signingHand(clip));
   if (!p) return null;
   const [T, N] = V4 ? [TMAX4, N_POINTS4] : [TMAX, N_POINTS];
   const r = await session.run({ x: new ort.Tensor("float32", p.x, [1, T, N, 3]),
@@ -97,7 +100,7 @@ const events = [], totals = {};
 for (const [index, stream] of spec.streams.entries()) {
   if (index % parts !== part) continue;
   const data = Buffer.alloc(stream.n * W * 4); readSync(fd, data, 0, data.length, stream.offset * W * 4);
-  const base = clock + 60000; current = index; const cut0 = cuts.length;
+  const base = clock + 60000; current = index; began = base + 1000; const cut0 = cuts.length;
   await advance(base);
   await self.onmessage({ data: { type: "templates", language: "asl", templates: [], session: index, aslEngine: "v3.1", diagnostics: true,
     ...(continuous ? { aslContinuous: continuous === "true" } : {}) } });

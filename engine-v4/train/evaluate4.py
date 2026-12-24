@@ -34,10 +34,12 @@ def system(spec, cache, split):
         L[~ok] = -30; Z[~ok] = 0; return L, Z, ok, P, json.load(open(f"{d}/policy-strict.json"))
     E = eval_batch(cache, split)
     if kind == "onnx":
-        import onnxruntime as ort; so = ort.SessionOptions(); so.intra_op_num_threads = 4; d = rest; s = ort.InferenceSession(f"{d}/model.onnx", so, providers=["CPUExecutionProvider"]); X, V, M, ok = E; L = np.full((len(ok), C + 1), -30., np.float32); idx = np.nonzero(ok)[0]; Z = None
+        import onnxruntime as ort; so = ort.SessionOptions(); so.intra_op_num_threads = 4; d = rest; s = ort.InferenceSession(f"{d}/model.onnx", so, providers=["CPUExecutionProvider"]); X, V, M, ok = E; mt = json.load(open(f"{d}/meta.json"))
+        if mt["input"]["contract"] == "clip4-3": f = [m["width"] / max(m["width"], m["height"]) for m in json.load(open(f"{cache}/{split}.json"))][:len(X)]; X = X.copy(); X[..., 2] *= np.array(f, np.float32)[:, None, None]
+        L = np.full((len(ok), C + 1), -30., np.float32); idx = np.nonzero(ok)[0]; Z = None
         for i in range(0, len(idx), 32):
             j = idx[i:i + 32]; l, e = s.run(None, {"x": X[j], "valid": V[j], "fmask": M[j]}); L[j] = l; Z = np.zeros((len(ok), e.shape[1]), np.float32) if Z is None else Z; Z[j] = e
-        mt = json.load(open(f"{d}/meta.json")); return L, Z, ok, np.frombuffer(base64.b64decode(mt["prototypes_b64"]), np.float32).reshape(C, -1), json.load(open(f"{d}/policy.json"))
+        return L, Z, ok, np.frombuffer(base64.b64decode(mt["prototypes_b64"]), np.float32).reshape(C, -1), json.load(open(f"{d}/policy.json"))
     import torch; from train4 import build, predict; Ls, Zs = [], []
     for r in rest.split("+"):
         m = build(json.load(open(f"{r}/config.json"))); m.load_state_dict(torch.load(f"{r}/best.pt", weights_only=False)["model"]); l, z = predict(m, E); Ls.append(np.log(soft(l) + 1e-9)); Zs.append(z / np.sqrt(len(rest.split("+"))))
@@ -52,7 +54,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("systems", nargs="+"); ap.add_argument("--freeze"); ap.add_argument("--two-handed", default=f"{D}/v4/two_handed.json")
     for k in ("cache", "split", "out"): ap.add_argument(f"--{k}", required=True)
     a = ap.parse_args()
-    if "_h4" in a.split:
+    if "_h4" in a.split or "_h5" in a.split:
         fr = json.load(open(a.freeze)) if a.freeze else sys.exit("holdout: pass --freeze"); assert f"clips-{a.split}" not in fr["opened"], "already opened"; fr["opened"][f"clips-{a.split}"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()); json.dump(fr, open(a.freeze, "w"), indent=1)
         for s in a.systems:
             if "onnx:" in s: h = hashlib.sha256(open(s.split("onnx:")[1] + "/model.onnx", "rb").read()).hexdigest(); assert h in json.dumps(fr), f"{s} is not frozen"
@@ -63,7 +65,7 @@ def main():
         if pol: acc, b, p, q = accept(L, Z, P, pol, hands)
         else: q = soft(L); b = q[:, :C].argmax(1); p = np.where(ok, q[:, :C].max(1), 0); n = int(raw[ref]["acc"][~K].sum()); acc = p > np.sort(p[~K])[::-1][min(n, (~K).sum() - 1)]
         acc &= ok; hit = (b == y) & ok; rank = np.where(K, (q[:, :C] > q[np.arange(len(y)), np.maximum(y, 0)][:, None]).sum(1), 999); per = np.array([hit[y == c].mean() for c in np.unique(y[K])])
-        R = {"known": int(K.sum()), "unknown": int((~K).sum()), "signers": len(set(sg[K])), "top1": hit[K].mean(), "top5": ((rank < 5) & ok)[K].mean(), "macro_recall": per.mean(), "correct": (acc & hit)[K].mean(), "wrong": (acc & ~hit)[K].mean(), "precision": (acc & hit)[K].sum() / max(1, acc[K].sum()), "unknown_accepted": acc[~K].mean() if (~K).any() else None, "unknown_accepted_n": int(acc[~K].sum())}
+        R = {"known": int(K.sum()), "unknown": int((~K).sum()), "signers": len(set(sg[K])), "top1": hit[K].mean(), "top5": ((rank < 5) & ok)[K].mean(), "macro_recall": per.mean(), "macro_f1": float(np.mean([2 * (hit & (y == c)).sum() / max(1, (K & (y == c)).sum() + (K & ok & (b == c)).sum()) for c in np.unique(y[K])])), "correct": (acc & hit)[K].mean(), "wrong": (acc & ~hit)[K].mean(), "precision": (acc & hit)[K].sum() / max(1, acc[K].sum()), "unknown_accepted": acc[~K].mean() if (~K).any() else None, "unknown_accepted_n": int(acc[~K].sum())}
         # threshold-free: correct suggestions at a fixed share of accepted unknown signs
         if (~K).sum() > 20: sc = np.where(ok, p * (1 - q[:, C]), 0); R["correct_at_far"] = {f: float((hit & (sc > np.quantile(sc[~K], 1 - float(f))))[K].mean()) for f in ("0.02", "0.05", "0.1")}
         if two is not None: R["two_handed"] = {"n": int((K & two).sum()), "top1": hit[K & two].mean(), "correct": (acc & hit)[K & two].mean(), "wrong": (acc & ~hit)[K & two].mean()}; R["one_handed"] = {"n": int((K & ~two).sum()), "top1": hit[K & ~two].mean(), "correct": (acc & hit)[K & ~two].mean(), "wrong": (acc & ~hit)[K & ~two].mean()}
