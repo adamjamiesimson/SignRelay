@@ -15,7 +15,6 @@ All three independent sets point the same way, two of them clearly. New ASL sign
 | French Belgian signs (LSFB), 10 signs, 3 examples | 14 | 27.2 % | **+6.0** [+2.3, +10.3] |
 | Brazilian signs (MINDS), 10 signs, 3 examples | 12 | 89.0 % | +3.4 [−1.9, +8.9] |
 
-
 - **It is the model, not the new rules.** V3.1 with the same new rules gains nothing at equal error rates (−0.6 points at 25 signs, −2.0 at 100).
 - **Most of the gain is on signs made with two hands:** +5.5 points, against +2.1 for one hand (25 signs).
 - **PR #80's gain of 10 points** (79 → 90 %) came mostly from ten signs V3.1 had been trained to reject. Without them the difference is 1.8 points.
@@ -171,7 +170,7 @@ The same people, signs and tests, keeping only the first examples (development, 
 | LSFB development, 13 people | nobody | nobody | Choosing outside ASL |
 | LSFB test, 14 people; MINDS, 12 people | nobody | nobody | Confirming outside ASL, once |
 
-- **Tests A and C are a second look.** They were scored for earlier Adapt versions, A was also studied during Adapt 4.2, and 3 people of C helped choose V4. They are independent of both models' training, not of Adapt's history. The version that never influenced anything (C) shows the same gain.
+- **Tests A and C are a second look.** They were scored for earlier Adapt versions, A was also studied during Adapt 4.2, and 3 people of C helped choose V4. They are independent of both models' training, not of Adapt's history. C, which had the least influence on Adapt, shows the same gain.
 - **All test sets are now used up** for Adapt with V4 L: A, C, MINDS and the LSFB test. The dataset ledger of PR #77 should record that. The next decision needs new ASL signers.
 - **V4 R was not used** in any comparison, file or build.
 
