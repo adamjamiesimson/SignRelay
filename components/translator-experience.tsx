@@ -149,7 +149,8 @@ export function TranslatorExperience() {
   const [personal, setPersonal] = useState<Personal | null>(null);
   const [personalBusy, setPersonalBusy] = useState(false);
   const [bufferSize, setBufferSize] = useState(0);
-  const [preparing, setPreparing] = useState(false);
+  // Until the recogniser itself says that it is ready.
+  const [preparing, setPreparing] = useState(true);
   const [recognitionFeedback, setRecognitionFeedback] = useState("");
   const [recognitionUnavailable, setRecognitionUnavailable] = useState(false);
   const [motionReason, setMotionReason] = useState<string | null>(null);
@@ -701,6 +702,7 @@ export function TranslatorExperience() {
     return () => {
       worker.terminate();
       workerRef.current = null;
+      setPreparing(true);
     };
   }, [step, selected, generalRole, handleWorkerMessage]);
 
@@ -1095,7 +1097,7 @@ export function TranslatorExperience() {
   }, [cameraState]);
 
   // Storing the page for later never competes with starting the camera and the models.
-  const starting = cameraState === "requesting" || cameraState === "loading" || (cameraState === "active" && preparing);
+  const starting = cameraState === "requesting" || cameraState === "loading" || (cameraState === "active" && preparing && generalRole !== "off" && !recognitionUnavailable);
   useEffect(() => {
     if (starting) return;
     let timer = 0;

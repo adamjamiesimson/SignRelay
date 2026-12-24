@@ -60,6 +60,15 @@ export default area("offline", check => {
     const seen = await status(app); assert.notEqual(seen.status, "waiting-for-hands", `Signs made now are lost, and the page says: ${seen.text}`);
     await until(async () => (await status(app)).status === "waiting-for-hands", "Never became ready", 40000);
   });
+  for (const language of ["asl", "bsl"]) check(`the page never says ready before the ${language.toUpperCase()} model is there, not even for a moment`, { app: { relay: true, recognition: "real", tracking: "real",
+    init: `if (location.protocol.startsWith('http')) localStorage.setItem('signrelay.language.v1', '${language}'); window.__ready = []; new MutationObserver(() => { const status = document.querySelector('.recognition-state')?.dataset.status; if (status === 'waiting-for-hands' && !window.__ready.length) window.__ready.push(Date.now()); }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-status'] });` }, limitMs: 90000 }, async app => {
+    app.server.rules.push({ match: /\.onnx/, delayMs: 8000 });
+    await app.open(); await app.click("Start signing"); await app.active();
+    await until(() => app.evaluate("window.__ready.length > 0"), "Never became ready", 60000);
+    const asked = app.server.log.find(({ url }) => /\.onnx/.test(url)).at, ready = await app.evaluate("window.__ready[0]");
+    assert.ok(ready - asked >= 8000, `Said ready ${ready - asked} ms after the model was asked for, which takes 8000 ms`);
+    return { model_took_at_least_ms: 8000, ready_after_ms: ready - asked };
+  });
   check("a recognition model that can't load is reported, not shown as ready", { app: { relay: true, recognition: "real", tracking: "real" }, limitMs: 60000 }, async app => {
     app.server.rules.push({ match: /onnx/, status: 503 });
     await app.start(); await until(async () => /could not/.test((await status(app)).text), "Nothing says that the model failed", 20000);
