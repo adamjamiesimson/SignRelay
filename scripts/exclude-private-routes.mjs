@@ -9,8 +9,8 @@ import { pathToFileURL } from "node:url";
 import { experimentFlags } from "./experiments.mjs";
 
 export const PRIVATE_ROUTES = ["field-test", "adapt-lab"];
-// Personal recognition is experimental: its worker and that worker's runtime ship only when the feature flag is on.
-export const ADAPT_FILES = ["workers/adapt.worker.js", "workers/ort-wasm-simd-threaded.wasm", "workers/ort-wasm-simd-threaded.mjs"];
+// Personal recognition is experimental: its worker ships only when the feature flag is on.
+export const ADAPT_FILES = ["workers/adapt.worker.js"];
 /** Marks an export with experimental settings, which deploy-firebase.sh refuses unless the owner asks for it. */
 export const EXPERIMENTS_MARKER = ".signrelay-experiments-included";
 export const PRIVATE_EXPORT_MARKER = ".signrelay-private-capture-included";

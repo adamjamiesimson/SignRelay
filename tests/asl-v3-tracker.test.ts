@@ -127,7 +127,7 @@ describe("ASL V3.1 camera tracking client", () => {
       vi.stubGlobal("navigator", { hardwareConcurrency: 8 });
       const started = await ready();
       const pose = workers[1];
-      expect(pose.postMessage).toHaveBeenCalledWith({ type: "init", delegate: "CPU", role: "pose" });
+      expect(pose.postMessage).toHaveBeenCalledWith({ type: "init", delegate: "CPU", role: "pose", files: undefined }, []);
       return { ...started, pose };
     }
 

@@ -98,6 +98,8 @@ export type CalibrationTemplate = {
 export type WorkerInput = (
   | { type: "frame"; frame: VisionFrame }
   | { type: "reset" }
+  /** Load the model for the configured language now, not at the first frame. */
+  | { type: "prepare"; timestamp: number; session?: number }
   | { type: "templates"; language: LanguageId; templates: CalibrationTemplate[]; aslEngine?: "v3.1"; diagnostics?: boolean;
     /** How V3.1 is run (lib/asl-v31-assets.mjs). Left out, the page gets the default. */
     aslTuning?: "baseline" | "improved";

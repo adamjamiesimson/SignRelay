@@ -60,6 +60,8 @@ export type AslV31Diagnostics = {
   lastObservedHands: number | null;
   model: "not-started" | "loading" | "ready" | "failed";
   modelError: string;
+  /** The file that answers now: Standard starts on the small one (ASL_V31_QUICK_START_FILE). */
+  weights?: string | null;
   inferences: number;
   inferenceFailures: number;
   lastInferenceMs: number | null;
@@ -122,7 +124,7 @@ export function formatAslV31Diagnostics(d: AslV31Diagnostics, ui: AslV31UiCounts
   return [
     `Tracking ${trackedFrames} frames (${delegate ?? "?"}) · to recognizer ${d.observations} · hands ${d.handFrames} · shoulders ${d.shoulderFrames} · timing resets ${d.trackingResets}`,
     `Signs started ${d.segmentsOpened} · completed ${d.segmentsCompleted} · capped at 4 s ${d.segmentsCapped} · too short ${d.segmentsTooFewHands} · skipped ${d.segmentsSkipped} · queued ${d.queueDepth} (peak ${d.queuePeak}, expired ${d.queueExpired}, overflow ${d.queueOverflow})`,
-    `Model ${d.model}${d.modelError ? ` (${d.modelError})` : ""} · runs ${d.inferences}${d.lastInferenceMs === null ? "" : ` (${d.lastInferenceMs.toFixed(0)} ms)`} · failures ${d.inferenceFailures}`,
+    `Model ${d.model}${d.modelError ? ` (${d.modelError})` : ""}${d.weights ? ` (${d.weights})` : ""} · runs ${d.inferences}${d.lastInferenceMs === null ? "" : ` (${d.lastInferenceMs.toFixed(0)} ms)`} · failures ${d.inferenceFailures}`,
     `Strict: accepted ${d.decisions.accepted} · uncertain ${d.decisions.uncertain} · unknown ${d.decisions.unknown} · too few hands ${d.decisions["too-few-hands"]}`,
     `Continuous signing ${d.continuous ? "on" : "off"} · phrases ${d.phrases} · window batches ${d.phraseBatches} (dropped ${d.phraseBatchesDropped}) · signs ${d.phraseSigns}`,
     `Suggestions sent ${d.suggestionsPosted} · stale ${d.suggestionsStale} · received ${ui.received} · shown ${ui.shown} · added ${ui.added} · spoken ${ui.spoken}`,

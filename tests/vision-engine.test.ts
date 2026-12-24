@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ gesture: vi.fn(), face: vi.fn(), pose: vi.fn() }));
 vi.mock("@mediapipe/tasks-vision", () => ({
   FilesetResolver: { forVisionTasks: vi.fn(async () => ({})) },
@@ -6,7 +6,8 @@ vi.mock("@mediapipe/tasks-vision", () => ({
   FaceLandmarker: { createFromOptions: mocks.face },
   PoseLandmarker: { createFromOptions: mocks.pose },
 }));
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => { vi.resetAllMocks(); vi.resetModules(); });
+afterEach(() => vi.useRealTimers());
 describe("vision resources and capture cadence", () => {
   it("releases models that loaded when another model fails to start", async () => {
     const gesture = { close: vi.fn() }, pose = { close: vi.fn() };
@@ -46,8 +47,38 @@ describe("vision resources and capture cadence", () => {
     expect(gesture.recognizeForVideo).toHaveBeenCalledTimes(4);
     expect(face.detectForVideo).toHaveBeenCalledTimes(2);
     expect(pose.detectForVideo).toHaveBeenCalledTimes(2);
+    vi.useFakeTimers();
+    engine.close();
+    vi.advanceTimersByTime(60000);
+    expect(gesture.close).toHaveBeenCalledOnce();
+  });
+  it("uses the same tasks again after a short break, without coordinates from before it", async () => {
+    vi.useFakeTimers();
+    const points = (length: number) => Array.from({ length }, (_, index) => ({ x: index / 500, y: 0.4, z: 0 }));
+    const gesture = { close: vi.fn(), recognizeForVideo: () => ({ landmarks: [], handedness: [], gestures: [] }) };
+    const face = { close: vi.fn(), detectForVideo: vi.fn().mockReturnValueOnce({ faceLandmarks: [points(478)] }).mockReturnValue({ faceLandmarks: [] }) };
+    mocks.gesture.mockResolvedValue(gesture); mocks.face.mockResolvedValue(face);
+    mocks.pose.mockResolvedValue({ close: vi.fn(), detectForVideo: () => ({ landmarks: [] }) });
+    const { VisionEngine } = await import("../lib/vision-engine");
+    const engine = await VisionEngine.create();
+    expect(engine.process({} as HTMLVideoElement, 0).face).toHaveLength(20);
+    engine.close();
+    vi.advanceTimersByTime(59000);
+    expect(await VisionEngine.create()).toBe(engine);
+    vi.advanceTimersByTime(60000);
+    expect(gesture.close).not.toHaveBeenCalled(); // in use again
+    expect(engine.process({} as HTMLVideoElement, 200).face).toEqual([]);
+    expect(mocks.gesture).toHaveBeenCalledTimes(1);
+  });
+  it("does not use tasks again that have failed", async () => {
+    const gesture = { close: vi.fn(), recognizeForVideo: () => { throw new Error("lost"); } };
+    mocks.gesture.mockResolvedValue(gesture); mocks.face.mockResolvedValue({ close: vi.fn() }); mocks.pose.mockResolvedValue({ close: vi.fn() });
+    const { VisionEngine } = await import("../lib/vision-engine");
+    const engine = await VisionEngine.create();
+    expect(() => engine.process({} as HTMLVideoElement, 0)).toThrow("lost");
     engine.close();
     expect(gesture.close).toHaveBeenCalledOnce();
+    expect(await VisionEngine.create()).not.toBe(engine);
   });
   it("does not shift landmark indices when a task returns an incomplete group", async () => {
     const points = (length: number) => Array.from({ length }, (_, index) => ({ x: index / 500, y: 0.4, z: 0 }));

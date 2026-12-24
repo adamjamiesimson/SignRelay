@@ -54,6 +54,12 @@ export class RecognitionSession {
       this.pump();
       return;
     }
+    if (message.type === "prepare") {
+      if (!this.worker) return;
+      this.preparing = true; // Starting a model can keep the worker from answering the first frames.
+      try { this.worker.postMessage({ ...message, session: this.session }); } catch { /* The first frame starts loading instead. */ }
+      return;
+    }
     if (message.type === "templates") this.configuration = message;
     this.session++;
     this.waiting = null;

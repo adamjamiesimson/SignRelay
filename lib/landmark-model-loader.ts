@@ -13,7 +13,7 @@ export function abortable<T>(task: Promise<T>, signal: AbortSignal, dispose?: (v
 }
 
 /** Cache a successful load, but allow the worker's backoff to retry failures. */
-export function createLandmarkModelLoader(directory: string, classes: number) {
+export function createLandmarkModelLoader(directory: string, classes: number, startRuntime?: () => Promise<void>) {
   type Loaded = { session: ort.InferenceSession; labels: string[] };
   let pending: { promise: Promise<Loaded>; controller: AbortController } | null = null;
   let ready: Loaded | null = null;
@@ -27,6 +27,7 @@ export function createLandmarkModelLoader(directory: string, classes: number) {
       const attempt = { controller, promise: null! as Promise<Loaded> };
       pending = attempt;
       attempt.promise = (async () => {
+        const runtime = startRuntime?.();
         // Validate labels first so a failed label request cannot leak a session.
         const labelBytes = await downloadModelBytes(`${directory}/labels.json`, { signal: controller.signal, maxBytes: 1024 * 1024 });
         const labels: unknown = JSON.parse(new TextDecoder().decode(labelBytes));
@@ -35,7 +36,8 @@ export function createLandmarkModelLoader(directory: string, classes: number) {
           || new Set(labels).size !== classes) {
           throw new Error(`Expected ${classes} distinct, nonempty model labels`);
         }
-        const bytes = await downloadModelBytes(`${directory}/model.onnx`, { signal: controller.signal });
+        const bytes = await downloadModelBytes(`${directory}/model.onnx`, { signal: controller.signal, retries: 2 });
+        await runtime;
         controller.signal.throwIfAborted();
         // ORT's URL loader cannot be cancelled. Own the download and bound the
         // remaining compilation separately; release any late-created session.

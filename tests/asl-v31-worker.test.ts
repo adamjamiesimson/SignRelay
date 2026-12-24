@@ -4,9 +4,9 @@ import type { AslV31Suggestion } from "../lib/asl-v31-runtime";
 import type { WorkerInput, WorkerMessage } from "../lib/vision-types";
 import { installTemplateWorker } from "./helpers/template-worker";
 
-const mock = vi.hoisted(() => ({ warm: vi.fn(), recognize: vi.fn(), personal: vi.fn(), legacy: vi.fn(), score: vi.fn() }));
+const mock = vi.hoisted(() => ({ warm: vi.fn(), recognize: vi.fn(), personal: vi.fn(), legacy: vi.fn(), score: vi.fn(), upgrade: vi.fn(async () => true) }));
 vi.mock("../lib/asl-v31-runtime", () => ({ warmAslV31Model: mock.warm, recognizeAslV31: mock.recognize,
-  scoreAslV31Windows: mock.score, aslV31Text: (label: string) => label.toLowerCase() }));
+  scoreAslV31Windows: mock.score, aslV31Weights: () => "model-int8.onnx", upgradeAslV31Model: mock.upgrade, aslV31Text: (label: string) => label.toLowerCase() }));
 vi.mock("../lib/asl1000-runtime", () => ({ recognizeAsl1000: mock.legacy }));
 vi.mock("../lib/personalized-recognition", () => ({
   recognizePersonalTemplate: mock.personal,

@@ -1,9 +1,10 @@
 import { FaceLandmarker, FilesetResolver, HandLandmarker, PoseLandmarker, type HandLandmarkerResult, type PoseLandmarkerResult } from "@mediapipe/tasks-vision";
 import { cpuTaskCanvas, webGlAvailable } from "../lib/cpu-image-canvas";
 import { gatherFrame } from "../engine-v3/web/preprocess.mjs";
-import { POSE_SLOTS, type AslV3TrackerInput, type AslV3TrackerOutput, type AslV3TrackerTimings } from "../lib/asl-v3-tracker";
+import { POSE_SLOTS, type AslV3TrackerInput, type AslV3TrackerOutput, type AslV3TrackerTimings, type TrackerFiles } from "../lib/asl-v3-tracker";
 import { MAX_TRACKING_GAP_MS } from "../lib/frame-timing";
 import { faceCuePoints } from "../lib/vision-engine";
+import { downloadModelBytes } from "../lib/model-download";
 import { LOCAL_MODEL_PATH, LOCAL_WASM_PATH, VISION_MODELS } from "../lib/vision-runtime.mjs";
 import type { Point, VisionFrame } from "../lib/vision-types";
 
@@ -30,24 +31,37 @@ const FACE_INTERVAL_MS = 400;
 let lastPose: PoseLandmarkerResult | null = null;
 let lastFace: Point[] = [];
 
-async function loadTask(file: TaskFile) {
-  const response = await fetch(new URL(`${LOCAL_MODEL_PATH}/${file.file}`, self.location.origin));
-  if (!response.ok) throw new Error(`${file.file} could not load (HTTP ${response.status})`);
-  const buffer = await response.arrayBuffer();
+async function loadTask(file: TaskFile): Promise<Uint8Array<ArrayBuffer>> {
+  const buffer = await downloadModelBytes(new URL(`${LOCAL_MODEL_PATH}/${file.file}`, self.location.origin).href, { maxBytes: file.bytes, retries: 2 });
   const digest = await crypto.subtle.digest("SHA-256", buffer);
   const sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   if (buffer.byteLength !== file.bytes || sha256 !== file.sha256) throw new Error(`${file.file} fingerprint mismatch`);
-  return new Uint8Array(buffer);
+  return buffer;
+}
+
+type Files = Awaited<ReturnType<typeof FilesetResolver.forVisionTasks>>;
+const resolveFiles = () => FilesetResolver.forVisionTasks(new URL(LOCAL_WASM_PATH, self.location.origin).href);
+const networkFetch = self.fetch.bind(self);
+let program: Uint8Array<ArrayBuffer> | undefined;
+/** MediaPipe downloads its program once the models are there, and again for every task. This way it arrives together with
+ * the models, and only once. */
+function serveProgram(files: Files, bytes: Uint8Array<ArrayBuffer>) {
+  program = bytes;
+  self.fetch = (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    return program && url === files.wasmBinaryPath ? Promise.resolve(new Response(program, { headers: { "Content-Type": "application/wasm" } })) : networkFetch(input, init);
+  };
 }
 
 async function initialize(preferred?: Delegate) {
   if (typeof OffscreenCanvas !== "function") throw new Error("This browser does not provide worker canvas support for ASL tracking");
-  const [files, handBuffer, poseBuffer, faceBuffer] = await Promise.all([
-    FilesetResolver.forVisionTasks(new URL(LOCAL_WASM_PATH, self.location.origin).href),
+  const files = await resolveFiles();
+  const [programBytes, handBuffer, poseBuffer] = await Promise.all([
+    downloadModelBytes(files.wasmBinaryPath, { maxBytes: 32 * 1024 * 1024, retries: 2 }),
     loadTask(VISION_MODELS.hand),
     loadTask(VISION_MODELS.pose),
-    loadTask(VISION_MODELS.face),
   ]);
+  serveProgram(files, programBytes);
   const webGl = webGlAvailable();
   async function start(delegate: Delegate) {
     const results = await Promise.allSettled([
@@ -72,25 +86,40 @@ async function initialize(preferred?: Delegate) {
     delegate = "CPU";
     tasks = await start(delegate);
   }
-  // The V3.1 model is face-free. Keep only the existing UI/calibration cues.
-  try {
-    faceTask = await FaceLandmarker.createFromOptions(files, {
-      baseOptions: { modelAssetBuffer: faceBuffer, delegate: "CPU" },
-      canvas: cpuTaskCanvas(webGl),
-      runningMode: "VIDEO",
-      numFaces: 1,
-      minFaceDetectionConfidence: 0.55,
-      minFacePresenceConfidence: 0.55,
-      minTrackingConfidence: 0.55,
-      outputFaceBlendshapes: false,
-    });
-  } catch (error) {
-    tasks.hand.close();
-    tasks.pose.close();
-    throw error;
-  }
-  return delegate;
+  faceFiles = files;
+  return { delegate, files: { program: programBytes.slice(), pose: poseBuffer } };
 }
+
+// Face points only feed the overlay, the framing outline and personal signs: V3.1 is face-free. So the face model is
+// fetched once tracking runs, and does without for good if it can't be had.
+const FACE_AFTER_FRAMES = 30;
+let faceFiles: Files | undefined;
+let faceBuffer: Uint8Array<ArrayBuffer> | undefined;
+let faceWanted = false;
+let framesSeen = 0;
+/** Starting a task blocks this worker for a moment, so it waits until no hand is in view, or for five seconds of frames. */
+function startFace(handsVisible: boolean) {
+  const files = faceFiles;
+  if (!files) return;
+  if (!faceWanted && framesSeen >= FACE_AFTER_FRAMES) {
+    faceWanted = true;
+    loadTask(VISION_MODELS.face).then(bytes => { faceBuffer = bytes; faceDeadline = framesSeen + 75; }, () => { faceFiles = program = undefined; });
+  }
+  if (!faceBuffer || (handsVisible && framesSeen < faceDeadline)) return;
+  const modelAssetBuffer = faceBuffer;
+  faceFiles = faceBuffer = undefined;
+  void FaceLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetBuffer, delegate: "CPU" },
+    canvas: cpuTaskCanvas(webGlAvailable()),
+    runningMode: "VIDEO",
+    numFaces: 1,
+    minFaceDetectionConfidence: 0.55,
+    minFacePresenceConfidence: 0.55,
+    minTrackingConfidence: 0.55,
+    outputFaceBlendshapes: false,
+  }).then(task => { faceTask = task; }, () => {}).finally(() => { program = undefined; });
+}
+let faceDeadline = Infinity;
 
 async function probeDelegate(start: (delegate: Delegate) => Promise<TrackingTasks>): Promise<Delegate> {
   // Use the lab's neutral frame, three warm-up frames and eight timed frames.
@@ -160,15 +189,15 @@ function trackerFrame(hands: HandLandmarkerResult, pose: PoseLandmarkerResult | 
   };
 }
 
-async function initializePoseOnly(delegate: Delegate) {
+async function initializePoseOnly(delegate: Delegate, given?: TrackerFiles) {
   if (typeof OffscreenCanvas !== "function") throw new Error("This browser does not provide worker canvas support for ASL tracking");
-  const [files, poseBuffer] = await Promise.all([
-    FilesetResolver.forVisionTasks(new URL(LOCAL_WASM_PATH, self.location.origin).href),
-    loadTask(VISION_MODELS.pose),
-  ]);
+  const files = await resolveFiles();
+  if (given) serveProgram(files, given.program);
+  const poseBuffer = given?.pose ?? await loadTask(VISION_MODELS.pose);
   poseOnly = await PoseLandmarker.createFromOptions(files, {
     baseOptions: { modelAssetBuffer: poseBuffer, delegate }, canvas: cpuTaskCanvas(), runningMode: "VIDEO", numPoses: 1,
   });
+  program = undefined;
 }
 
 function draw(image: ImageBitmap, width: number, height: number, timestamp: number) {
@@ -219,6 +248,7 @@ function track({ image, width, height, timestamp, externalPose, middleSquare = f
   const hands = middleSquare ? detectHands(tasks.hand, canvas, width, height, taskTimestamp) : tasks.hand.detectForVideo(canvas, taskTimestamp);
   const handAt = performance.now();
   // With a parallel pose worker the main thread merges its latest pose; never run it here.
+  framesSeen++;
   const runPose = !externalPose && (++framesTracked % 2 === 0 || !lastPose || timestamp - lastPoseTimestamp > MAX_TRACKING_GAP_MS);
   if (runPose) {
     lastPose = null;
@@ -243,12 +273,12 @@ self.onmessage = async ({ data }: MessageEvent<AslV3TrackerInput>) => {
   try {
     if (data.type === "init") {
       if (data.role === "pose") {
-        await initializePoseOnly(data.delegate ?? "CPU");
+        await initializePoseOnly(data.delegate ?? "CPU", data.files);
         self.postMessage({ type: "ready", delegate: data.delegate ?? "CPU" } satisfies AslV3TrackerOutput);
         return;
       }
-      const delegate = await initialize(data.delegate);
-      self.postMessage({ type: "ready", delegate } satisfies AslV3TrackerOutput);
+      const { delegate, files } = await initialize(data.delegate);
+      self.postMessage({ type: "ready", delegate, files } satisfies AslV3TrackerOutput, [files.program.buffer, files.pose.buffer]);
     } else if (data.type === "reset") {
       framesTracked = 0;
       lastPose = null;
@@ -262,6 +292,7 @@ self.onmessage = async ({ data }: MessageEvent<AslV3TrackerInput>) => {
       const frame = track(data);
       self.postMessage({ type: "frame", id: data.id, frame, trackingMs: performance.now() - startedAt, timings } satisfies AslV3TrackerOutput,
         [frame.aslV3Features.buffer]);
+      startFace(frame.hands.length > 0);
     }
   } catch (error) {
     self.postMessage({ type: "error", id: data.type === "frame" ? data.id : undefined,

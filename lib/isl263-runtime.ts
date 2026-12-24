@@ -1,6 +1,7 @@
 import * as ort from "onnxruntime-web";
 import { createLandmarkModelLoader, type InferenceOptions } from "./landmark-model-loader";
 import { withLandmarkInference } from "./landmark-inference";
+import { onnxBinary } from "./onnx-binary";
 import type { Point, VisionFrame } from "./vision-types";
 
 export type Isl263Prediction = { label: string; text: string; confidence: number; margin: number };
@@ -11,7 +12,10 @@ const MIN_VISIBLE_FRAMES = 16;
 const MIN_CONFIDENCE = 0.78;
 const MIN_MARGIN = 0.18;
 
-const loadModel = createLandmarkModelLoader("/models/isl263-include", 263);
+const startRuntime = onnxBinary("ort-wasm-simd-threaded.jsep.wasm");
+const loadModel = createLandmarkModelLoader("/models/isl263-include", 263, () => startRuntime(ort.env));
+/** Download and start the model before the first sign needs it. */
+export const prepareIsl263 = () => loadModel().then(() => undefined);
 
 /** Run the official 263-class AI4Bharat INCLUDE landmark transformer. */
 export async function recognizeIsl263(sequence: VisionFrame[], options: InferenceOptions = {}): Promise<Isl263Prediction | null> {

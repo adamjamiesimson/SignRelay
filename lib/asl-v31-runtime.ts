@@ -1,11 +1,13 @@
-import * as ort from "onnxruntime-web";
+// The CPU-only build: half the size of the general one, which other languages need for WebGPU.
+import * as ort from "onnxruntime-web/wasm";
 import { decide } from "../engine-v3/web/decision.mjs";
 import { signingHand } from "../engine-v3/web/hands.mjs";
 import { hasHand, N_POINTS, prepareClip, TMAX } from "../engine-v3/web/preprocess.mjs";
-import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_POLICY, ASL_V31_TUNING_DEFAULT, ASL_V31_TUNINGS } from "./asl-v31-assets.mjs";
+import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_POLICY, ASL_V31_QUICK_START_FILE, ASL_V31_TUNING_DEFAULT, ASL_V31_TUNINGS } from "./asl-v31-assets.mjs";
 import { withLandmarkInference } from "./landmark-inference";
 import { abortable, type InferenceOptions } from "./landmark-model-loader";
 import { downloadModelBytes } from "./model-download";
+import { onnxBinary } from "./onnx-binary";
 import type { WindowScore } from "./asl-phrase-decoder";
 import { describeDecision, type AslV31Decision } from "./asl-v31-diagnostics";
 
@@ -24,9 +26,10 @@ export type AslV31Suggestion = { label: string; text: string; confidence: number
 export type AslV31Tuning = keyof typeof ASL_V31_TUNINGS;
 type ModelFile = (typeof ASL_V31_TUNINGS)[AslV31Tuning]["modelFile"];
 let loaded: { file: ModelFile; promise: Promise<Model> } | undefined;
+const fetchBinary = onnxBinary("ort-wasm-simd-threaded.wasm"), startRuntime = () => fetchBinary(ort.env);
 async function fetchPinned(file: keyof typeof ASL_V31_ASSET_PINS, signal: AbortSignal) {
   const pin = ASL_V31_ASSET_PINS[file];
-  const bytes = await downloadModelBytes(`${ASL_V31_ASSET_PATH}/${file}`, { maxBytes: pin.bytes, signal });
+  const bytes = await downloadModelBytes(`${ASL_V31_ASSET_PATH}/${file}`, { maxBytes: pin.bytes, signal, retries: 2 });
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const sha = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   if (bytes.byteLength !== pin.bytes || sha !== pin.sha256) throw new Error(`ASL V3.1 ${file} failed integrity verification`);
@@ -36,7 +39,7 @@ async function fetchPinned(file: keyof typeof ASL_V31_ASSET_PINS, signal: AbortS
 async function loadModel(file: ModelFile): Promise<Model> {
   const downloads = new AbortController();
   const [modelBytes, metaBytes, policyBytes] = await Promise.all([
-    fetchPinned(file, downloads.signal), fetchPinned("meta.json", downloads.signal), fetchPinned(POLICY_FILE, downloads.signal),
+    fetchPinned(file, downloads.signal), fetchPinned("meta.json", downloads.signal), fetchPinned(POLICY_FILE, downloads.signal), startRuntime(),
   ]).catch(error => { downloads.abort(error); throw error; });
   const decoder = new TextDecoder();
   const meta = JSON.parse(decoder.decode(metaBytes));
@@ -60,11 +63,24 @@ async function loadModel(file: ModelFile): Promise<Model> {
   }
 }
 
+const release = (entry: typeof loaded) => void entry?.promise.then(({ session }) => withLandmarkInference(session, {}, () => session.release())).catch(() => {});
+
+/** Whether the small weights may answer for this tuning until its own have arrived. */
+const quick = (file: ModelFile) => file === "model.onnx" && ASL_V31_QUICK_START_FILE !== null;
+
+/** Already on this device, put there by the service worker (public/sw.js). */
+async function onDevice(file: ModelFile) {
+  try { return typeof caches === "object" && Boolean(await caches.match(`${ASL_V31_ASSET_PATH}/${file}`)); } catch { return false; }
+}
+
 /** One set of weights at a time: asking for the other one releases the first. */
 function model(tuning: AslV31Tuning) {
-  const file = ASL_V31_TUNINGS[tuning].modelFile;
-  if (loaded?.file === file) return loaded.promise;
-  void loaded?.promise.then(({ session }) => session.release()).catch(() => {});
+  const own = ASL_V31_TUNINGS[tuning].modelFile;
+  if (loaded && (loaded.file === own || (quick(own) && loaded.file === ASL_V31_QUICK_START_FILE))) return loaded.promise;
+  return adopt(own);
+}
+function adopt(file: ModelFile) {
+  release(loaded);
   const entry = { file, promise: loadModel(file) };
   loaded = entry;
   entry.promise.catch(() => { if (loaded === entry) loaded = undefined; });
@@ -104,7 +120,34 @@ const spoken = (label: string) => label.replace(/-/g, " ").toLowerCase().replace
  * cancel queued inference and invalidate all results from prior video.
  * Resolves to the measured milliseconds per window on this device; the first runs also warm the WASM code up. */
 export async function warmAslV31Model(tuning: AslV31Tuning = ASL_V31_TUNING_DEFAULT) {
-  const { session } = await model(tuning);
+  const own = ASL_V31_TUNINGS[tuning].modelFile;
+  if (!loaded && quick(own)) {
+    void startRuntime();
+    if (!await onDevice(own) && !loaded) adopt(ASL_V31_QUICK_START_FILE!);
+  }
+  return warm((await model(tuning)).session);
+}
+
+/** Which weights answer now. */
+export const aslV31Weights = () => loaded?.file ?? null;
+
+/** Replace the quick-start weights with this tuning's own, once those are loaded and warm. Until then, and if that fails,
+ * the small ones go on answering. Resolves to whether anything changed. */
+let upgrading: Promise<boolean> | undefined;
+export function upgradeAslV31Model(tuning: AslV31Tuning) {
+  const file = ASL_V31_TUNINGS[tuning].modelFile, before = loaded;
+  if (!before || before.file === file || !quick(file) || before.file !== ASL_V31_QUICK_START_FILE) return Promise.resolve(false);
+  return upgrading ??= (async () => {
+    const promise = loadModel(file), next = await promise;
+    await warm(next.session);
+    if (loaded !== before) { void next.session.release().catch(() => {}); return false; }
+    loaded = { file, promise };
+    release(before);
+    return true;
+  })().finally(() => { upgrading = undefined; });
+}
+
+function warm(session: ort.InferenceSession) {
   return withLandmarkInference(session, {}, async () => {
     const blank = { x: new Float32Array(TMAX * N_POINTS * 3), valid: new Float32Array(TMAX * N_POINTS).fill(1),
       fmask: new Float32Array(TMAX).fill(1), span: [0, TMAX - 1], frames: TMAX } as Prepared;

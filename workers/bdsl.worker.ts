@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import * as ort from "onnxruntime-web";
+import * as ort from "onnxruntime-web/wasm";
 import { bdslClipHasMotion, decodeBdslOutput, packBdslFrames, type BdslInput, type BdslOutput } from "../lib/bdsl-video";
 
 ort.env.wasm.numThreads = 1;

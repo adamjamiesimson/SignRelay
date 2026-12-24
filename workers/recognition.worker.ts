@@ -7,16 +7,16 @@ import { analyzeAslStarter } from "@/lib/asl-starter-recognition";
 import { analyzeSignMotion } from "@/lib/sign-motion";
 import { analyzeGenericSignMotion } from "@/lib/asl100-runtime";
 import { recognizeAsl1000 } from "@/lib/asl1000-runtime";
-import { recognizeIsl263 } from "@/lib/isl263-runtime";
-import { recognizeBsl1064 } from "@/lib/bsl1064-runtime";
-import { recognizeLse300 } from "@/lib/lse300-runtime";
+import { prepareIsl263, recognizeIsl263 } from "@/lib/isl263-runtime";
+import { prepareBsl1064, recognizeBsl1064 } from "@/lib/bsl1064-runtime";
+import { prepareLse300, recognizeLse300 } from "@/lib/lse300-runtime";
 import { TemplateMatchingClient, type TemplatePrediction } from "@/lib/template-matching-client";
 import { validHand } from "@/lib/asl-starter-recognition";
 import { MODEL_ADAPTERS, type LanguageId } from "@/lib/model-adapters";
 import { MAX_TRACKING_GAP_MS, trackingGapLimit } from "@/lib/frame-timing";
 import { AslV31Segmenter } from "@/lib/asl-v31-segmenter";
 import { hasHand } from "@/engine-v3/web/preprocess.mjs";
-import { aslV31Text, recognizeAslV31, scoreAslV31Windows, warmAslV31Model, type AslV31Tuning } from "@/lib/asl-v31-runtime";
+import { aslV31Text, recognizeAslV31, aslV31Weights, scoreAslV31Windows, upgradeAslV31Model, warmAslV31Model, type AslV31Tuning } from "@/lib/asl-v31-runtime";
 import { affordableDurations, AslPhraseRecognizer } from "@/lib/asl-phrase-recognizer";
 import type { PhraseSign } from "@/lib/asl-phrase-decoder";
 import { ASL_CONTINUOUS_DEFAULT, ASL_V31_MODEL_VERSION, ASL_V31_TUNING_DEFAULT, ASL_V31_TUNINGS } from "@/lib/asl-v31-assets.mjs";
@@ -51,6 +51,8 @@ let diagnosticsEnabled = false;
 let diagnostics: AslV31Diagnostics = emptyAslV31Diagnostics();
 let lastDecisionAt = 0;
 const classifiers = { asl: recognizeAsl1000, bsl: recognizeBsl1064, isl: recognizeIsl263, lse: recognizeLse300 };
+const loadedLanguages = new Set<LanguageId>();
+const preparers = { bsl: prepareBsl1064, isl: prepareIsl263, lse: prepareLse300 };
 const pending = new Map<LanguageId, { started: number; phase: "loading" | "inference"; controller: AbortController }>();
 const MODEL_LOAD_TIMEOUT_MS = 400000;
 const NORMAL_INFERENCE_TIMEOUT_MS = 20000;
@@ -205,6 +207,16 @@ function submitPhrase(now: number) {
   });
 }
 
+// Standard answers with the small weights until its own have arrived. They are fetched once recognition runs, so that they
+// never compete with what the first answer needs, and again later if that failed.
+const UPGRADE_DELAY_MS = 3000, UPGRADE_RETRY_MS = 60000;
+let upgradeAt = Infinity;
+function upgradeWeights() {
+  if (!v3ModelReady || performance.now() < upgradeAt) return;
+  upgradeAt = Infinity;
+  upgradeAslV31Model(tuning).catch(() => { upgradeAt = performance.now() + UPGRADE_RETRY_MS; });
+}
+
 function submitV3(now: number) {
   if (pending.has("asl") || now < retryAfter) return;
   expireV3(now);
@@ -236,6 +248,7 @@ function submitV3(now: number) {
       phrases = msPerWindow > 0 && affordableDurations(msPerWindow).length ? new AslPhraseRecognizer(msPerWindow) : null;
       diagnostics.model = "ready";
       diagnostics.modelError = "";
+      upgradeAt = performance.now() + UPGRADE_DELAY_MS;
     });
 
   task.then(prediction => {
@@ -291,7 +304,7 @@ function observeV3(now: number, features: Float32Array | undefined, session: num
 function diagnosticsSnapshot(): AslV31Diagnostics {
   const { opened, completed, capped, tooFewHands } = v3Segmenter.stats;
   const p = phrases?.segmentStats;
-  return { ...diagnostics, continuous: phrasesActive, phrases: p?.phrases ?? 0, phraseBatchesDropped: phrases?.stats.droppedBatches ?? 0, segmentsOpened: opened + (p?.opened ?? 0), segmentsCompleted: completed + (p?.completed ?? 0), segmentsCapped: capped, segmentsTooFewHands: tooFewHands + (p?.tooFewHands ?? 0),
+  return { ...diagnostics, weights: aslV31Weights(), continuous: phrasesActive, phrases: p?.phrases ?? 0, phraseBatchesDropped: phrases?.stats.droppedBatches ?? 0, segmentsOpened: opened + (p?.opened ?? 0), segmentsCompleted: completed + (p?.completed ?? 0), segmentsCapped: capped, segmentsTooFewHands: tooFewHands + (p?.tooFewHands ?? 0),
     queueDepth: queuedV3.length, decisions: { ...diagnostics.decisions },
     lastDecision: diagnostics.lastDecision && { ...diagnostics.lastDecision, ageMs: performance.now() - lastDecisionAt } };
 }
@@ -311,6 +324,15 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
     personalTemplates = templatesForLanguage(event.data.templates, activeLanguage);
     resetSession();
     personalMatcher.configure(personalTemplates);
+    return;
+  }
+  // The camera is being asked for: load now, so that waiting for the person and downloading happen at the same time.
+  if (event.data.type === "prepare") {
+    if (useAslV31) submitV3(event.data.timestamp);
+    else {
+      const language = activeLanguage;
+      preparers[language as keyof typeof preparers]?.().then(() => { loadedLanguages.add(language); }).catch(() => { /* The first sign tries again and reports it. */ });
+    }
     return;
   }
   if (event.data.type === "reset") { resetSession(); return; }
@@ -397,6 +419,7 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
       diagnostics.queuePeak = Math.max(diagnostics.queuePeak, queuedV3.length);
     }
     submitV3(now);
+    upgradeWeights();
   } else if (!motion.ready || starterAnalysis?.ambiguousOpenPalm) invalidatePrediction();
   else {
     if (latestPrediction && (now - predictionTimestamp > MAX_PREDICTION_AGE_MS
@@ -422,6 +445,7 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
       classifier([...motion.sequence], { signal: request.controller.signal, onPhase: phase => {
         if (pending.get(language) !== request) return;
         request.phase = phase;
+        if (phase === "inference") loadedLanguages.add(language);
         request.started = frames.at(-1)?.timestamp ?? now;
       } }).then((prediction) => {
         if (generation !== modelGeneration || request.controller.signal.aborted) return;
@@ -462,7 +486,7 @@ self.onmessage = async (event: MessageEvent<WorkerInput>) => {
     state: frames.length < 6 ? "listening" : result ? "processing" : "uncertain",
     candidate: result?.label ?? null, confidence: result?.confidence ?? 0,
     bufferSize: frames.length, feedback,
-    source, motionReason: motion.reason, ...(useAslV31 && !v3ModelReady ? { preparing: true } : {}),
+    source, motionReason: motion.reason, ...((useAslV31 ? !v3ModelReady : activeLanguage in preparers && !loadedLanguages.has(activeLanguage) && !modelProblem) ? { preparing: true } : {}),
     ...(diagnosticsEnabled && useAslV31 ? { diagnostics: diagnosticsSnapshot() } : {}),
   } satisfies WorkerMessage);
 

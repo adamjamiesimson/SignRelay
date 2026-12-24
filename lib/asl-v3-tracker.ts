@@ -6,17 +6,21 @@ import type { VisionFrame } from "./vision-types";
 export const POSE_SLOTS = [42 * 3, 55 * 3] as const;
 
 export type AslV3TrackerInput =
-  | { type: "init"; delegate?: "CPU" | "GPU"; role?: "pose" }
+  | { type: "init"; delegate?: "CPU" | "GPU"; role?: "pose"; files?: TrackerFiles }
   | { type: "reset" }
   | { type: "frame"; id: number; image: ImageBitmap; width: number; height: number; timestamp: number; externalPose?: boolean;
     /** Look for hands in the middle square of a landscape picture (docs/adapt/handoff/TRACKING.md). */
     middleSquare?: boolean };
 
+/** Checked files one tracking worker hands to the next. */
+export type TrackerFiles = { program: Uint8Array<ArrayBuffer>; pose: Uint8Array<ArrayBuffer> };
+
 /** Per-task worker time in ms for diagnostics (sprint replay captures); not used by the UI. */
 export type AslV3TrackerTimings = { draw: number; hand: number; pose: number; face: number; hands: number };
 
 export type AslV3TrackerOutput =
-  | { type: "ready"; delegate: "CPU" | "GPU" }
+  /** `files` spares the pose helper its own downloads. */
+  | { type: "ready"; delegate: "CPU" | "GPU"; files?: TrackerFiles }
   | { type: "frame"; id: number; frame: VisionFrame; trackingMs: number; timings?: AslV3TrackerTimings }
   | { type: "pose"; id: number; timestamp: number; points: VisionFrame["pose"]; slots: Float32Array }
   | { type: "error"; id?: number; message: string };
@@ -31,6 +35,8 @@ type FrameJob = { id: number; generation: number; externalPose: boolean; timeout
 type PoseSample = { generation: number; timestamp: number; points: VisionFrame["pose"]; slots: Float32Array };
 const FRAME_INTERVAL_MS = 1000 / FPS - 4; // V3.1 allows for display callback jitter.
 const FRAME_TIMEOUT_MS = 8000;
+// 12 MB have to arrive: on 2 Mbit/s that alone takes 50 s.
+const STARTUP_MS = 180000;
 // Hand tracking is V3.1's critical path. On CPU, running pose serially after it on alternate
 // frames held analysis near 10 Hz while hands were visible; V3.1 lost correct signs at that
 // cadence (sprint 2026-11-23). With enough cores a second worker tracks pose in parallel at
@@ -39,6 +45,9 @@ const POSE_WORKER_MIN_CORES = 4;
 const POSE_STALL_MS = 2000;
 const POSE_STARTUP_MS = 60000;
 let preferredDelegate: "CPU" | "GPU" | undefined;
+type Started = { worker: Worker; delegate: "CPU" | "GPU"; files?: TrackerFiles };
+/** Started ahead of the camera: loading takes longest, and waiting for a permission is a good time for it. */
+let early: { started: Promise<Started>; controller: AbortController } | null = null;
 
 /** Uses the workspace's existing video element. Only one bitmap capture or
  * tracking request is outstanding. When another frame arrives while busy,
@@ -77,37 +86,40 @@ export class AslV3Tracker {
     worker.onmessageerror = () => this.fail(new Error("ASL tracking worker sent an unreadable frame"), true);
   }
 
+  /** Load tracking before there is a camera. The next `create` takes it over. */
+  static prepare() {
+    if (early || typeof Worker !== "function" || typeof createImageBitmap !== "function") return;
+    const controller = new AbortController(), mine = { started: startWorker(controller.signal), controller };
+    early = mine;
+    // `create` reports a failure by trying again itself.
+    mine.started.catch(() => { if (early === mine) early = null; });
+  }
+
+  /** Let go of tracking that nobody started a camera for. */
+  static discard() {
+    const unused = early;
+    early = null;
+    if (!unused) return;
+    unused.controller.abort();
+    unused.started.then(({ worker }) => worker.terminate(), () => {});
+  }
+
   static async create(options: TrackerOptions) {
     options.signal?.throwIfAborted();
     if (typeof createImageBitmap !== "function") throw new Error("This browser cannot capture frames for ASL tracking");
-    const worker = new Worker("/workers/asl-v3-tracker.worker.js");
+    const prepared = early;
+    early = null;
+    const cancel = () => prepared?.controller.abort();
+    options.signal?.addEventListener("abort", cancel, { once: true });
+    let started: Started;
+    try { started = await (prepared?.started.catch(error => { if (prepared.controller.signal.aborted) throw error; return startWorker(options.signal); }) ?? startWorker(options.signal)); }
+    finally { options.signal?.removeEventListener("abort", cancel); }
+    const { worker, delegate, files } = started;
     try {
-      const delegate = await new Promise<"CPU" | "GPU">((resolve, reject) => {
-        const finish = () => {
-          clearTimeout(timeout);
-          options.signal?.removeEventListener("abort", abort);
-          worker.onmessage = worker.onerror = worker.onmessageerror = null;
-        };
-        const fail = (error: Error) => { finish(); reject(error); };
-        const abort = () => fail(new DOMException("ASL tracking startup was cancelled", "AbortError"));
-        const timeout = setTimeout(() => fail(new Error("ASL tracking models did not start in time")), 60000);
-        options.signal?.addEventListener("abort", abort, { once: true });
-        worker.onmessage = ({ data }: MessageEvent<AslV3TrackerOutput>) => {
-          if (data.type === "ready") { finish(); resolve(data.delegate); }
-          else if (data.type === "error") fail(new Error(data.message));
-        };
-        worker.onerror = event => {
-          event.preventDefault();
-          fail(new Error("ASL tracking worker could not start"));
-        };
-        worker.onmessageerror = () => fail(new Error("ASL tracking worker sent an unreadable startup reply"));
-        try { worker.postMessage({ type: "init", delegate: preferredDelegate } satisfies AslV3TrackerInput); }
-        catch (error) { fail(asError(error)); }
-      });
       options.signal?.throwIfAborted();
       preferredDelegate = delegate;
       const tracker = new AslV3Tracker(worker, options, delegate);
-      if ((navigator.hardwareConcurrency ?? 0) >= POSE_WORKER_MIN_CORES) tracker.startPoseWorker(delegate);
+      if ((navigator.hardwareConcurrency ?? 0) >= POSE_WORKER_MIN_CORES) tracker.startPoseWorker(delegate, files);
       return tracker;
     } catch (error) {
       worker.terminate();
@@ -162,7 +174,7 @@ export class AslV3Tracker {
   }
 
   /** Optional parallel pose tracking. Never fatal: on any failure the tracking worker resumes pose. */
-  private startPoseWorker(delegate: "CPU" | "GPU") {
+  private startPoseWorker(delegate: "CPU" | "GPU", files?: TrackerFiles) {
     let worker: Worker;
     try { worker = new Worker("/workers/asl-v3-tracker.worker.js"); } catch { return; }
     this.poseWorker = worker;
@@ -184,7 +196,7 @@ export class AslV3Tracker {
         }
       } else if (data.type === "error") disable();
     };
-    try { worker.postMessage({ type: "init", delegate, role: "pose" } satisfies AslV3TrackerInput); } catch { disable(); }
+    try { worker.postMessage({ type: "init", delegate, role: "pose", files } satisfies AslV3TrackerInput, files ? [files.program.buffer, files.pose.buffer] : []); } catch { disable(); }
   }
 
   private poseGenerations = new Map<number, number>();
@@ -289,6 +301,38 @@ export class AslV3Tracker {
     if (this.closed) return;
     if (fatal) this.close();
     this.options.onError(error, fatal);
+  }
+}
+
+async function startWorker(signal?: AbortSignal): Promise<Started> {
+  const worker = new Worker("/workers/asl-v3-tracker.worker.js");
+  try {
+    return await new Promise<Started>((resolve, reject) => {
+      const finish = () => {
+        clearTimeout(timeout);
+        signal?.removeEventListener("abort", abort);
+        worker.onmessage = worker.onerror = worker.onmessageerror = null;
+      };
+      const fail = (error: Error) => { finish(); reject(error); };
+      const abort = () => fail(new DOMException("ASL tracking startup was cancelled", "AbortError"));
+      const timeout = setTimeout(() => fail(new Error("ASL tracking models did not start in time")), STARTUP_MS);
+      if (signal?.aborted) { abort(); return; }
+      signal?.addEventListener("abort", abort, { once: true });
+      worker.onmessage = ({ data }: MessageEvent<AslV3TrackerOutput>) => {
+        if (data.type === "ready") { finish(); resolve({ worker, delegate: data.delegate, files: data.files }); }
+        else if (data.type === "error") fail(new Error(data.message));
+      };
+      worker.onerror = event => {
+        event.preventDefault();
+        fail(new Error("ASL tracking worker could not start"));
+      };
+      worker.onmessageerror = () => fail(new Error("ASL tracking worker sent an unreadable startup reply"));
+      try { worker.postMessage({ type: "init", delegate: preferredDelegate } satisfies AslV3TrackerInput); }
+      catch (error) { fail(asError(error)); }
+    });
+  } catch (error) {
+    worker.terminate();
+    throw error;
   }
 }
 
