@@ -65,6 +65,8 @@ try {
     if (message.method === "Target.attachedToTarget") {
       const { sessionId, targetInfo } = message.params;
       workers.push(targetInfo.url);
+      // A service worker answers only once it runs. What it requests before it is observed still meets the deny-all proxy.
+      if (targetInfo.type === "service_worker") void browser.send("Runtime.runIfWaitingForDebugger", {}, sessionId).catch(() => {});
       void (async () => {
         try {
           await browser.send("Network.enable", {}, sessionId);
@@ -98,6 +100,7 @@ try {
   await until(hydrated, "Welcome screen did not hydrate");
   assert.equal(await evaluate("window.isSecureContext"), true, "Loopback must be a secure context for camera access");
   const visited = ["/"];
+  let offlineReady = false;
   await click("Start signing");
   await until(active, "ASL vision did not start offline");
   // Long enough for one full 5 s throughput window after the first readout tick.
@@ -108,6 +111,8 @@ try {
   const statusKey = await evaluate("document.querySelector('.recognition-state')?.dataset.status");
   await click("Pause camera");
   await until(tracksEnded, "Camera tracks were not released");
+  await until(() => evaluate("navigator.serviceWorker.ready.then(({ active }) => !!active)"), "The service worker never took over");
+  offlineReady = true;
   if (!selfTest) {
     const requestsBefore = pageRequests.length;
     await browser.send("Page.reload", { ignoreCache: true });
@@ -144,13 +149,14 @@ try {
   assert.deepEqual(unexplained, [], `Outbound connections were attempted: ${unexplained.join(", ")}`);
   assert.ok(workers.some(url => url.includes("recognition.worker.js")), "The recognition worker was not observed, so its requests were not checked");
   assert.ok(workers.some(url => url.includes(ASL_V31_TRACKER_FILE)), "The V3.1 tracker was not observed, so its requests were not checked");
+  assert.ok(workers.some(url => url.endsWith("/sw.js")), "The service worker was not observed");
   assert.match(perf ?? "", /assets self-hosted/, "The ?perf readout must confirm self-hosted assets");
   assert.match(perf ?? "", /recognition running, 0 recoveries · hand tracked in 0% of frames/, "Recognition restarted, or the readout lost its worker and tracking fields");
   assert.equal(status, "Ready");
   assert.equal(statusKey, "waiting-for-hands");
   console.log(JSON.stringify({ passed: true, profile: manifest.profile, asl_engine: manifest.asl_engine, recognition_worker_sha256: manifest.recognition_worker_sha256,
     pages: visited, page_and_worker_requests: pageRequests.length, workers_observed: [...new Set(workers.map(url => new URL(url).pathname))],
-    non_loopback_requests: 0, uncached_restart: "passed", refused_browser_internal: [...new Set(outbound)], perf_readout: perf,
+    non_loopback_requests: 0, service_worker: offlineReady, uncached_restart: "passed", refused_browser_internal: [...new Set(outbound)], perf_readout: perf,
     // Headless frame rates say nothing about the demo laptop; recorded, not asserted.
     throughput_warning: throughputWarning,
     environment: "headless Chromium behind a deny-all proxy, synthetic fake camera (no hands); proves offline operation only" }));

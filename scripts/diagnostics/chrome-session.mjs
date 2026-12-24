@@ -17,7 +17,10 @@ export async function startChrome(executable, { forwardAssets = false, proxy = p
   const browser = spawn(executable, [...args, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   let stderr = ""; browser.stderr.setEncoding("utf8"); browser.stderr.on("data", chunk => { stderr += chunk; });
   let socket;
+  const pending = new Map();
   const close = async () => {
+    // Commands sent to a worker that has gone are never answered. Their timers would keep this process running for minutes.
+    for (const { timer } of pending.values()) clearTimeout(timer);
     if (process.platform === "win32" && socket?.readyState === WebSocket.OPEN) {
       // Allow child processes to unlock the temporary profile before removing it.
       socket.send(JSON.stringify({ id: 99999999, method: "Browser.close" }));
@@ -47,7 +50,7 @@ export async function startChrome(executable, { forwardAssets = false, proxy = p
     }
     socket = new WebSocket(tabs.find(tab => tab.type === "page").webSocketDebuggerUrl);
     await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
-    let id = 0; const pending = new Map(), errors = [];
+    let id = 0; const errors = [];
     const assetCache = new Map(), requestUrls = new Map(), listeners = new Set();
     socket.onmessage = ({ data }) => {
       const message = JSON.parse(data);
