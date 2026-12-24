@@ -30,10 +30,11 @@ def resample(S, L, values, rng):
     return point, boot
 
 
-def equal(R, K, W, right, known, wrong):
+def equal(R, K, W, right, known, wrong, words=True):
     """Grids [suggest, general] of one system: taught right, known right, never-met wrong. Taught right where the other two equal the targets, and never-met wrong where taught right does."""
     line = lambda x, y, t: np.interp(t, np.maximum.accumulate(x[::-1]), y[::-1], left=np.nan, right=np.nan)
-    r, w = (np.array([line(K[a], Y[a], known) for a in range(len(K))]) for Y in (R, W)); ok = np.isfinite(r); r, w = r[ok], w[ok]
+    # Outside ASL there are no general words, and only the limit for personal signs matters.
+    r, w = (np.array([line(K[a], Y[a], known) for a in range(len(K))]) for Y in (R, W)) if words else (R[:, 0], W[:, 0]); ok = np.isfinite(r); r, w = r[ok], w[ok]
     return (np.nan, np.nan) if len(r) < 2 else (line(w, r, wrong), line(r, w, right))
 
 
@@ -48,17 +49,22 @@ def main(plan, out, files):
                 p, bo = resample(S[m], L[m], np.isin(own[m], cs), np.random.default_rng(7)); w = np.random.default_rng(8).integers(p.shape[0], size=(R, p.shape[0])); bm = bo[np.arange(R)[:, None], w].mean(1)
                 g[what] = {n: dict(pct=round(float(p[:, i].mean()) * 100, 1), ci95=ci(bm[:, i]), **({} if i == ref else dict(minusA=round(float((p[:, i] - p[:, ref]).mean()) * 100, 1), minusA95=ci(bm[:, i] - bm[:, ref]))), worst=round(float(p[:, i].min() if what == "right" else p[:, i].max()) * 100, 1)) for i, n in enumerate(systems)}
         t, k, u = groups["taught"], groups["other known words"], groups["never met"]
-        both = set(S[t]) & set(S[k]) & set(S[u]); there = np.isin(S, sorted(both)); t, k, u = t & there, k & there, u & there      # a person without tests of one kind can't be compared at equal rates
+        words = k.any(); both = set(S[t]) & set(S[u]) & (set(S[k]) if words else set(S[t])); there = np.isin(S, sorted(both)); t, k, u = t & there, k & there, u & there      # a person without tests of one kind can't be compared at equal rates
         if len(both) >= 3:
             w = np.random.default_rng(9).integers(len(both), size=(R, len(both))); V = {}
-            for name, m, c in (("right", t, (0,)), ("known", k, (0,)), ("wrong", u, (1, 2))):
+            for name, m, c in (("right", t, (0,)), ("known", k if words else t, (0,)), ("wrong", u, (1, 2))):
                 every = np.concatenate([np.isin(own[m][:, ref], c)[:, None], np.isin(cur[m], c).reshape(m.sum(), -1)], 1); p, bo = resample(S[m], L[m], every, np.random.default_rng(10)); V[name] = np.concatenate([p.mean(0)[None], bo[np.arange(R)[:, None], w].mean(1)])      # row 0 is the point
             b["people compared at equal rates"] = len(both); e = b["at A's rates"] = {}; n = len(systems) - 1; G3 = {x: V[x][:, 1:].reshape(R + 1, n, *cur.shape[2:]) for x in V}; A = {x: V[x][:, 0] for x in V}
             for i, name in enumerate(systems[1:]):
-                v = np.array([equal(*(G3[x][b_, i] for x in ("right", "known", "wrong")), *(A[x][b_] for x in ("right", "known", "wrong"))) for b_ in range(R + 1)]); d = v - np.stack([A["right"], A["wrong"]], 1); one = lambda j: dict(pct=round(float(v[0, j]) * 100, 1), minusA=round(float(d[0, j]) * 100, 1), minusA95=ci(d[1:, j]), found=round(float(np.isfinite(d[1:, j]).mean()), 2))
+                v = np.array([equal(*(G3[x][b_, i] for x in ("right", "known", "wrong")), *(A[x][b_] for x in ("right", "known", "wrong")), words) for b_ in range(R + 1)]); d = v - np.stack([A["right"], A["wrong"]], 1); one = lambda j: dict(pct=round(float(v[0, j]) * 100, 1), minusA=round(float(d[0, j]) * 100, 1), minusA95=ci(d[1:, j]), found=round(float(np.isfinite(d[1:, j]).mean()), 2))
                 e[name] = {"taught right": one(0), "never met wrong": one(1)}
         res["sizes"][size] = b
-    json.dump(res, open(out, "w"), indent=1); show(res)
+    json.dump(clean(res), open(out, "w"), indent=1, allow_nan=False); show(res)
+
+
+def clean(x):
+    """NaN becomes null: this system can't reach A's rates with any limit."""
+    return {k: clean(v) for k, v in x.items()} if isinstance(x, dict) else [clean(v) for v in x] if isinstance(x, list) else None if isinstance(x, float) and x != x else x
 
 
 def show(r):

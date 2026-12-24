@@ -1,6 +1,7 @@
 """Which features tell look-alike signs apart, and does checking them after V4 L help?   python confusion.py OUT.json
 For every sign whose closest other sign of the same person is at least .5 similar for V3.1 or V4 L: is a test recording closer to its own
 three examples or to the rival's? Each feature is compared along the best time alignment (../v4/align.py). Combinations are fitted on other people."""
+import warnings; warnings.filterwarnings("ignore")
 import os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "v4"))
 from common import *
@@ -52,4 +53,4 @@ if __name__ == "__main__":
         if len({who[i] for i in I}) < 2 or len(I) < 10: continue
         f = sorted(((100 * float((v[I] > 0).mean()), n) for n, v in V.items()), reverse=True); out["pairs"].append(dict(pair=p, tests=len(I), signers=len({who[i] for i in I}), v31=100 * float((e3[I] > 0).mean()), v4l=100 * float((e4[I] > 0).mean()), best=[(n, round(x, 1)) for x, n in f[:3]]))
     for q in out["pairs"][:30]: print("%-22s %3d tests %d people  V3.1 %3.0f  V4 L %3.0f  best:" % (q["pair"], q["tests"], q["signers"], q["v31"], q["v4l"]), ", ".join("%s %.0f" % tuple(b) for b in q["best"]))
-    json.dump(out, open(sys.argv[1], "w"), indent=1)
+    out["right"].pop("two hands together", None); out["note"] = "PopSign was signed with one hand, so how two hands work together could not be measured here. See second-hand.json."; json.dump(out, open(sys.argv[1], "w"), indent=1)

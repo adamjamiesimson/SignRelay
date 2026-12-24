@@ -150,20 +150,6 @@
     -16.81628056628057
    ]
   },
-  "two hands together": {
-   "bands": [
-    0.0,
-    0.0,
-    0.0,
-    0.0
-   ],
-   "all": 0.0,
-   "against_v4l": [
-    -88.54714690408741,
-    -90.81933734011405,
-    -86.38448072389393
-   ]
-  },
   "which hands are used": {
    "bands": [
     56.80087051142546,
@@ -1531,5 +1517,6 @@
     ]
    ]
   }
- ]
+ ],
+ "note": "PopSign was signed with one hand, so how two hands work together could not be measured here. See second-hand.json."
 }

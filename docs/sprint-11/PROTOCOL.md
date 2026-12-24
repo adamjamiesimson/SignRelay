@@ -56,3 +56,16 @@ excluded or reported separately, because rejecting them says nothing about new o
 
 A new system replaces 3.1 only if, on the confirming ASL data, it suggests at least 5 points more taught signs correctly at equal wrong suggestions
 (lower end of the interval above 0) and is not worse on the unseen signs. Otherwise the recommendation is to keep V3.1 with 3.1's rules, whatever the development data say.
+
+## Freeze for ASL (added 2026-12-24, before tests A and C were read by V4 L or scored)
+
+- **Candidate:** F, as in this commit. G shows how much of a difference is the policy and not the model. A, B, C, D and E are reported too.
+- **Tests A and C allow one example only.** Hardly anyone in them recorded a sign three times or more. Three examples can only be confirmed on MINDS and LSFB.
+- **Main comparison:** F against A at **25 signs, 1 example**, both tests together. Taught signs right when untaught known words right and never-met signs wrong are
+  both the same as with A (`score5.py`, "at A's rates"). A comparison that moves a single limit was dropped: on development data it bought taught signs with general words.
+  Sizes 5, 10, 50, 100 and 250 are reported beside it.
+- **One question added from LSFB development data (partial, 10 people):** V4 L put the right sign first more often for signs made with two hands (68 % against 56 %), and
+  not for signs made with one (56 % against 58 %). PopSign, the ASL development data, was signed with one hand, so nothing there could show it. Tests A and C are
+  also reported separately for signs with both hands visible in more than half, and in less than a fifth, of the frames with hands.
+- **Still open, and only outside ASL:** separate limits for languages without general words, and what to do about a lost second hand. Both are settled on LSFB
+  development data and frozen by another commit before MINDS and the LSFB test are scored.
