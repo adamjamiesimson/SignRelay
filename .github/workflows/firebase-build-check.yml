@@ -198,6 +198,8 @@ jobs:
           npx next build
           node scripts/exclude-private-routes.mjs
           node scripts/secure-export.mjs
+          node scripts/service-worker.mjs
+          test -f out/sw.js
           test -e out/.signrelay-experiments-included
           test -f out/workers/adapt.worker.js
       - name: Suggestions, personal signs and recognition choices, end to end
