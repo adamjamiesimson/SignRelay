@@ -2,6 +2,10 @@
 
 For the team building V4. Checked against `sprint/signrelay-v4` at commit `ceaa419` on 23 December 2026.
 
+> **Update, sprint 11:** V4 L now has a provider and fitted numbers, and was compared with V3.1 inside Adapt. See the [Adapt 5 report](../sprint-11/ADAPT5_REPORT.md) and
+> [integration handoff](../sprint-11/INTEGRATION_HANDOFF.md). This page still describes what any later model needs. The list of models is now `lib/adapt/configurations.ts`,
+> and `evaluation/adapt/v5/fit5.py` does all the fitting steps of section 3 in one run.
+
 **In short:** taught signs survive a new model, because Adapt keeps the recordings and reads them again. V4 needs to supply an adapter of about 30 lines and a set of fitted numbers. Without the numbers it is not used for personal signs, and V3.1 carries on.
 
 ## 1. The interface
@@ -28,7 +32,7 @@ embed: async clip => {
 }
 ```
 
-Put its source first in `lib/adapt/providers.ts` and keep V3.1 behind it for as long as V3.1's files are shipped. Nothing else in Adapt names a model. The session takes one `embed` call at a time, so an ONNX session needs a queue, as in `asl-v31-embedder.ts`.
+Give it a name in `lib/adapt/configurations.ts`, with its source first, and keep V3.1 behind it for as long as V3.1's files are shipped. Nothing else in Adapt names a model. The session takes one `embed` call at a time, so an ONNX session needs a queue, as in `asl-v31-embedder.ts`.
 
 ## 2. What the input may rely on
 
@@ -78,7 +82,7 @@ python evaluation/adapt/v4/fit42.py lib/adapt/tuning-v4.ts  # the decision, run 
 
 1. The recordings are the source of truth. An embedding is only a cache with the model's id on it.
 2. V4 reads the saved recordings 8 at a time, while V3.1 keeps matching. People can go on signing, and see that their signs are being updated.
-3. Embeddings are saved every 256 recordings. If the page closes, it continues next time.
+3. Embeddings are saved every 256 recordings or 1.5 seconds. If the page closes, it continues next time.
 4. Adapt switches once V4 has read everything it can. V3.1 is then unloaded.
 5. The previous embedding is kept beside the new one. Going back to the older model needs no reading at all.
 6. A recording V4 can't read stays, and is matched by landmarks.
