@@ -1,6 +1,6 @@
 # Camera geometry and depth
 
-**Status: the unit error is confirmed. Correcting it only at inference is not worth it. Retraining results are added below as they finish.**
+**In short:** the unit error is real. Correcting it without retraining hurts phones. Correcting it *and* retraining is a small gain on webcams and no loss on phones, so V4.1 uses it.
 
 ## Is the reported discrepancy real? Yes
 
@@ -36,3 +36,33 @@ Top guess right, in percent; differences in points with 95 % intervals over peop
 - **Depth matters.** Removing it costs 7 to 16 points, so a depth-free model is not a shortcut.
 - The networks learned the phones' unit. Giving webcams that unit wins 1 to 2 points. It explains only a small part of the 20-point gap to phones.
 - It must not be applied to phones, so an inference-only fix would need to know the camera. It is **not adopted** for V3.1 or V4.
+
+## Retrained
+
+Same network (2.1 M parameters), same clips, same 12 epochs, one seed each; only z differs. Scored on the live worker's own cuts. Differences in points against
+"as delivered", with 95 % intervals over people.
+
+| Retrained with | Measure | Phone (8 people) | Webcam A (5 people) | Webcam B (12 people) |
+| --- | --- | --- | --- | --- |
+| z × width / longer side | best guess right | −0.1 (−1.1 to 0.8) | +0.5 (−1.3 to 2.2) | **+1.8 (0.7 to 3.0)** |
+| | right at 5 % false activations | −0.6 (−1.3 to 0.1) | **+4.2 (2.6 to 5.5)** | +0.3 (−0.8 to 1.3) |
+| no depth at all | best guess right | **−2.0 (−3.0 to −0.7)** | 0.0 (−3.7 to 4.5) | +0.8 (−0.6 to 2.2) |
+| | right at 5 % false activations | **−1.5 (−2.4 to −0.6)** | +2.1 (0.6 to 4.2) | −1.4 (−3.0 to −0.2) |
+
+- **Adopted for V4.1**, on the evidence of two webcam sets and a neutral phone set. The gain is small, and one seed per arm cannot separate it fully from training noise.
+- A retrained network without depth loses 2 points on phones and nothing clear on webcams. Depth is worth keeping but is not what limits webcams.
+- A virtual camera that turns the signer up to 23° sideways and 14° up or down and changes hand size did not help: −1.9 (−5.1 to 0.2) and −0.3 (−1.7 to 1.0) on webcams.
+
+## What the other proposals became
+
+| Proposal | Outcome |
+| --- | --- |
+| Palm-relative hands, relative joint geometry, scale-free motion | Already how V4 describes a hand: joints relative to the wrist and hand size, bone directions, speeds in shoulder widths |
+| Depth per palm forced to one value | Tested without retraining only: −4 to −5 points on phones |
+| Explicit depth confidence | Not possible from MediaPipe's image landmarks: they carry no confidence for z. Not tested |
+| MediaPipe's metric "world" landmarks | Would remove the unit problem at the source, but none of the stored clips has them. Not tested |
+
+## Contract `clip4-3`
+
+Frames are stored exactly as before. The V4.1 runtime asks for the camera's shape (`aspectOf(width, height)`) and converts z itself; without the shape it refuses
+to run. `clip4-2` models keep working. V3.1 and V4 must **not** be given converted z. Python and JavaScript agree (see the report).
