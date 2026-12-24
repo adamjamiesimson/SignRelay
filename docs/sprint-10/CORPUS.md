@@ -23,7 +23,7 @@ Attribution for CC BY sources ships in the model card.
 | [ASL-Skeleton3D](https://zenodo.org/records/5484110) and ASL-Phono | CC BY 4.0 | Derived from ASLLVD, which has its own terms. The tag alone does not settle it |
 | [ASL for semantic communications](https://zenodo.org/records/14635573) | CC BY 4.0 | Still pictures of letters |
 | [Ghanaian Sign Language Lexicon](https://zenodo.org/records/4533753) | CC BY 4.0 | One signer, OpenPose points instead of MediaPipe, another language |
-| [Greek Sign Language dataset](https://zenodo.org/records/4756317) | CC BY 4.0 | Compatible: 40,785 cut-out signs, 7 signers, studio camera. 135 GB with depth. Another language; see the result for Spanish below before fetching it |
+| [Greek Sign Language dataset](https://zenodo.org/records/4756317) | CC BY 4.0 | Compatible, and the best lead for **continuous** signing: 10,290 real sentences by 7 signers with the order of the signs. Inspected: the download holds sentence pictures only, with times per sentence and not per sign; the 40,785 cut-out signs of the paper are not in it. About 26 GB of pictures and several hours of processing. Another language. Not fetched in this sprint |
 | [Azerbaijani AzSLD](https://zenodo.org/records/13860232) | CC BY 4.0 | Its authors also ask for permission for commercial use |
 | [SignBD-Word](https://zenodo.org/records/6779843), Slovo, 2M-Flores-ASL | share-alike | Would put share-alike conditions on the model. Left out until the owner decides |
 | [BIM-SIGN](https://zenodo.org/records/21635765) | CC BY-NC 4.0 | Non-commercial |

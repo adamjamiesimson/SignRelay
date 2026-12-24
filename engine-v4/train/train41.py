@@ -47,7 +47,7 @@ def load_sets(a):
 
 def main():
     ap = argparse.ArgumentParser(); A = lambda n, d, **k: ap.add_argument(f"--{n}", default=d, type=type(d) if d is not None else str, **k)
-    ap.add_argument("--cache", required=True); ap.add_argument("--out", required=True); A("z", "long"); A("hands", "table"); A("cam", 0.); A("swl", 0.); ap.add_argument("--slma", action="store_true"); A("outside-share", .5); A("outside-skip", None)
+    ap.add_argument("--cache", required=True); ap.add_argument("--out", required=True); A("z", "long"); A("hands", "table"); A("cam", 0.); ap.add_argument("--share", type=float, nargs=4, default=list(D.SHARE), help="chance of a second hand: one-handed word, both move, base hand, unsure"); A("swl", 0.); ap.add_argument("--slma", action="store_true"); A("outside-share", .5); A("outside-skip", None)
     A("kind", "tcn"); A("dim", 256); A("depth", 2); A("k", 17); A("epochs", 16); A("bs", 128); A("lr", 2e-3); A("wd", .05); A("drop", .2); A("head-drop", .4); A("scale", 0.); A("unk", .3); A("balance", .3); A("smooth", .1); A("ema", .998); A("seed", 0); A("threads", 4); A("keep", 1.)
     ap.add_argument("--drop-feat", nargs="*", default=[]); A("init", None); A("lr-body", 1.); A("kd31", 0.); ap.add_argument("--runs31", nargs="*", default=[]); ap.add_argument("--teacher", nargs="*", default=[]); A("distill", .5); A("temp", 2.); A("eval-every", 4); A("save-dev", "")
     a = ap.parse_args(); torch.set_num_threads(a.threads); torch.manual_seed(a.seed); g = torch.Generator().manual_seed(a.seed); rng = np.random.default_rng(a.seed); os.makedirs(a.out, exist_ok=True); x, ln, y, aux, one, zf, src, kind, n_aux, B = load_sets(a)
@@ -68,7 +68,7 @@ def main():
         t0 = time.time(); model.train(); order = rng.permutation(np.nonzero(rng.random(len(y)) < share)[0]); tl = 0.; big = a.bs * 16; bs = []
         for i in range(0, len(order), big): o = order[i:i + big]; o = o[np.argsort(ln[o] + rng.uniform(0, 6, len(o)))]; bs += [o[j:j + a.bs] for j in range(0, len(o), a.bs) if len(o[j:j + a.bs]) == a.bs]
         for bi in rng.permutation(len(bs)):
-            j = bs[bi]; X, V, M = D.augment(torch.from_numpy(x[j, :max(8, int(ln[j].max()))].astype(np.float32)), torch.from_numpy(ln[j]), torch.from_numpy(kind[j]), torch.from_numpy(one[j]), g, B, a.hands, a.cam); yt, gt = torch.from_numpy(y[j]), torch.from_numpy(aux[j]); T = max(8, int(M.sum(1).max())); X, V, M = X[:, :T], V[:, :T], M[:, :T]
+            j = bs[bi]; X, V, M = D.augment(torch.from_numpy(x[j, :max(8, int(ln[j].max()))].astype(np.float32)), torch.from_numpy(ln[j]), torch.from_numpy(kind[j]), torch.from_numpy(one[j]), g, B, a.hands, a.cam, share=a.share); yt, gt = torch.from_numpy(y[j]), torch.from_numpy(aux[j]); T = max(8, int(M.sum(1).max())); X, V, M = X[:, :T], V[:, :T], M[:, :T]
             with torch.autocast("cpu", torch.bfloat16): z, h, _ = model(X, V, M)
             z = z.float(); k = yt >= 0; loss = F.cross_entropy(z[k], yt[k], weight=cw, label_smoothing=a.smooth)
             back = torch.from_numpy(zf[j])[:, None, None]; Xd = X

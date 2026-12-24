@@ -49,7 +49,10 @@ def bank(stores, most=6000):
     k = np.random.default_rng(0).permutation(len(S))[:most]; return tuple(torch.from_numpy(np.array(v, np.float32)[k]) for v in (S, P, Z))
 
 
-def add_second(q, v, fm, kind, mid, sw, g, B, share=(.05, .65, .65, .35)):
+SHARE = (.05, .65, .65, .35)
+
+
+def add_second(q, v, fm, kind, mid, sw, g, B, share=SHARE):
     """q [B,T,55,3] with one visible hand, kind [B] from hands523 (0 one, 1 both move, 2 base, 3 unsure). share: chance of a second hand."""
     R = lambda *s: torch.rand(*s, generator=g); one, two = v[:, :, 0].sum(1) > 0, v[:, :, 21].sum(1) > 0; I = torch.nonzero((one ^ two) & (R(len(q)) < torch.tensor(share)[kind]))[:, 0]
     if not len(I): return q, v
@@ -80,11 +83,11 @@ def camera(q, v, g, share, yaw=.4, pitch=.25):
     out[:, :, 42:, 0] = (q[:, :, 42:, 0] - c[..., 0]) * f(ca) + c[..., 0]; return out * v[..., None]
 
 
-def augment(x, ln, kind, synth, g, B, hands="table", cam=0., strength=1.):
+def augment(x, ln, kind, synth, g, B, hands="table", cam=0., strength=1., share=SHARE):
     """data.augment with the second hand and the camera replaced. synth [B]: clip may receive a second hand."""
     if hands == "v4": X, V, M = D4.augment(x, ln, synth, g, .35, strength)
     else:
         q, v, fm = D4.augment_time(x, ln, g); sh = v[:, :, 49] & v[:, :, 50]; ns = sh.sum(1).clamp(min=1)[:, None]; mid = ((q[:, :, 49, :2] + q[:, :, 50, :2]) / 2 * sh[..., None]).sum(1) / ns; sw = ((q[:, :, 49, :2] - q[:, :, 50, :2]).norm(dim=-1) * sh).sum(1) / ns[:, 0]; sw = torch.where(sh.any(1), sw.clamp(min=.05), torch.full_like(sw, .3))
-        if hands == "table": J = torch.nonzero(synth & sh.any(1))[:, 0]; q[J], v[J] = add_second(q[J], v[J], fm[J], kind[J], mid[J], sw[J], g, B)
+        if hands == "table": J = torch.nonzero(synth & sh.any(1))[:, 0]; q[J], v[J] = add_second(q[J], v[J], fm[J], kind[J], mid[J], sw[J], g, B, share)
         X, V, M = D4.augment_space(q, v, fm, sw, g, strength)
     return (camera(X, V, g, cam) if cam else X), V, M
