@@ -1,0 +1,8 @@
+{
+ "temperature": 0.75,
+ "max_unknown": 0.03,
+ "min_top1": 0.9,
+ "min_margin": null,
+ "min_proto": 0.775,
+ "min_hand_frames": 3
+}
