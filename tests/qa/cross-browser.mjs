@@ -46,7 +46,7 @@ const open = async (path = "/") => { await call("POST", `/session/${id}/url`, { 
   await until(() => evaluate("Object.keys(document.querySelector('[role=radio], .workspace-page, main') ?? {}).some(k => k.startsWith('__reactFiber'))"), "The page did not hydrate", 30000); };
 const words = () => evaluate("[...document.querySelectorAll('.transcript-entry .word')].map(e => e.textContent)");
 const camera = () => evaluate("document.querySelector('.camera-stage')?.dataset.camera ?? null");
-const start = async () => { await open(); await evaluate("localStorage.removeItem('signrelay.transcript.v1')"); await open(); await click("Start signing");
+const start = async () => { await open(); await evaluate("sessionStorage.clear()"); await open(); await click("Start signing");
   await until(async () => ["active", "error", "denied"].includes(await camera()), "The camera never settled", 60000);
   assert.equal(await camera(), "active", (await evaluate("document.querySelector('.camera-stage').innerText")).replace(/\s+/g, " ")); };
 const suggest = async text => { await evaluate(`void window.__qa.emit(${JSON.stringify(text)})`); await until(() => evaluate(`document.querySelector('.relay-decision .primary')?.getAttribute('aria-label') === ${JSON.stringify(`Add to transcript: ${text}`)}`), `"${text}" is not on screen`); };
@@ -116,6 +116,36 @@ const checks = {
   },
 };
 
+Object.assign(checks, {
+  "ending the session deletes the words, and they do not come back": async () => {
+    await start(); await add("Secret"); await click("End session"); await evaluate("[...document.querySelectorAll('dialog[open] button')].find(b => b.textContent === 'End session').click()");
+    await until(() => evaluate("/Session ended/.test(document.body.innerText)"), "No confirmation"); assert.equal(await evaluate("window.__qa.liveTracks()"), 0);
+    assert.equal(await evaluate("[...Object.values(localStorage), ...Object.values(sessionStorage)].join().includes('Secret')"), false);
+    await open(); await click("Start signing"); await until(async () => await camera() === "active", "The camera did not start", 60000); assert.deepEqual(await words(), []);
+  },
+  "a private session stores no words": async () => {
+    await start(); await click("Settings"); await click("Start a private session"); await click("Close settings"); await add("Whisper"); await pause(300);
+    assert.equal(await evaluate("[...Object.values(localStorage), ...Object.values(sessionStorage)].join().includes('Whisper')"), false);
+  },
+  "another camera can be chosen where there are two": async () => {
+    await start(); await add("Hello"); await pause(500);
+    const list = "document.querySelector('.select-field select')", using = () => evaluate("document.querySelector('video').srcObject?.getVideoTracks()[0]?.label ?? null");
+    if (!await evaluate(`!!${list}`)) return { cameras: await evaluate("window.__cameras ?? 'one, so there is nothing to choose'") };
+    const first = await using(); await evaluate(`void (() => { const s = ${list}; s.value = [...s.options].find(o => o.value !== s.value).value; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await until(async () => { const now = await using(); return now && now !== first; }, "The camera did not change"); await pause(500);
+    assert.equal(await evaluate("window.__qa.liveTracks()"), 1); assert.equal(await camera(), "active"); assert.deepEqual(await words(), ["Hello"]); return { from: first, to: await using() };
+  },
+  // Last: it stops the server.
+  "a return visit without a connection opens the translator": async () => {
+    instrument({ recognition: "real" }); await open("/?perf"); if (!await evaluate("'serviceWorker' in navigator")) return { service_worker: "not available in this browser build" };
+    await click("Start signing"); await until(async () => await camera() === "active", "The camera did not start", 60000);
+    await until(() => evaluate("[...document.querySelectorAll('#settings-offline + p')].some(p => /ASL/.test(p.textContent))"), "Never ready offline", 58000);
+    await relay.stop(); stopped = true; await open("/?perf"); await click("Start signing"); await until(async () => await camera() === "active", "The camera did not start offline", 60000);
+    await until(() => evaluate("/Model ready/.test(document.querySelector('[data-perf-stages]')?.textContent ?? '')"), "The model did not start offline", 58000);
+  },
+});
+let stopped = false;
+
 const results = [];
 try {
   await until(() => call("GET", "/status").then(() => true), "The driver did not start");
@@ -131,6 +161,6 @@ try {
     results.push({ browser: info, title, status: error ? "FAIL" : "pass", error: error?.message.slice(0, 600), evidence });
     console.log(`${error ? "✗" : "✓"} ${info ?? kind}: ${title} (${((Date.now() - began) / 1000).toFixed(1)} s)${error ? `\n    ${error.message.split("\n").slice(0, 4).join(" ")}` : evidence ? `\n    ${JSON.stringify(evidence)}` : ""}`);
   }
-} finally { service.kill(); await relay.stop(); }
+} finally { service.kill(); if (!stopped) await relay.stop(); }
 writeFileSync(join(out, "results.json"), JSON.stringify(results, null, 2) + "\n");
 process.exitCode = results.some(({ status }) => status === "FAIL") ? 1 : 0;

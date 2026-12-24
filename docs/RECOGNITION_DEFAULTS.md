@@ -16,10 +16,12 @@ People choose in **Settings → Recognition**. Only one runs at a time. The choi
 
 | Choice | What it does | What it costs |
 | --- | --- | --- |
-| **Standard** | Exactly what `main` runs: `model.onnx`, both hands, no bridging of stalls | Loses most signs when the camera stutters |
+| **Standard** | What `main` runs: `model.onnx`, both hands, no bridging of stalls (see below for the first seconds of a first visit) | Loses most signs when the camera stutters |
 | **Improved recognition** | Sprint 02: INT8 network (3.9 instead of 13.7 MB), only the signing hand, stalls up to 750 ms bridged, hands also looked for in the middle square of a landscape picture | More false activations on webcam recordings |
 | **Signing without pauses** | Improved, plus the continuous decoder | Many wrong words |
 | **Learn my signs** | SignRelay Adapt: up to 25 personal signs per language | About 1 in 10 untaught signs is taken for a taught one; about 180 MB more memory |
+
+**Standard's first moments.** On a device that does not have `model.onnx` yet (13.7 MB), Standard starts with the INT8 weights (3.9 MB) and changes to `model.onnx` a few seconds after it is ready. Everything else about Standard stays the same: both hands, no bridging, the same decision policy. On the 418 streams of the sprint 02 comparison, Standard gave the same answer with either file, except for 2 more right answers with INT8; the accepted wrong words and unknown signs were identical. `?perf` shows which weights answer. To make Standard wait for `model.onnx` as before, set `ASL_V31_QUICK_START_FILE` to `null` in `lib/asl-v31-assets.mjs` and rebuild the worker.
 
 "Improved" and "Signing without pauses" exist for ASL only. Other languages use Standard.
 
