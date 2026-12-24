@@ -81,3 +81,5 @@ V4.1 L is recommended over V4 L and S2 only if, on the final test:
 - The input contract `clip4-3` passes the camera's shape to the model, which gives every member the depth unit it was trained on.
 
 Cohorts, measures, threshold rule, recommendation rule and targets are unchanged.
+Threshold fitting uses the live worker's own cuts of the PopSign `val` streams and scores them outside the worker (`fit41.py`). The cuts do not depend on the model, and a
+check gave the same count of right suggestions within 1 of 2,339. The final test runs the real worker.
