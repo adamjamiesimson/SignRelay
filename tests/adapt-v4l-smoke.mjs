@@ -40,9 +40,11 @@ try {
     const list = examples.getAll(), names = signs.getAll(); names.onsuccess = () => { for (let copy = 0; copy < 40; copy++) { const ids = new Map(names.result.map(sign => [sign.id, `copy-${copy}-${sign.id}`])); for (const sign of names.result) signs.put({ ...sign, id: ids.get(sign.id), label: `COPY ${copy} ${sign.label}`, text: `Copy ${copy} ${sign.text}` });
       for (const example of list.result) { count++; const { previous: _, ...rest } = example, data = example.clip.data.slice(); data[copy] = data[copy] === -32768 ? -32768 : data[copy] + 1; examples.put({ ...rest, id: `copy-${copy}-${example.id}`, signId: ids.get(example.signId), embedding: null, clip: { ...example.clip, data }, fingerprint: `copy-${copy}-${example.fingerprint}` }); } } };
     change.oncomplete = () => { database.close(); ok(count + list.result.length); }; change.onerror = () => no(change.error); }; }));
-  // The page is closed again and again in the middle of the move. What was read stays read, nothing is lost, and it ends.
-  const progress = []; for (let i = 0; i < 4; i++) { await page.goto(`${origin}/adapt-lab?engine=v31-v4l-adapt5`); await page.getByText(/recordings left/).waitFor({ timeout: 60_000 }); await page.waitForTimeout(1000 + 1500 * i); const now = await stored(); assert.equal(now.length, total); progress.push(now.filter(item => V4L.test(item.model) || V4L.test(item.previous)).length); }
-  assert.deepEqual(progress, [...progress].sort((a, b) => a - b), "the move only goes forward"); assert.ok(progress.at(-1) > progress[0], `closing the page keeps what was read: ${progress}`); const moved = await (async () => { await open("v31-v4l-adapt5", both); return until(list => list.every(item => V4L.test(item.model) || V4L.test(item.previous)), 90_000); })(); assert.equal(moved.length, total);
+  // The page is closed again and again in the middle of the move, each time as soon as more was stored: on a fast machine all of it takes a few seconds.
+  // What was read stays read, nothing is lost, and it ends.
+  const read = list => list.filter(item => V4L.test(item.model) || V4L.test(item.previous)).length, progress = [read(await stored())]; assert.equal(progress[0], 6);
+  while (progress.length < 5 && progress.at(-1) < total) { await page.goto(`${origin}/adapt-lab?engine=v31-v4l-adapt5`); const now = await until(list => read(list) > progress.at(-1), 60_000); assert.equal(now.length, total); progress.push(read(now)); }
+  assert.ok(progress[1] < total, `the first visit was cut short: ${progress}`); const moved = await (async () => { await open("v31-v4l-adapt5", both); return until(list => list.every(item => V4L.test(item.model) || V4L.test(item.previous)), 90_000); })(); assert.equal(moved.length, total);
 
   // A download that fails or was changed: V3.1 goes on, and the signs are there.
   for (const how of ["missing", "changed"]) {
@@ -50,5 +52,5 @@ try {
     await open("v31-v4l-adapt5", classic); await camera(); assert.match(await recognised("circle"), /Adam/, how); assert.equal((await stored()).length, total); await page.unroute("**/models/asl-v4l/model.onnx");
   }
   const real = problems.filter(problem => !/ERR_FAILED/.test(problem)); assert.deepEqual(real, [], "no page errors"); assert.deepEqual(requests, [], "nothing may leave the site");
-  console.log(`Adapt V4 L smoke passed: on demand, shared V3.1, back to the default, ${total} recordings moved over ${progress.length + 1} visits (${progress.join(", ")}), missing and changed download.`);
+  console.log(`Adapt V4 L smoke passed: on demand, shared V3.1, back to the default, ${total} recordings moved over ${progress.length} visits (${progress.join(", ")}), missing and changed download.`);
 } catch (error) { await shot("v4l-failure"); console.error(asked.slice(-12), problems.slice(0, 5)); throw error; } finally { await browser.close(); }

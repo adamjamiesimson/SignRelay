@@ -206,7 +206,7 @@ Everything from Adapt 3.1 and 4.2 still works: approval for each correction, und
 | Back in the older app | 57 | 55 |
 | Upgraded again | 56 | 56 |
 
-Recordings, labels and settings were byte for byte the same after every step. While V4 L was still reading, V3.1 went on matching (57 of 60). In Chromium, 246 recordings moved over several visits, each cut short (6, 30, 150, 246). Full storage, a missing download and a changed file are tested too.
+Recordings, labels and settings were byte for byte the same after every step. While V4 L was still reading, V3.1 went on matching (57 of 60). In Chromium, 246 recordings moved over several visits, each cut short (6, 78, 150, 222, 246). Full storage, a missing download and a changed file are tested too.
 
 ### When the second hand is missing
 
