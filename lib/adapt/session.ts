@@ -45,7 +45,7 @@ export type Seen = { secondHandLost: boolean };
 type Port = Pick<Worker, "postMessage" | "terminate" | "onmessage" | "onerror">;
 
 /** Share of a take's hand frames without the second hand from which it is worth another try (docs/sprint-11/ADAPT5_REPORT.md, second hand). */
-const SECOND_HAND_LOST = 0.1;
+const SECOND_HAND_LOST = 0.3;
 const REPLY_TIMEOUT_MS = 15_000;
 const START_TIMEOUT_MS = 120_000;
 /** Recordings read per request, so that recognition gets its turn in between, and how many to collect, or how long to wait, before writing them: closing the page loses only what was not written. */

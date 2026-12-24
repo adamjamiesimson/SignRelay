@@ -1,0 +1,49 @@
+{
+ "two_hands_over_half": 67.1,
+ "right": {
+  "V3.1": {
+   "all": 42.1,
+   "one_hand": 36.3,
+   "two_hands": 42.3,
+   "another_day": 36.2,
+   "people": 13,
+   "lowest and highest person": [
+    26,
+    57
+   ]
+  },
+  "V4 L": {
+   "all": 52.0,
+   "one_hand": 41.6,
+   "two_hands": 53.4,
+   "another_day": 47.0,
+   "people": 13,
+   "lowest and highest person": [
+    34,
+    69
+   ]
+  },
+  "V3.1 with V4's hand assignment": {
+   "all": 41.1,
+   "one_hand": 34.2,
+   "two_hands": 42.1,
+   "another_day": 36.0,
+   "people": 13,
+   "lowest and highest person": [
+    27,
+    53
+   ]
+  },
+  "the same, slots swapped": {
+   "all": 35.5,
+   "one_hand": 22.1,
+   "two_hands": 36.6,
+   "another_day": 27.9,
+   "people": 13,
+   "lowest and highest person": [
+    20,
+    52
+   ]
+  }
+ }
+}

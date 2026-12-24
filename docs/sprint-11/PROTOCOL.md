@@ -69,3 +69,12 @@ A new system replaces 3.1 only if, on the confirming ASL data, it suggests at le
   also reported separately for signs with both hands visible in more than half, and in less than a fifth, of the frames with hands.
 - **Still open, and only outside ASL:** separate limits for languages without general words, and what to do about a lost second hand. Both are settled on LSFB
   development data and frozen by another commit before MINDS and the LSFB test are scored.
+
+## Freeze outside ASL (added 2026-12-24, before MINDS or the LSFB test were embedded or scored)
+
+- **Settled on LSFB development (13 people):** outside ASL, Adapt 5 suggests from .80 and asks from .50. Never-met signs then get a wrong word in 6 to 8 % of cases,
+  and not in 21 %. No landmark stage after V4 L (+1.1 points [−0.3, +2.7] on look-alikes). The lost second hand stays as it is in stored recordings, and is only
+  reported to the user, from 30 % of the frames.
+- **Main comparison:** F against A at **10 signs, 3 examples**, separately for MINDS and the LSFB test. Taught signs right when as many never-met signs get a wrong word
+  as with A. There are no general words outside ASL, so only the limit for taught signs moves. Other sizes and 1 example are reported beside it.
+- **"Not worse"** in the rule above means: the difference is not below 0 with its whole interval, on either set.
