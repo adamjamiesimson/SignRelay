@@ -1,0 +1,108 @@
+{
+ "recordings": 2478,
+ "lost_over_10": 25.2,
+ "lost_over_30": 5.0,
+ "two_hands_seen_over_30": 81.4,
+ "models": {
+  "V3.1": {
+   "similarity_between_readings": {
+    "lost over 10 %": 0.938,
+    "lost over 30 %": 0.786
+   },
+   "right": {
+    "as stored today": {
+     "all": {
+      "tests": 439,
+      "pct": 52.6
+     },
+     "a second hand was lost": {
+      "tests": 281,
+      "pct": 49.8
+     },
+     "none lost": {
+      "tests": 158,
+      "pct": 57.6
+     }
+    },
+    "second hand kept": {
+     "all": {
+      "tests": 439,
+      "pct": 53.3
+     },
+     "a second hand was lost": {
+      "tests": 281,
+      "pct": 50.5
+     },
+     "none lost": {
+      "tests": 158,
+      "pct": 58.2
+     }
+    },
+    "taught before, seen after": {
+     "all": {
+      "tests": 439,
+      "pct": 51.5
+     },
+     "a second hand was lost": {
+      "tests": 281,
+      "pct": 48.0
+     },
+     "none lost": {
+      "tests": 158,
+      "pct": 57.6
+     }
+    }
+   }
+  },
+  "V4 L": {
+   "similarity_between_readings": {
+    "lost over 10 %": 0.91,
+    "lost over 30 %": 0.722
+   },
+   "right": {
+    "as stored today": {
+     "all": {
+      "tests": 439,
+      "pct": 62.0
+     },
+     "a second hand was lost": {
+      "tests": 281,
+      "pct": 57.7
+     },
+     "none lost": {
+      "tests": 158,
+      "pct": 69.6
+     }
+    },
+    "second hand kept": {
+     "all": {
+      "tests": 439,
+      "pct": 63.6
+     },
+     "a second hand was lost": {
+      "tests": 281,
+      "pct": 61.2
+     },
+     "none lost": {
+      "tests": 158,
+      "pct": 67.7
+     }
+    },
+    "taught before, seen after": {
+     "all": {
+      "tests": 439,
+      "pct": 62.9
+     },
+     "a second hand was lost": {
+      "tests": 281,
+      "pct": 59.1
+     },
+     "none lost": {
+      "tests": 158,
+      "pct": 69.6
+     }
+    }
+   }
+  }
+ }
+}

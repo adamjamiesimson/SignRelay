@@ -1,0 +1,311 @@
+{
+ "development": {
+  "dataset": "popsign-v2.1",
+  "recordings": 23678,
+  "signers": 18,
+  "models": {
+   "v3.1": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "s2": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "v4-l": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "v4-r": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   }
+  },
+  "other_uses": {
+   "adapt3-dev": {
+    "role": "personalisation",
+    "recordings": 633,
+    "signers": 4
+   },
+   "adapt3-eval": {
+    "role": "personalisation",
+    "recordings": 1881,
+    "signers": 6
+   },
+   "adapt31-dev2": {
+    "role": "personalisation",
+    "recordings": 3493,
+    "signers": 8
+   },
+   "adapt31-fresh": {
+    "role": "personalisation",
+    "recordings": 4836,
+    "signers": 4
+   },
+   "adapt31-scale": {
+    "role": "personalisation",
+    "recordings": 1914,
+    "signers": 1
+   },
+   "adapt4-dev4": {
+    "role": "personalisation-dev",
+    "recordings": 23678,
+    "signers": 18
+   },
+   "fs-cal": {
+    "role": "development",
+    "recordings": 0,
+    "signers": 6
+   },
+   "holdout-1": {
+    "role": "test",
+    "recordings": 2898,
+    "signers": 10
+   },
+   "holdout-2-pop": {
+    "role": "test",
+    "recordings": 2903,
+    "signers": 10
+   },
+   "holdout-3-pop": {
+    "role": "test",
+    "recordings": 2946,
+    "signers": 10
+   },
+   "holdout-4-fs": {
+    "role": "test",
+    "recordings": 0,
+    "signers": 5
+   },
+   "holdout-4-pop": {
+    "role": "test",
+    "recordings": 227,
+    "signers": 10
+   },
+   "oct-development": {
+    "role": "development",
+    "recordings": 0,
+    "signers": 1
+   },
+   "oct-reserved": {
+    "role": "test",
+    "recordings": 0,
+    "signers": 2
+   },
+   "pop-val": {
+    "role": "development",
+    "recordings": 2148,
+    "signers": 8
+   },
+   "pop-val-neg": {
+    "role": "development",
+    "recordings": 115,
+    "signers": 7
+   },
+   "replay-s2-calibration": {
+    "role": "development",
+    "recordings": 19,
+    "signers": 8
+   },
+   "replay-s2-holdout": {
+    "role": "test",
+    "recordings": 21,
+    "signers": 16
+   }
+  },
+  "whole_dataset_reserved": null
+ },
+ "test A": {
+  "dataset": "asl-citizen",
+  "recordings": 5448,
+  "signers": 8,
+  "models": {
+   "v3.1": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "s2": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "v4-l": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "v4-r": {
+    "trained_on_recordings": 2317,
+    "trained_on_signers": 4
+   }
+  },
+  "other_uses": {
+   "adapt4-aslc": {
+    "role": "personalisation",
+    "recordings": 5448,
+    "signers": 8
+   },
+   "holdout-3-aslc": {
+    "role": "test",
+    "recordings": 152,
+    "signers": 4
+   },
+   "holdout-4-aslc": {
+    "role": "test",
+    "recordings": 551,
+    "signers": 4
+   }
+  },
+  "whole_dataset_reserved": null
+ },
+ "test B": {
+  "dataset": "popsign-v2.1",
+  "recordings": 15039,
+  "signers": 8,
+  "models": {
+   "v3.1": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 8
+   },
+   "s2": {
+    "trained_on_recordings": 1165,
+    "trained_on_signers": 8
+   },
+   "v4-l": {
+    "trained_on_recordings": 3217,
+    "trained_on_signers": 8
+   },
+   "v4-r": {
+    "trained_on_recordings": 3217,
+    "trained_on_signers": 8
+   }
+  },
+  "other_uses": {
+   "adapt4-new": {
+    "role": "personalisation",
+    "recordings": 15039,
+    "signers": 8
+   }
+  },
+  "whole_dataset_reserved": null
+ },
+ "test C": {
+  "dataset": "asl-citizen",
+  "recordings": 8400,
+  "signers": 14,
+  "models": {
+   "v3.1": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "s2": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "v4-l": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "v4-r": {
+    "trained_on_recordings": 1825,
+    "trained_on_signers": 4
+   }
+  },
+  "other_uses": {
+   "aslc-dev-s2": {
+    "role": "development",
+    "recordings": 196,
+    "signers": 3
+   },
+   "holdout-3-aslc": {
+    "role": "test",
+    "recordings": 144,
+    "signers": 4
+   },
+   "holdout-4-aslc": {
+    "role": "test",
+    "recordings": 825,
+    "signers": 7
+   },
+   "v4-dev-aslc": {
+    "role": "development",
+    "recordings": 437,
+    "signers": 3
+   }
+  },
+  "whole_dataset_reserved": null
+ },
+ "LSFB development": {
+  "dataset": "lsfb-isol",
+  "recordings": 6459,
+  "signers": 13,
+  "models": {
+   "v3.1": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "s2": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "v4-l": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "v4-r": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   }
+  },
+  "other_uses": {},
+  "whole_dataset_reserved": null
+ },
+ "LSFB test": {
+  "dataset": "lsfb-isol",
+  "recordings": 7097,
+  "signers": 14,
+  "models": {
+   "v3.1": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "s2": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "v4-l": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "v4-r": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   }
+  },
+  "other_uses": {},
+  "whole_dataset_reserved": null
+ },
+ "MINDS test": {
+  "dataset": "minds-libras",
+  "recordings": 1158,
+  "signers": 12,
+  "models": {
+   "v3.1": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "s2": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "v4-l": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   },
+   "v4-r": {
+    "trained_on_recordings": 0,
+    "trained_on_signers": 0
+   }
+  },
+  "other_uses": {},
+  "whole_dataset_reserved": "12 people, 20 signs, 5 repeats each, CC BY 4.0: kept whole as a personalisation test on signs the network has never seen"
+ }
+}

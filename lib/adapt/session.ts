@@ -4,6 +4,7 @@ import type { VisionFrame } from "../vision-types";
 import type { GeneralSignal, Recognition } from "./arbitration";
 import { frameFeatures, packClip, type LandmarkClip, type PackedClip } from "./clip";
 import type { Assessment, AssessmentTarget, EngineConfig, Insights, ProviderState } from "./engine";
+import { ADAPT_ENGINE } from "./flag";
 import type { ExampleNote, Guidance } from "./guidance";
 import type { Confusion } from "./learning";
 import type { AdaptStore } from "./store";
@@ -16,10 +17,11 @@ export type Observation = { clip: LandmarkClip; packed: PackedClip; embedding: E
 export type EngineStatus = { state: "off" | "starting" | "ready" | "failed"; network: boolean; /** Name of the model signs are matched with. */ model?: string; /** Saved examples still to be read by the newest model. Matching works meanwhile. */ updating?: number; problem?: string };
 
 export type AdaptRequest =
-  | { type: "start"; id: number; loadNetwork: boolean }
+  | { type: "start"; id: number; loadNetwork: boolean; /** lib/adapt/configurations.ts. The default when missing or unknown. */ configuration?: string }
+  | { type: "upgrade"; id: number }
   | { type: "configure"; id: number; config: EngineConfig }
   | { type: "recognise"; id: number; clip: LandmarkClip; external?: GeneralSignal | null }
-  | { type: "assess"; id: number; clip: LandmarkClip; target: AssessmentTarget; rawEnds: boolean }
+  | { type: "assess"; id: number; clip: LandmarkClip; target: AssessmentTarget; rawEnds: boolean; secondHandLost?: boolean }
   | { type: "guide"; id: number; target: AssessmentTarget }
   | { type: "review"; id: number }
   | { type: "backfill"; id: number; count: number }
@@ -27,7 +29,9 @@ export type AdaptRequest =
 type Embedded = { embeddings: { exampleId: string; embedding: Embedding }[]; state: ProviderState };
 export type AdaptReplies = {
   start: { network: boolean; model?: string; problem?: string };
-  configure: Embedded;
+  upgrade: { state: ProviderState; problem?: string };
+  /** `upgrade`: a better model could be loaded now that there are signs to compare with. */
+  configure: Embedded & { upgrade?: boolean };
   backfill: Embedded;
   insights: Insights;
   recognise: { recognition: Recognition; embedding: Embedding | null };
@@ -36,12 +40,16 @@ export type AdaptReplies = {
   review: ExampleNote[];
 };
 export type AdaptResponse = { id: number; result?: AdaptReplies[keyof AdaptReplies]; error?: string };
+/** What the camera showed of a take that its recording does not. */
+export type Seen = { secondHandLost: boolean };
 type Port = Pick<Worker, "postMessage" | "terminate" | "onmessage" | "onerror">;
 
+/** Share of a take's hand frames without the second hand from which it is worth another try (docs/sprint-11/ADAPT5_REPORT.md, second hand). */
+const SECOND_HAND_LOST = 0.3;
 const REPLY_TIMEOUT_MS = 15_000;
 const START_TIMEOUT_MS = 120_000;
-/** Recordings read per request, so that recognition gets its turn in between, and how many to collect before writing them. */
-const BACKFILL_BATCH = 8, SAVE_BATCH = 256;
+/** Recordings read per request, so that recognition gets its turn in between, and how many to collect, or how long to wait, before writing them: closing the page loses only what was not written. */
+const BACKFILL_BATCH = 8, SAVE_BATCH = 256, SAVE_MS = 1500;
 
 /**
  * Connects a camera to personal recognition for one language. Feed it tracked frames; it
@@ -53,7 +61,9 @@ export class AdaptSession {
   status: EngineStatus = { state: "off", network: false };
   observation: Observation | null = null;
 
-  private takes: ((clip: LandmarkClip) => void) | null = null;
+  private takes: ((clip: LandmarkClip, seen: Seen) => void) | null = null;
+  /** Frames since the last sign with a hand, and those where the second hand got the first one's label and was dropped (frameFeatures). */
+  private hands = { frames: 0, lost: 0 };
   private external: (() => GeneralSignal | null) | null = null;
   private segmenter = new AslV31Segmenter();
   private worker: Port | null = null;
@@ -71,7 +81,7 @@ export class AdaptSession {
   private statusListeners = new Set<() => void>();
 
   constructor(private store: AdaptStore, language: LanguageId,
-    private createWorker: () => Port = () => new Worker("/workers/adapt.worker.js", { type: "module" })) {
+    private createWorker: () => Port = () => new Worker("/workers/adapt.worker.js", { type: "module" }), private configuration: string | undefined = ADAPT_ENGINE) {
     this.language = language;
     this.unsubscribe = store.subscribe(() => this.sync());
     this.sync();
@@ -81,7 +91,7 @@ export class AdaptSession {
   onStatus(listener: () => void) { this.statusListeners.add(listener); return () => { this.statusListeners.delete(listener); }; }
 
   /** While teaching: completed signs go to `listener` instead of being recognised. Returns a stop function. */
-  captureTakes(listener: (clip: LandmarkClip) => void) { this.takes = listener; return () => { if (this.takes === listener) this.takes = null; }; }
+  captureTakes(listener: (clip: LandmarkClip, seen: Seen) => void) { this.takes = listener; return () => { if (this.takes === listener) this.takes = null; }; }
   /** Supplies the app's own result for the same sign, for languages without V3.1 (docs/adapt/INTEGRATION.md). */
   setGeneralSource(read: (() => GeneralSignal | null) | null) { this.external = read; }
 
@@ -89,8 +99,11 @@ export class AdaptSession {
   pushFrame(frame: VisionFrame, aspect?: number) {
     if (this.closed || this.status.state === "off") return { reason: "hands" as const };
     const { reason, clip } = this.segmenter.observe(frame.timestamp, frameFeatures(frame, aspect));
+    if (frame.hands.length) this.hands.frames++;
+    if (frame.hands.length === 2 && frame.hands[0].handedness !== "Unknown" && frame.hands[0].handedness === frame.hands[1].handedness) this.hands.lost++;
     if (clip) {
-      if (this.takes) this.takes(clip);
+      const seen = { secondHandLost: this.hands.lost > this.hands.frames * SECOND_HAND_LOST }; this.hands = { frames: 0, lost: 0 };
+      if (this.takes) this.takes(clip, seen);
       else void this.recognise(clip).catch(() => { /* reported through status */ });
     }
     return { reason };
@@ -108,9 +121,9 @@ export class AdaptSession {
     return observation;
   }
 
-  async assess(clip: LandmarkClip, target: AssessmentTarget, rawEnds = true) {
+  async assess(clip: LandmarkClip, target: AssessmentTarget, rawEnds = true, { secondHandLost }: Partial<Seen> = {}) {
     await this.configured;
-    return this.call("assess", { clip, target, rawEnds });
+    return this.call("assess", { clip, target, rawEnds, secondHandLost });
   }
 
   /** What to do next while teaching (lib/adapt/guidance.ts). Null when there is no measured basis for advice. */
@@ -124,7 +137,7 @@ export class AdaptSession {
   noteConfusion(confusion: Confusion) { this.confusions = [...this.confusions.slice(-99), confusion]; }
 
   /** Call on camera stop, tracking loss or language change: a sign never spans a break. */
-  reset() { this.segmenter.reset(); this.forget(); }
+  reset() { this.segmenter.reset(); this.hands = { frames: 0, lost: 0 }; this.forget(); }
   forget() { this.generation++; this.observation = null; }
 
   close() {
@@ -161,7 +174,7 @@ export class AdaptSession {
       };
       worker.onerror = event => { (event as Event).preventDefault?.(); if (worker === this.worker) this.fail("Personal recognition stopped unexpectedly."); };
       this.setStatus({ state: "starting", network: false });
-      this.call("start", { loadNetwork: true }).then(({ network, model, problem }) => {
+      this.call("start", { loadNetwork: true, configuration: this.configuration }).then(({ network, model, problem }) => {
         this.setStatus({ state: "ready", network, model, problem });
         this.configure();
       }).catch(error => { if (worker === this.worker) this.fail(error.message); });
@@ -175,7 +188,18 @@ export class AdaptSession {
     const signs = this.store.signs({ language: this.language });
     const config: EngineConfig = { language: this.language, enabled: this.store.settings.enabled, signs,
       examples: signs.flatMap(sign => this.store.examples(sign.id)) };
-    this.configured = this.call("configure", { config }).then(result => { void this.keep(result.embeddings).then(() => this.fill(result.state)); }).catch(() => { /* matching falls back to the general result */ });
+    this.configured = this.call("configure", { config }).then(result => { void this.keep(result.embeddings).then(() => result.upgrade ? this.upgrade() : this.fill(result.state)); }).catch(() => { /* matching falls back to the general result */ });
+  }
+
+  /** Load the better model without holding anything up. If that fails, matching stays as it is and `status.problem` says why. */
+  private async upgrade() {
+    const worker = this.worker;
+    try {
+      const { state, problem } = await this.call("upgrade", {});
+      if (worker !== this.worker) return;
+      this.setStatus({ ...this.status, model: state.name ?? this.status.model, ...(problem ? { problem } : {}) });
+      await this.fill(state);
+    } catch { /* the worker stopped */ }
   }
 
   /** Let a new model read the saved recordings, a few at a time. Safe to interrupt: what was read is saved, the rest is done next time. */
@@ -183,13 +207,13 @@ export class AdaptSession {
     if (this.filling) return;
     this.filling = true;
     const worker = this.worker;
-    let unsaved: Embedded["embeddings"] = [];
+    let unsaved: Embedded["embeddings"] = [], savedAt = performance.now();
     try {
       while (state.pending && worker === this.worker && !this.closed) {
         this.setStatus({ ...this.status, model: state.name ?? undefined, updating: state.pending });
         const next: Embedded = await this.call("backfill", { count: BACKFILL_BATCH });
         unsaved.push(...next.embeddings);
-        if (unsaved.length >= SAVE_BATCH) { const ready = unsaved; unsaved = []; await this.keep(ready); }
+        if (unsaved.length >= SAVE_BATCH || performance.now() - savedAt > SAVE_MS) { const ready = unsaved; unsaved = []; await this.keep(ready); savedAt = performance.now(); }
         state = next.state;
       }
     } catch { /* the worker stopped; it starts over from what was saved */ }

@@ -2,9 +2,11 @@
 
 Adapt lets a person teach SignRelay their own signs from a few recordings, on their own device. It covers their way of signing a word, name signs, community signs, and private gestures that stand for a phrase.
 
-It is experimental and off by default. Keep a trial to about 25 signs per person: the more signs are taught, the fewer are recognised. On independent signers, version 4.2 recognised signs no better than 3.1, but asked far fewer pointless questions. [EVALUATION-4.md](EVALUATION-4.md) has the current results and limits, [EVALUATION-3.1.md](EVALUATION-3.1.md) and [EVALUATION.md](EVALUATION.md) those of earlier versions. [INTEGRATION.md](INTEGRATION.md) explains how to add it to the app.
+It is experimental and off by default. The version in use is 3.1 on the V3.1 model. A newer model, V4 L, recognised taught signs better on independent signers and can be chosen for tests: see the [Adapt 5 report](../sprint-11/ADAPT5_REPORT.md) and its [integration handoff](../sprint-11/INTEGRATION_HANDOFF.md). Keep a trial to about 25 signs per person: the more signs are taught, the fewer are recognised. On independent signers, version 4.2 recognised signs no better than 3.1, but asked far fewer pointless questions. [EVALUATION-4.md](EVALUATION-4.md) has the current results and limits, [EVALUATION-3.1.md](EVALUATION-3.1.md) and [EVALUATION.md](EVALUATION.md) those of earlier versions. [INTEGRATION.md](INTEGRATION.md) explains how to add it to the app.
 
 ## How it works
+
+This describes the rules of 4.2 and 5. Those of 3.1, the default, have no word as an extra example, don't count the signs a person has taught, and don't offer two names for one movement.
 
 1. **Find the sign.** V3.1's segmenter cuts one complete sign out of the camera's landmarks: hands up, sign, hands at rest.
 2. **Run the general model once.** The frozen network returns its general answer and an embedding of the movement: 384 numbers in V3.1.
@@ -32,7 +34,7 @@ The three chances depend on how similar the sign is to the closest personal sign
 - **General words.** One is only suggested when V3.1's own policy accepts it. Adapt can hold a general suggestion back, never add one. Without personal signs, the result is exactly V3.1's.
 - **Other recognisers.** One without calibration (every language except ASL) can never be overruled automatically.
 - **Explanations.** Every decision carries a `reason` and a sentence for the user (`explanation`).
-- **Numbers.** Every fitted value belongs to one general model. V3.1's are in `lib/adapt/tuning-v31.ts` and `space-data.ts`, written by `fit42.py`, `fit.py` and `space_file.py` in `evaluation/adapt/v4/` from development signers only. Landmark matching has its own in `calibration.ts`.
+- **Numbers.** Every fitted value belongs to one general model. Those of V3.1 with version 4.2's rules are in `lib/adapt/tuning-v31.ts` and `space-data.ts`, written by `fit42.py`, `fit.py` and `space_file.py` in `evaluation/adapt/v4/` from development signers only. Landmark matching has its own in `calibration.ts`.
 
 ## What is checked while teaching
 
@@ -89,15 +91,15 @@ The original panel's signs are copied into Adapt the first time it opens. They a
 | --- | --- |
 | `lib/adapt/engine.ts` | Matching and checks between recordings |
 | `lib/adapt/arbitration.ts`, `calibration.ts` | Decision rules, numbers for landmark matching |
-| `lib/adapt/provider.ts`, `providers.ts` | What a general model must offer, and the list of models |
-| `lib/adapt/tuning.ts`, `tuning-v31.ts` | Every fitted number that belongs to one model |
+| `lib/adapt/provider.ts`, `configurations.ts` | What a general model must offer, and the named configurations a build can choose |
+| `lib/adapt/tuning.ts`, `tuning-v31.ts`, `tuning-v4l.ts` | Every fitted number that belongs to one model |
 | `lib/adapt/learning.ts` | Advice about saved signs |
 | `lib/adapt/host.ts` | What runs in the worker, including the move to a new model |
-| `lib/adapt/space.ts`, `space-data.ts` | The space personal signs are compared in |
+| `lib/adapt/space.ts`, `space-data*.ts` | The space personal signs are compared in, one file per model and version |
 | `lib/adapt/guidance.ts` | Teaching advice and review of saved examples |
 | `lib/adapt/quality.ts` | Checks on one recording |
 | `lib/adapt/clip.ts`, `descriptor.ts`, `dtw.ts` | Landmark format and landmark matching |
-| `lib/adapt/asl-v31-embedder.ts` | Reads the frozen V3.1 network, hash-checked |
+| `lib/adapt/asl-v31-embedder.ts`, `asl-v4l-embedder.ts`, `pinned.ts` | Read the frozen V3.1 and V4 L networks, hash-checked |
 | `lib/adapt/store.ts`, `backend.ts`, `validate.ts`, `legacy.ts`, `backup.ts` | Storage, migration, backup |
 | `lib/adapt/session.ts`, `workers/adapt.worker.ts` | Connects a camera to matching in a worker |
 | `lib/adapt/trial/`, `components/adapt/trial/`, `app/adapt-trial/` | The draft signer trial |
@@ -121,4 +123,8 @@ node tests/adapt-browser-smoke.mjs http://localhost:3100
 node tests/adapt-trial-smoke.mjs http://localhost:3100
 ```
 
-The first covers teaching, testing, correcting, undo, reload, deletion, encrypted backup and language separation with real IndexedDB, the real worker and real V3.1. The second runs the whole trial, including complete deletion, and takes a few minutes. The hands are synthetic, so both prove the workflow, not recognition.
+```bash
+node tests/adapt-v4l-smoke.mjs http://localhost:3100
+```
+
+The first covers teaching, testing, correcting, undo, reload, deletion, encrypted backup and language separation with real IndexedDB, the real worker and real V3.1. The second runs the whole trial, including complete deletion, and takes a few minutes. The third moves saved signs to V4 L, with the page closed again and again on the way, and with its download missing or damaged. The hands are synthetic, so all three prove the workflow, not recognition.

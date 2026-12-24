@@ -37,11 +37,30 @@ export interface EmbeddingProvider {
   readonly tuning: Tuning | null;
   /** Null when the clip has too little to go on. */
   embed(clip: LandmarkClip): Promise<ProviderOutput | null>;
+  /** The embedding alone, where the general answer costs extra. For reading saved recordings. */
+  embedOnly?(clip: LandmarkClip): Promise<Pick<ProviderOutput, "embedding"> | null>;
+  /** When the general answer comes from another model: that model, which must stay open. */
+  readonly words?: EmbeddingProvider;
   close?(): void;
 }
 
 /** A model this build can load. `model` is known before loading, so stored embeddings can be matched to it. */
-export type ProviderSource = { readonly model: string; load(): Promise<EmbeddingProvider> };
+export type ProviderSource = { readonly model: string;
+  /** Load it only once there is a recording to compare with. Until then the next source does the work. */
+  readonly whenTaught?: boolean;
+  /** @param loaded providers already running, to share instead of loading them twice. */
+  load(loaded?: readonly EmbeddingProvider[]): Promise<EmbeddingProvider> };
+
+/** General words from one model, personal signs compared with another. Both run on every sign. Embeddings carry the id of `signs`, so the two models' vectors never meet. */
+export function splitProvider(words: EmbeddingProvider, signs: EmbeddingProvider): EmbeddingProvider {
+  return { ...signs, name: `${words.name} + ${signs.name}`, words,
+    close() { signs.close?.(); words.close?.(); },
+    embedOnly: clip => signs.embed(clip),
+    async embed(clip) {
+      const [general, own] = [await words.embed(clip), await signs.embed(clip)];
+      return general && own && { embedding: own.embedding, general: general.general };
+    } };
+}
 
 /** Why a provider can't be used, or null. Checked once after loading: a wrong pairing must fail here and not as odd matches. */
 export function providerProblem(provider: EmbeddingProvider): string | null {
@@ -49,6 +68,7 @@ export function providerProblem(provider: EmbeddingProvider): string | null {
   if (!model || !Number.isInteger(size) || size < 1) return "The model does not say what it produces.";
   if (!tuning) return `${provider.name} has no fitted limits for personal signs yet.`;
   if (tuning.model !== model) return `${provider.name} came with limits fitted for another model.`;
+  if (tuning.words !== provider.words?.model) return `${provider.name} came with limits fitted for other general words.`;
   if (tuning.space.size !== size) return `${provider.name} came with a matching space of another size.`;
   if (prototypes.length !== labels.length * size || !prototypes.every(Number.isFinite)) return `${provider.name} has damaged word prototypes.`;
   return null;
@@ -56,14 +76,14 @@ export function providerProblem(provider: EmbeddingProvider): string | null {
 
 export type LoadedProvider = { provider: EmbeddingProvider | null; problems: string[] };
 /** The first source, in order of preference, that loads and passes the checks. A broken new model falls back to the one before it. */
-export async function loadProvider(sources: readonly ProviderSource[]): Promise<LoadedProvider> {
+export async function loadProvider(sources: readonly ProviderSource[], loaded: readonly EmbeddingProvider[] = []): Promise<LoadedProvider> {
   const problems: string[] = [];
   for (const source of sources) {
     try {
-      const provider = await source.load(), problem = provider.model === source.model ? providerProblem(provider) : "The loaded model is not the expected version.";
+      const provider = await source.load(loaded), problem = provider.model === source.model ? providerProblem(provider) : "The loaded model is not the expected version.";
       if (!problem) return { provider, problems };
       problems.push(problem);
-      provider.close?.();
+      if (!provider.words || !loaded.includes(provider.words)) provider.close?.();
     } catch (error) { problems.push(error instanceof Error ? error.message : String(error)); }
   }
   return { provider: null, problems };

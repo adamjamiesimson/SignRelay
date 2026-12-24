@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { ASL_V31_SOURCE } from "../lib/adapt/asl-v31-embedder";
 import { MemoryBackend } from "../lib/adapt/backend";
 import { packClip, type LandmarkClip } from "../lib/adapt/clip";
 import { AdaptEngine } from "../lib/adapt/engine";
 import { loadProvider, providerProblem, type EmbeddingProvider, type ProviderSource } from "../lib/adapt/provider";
-import { PROVIDERS } from "../lib/adapt/providers";
+import { CONFIGURATIONS } from "../lib/adapt/configurations";
 import { AdaptSession } from "../lib/adapt/session";
 import { AdaptStore } from "../lib/adapt/store";
 import { v31Tuning } from "../lib/adapt/tuning-v31";
@@ -40,7 +39,7 @@ describe("choosing a model", () => {
     expect(provider).toBe(old); expect(problems).toEqual(["download failed", expect.stringMatching(/no fitted limits/), expect.stringMatching(/not the expected version/)]); expect(unfitted.closed).toBe(true);
   });
   it("knows every model's id without loading it, and none twice", () => {
-    expect(PROVIDERS).toContain(ASL_V31_SOURCE); expect(PROVIDERS.every(item => /^[a-z0-9.-]+:[0-9a-f]{12}$/.test(item.model))).toBe(true); expect(new Set(PROVIDERS.map(item => item.model)).size).toBe(PROVIDERS.length);
+    for (const sources of Object.values(CONFIGURATIONS)) { const ids = sources.map(item => item.model); expect(ids.every(id => /^[a-z0-9.-]+:[0-9a-f]{12}$/.test(id))).toBe(true); expect(new Set(ids).size).toBe(ids.length); }
   });
 });
 

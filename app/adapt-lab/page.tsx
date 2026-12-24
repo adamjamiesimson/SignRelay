@@ -11,6 +11,8 @@ import styles from "./page.module.css";
 /** Development sandbox for SignRelay Adapt. Removed from public exports unless the feature is enabled. */
 export default function AdaptLabPage() {
   const [language, setLanguage] = useState<LanguageId>("asl");
+  // ?engine=v4l-adapt5 tries another configuration (lib/adapt/configurations.ts) here only.
+  const [engine] = useState(() => typeof window === "undefined" ? undefined : new URLSearchParams(window.location.search).get("engine") ?? undefined);
   return (
     <main className={styles.page}>
       <header className={styles.header}>
@@ -21,7 +23,7 @@ export default function AdaptLabPage() {
           </select>
         </label>
       </header>
-      <AdaptProvider language={language} fallback={<p role="status">Opening your saved signs…</p>}><Lab /></AdaptProvider>
+      <AdaptProvider language={language} configuration={engine} fallback={<p role="status">Opening your saved signs…</p>}><Lab /></AdaptProvider>
     </main>
   );
 }

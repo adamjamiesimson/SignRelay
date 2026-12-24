@@ -1,16 +1,16 @@
 import type { LanguageId } from "../model-adapters";
 import { arbitrate, generalOnly, sameWord, type GeneralSignal, type PersonalMatch, type Recognition } from "./arbitration";
 import { LANDMARK_CONFIDENCE, LANDMARK_DECISION, LANDMARK_LIMITS } from "./calibration";
-import { unpackClip, type LandmarkClip, type PackedClip } from "./clip";
+import { bothHands, unpackClip, type LandmarkClip, type PackedClip } from "./clip";
 import { describe, describeLegacyRows, STEPS, type Descriptor } from "./descriptor";
 import { dtwDistance } from "./dtw";
 import { legacyAspect } from "./legacy";
-import { guide, reviewExamples, type ExampleNote, type Guidance, type Rival } from "./guidance";
+import { guide, oneHanded, reviewExamples, type ExampleNote, type Guidance, type Rival } from "./guidance";
 import { confusionAdvice, impact, selfTest, standFor, wordVector, type Candidate, type Confusion, type ConfusionAdvice, type Impact, type SignReport } from "./learning";
 import type { EmbeddingProvider, GeneralOutput } from "./provider";
 import { assessRecording, type QualityIssue, type QualityReport } from "./quality";
 import { dot, prototypeOf, toSpace } from "./space";
-import { featureValues, jointConfidence, logit, probability, type Evidence, type Tuning } from "./tuning";
+import { featureValues, jointConfidence, limitsFor, logit, probability, type Evidence, type Tuning } from "./tuning";
 import { embeddingFor, labelKey, type Movement, type PersonalExample, type PersonalSign, type SignKind, type StoredEmbedding } from "./types";
 import { LEGACY_ROW_VALUES } from "./validate";
 
@@ -78,8 +78,12 @@ export class AdaptEngine {
 
   constructor(provider: EmbeddingProvider | null = null) { this.setProviders(provider ? [provider] : []); }
 
+  /** A model that is about to be loaded. Recordings it has read already need no other reader. */
+  private expected: string | null = null;
+
   /** @param providers newest first, already checked with `providerProblem`. */
-  setProviders(providers: EmbeddingProvider[]) {
+  setProviders(providers: EmbeddingProvider[], expected: string | null = null) {
+    this.expected = expected;
     this.loaded = providers.map(provider => {
       const { labels, prototypes, size, tuning } = provider, words = new Float32Array(prototypes.length);
       if (!tuning) throw new Error(`${provider.name} has no fitted limits for personal signs.`);
@@ -116,13 +120,13 @@ export class AdaptEngine {
   private missing(target = this.loaded[0]) {
     if (!target) return [];
     const { model } = target.provider;
-    return this.config.examples.filter(example => example.clip && !this.stored(example, model) && !this.refused.has(`${model} ${example.id}`));
+    return this.config.examples.filter(example => example.clip && !this.stored(example, model) && !(this.expected && this.stored(example, this.expected)) && !this.refused.has(`${model} ${example.id}`));
   }
 
   private async embedMissing(count: number): Promise<Computed> {
     const target = this.loaded[0], out: Computed = [];
     for (const example of this.missing().slice(0, count)) {
-      const { model, size } = target.provider, key = `${model} ${example.id}`, values = (await target.provider.embed(unpackClip(example.clip!)))?.embedding;
+      const { model, size } = target.provider, key = `${model} ${example.id}`, read = target.provider.embedOnly ?? target.provider.embed, values = (await read.call(target.provider, unpackClip(example.clip!)))?.embedding;
       if (!values || values.length !== size || !values.every(Number.isFinite)) { this.refused.add(key); continue; }
       const embedding = { model, values };
       this.computed.set(key, embedding);
@@ -156,6 +160,12 @@ export class AdaptEngine {
     }).filter(entry => entry.examples > 0);
   }
 
+  /** What the matching model makes of a clip. The general half is left out where it costs extra and says nothing. */
+  private async read(clip: LandmarkClip, only = false): Promise<{ embedding: Float32Array; general?: GeneralOutput } | null> {
+    const provider = this.active?.provider;
+    return provider ? provider.embedOnly && (only || !this.native) ? provider.embedOnly(clip) : provider.embed(clip) : null;
+  }
+
   /** The general words mean something only in the model's own language. */
   private get native() { return !!this.active && this.config.language === this.active.provider.vocabulary; }
   private get wordList() { return { size: this.active!.provider.size, values: this.active!.words }; }
@@ -167,20 +177,20 @@ export class AdaptEngine {
   }
 
   async recognise(clip: LandmarkClip, external: GeneralSignal | null = null): Promise<{ recognition: Recognition; embedding: StoredEmbedding | null }> {
-    const { active } = this, output = await active?.provider.embed(clip) ?? null, view = this.native ? output?.general ?? null : null, tuning = active?.provider.tuning ?? null;
+    const { active } = this, output = await this.read(clip), view = this.native ? output?.general ?? null : null, tuning = active?.provider.tuning ?? null;
     const embedding = output && active ? { model: active.provider.model, values: output.embedding } : null;
     if (!this.config.enabled) { const general = view ? generalSignal(view, null, tuning!) : external; return { recognition: { decision: generalOnly(general), general, personal: [] }, embedding }; }
     const { personal, generalConfidence } = this.match(clip, output ? toSpace(tuning!.space, output.embedding) : null, view);
     const general = view ? generalSignal(view, generalConfidence, tuning!) : external;
-    return { recognition: { decision: arbitrate(general, personal, tuning?.limits ?? LANDMARK_DECISION), general, personal: personal.slice(0, 5) }, embedding };
+    return { recognition: { decision: arbitrate(general, personal, tuning ? limitsFor(tuning, !!view) : LANDMARK_DECISION), general, personal: personal.slice(0, 5) }, embedding };
   }
 
   /** Quality of a recording by itself, and against everything already taught. */
-  async assess(clip: LandmarkClip, target: AssessmentTarget, rawEnds = true): Promise<Assessment> {
+  async assess(clip: LandmarkClip, target: AssessmentTarget, rawEnds = true, secondHandLost = false): Promise<Assessment> {
     const descriptor = describe(clip);
     const report = assessRecording(clip, descriptor, target.movement, rawEnds);
     if (!report.ok || !descriptor) return { report, embedding: null };
-    const { active } = this, output = await active?.provider.embed(clip) ?? null, advice = active?.provider.tuning!.advice;
+    const { active } = this, output = await this.read(clip, true), advice = active?.provider.tuning!.advice;
     const issues: QualityIssue[] = [...report.issues];
     const own = this.entries.find(entry => entry.sign.id === target.signId);
     const takes = target.takes.map(take => describe(unpackClip(take.clip))).filter(item => item !== null);
@@ -191,6 +201,8 @@ export class AdaptEngine {
     const vector = output && toSpace(active!.provider.tuning!.space, output.embedding), saved = own?.vectors.map(item => item.vector) ?? [];
     const prototype = prototypeOf([...saved, ...this.takeVectors(target)]);
     const similarity = vector && prototype ? dot(vector, prototype) : null;
+    // The recording has one hand where there were two, and nothing can bring the other back later.
+    if (secondHandLost && !issues.some(issue => issue.code === "landmark-loss")) issues.push({ code: "landmark-loss", severity: "warn", message: "SignRelay lost track of which hand is which, so one hand is missing from part of this take. Face the camera and keep your hands apart where the sign allows it, or keep the take if the sign crosses them." });
     const siblings = [...takes, ...own?.descriptors ?? []];
     const distance = siblings.length ? nearest(descriptor, siblings) : null;
     const clash = this.otherSign(clip, vector, target, similarity, distance);
@@ -223,7 +235,7 @@ export class AdaptEngine {
       });
       // One movement under two names, and this recording does not separate them either: then asking is the only honest answer.
       const [first, second] = order.map(index => embedded[index]);
-      if (second && scores[order[0]] - scores[order[1]] < tuning.advice.weakLead && dot(first.prototype!, second.prototype!) >= tuning.advice.sameMovement) personal[0].sameAs = second.sign.id;
+      if (second && tuning.twins !== false && scores[order[0]] - scores[order[1]] < tuning.advice.weakLead && dot(first.prototype!, second.prototype!) >= tuning.advice.sameMovement) personal[0].sameAs = second.sign.id;
     }
     // Signs without an embedding: older templates, or the network is not available.
     const rest = this.entries.filter(entry => !embedded.includes(entry) && entry.descriptors.length);
@@ -306,6 +318,12 @@ export class AdaptEngine {
   /** The same, pausing after each sign. With hundreds of signs it takes seconds, and matching must not wait for it. */
   *reviewSteps(): Generator<void, ExampleNote[]> {
     const advice = this.active?.provider.tuning!.advice, taught = this.entries.flatMap(entry => entry.prototype ? [{ id: entry.sign.id, text: entry.sign.text, vector: entry.prototype, taught: true }] : []), notes: ExampleNote[] = [];
+    const unread = new Set(this.active ? this.config.examples.filter(example => !this.stored(example, this.active!.provider.model) && (!example.clip || this.refused.has(`${this.active!.provider.model} ${example.id}`))).map(example => example.id) : []);
+    for (const exampleId of unread) notes.push({ exampleId, code: "unread" });
+    for (const entry of this.entries) {
+      const shares = this.config.examples.flatMap(({ id, signId, clip }) => signId === entry.sign.id && clip ? [{ id, both: bothHands(unpackClip(clip)) }] : []);
+      notes.push(...oneHanded(shares).map(exampleId => ({ exampleId, code: "one-hand" as const }))); yield;
+    }
     if (advice) for (const entry of this.entries) { notes.push(...reviewExamples(entry.vectors, taught.filter(rival => rival.id !== entry.sign.id), advice)); yield; }
     return notes;
   }

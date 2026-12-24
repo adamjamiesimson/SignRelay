@@ -11,6 +11,8 @@ import { recognizePersonalTemplate } from "../lib/personalized-recognition";
 import type { CalibrationTemplate, VisionFrame } from "../lib/vision-types";
 import { syntheticClip } from "./fixtures/adapt-clips";
 import { adaptPort as port } from "./fixtures/adapt-port";
+import { ASL_V31_ASSET_PATH } from "../lib/asl-v31-assets.mjs";
+import { V4L_PATH } from "../lib/adapt/asl-v4l-embedder";
 
 /** Everything a browser offers for sending data. Any use fails the test. */
 const network = vi.fn(() => { throw new Error("Adapt tried to use the network"); });
@@ -38,8 +40,9 @@ describe("privacy", () => {
     const text = Object.fromEntries(files.map(file => [file, readFileSync(file, "utf8")]));
     const sends = /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|https?:\/\//;
     expect(files.filter(file => sends.test(text[file]))).toEqual([]);
-    expect(files.filter(file => text[file].includes("downloadModelBytes("))).toEqual(["lib/adapt/asl-v31-embedder.ts"]);
-    expect(text["lib/adapt/asl-v31-embedder.ts"]).toContain("downloadModelBytes(`${ASL_V31_ASSET_PATH}/${file}`");
+    expect(files.filter(file => text[file].includes("downloadModelBytes("))).toEqual(["lib/adapt/pinned.ts"]);
+    expect(files.filter(file => /await fetchPinned\(/.test(text[file])).sort()).toEqual(["lib/adapt/asl-v31-embedder.ts", "lib/adapt/asl-v4l-embedder.ts"]);
+    for (const path of [ASL_V31_ASSET_PATH, V4L_PATH]) expect(path).toMatch(/^\/models\/[a-z0-9-]+$/);
   });
   it("stores coordinates of hands and upper body only: no pixels, sound or face mesh", async () => {
     const store = await open(), backend = (store as unknown as { backend: MemoryBackend }).backend;

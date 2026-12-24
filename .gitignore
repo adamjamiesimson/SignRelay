@@ -67,6 +67,8 @@ next-env.d.ts
 /public/workers/asl-v3-tracker.worker.js
 # Built from workers/adapt.worker.ts (SignRelay Adapt, behind a feature flag).
 /public/workers/adapt.worker.js
+# Copied from engine-v4/models by build:worker (scripts/adapt-models.mjs).
+/public/models/asl-v4l/
 
 # Ephemeral derived runs are reviewed and copied into docs explicitly.
 /evaluation/derived/

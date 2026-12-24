@@ -12,7 +12,7 @@ const Context = createContext<AdaptContext | null>(null);
  * Opens local storage and runs one recognition session for `language`. Everything in
  * components/adapt must be inside it. Feed camera frames to `useAdapt().session.pushFrame`.
  */
-export function AdaptProvider({ language, children, fallback = null, open = AdaptStore.open }: { language: LanguageId; children: ReactNode; fallback?: ReactNode; /** Another database, for the trial. Must not change. */ open?: () => Promise<AdaptStore> }) {
+export function AdaptProvider({ language, children, fallback = null, open = AdaptStore.open, configuration }: { language: LanguageId; children: ReactNode; fallback?: ReactNode; /** Another database, for the trial. Must not change. */ open?: () => Promise<AdaptStore>; /** Another set of models and rules (lib/adapt/configurations.ts). Must not change. */ configuration?: string }) {
   const [store, setStore] = useState<AdaptStore | null>(null);
   const [error, setError] = useState("");
   const [session, setSession] = useState<AdaptSession | null>(null);
@@ -25,10 +25,10 @@ export function AdaptProvider({ language, children, fallback = null, open = Adap
 
   useEffect(() => {
     if (!store) return;
-    const next = new AdaptSession(store, language);
+    const next = new AdaptSession(store, language, undefined, configuration);
     const timer = window.setTimeout(() => setSession(next), 0);
     return () => { window.clearTimeout(timer); next.close(); setSession(null); };
-  }, [store, language]);
+  }, [store, language, configuration]);
 
   if (error) return <p role="alert" className="notice error">{error}</p>;
   if (!store) return fallback;

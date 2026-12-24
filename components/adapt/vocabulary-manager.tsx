@@ -46,7 +46,7 @@ export function VocabularyManager({ onAddExamples }: { onAddExamples?: (sign: Pe
       })}
       <ul className={styles.signs}>
         {signs.map(sign => {
-          const examples = store.examples(sign.id), open = openId === sign.id, report = insights.signs.find(item => item.signId === sign.id), check = examples.some(example => notes.get(example.id)?.code === "looks-like-other");
+          const examples = store.examples(sign.id), open = openId === sign.id, report = insights.signs.find(item => item.signId === sign.id), check = examples.some(example => notes.get(example.id)?.code !== undefined && notes.get(example.id)?.code !== "near-copy");
           return (
             <li key={sign.id}>
               <button type="button" className={styles.signRow} aria-expanded={open} onClick={() => setOpenId(open ? null : sign.id)}>
@@ -97,10 +97,16 @@ function Report({ report }: { report: Insights["signs"][number] }) {
   return text && <p className={styles.guidance} data-next={report.record ? "more" : "enough"}>{text}</p>;
 }
 
+const NOTES: Record<ExampleNote["code"], (text?: string) => string> = {
+  "near-copy": () => "Almost the same as another example. You can delete it without losing anything.",
+  "looks-like-other": text => `Looks like ${text}. If this example is in the wrong place, delete it.`,
+  "one-hand": () => "Only one hand was seen here, but both in your other examples. Record the sign once more, then delete this one.",
+  unread: () => "SignRelay can only compare this example roughly. Record the sign again when you can, and keep this one until then.",
+};
+
 function Note({ note }: { note?: ExampleNote }) {
   if (!note) return null;
-  return <p className={styles.guidance} data-next={note.code === "near-copy" ? "enough" : "more"}>{note.code === "near-copy" ? "Almost the same as another example. You can delete it without losing anything."
-    : `Looks like ${note.text}. If this example is in the wrong place, delete it.`}</p>;
+  return <p className={styles.guidance} data-next={note.code === "near-copy" ? "enough" : "more"}>{NOTES[note.code](note.text)}</p>;
 }
 
 function EditSign({ sign, onSave }: { sign: PersonalSign; onSave: (changes: { label: string; text: string; kind: SignKind }) => void }) {

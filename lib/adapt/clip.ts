@@ -61,6 +61,12 @@ export function handSpan(clip: LandmarkClip): LandmarkClip {
   return clip.slice(Math.max(0, first - PAD), Math.min(clip.length, last + PAD + 1));
 }
 
+/** Of the frames that show a hand, the share that show both. */
+export function bothHands(clip: LandmarkClip): number {
+  const seen = clip.filter(hasHand);
+  return seen.length ? seen.filter(frame => observed(frame, 0) && observed(frame, 21)).length / seen.length : 0;
+}
+
 /** Uniform nearest-frame sampling, identical to prepareClip's rule. */
 function sample<T>(items: T[], count: number): T[] {
   if (items.length <= count) return items;
