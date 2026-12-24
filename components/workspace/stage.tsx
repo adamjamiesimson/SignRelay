@@ -10,6 +10,8 @@ type Props = {
   canvasRef: RefObject<HTMLCanvasElement | null>;
   camera: CameraPhase;
   cameraMessage: string;
+  /** The camera went off by itself while the page was hidden. */
+  pausedWhileAway: boolean;
   online: boolean;
   /** The introduction asks for the camera in its own panel. */
   guided: boolean;
@@ -24,7 +26,7 @@ type Props = {
   framing: "waiting" | "found" | null;
 };
 
-export function Stage({ videoRef, canvasRef, camera, cameraMessage, online, guided, showPoints, onPoints, onStart, onStop, advice, recording, framing }: Props) {
+export function Stage({ videoRef, canvasRef, camera, cameraMessage, pausedWhileAway, online, guided, showPoints, onPoints, onStart, onStop, advice, recording, framing }: Props) {
   const [aspect, setAspect] = useState(4 / 3);
   const busy = camera === "requesting" || camera === "loading";
   const failed = camera === "denied" || camera === "error";
@@ -45,10 +47,10 @@ export function Stage({ videoRef, canvasRef, camera, cameraMessage, online, guid
           {camera === "loading" && <p>{cameraMessage}</p>}
           {failed && !guided && <p>{cameraMessage}</p>}
           {camera === "denied" && !guided && <p>Open the camera or lock icon beside the address, allow the camera, then retry.</p>}
-          {camera === "error" && !online && <p>You are offline. Tracking has to be downloaded once before it works without a connection.</p>}
+          {camera === "error" && !online && <p>You are offline. Starting the camera needs a connection. Once it is on, it keeps working without one.</p>}
           {guided && camera === "idle" && <p>Camera is off</p>}
           {!guided && camera === "idle" && <button type="button" className="button primary large" onClick={onStart}>Start camera</button>}
-          {!guided && camera === "idle" && <p>Video stays on this device.</p>}
+          {!guided && camera === "idle" && <p>{pausedWhileAway ? cameraMessage : "Video stays on this device."}</p>}
           {!guided && failed && <button type="button" className="button primary" onClick={onStart}>Retry camera</button>}
           {busy && <button type="button" className="button secondary small" onClick={onStop}>Cancel</button>}
         </div>

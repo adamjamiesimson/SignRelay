@@ -76,7 +76,7 @@ export function RelayStrip(props: Props) {
               {several && <button type="button" className="text-button" onClick={once(props.onAddAll)}>Add all {words.length}</button>}
               <p className="relay-note" role="status">{note?.text}{note?.actions?.map(action => <button key={action.label} type="button" className="text-button" onClick={action.run}>{action.label}</button>)}</p>
             </div>
-            <div className="candidate-bar">
+            <div className="candidate-bar" data-length={!several && word && word.length > 16 ? "long" : undefined}>
               {several ? (
                 <ol className="relay-words" aria-label="Words to review, in signing order">
                   {words.map(item => <li key={item.id} aria-current={item === current ? "true" : undefined}>{item === current ? deciding

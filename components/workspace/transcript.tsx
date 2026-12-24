@@ -3,6 +3,7 @@
 import { useEffect, useRef, type KeyboardEvent, type RefObject } from "react";
 import { Copy, Pencil, Square, Trash2, Undo2, Volume2, X } from "lucide-react";
 import type { TranscriptEntry } from "@/lib/browser-storage";
+import type { SpokenWord } from "@/lib/speech-queue";
 import { RelayWord } from "../figure/word";
 
 export const isExample = (entry: TranscriptEntry) => entry.id.startsWith("example-");
@@ -19,10 +20,12 @@ type Props = {
   onSelect: (id: string | null) => void;
   onEdit: (id: string) => void;
   onChange: (id: string, text: string) => void;
-  onFinishEdit: (id: string, options?: { restoreFocus?: boolean }) => void;
+  onFinishEdit: (id: string, options?: { restoreFocus?: boolean; cancel?: boolean }) => void;
   onRemove: (entry: TranscriptEntry) => void;
   onUndo: () => void;
-  onSpeak: (text: string) => void;
+  /** The device is talking: someone who can't hear it needs to see it. */
+  speaking: boolean;
+  onSpeak: (words: SpokenWord[]) => void;
   onStop: () => void;
   onCopy: () => void;
   onClear: () => void;
@@ -30,7 +33,7 @@ type Props = {
 };
 
 export function Transcript({ headingRef, entries, editingId, selectedId, canUndo, autoSpeak, message, storageMessage,
-  onSelect, onEdit, onChange, onFinishEdit, onRemove, onUndo, onSpeak, onStop, onCopy, onClear, onAutoSpeak }: Props) {
+  onSelect, onEdit, onChange, onFinishEdit, onRemove, onUndo, speaking, onSpeak, onStop, onCopy, onClear, onAutoSpeak }: Props) {
   const body = useRef<HTMLDivElement>(null);
   const selected = entries.find(entry => entry.id === selectedId) ?? null;
   const count = entries.length;
@@ -47,14 +50,14 @@ export function Transcript({ headingRef, entries, editingId, selectedId, canUndo
       <h2 id="transcript-title" className="sr-only" ref={headingRef} tabIndex={-1}>Transcript</h2>
       <div className="transcript-body" ref={body} data-length={count > 24 ? "long" : count > 9 ? "medium" : "short"}>
         {!count ? <p className="transcript-empty">Words you add appear here.</p> : (
-          <ol className="transcript-list" aria-label="Your words">
+          <ol className="transcript-list" aria-label="Your words" dir="auto">
             {entries.map(entry => (
               <li className="transcript-entry" key={entry.id} data-entry-id={entry.id}>
                 {editingId === entry.id ? (
-                  <input className="entry-editor" maxLength={500} value={entry.text} autoFocus size={Math.max(3, entry.text.length + 1)}
+                  <input className="entry-editor" dir="auto" maxLength={500} value={entry.text} autoFocus size={Math.max(3, entry.text.length + 1)}
                     onChange={event => onChange(entry.id, event.target.value)}
                     onBlur={() => onFinishEdit(entry.id)}
-                    onKeyDown={event => { if (event.key === "Enter" || event.key === "Escape") onFinishEdit(entry.id, { restoreFocus: true }); }}
+                    onKeyDown={event => { if (event.key === "Enter" || event.key === "Escape") onFinishEdit(entry.id, { restoreFocus: true, cancel: event.key === "Escape" }); }}
                     aria-label={`Edit ${entry.text}`} />
                 ) : (
                   <p><button type="button" className="word" aria-expanded={selectedId === entry.id} aria-controls="word-actions"
@@ -78,14 +81,14 @@ export function Transcript({ headingRef, entries, editingId, selectedId, canUndo
           <div className="word-actions" id="word-actions" role="toolbar" aria-label={`Actions for ${selected.text}`}
             onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); const id = selected.id; onSelect(null); wordButton(id)?.focus(); } }}>
             <button type="button" className="button secondary small" aria-label={`Edit ${selected.text}`} onClick={() => onEdit(selected.id)}><Pencil aria-hidden="true" size={16} />Edit</button>
-            <button type="button" className="button secondary small" aria-label={`Say ${selected.text}`} onClick={() => onSpeak(selected.text)}><Volume2 aria-hidden="true" size={18} />Say</button>
+            <button type="button" className="button secondary small" aria-label={`Say ${selected.text}`} onClick={() => onSpeak([selected])}><Volume2 aria-hidden="true" size={18} />Say</button>
             <button type="button" className="button secondary small" aria-label={`Remove ${selected.text}`} onClick={() => onRemove(selected)}><Trash2 aria-hidden="true" size={16} />Remove</button>
             <button type="button" className="icon-button" aria-label="Close word actions" onClick={() => { const id = selected.id; onSelect(null); wordButton(id)?.focus(); }}><X aria-hidden="true" size={20} /></button>
           </div>
         ) : (
           <div className="transcript-actions">
-            <button type="button" className="button primary tool-voice" disabled={!count} onClick={() => onSpeak(entries.map(entry => entry.text).join(" "))}><Volume2 aria-hidden="true" size={20} />Speak</button>
-            <IconButton tool="voice" label="Stop" title="Stop speaking" disabled={!count} onClick={onStop}><Square size={16} fill="currentColor" /></IconButton>
+            <button type="button" className="button primary tool-voice" disabled={!count} onClick={() => onSpeak(entries)}><Volume2 aria-hidden="true" size={20} />Speak</button>
+            <IconButton tool="voice" label="Stop" title="Stop speaking" disabled={!count && !speaking} onClick={onStop}><Square size={16} fill="currentColor" /></IconButton>
             <span className="toolbar-gap" />
             <IconButton tool="edit" label="Undo" title="Undo last change" disabled={!canUndo} onClick={onUndo}><Undo2 size={20} /></IconButton>
             <IconButton tool="keep" label="Copy" title="Copy transcript" disabled={!count} onClick={onCopy}><Copy size={19} /></IconButton>
@@ -97,6 +100,8 @@ export function Transcript({ headingRef, entries, editingId, selectedId, canUndo
             <input type="checkbox" checked={autoSpeak} onChange={event => onAutoSpeak(event.target.checked)} />
             <span>Speak each word as I add it</span>
           </label>
+          {/* Not a live region: a screen reader would talk over the words. */}
+          {speaking && <span className="speaking"><Volume2 aria-hidden="true" size={18} />Speaking…</span>}
         </div>
         <p className="transcript-message" role="status">{message}</p>
         {storageMessage && <p className="transcript-message error" role="alert">{storageMessage}</p>}

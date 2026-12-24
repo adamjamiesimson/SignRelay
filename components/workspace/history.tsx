@@ -9,7 +9,7 @@ export function HistoryPanel({ history }: { history: TranscriptSession[] }) {
         <ol className="history-list">
           {history.map(session => (
             <li key={session.id}>
-              <p>{session.entries.map(entry => entry.text).join(" ")}</p>
+              <p dir="auto">{session.entries.map(entry => entry.text).join(" ")}</p>
               <span>{MODEL_ADAPTERS[session.language].shortName}, <time dateTime={new Date(session.createdAt).toISOString()}>{new Date(session.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time></span>
             </li>
           ))}

@@ -3,10 +3,10 @@
  * camera is off, starting, denied or broken. */
 export type CameraPhase = "idle" | "requesting" | "loading" | "active" | "denied" | "error";
 export type StatusKey = "camera-off" | "permission" | "starting" | "camera-denied" | "camera-error" | "unavailable"
-  | "waiting-for-hands" | "building-context" | "following-movement" | "checking-sign" | "no-confident-match";
+  | "preparing" | "waiting-for-hands" | "building-context" | "following-movement" | "checking-sign" | "no-confident-match";
 
 export type StatusInput = {
-  camera: CameraPhase; unavailable: boolean; handsVisible: boolean;
+  camera: CameraPhase; unavailable: boolean; preparing?: boolean; handsVisible: boolean;
   motionReason?: string | null; candidate: string | null; bufferSize: number;
 };
 
@@ -17,6 +17,7 @@ const LABELS: Record<StatusKey, { chip: string; detail: string; tone: "paused" |
   "camera-denied": { chip: "Camera blocked", detail: "Camera permission was denied", tone: "paused" },
   "camera-error": { chip: "Camera unavailable", detail: "The camera is unavailable", tone: "paused" },
   unavailable: { chip: "Recognition unavailable", detail: "Recognition unavailable", tone: "paused" },
+  preparing: { chip: "Getting ready", detail: "Loading recognition. The first time can take a minute.", tone: "paused" },
   "waiting-for-hands": { chip: "Ready", detail: "Show your hands to begin", tone: "listening" },
   "building-context": { chip: "Watching movement", detail: "Keep signing…", tone: "listening" },
   "following-movement": { chip: "Watching movement", detail: "Following your movement…", tone: "processing" },
@@ -27,7 +28,7 @@ const LABELS: Record<StatusKey, { chip: string; detail: string; tone: "paused" |
 /** Worker feedback worth showing in place of the status detail. With no hand in
  * view the status already says what to do, more briefly. */
 export function usefulFeedback(feedback: string, key: StatusKey) {
-  return key === "waiting-for-hands" && feedback.startsWith("Keep your signing hand in view") ? "" : feedback;
+  return (key === "waiting-for-hands" || key === "preparing") && feedback.startsWith("Keep your signing hand in view") ? "" : feedback;
 }
 
 export function recognitionStatus(input: StatusInput) {
@@ -38,6 +39,7 @@ export function recognitionStatus(input: StatusInput) {
   else if (input.camera === "denied") key = "camera-denied";
   else if (input.camera === "error") key = "camera-error";
   else if (input.unavailable) key = "unavailable";
+  else if (input.preparing && !input.candidate) key = "preparing";
   else if (input.candidate && (input.handsVisible || input.motionReason === "ready")) key = "checking-sign";
   else if (!input.handsVisible) key = "waiting-for-hands";
   else if (input.motionReason === "moving") key = "following-movement";

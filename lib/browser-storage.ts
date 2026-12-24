@@ -31,6 +31,7 @@ export type SpeechSettings = {
 const SETTINGS_KEY = "signrelay.settings.v1";
 const HISTORY_KEY = "signrelay.history.v1";
 const LANGUAGE_KEY = "signrelay.language.v1";
+const DRAFT_KEY = "signrelay.transcript.v1";
 /** The tour before the interactive introduction; only ever removed now. */
 const OLD_TOUR_KEY = "signrelay.onboarding.v1";
 
@@ -91,6 +92,25 @@ export function saveSession(session: TranscriptSession) {
   } catch { return false; }
 }
 
+/** The transcript on screen, kept so that a reload or a closed tab doesn't lose words someone has added. */
+export function saveDraft(session: TranscriptSession) {
+  try {
+    if (session.entries.length) localStorage.setItem(DRAFT_KEY, JSON.stringify(session)); else localStorage.removeItem(DRAFT_KEY);
+    return true;
+  } catch { return false; }
+}
+export function loadDraft(): TranscriptSession | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const draft: unknown = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null");
+    if (!validSession(draft)) return null;
+    // An edit that was open when the page closed may have left a word empty.
+    // Signing order counts from the start of each visit, so an old one would put new words before these.
+    const entries = draft.entries.filter(entry => entry.text.trim()).map(entry => ({ ...entry, order: undefined }));
+    return entries.length ? { ...draft, entries } : null;
+  } catch { return null; }
+}
+
 function parseHistory(raw: string | null): TranscriptSession[] {
   try {
     const history: unknown = JSON.parse(raw ?? "[]");
@@ -104,7 +124,8 @@ function validSession(value: unknown): value is TranscriptSession {
   if (!value || typeof value !== "object") return false;
   const s = value as TranscriptSession;
   return typeof s.id === "string" && s.id.length <= 100 && isLanguageId(s.language)
-    && Number.isFinite(s.createdAt) && Array.isArray(s.entries) && s.entries.length <= 5000
+    // Later than this is not a date, and showing it would throw.
+    && Number.isFinite(s.createdAt) && Math.abs(s.createdAt) <= 8.64e15 && Array.isArray(s.entries) && s.entries.length <= 5000
     && s.entries.every(e => e && typeof e.id === "string" && e.id.length <= 100
       && typeof e.text === "string" && e.text.length <= 500 && typeof e.gloss === "string" && e.gloss.length <= 500
       && Number.isFinite(e.timestamp) && Number.isFinite(e.confidence) && e.confidence >= 0 && e.confidence <= 1);
@@ -112,7 +133,7 @@ function validSession(value: unknown): value is TranscriptSession {
 
 export function clearLocalSignRelayData() {
   let cleared = true;
-  for (const key of [SETTINGS_KEY, HISTORY_KEY, LANGUAGE_KEY, GUIDE_KEY, THEME_KEY, RECOGNITION_KEY, OLD_TOUR_KEY]) {
+  for (const key of [SETTINGS_KEY, HISTORY_KEY, DRAFT_KEY, LANGUAGE_KEY, GUIDE_KEY, THEME_KEY, RECOGNITION_KEY, OLD_TOUR_KEY]) {
     try { localStorage.removeItem(key); } catch { cleared = false; }
   }
   return cleared;

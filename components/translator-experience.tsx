@@ -14,9 +14,11 @@ import {
 import {
   DEFAULT_SETTINGS,
   clearLocalSignRelayData,
+  loadDraft,
   loadHistory,
   loadLanguage,
   loadSettings,
+  saveDraft,
   saveLanguage,
   saveSession,
   saveSettings,
@@ -78,6 +80,7 @@ import type {
 } from "@/lib/vision-types";
 import { applyTheme } from "@/lib/theme";
 import { MotionTrace } from "@/lib/motion-trace";
+import { missingVoice, SpeechQueue, type SpokenWord } from "@/lib/speech-queue";
 import { GUIDE_START, PRACTICE, loadGuide, moveGuide, resumeStep, saveGuide, type GuideProgress, type Purpose } from "@/lib/onboarding";
 import { changeView, flyWord, markFlight, type FlightStart } from "@/lib/word-flight";
 import { SiteFooter, SiteHeader } from "./site-chrome";
@@ -107,6 +110,9 @@ type Missed = { observation: Observation; order: number };
 const MAX_ANSWER_AGE_MS = 2500;
 type GuideState = GuideProgress & { replay: boolean; resumed: boolean };
 
+const HIDDEN_CAMERA_MS = 60_000;
+const HIDDEN_CAMERA_MESSAGE = "The camera was turned off because this page was out of view.";
+
 const EMPTY_DETECTION: DetectionStatus = {
   person: false,
   hands: false,
@@ -131,11 +137,13 @@ export function TranslatorExperience() {
   const [personal, setPersonal] = useState<Personal | null>(null);
   const [personalBusy, setPersonalBusy] = useState(false);
   const [bufferSize, setBufferSize] = useState(0);
+  const [preparing, setPreparing] = useState(false);
   const [recognitionFeedback, setRecognitionFeedback] = useState("");
   const [recognitionUnavailable, setRecognitionUnavailable] = useState(false);
   const [motionReason, setMotionReason] = useState<string | null>(null);
   const [visionSource, setVisionSource] = useState<VisionEngine["assetSource"] | null>(null);
-  // Screen readers hear confirmed words and camera changes, never tentative candidates.
+  // Screen readers hear words waiting for a decision, confirmed words and camera
+  // changes, never the tentative guesses in between.
   const [announcement, setAnnouncement] = useState("");
   const [transcriptMessage, setTranscriptMessage] = useState("");
   const [privacyMessage, setPrivacyMessage] = useState("");
@@ -164,6 +172,9 @@ export function TranslatorExperience() {
   const [selectedEntry, setSelectedEntry] = useState<string | null>(null);
   const [canUndo, setCanUndo] = useState(false);
   const [recentWord, setRecentWord] = useState<string | null>(null);
+  const [speaking, setSpeaking] = useState(false);
+  const [speech] = useState(() => new SpeechQueue(setSpeaking,
+    () => setTranscriptMessage("Speech is unavailable in this browser. The transcript is still available.")));
   const online = useOnline();
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -278,13 +289,27 @@ export function TranslatorExperience() {
 
   const showVocabularySearch = selected !== "asl" || filteredCalibrationVocabulary.length > 80 || vocabularySearch !== "";
 
+  const draftReadRef = useRef(false);
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const storedSettings = loadSettings();
       settingsRef.current = storedSettings;
-      setSettings(storedSettings);
-      setChosenMode(loadRecognitionMode());
-      setHistory(loadHistory());
+      // Rendered at once: the address may ask for another language next, which
+      // saves these words to the history under the language they belong to.
+      flushSync(() => {
+        setSettings(storedSettings);
+        setChosenMode(loadRecognitionMode());
+        setHistory(loadHistory());
+        const draft = loadDraft();
+        draftReadRef.current = true;
+        if (!draft || !isLanguageAvailable(draft.language) || entriesRef.current.length) return;
+        sessionStartedRef.current = draft.createdAt;
+        setSelected(draft.language);
+        setPracticeWord(PRACTICE[draft.language]?.[0] ?? "Hello");
+        entriesRef.current = draft.entries;
+        setEntries(draft.entries);
+        setTranscriptMessage("Your words from last time are still here.");
+      });
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
@@ -328,6 +353,12 @@ export function TranslatorExperience() {
     setEntries(next);
   }, []);
 
+  useEffect(() => {
+    if (!draftReadRef.current) return;
+    saveDraft({ id: String(sessionStartedRef.current), language: selected, createdAt: sessionStartedRef.current,
+      entries: entries.filter(entry => !isExample(entry)) });
+  }, [entries, selected]);
+
   const resetUndo = useCallback(() => { undoRef.current = []; setCanUndo(false); }, []);
   const rememberForUndo = useCallback((snapshot: TranscriptEntry[]) => {
     undoRef.current = [...undoRef.current.slice(-29), snapshot];
@@ -339,7 +370,7 @@ export function TranslatorExperience() {
     settingsRef.current = next;
     setSettings(next);
     saveSettings(next);
-    if (changes.autoSpeak === false) window.speechSynthesis?.cancel();
+    if (changes.autoSpeak === false) speech.stop();
   };
 
   function selectLanguage(language: LanguageId) {
@@ -373,7 +404,7 @@ export function TranslatorExperience() {
     saveLanguage(language);
     setPracticeWord(PRACTICE[language]?.[0] ?? "Hello");
     // Nothing from the previous language's transcript may keep speaking.
-    window.speechSynthesis?.cancel();
+    speech.stop();
     sessionStartedRef.current = Date.now();
     resetRecognition();
     clearSuggestions();
@@ -389,39 +420,24 @@ export function TranslatorExperience() {
     return true;
   }
 
-  const speak = useCallback((text: string, replaceQueue = true) => {
-    if (!text.trim()) return;
-    const speech = window.speechSynthesis;
-    const speechError = () => setTranscriptMessage("Speech is unavailable in this browser. The transcript is still available.");
-    if (!speech || typeof window.SpeechSynthesisUtterance !== "function") {
-      if (replaceQueue) speechError();
-      return;
-    }
-    try {
-      if (replaceQueue) speech.cancel();
-      const utterance = new window.SpeechSynthesisUtterance(text);
-      utterance.volume = settingsRef.current.volume;
-      utterance.rate = settingsRef.current.rate;
-      utterance.lang = model.speechLocale;
-      if (replaceQueue) utterance.onerror = (event) => {
-        if (event.error !== "canceled" && event.error !== "interrupted") speechError();
-      };
-      speech.speak(utterance);
-    } catch {
-      if (replaceQueue) speechError();
-    }
-  }, [model.speechLocale]);
+  const speak = useCallback((words: SpokenWord[], replaceQueue = true) => {
+    if (!words.some(word => word.text.trim())) return;
+    const { volume, rate } = settingsRef.current;
+    const voice = { volume, rate, lang: model.speechLocale };
+    if (replaceQueue) setTranscriptMessage("");
+    if (missingVoice(model.speechLocale)) setTranscriptMessage(`This device has no voice for ${model.shortName} words, so they may be said wrongly.`);
+    if (replaceQueue) speech.replace(words, voice); else speech.add(words, voice);
+  }, [model.speechLocale, model.shortName, speech]);
 
   /** The only way into the transcript, and the only place words are spoken automatically. */
   const appendWords = useCallback((added: { text: string; gloss: string; confidence: number; timestamp: number; source?: TranscriptEntry["source"]; order: number }[]) => {
     if (!added.length) return;
     rememberForUndo(entriesRef.current);
-    updateEntries(added.reduce((list, { text, gloss, confidence, timestamp, source, order }) =>
-      insertInOrder(list, { id: `${order}-${timestamp}`, text, gloss, confidence, timestamp, source, order }), entriesRef.current));
+    const fresh = added.map(({ text, gloss, confidence, timestamp, source, order }): TranscriptEntry => ({ id: `${order}-${timestamp}`, text, gloss, confidence, timestamp, source, order }));
+    updateEntries(fresh.reduce(insertInOrder, entriesRef.current));
     setTranscriptMessage("");
-    const text = added.map(word => word.text).join(" ");
-    setAnnouncement(`Confirmed: ${text}`);
-    if (settingsRef.current.autoSpeak) speak(text, false);
+    setAnnouncement(`Confirmed: ${fresh.map(word => word.text).join(" ")}`);
+    if (settingsRef.current.autoSpeak) speak(fresh, false);
   }, [rememberForUndo, speak, updateEntries]);
 
   /** Offer a recognised word for review, after the ones already waiting. */
@@ -451,6 +467,7 @@ export function TranslatorExperience() {
       setRecognitionState(message.state);
       setCandidate(message.candidate);
       setBufferSize(message.bufferSize);
+      setPreparing(message.preparing === true);
       setRecognitionFeedback(message.feedback ?? "");
       setMotionReason(message.motionReason ?? null);
       if (message.diagnostics) diagnosticsRef.current = message.diagnostics;
@@ -577,7 +594,7 @@ export function TranslatorExperience() {
     updateEntries([...entriesRef.current, entry]);
     setAnnouncement(`Added example: ${exampleWord}`);
     setExampleWord(null);
-    if (settingsRef.current.autoSpeak) speak(exampleWord, false);
+    if (settingsRef.current.autoSpeak) speak([entry], false);
   };
 
   // Hands are busy signing: Enter accepts and Escape rejects from anywhere that
@@ -658,14 +675,14 @@ export function TranslatorExperience() {
     setBufferSize(0);
     setRecognitionFeedback("");
     setMotionReason(null);
-    window.speechSynthesis?.cancel();
+    speech.stop();
     lastVideoTimeRef.current = -1;
     frameErrorsRef.current = 0;
     captureStateRef.current = "idle";
     captureFramesRef.current = [];
     setCalibrationState("idle");
     trace.clear();
-  }, [resetRecognition, trace]);
+  }, [resetRecognition, speech, trace]);
 
   useEffect(() => {
     if (!perfMode || cameraState !== "active") return;
@@ -698,8 +715,8 @@ export function TranslatorExperience() {
     if (animationRef.current) cancelAnimationFrame(animationRef.current);
     engineRef.current?.close();
     streamRef.current?.getTracks().forEach((track) => track.stop());
-    window.speechSynthesis?.cancel();
-  }, []);
+    speech.stop();
+  }, [speech]);
 
   const drawOverlay = useCallback((frame: VisionFrame) => {
     const canvas = canvasRef.current;
@@ -949,10 +966,18 @@ export function TranslatorExperience() {
   };
 
   useEffect(() => {
+    let away: number | undefined;
     const resume = () => {
       resetRecognition();
       // Whoever comes back to this tab starts with nothing left to confirm.
       if (document.hidden) clearSuggestions();
+      // Nothing is analysed while the page is hidden, so the camera has no reason to stay on for long.
+      window.clearTimeout(away);
+      if (document.hidden && (engineRef.current || cameraPendingRef.current)) away = window.setTimeout(() => {
+        if (!document.hidden) return;
+        stopCamera();
+        setCameraMessage(HIDDEN_CAMERA_MESSAGE);
+      }, HIDDEN_CAMERA_MS);
       cameraProgressRef.current = performance.now();
       if (document.hidden) {
         if (captureStateRef.current !== "saving") captureGenerationRef.current++;
@@ -976,6 +1001,7 @@ export function TranslatorExperience() {
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("pagehide", stopCamera);
     return () => {
+      window.clearTimeout(away);
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("pagehide", stopCamera);
     };
@@ -1035,6 +1061,9 @@ export function TranslatorExperience() {
   const finishGuide = () => {
     if (!guide) return;
     if (!guide.replay) saveGuide({ status: "completed" });
+    // A sign made while reading the introduction is not something to decide on now.
+    resetRecognition();
+    clearSuggestions();
     updateEntries(entriesRef.current.filter(entry => !isExample(entry)));
     resetUndo();
     setExampleWord(null);
@@ -1245,7 +1274,7 @@ export function TranslatorExperience() {
       entries: entriesRef.current.filter(entry => !isExample(entry)),
     });
     if (!saved) { setStorageMessage("Could not save on this device. Your transcript has been kept here."); return; }
-    window.speechSynthesis?.cancel();
+    speech.stop();
     setStorageMessage("");
     setEditingId(null);
     setSelectedEntry(null);
@@ -1257,20 +1286,28 @@ export function TranslatorExperience() {
     sessionStartedRef.current = Date.now();
     setHistory(loadHistory());
     setTranscriptMessage("Transcript saved to this device's history and cleared.");
+    // The pressed button is now disabled, which would drop keyboard focus.
+    transcriptHeadingRef.current?.focus({ preventScroll: true });
   };
 
   // An edit that leaves no text removes the entry, so Speak and Copy never see blanks.
   const startEditing = (id: string) => {
     editStartRef.current = entriesRef.current;
+    speech.hold(id);
     setEditingId(id);
   };
-  const finishEditing = (id: string, { restoreFocus = false }: { restoreFocus?: boolean } = {}) => {
+  const finishEditing = (id: string, { restoreFocus = false, cancel = false }: { restoreFocus?: boolean; cancel?: boolean } = {}) => {
     const before = editStartRef.current;
+    const textOf = (list: TranscriptEntry[]) => list.find(item => item.id === id)?.text;
+    const original = cancel && before ? textOf(before) : undefined;
     editStartRef.current = null;
     setEditingId(null);
     setSelectedEntry(null);
-    updateEntries(entriesRef.current.flatMap((item) => item.id !== id ? [item] : item.text.trim() ? [{ ...item, text: item.text.trim() }] : []));
-    const textOf = (list: TranscriptEntry[]) => list.find(item => item.id === id)?.text;
+    updateEntries(entriesRef.current.flatMap((item) => {
+      const text = (original ?? item.text).trim();
+      return item.id !== id ? [item] : text ? [{ ...item, text }] : [];
+    }));
+    speech.sync(entriesRef.current);
     if (before && textOf(before) !== textOf(entriesRef.current)) rememberForUndo(before);
     if (restoreFocus) window.setTimeout(() => {
       const entry = [...document.querySelectorAll<HTMLElement>("[data-entry-id]")].find(element => element.dataset.entryId === id);
@@ -1282,6 +1319,7 @@ export function TranslatorExperience() {
     rememberForUndo(entriesRef.current);
     setSelectedEntry(null);
     updateEntries(entriesRef.current.filter((item) => item.id !== entry.id));
+    speech.sync(entriesRef.current);
     setTranscriptMessage(`Removed "${entry.text}".`);
     // The pressed button disappears; keep keyboard focus in the transcript.
     transcriptHeadingRef.current?.focus({ preventScroll: true });
@@ -1294,6 +1332,7 @@ export function TranslatorExperience() {
     setSelectedEntry(null);
     setEditingId(null);
     updateEntries(previous);
+    speech.sync(previous);
     setTranscriptMessage("Last change undone.");
     if (!undoRef.current.length) transcriptHeadingRef.current?.focus({ preventScroll: true });
   };
@@ -1309,7 +1348,7 @@ export function TranslatorExperience() {
   };
 
   const clearAllLocalData = async () => {
-    window.speechSynthesis?.cancel();
+    speech.stop();
     const localDataCleared = clearLocalSignRelayData();
     applyTheme("system");
     updateEntries([]);
@@ -1353,7 +1392,7 @@ export function TranslatorExperience() {
   );
   const sheet = (
     <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} settings={settings} onChange={changeSettings}
-      onTestVoice={() => speak("This is how your words will sound.")} onClearData={() => void clearAllLocalData()} privacyMessage={privacyMessage}
+      onTestVoice={() => speak([{ text: "This is how your words will sound." }])} onClearData={() => void clearAllLocalData()} privacyMessage={privacyMessage}
       onReplay={openGuide} onHome={returnHome}
       recognition={EXPERIMENTS_ENABLED && !clipWorkspace ? { mode: chosenMode, active: mode, onChange: changeMode, language: model.shortName } : null}
       camera={clipWorkspace ? null : <>
@@ -1390,7 +1429,7 @@ export function TranslatorExperience() {
   if (step === "workspace") {
     const current = suggestionsShown ? review.current : null;
     const displayedCandidate = review.current?.text ?? candidate;
-    const status = recognitionStatus({ camera: cameraState, unavailable: recognitionUnavailable,
+    const status = recognitionStatus({ camera: cameraState, unavailable: recognitionUnavailable, preparing: preparing && generalRole === "answers",
       handsVisible: detection.hands, motionReason: review.current ? "ready" : motionReason, candidate: displayedCandidate, bufferSize });
     const checking = status.key === "checking-sign" && suggestionsShown;
     // Before there is a camera, the introduction shows a drawn hand in its place.
@@ -1405,7 +1444,7 @@ export function TranslatorExperience() {
         autoSpeak={settings.autoSpeak} message={transcriptMessage} storageMessage={storageMessage}
         onSelect={setSelectedEntry} onEdit={startEditing} onFinishEdit={finishEditing} onRemove={removeEntry} onUndo={undo}
         onChange={(id, text) => updateEntries(entriesRef.current.map(item => item.id === id ? { ...item, text } : item))}
-        onSpeak={speak} onStop={() => window.speechSynthesis?.cancel()} onCopy={() => void copyTranscript()} onClear={clearTranscript}
+        speaking={speaking} onSpeak={words => speak(words)} onStop={() => speech.stop()} onCopy={() => void copyTranscript()} onClear={clearTranscript}
         onAutoSpeak={on => changeSettings({ autoSpeak: on })} />
     );
     const signs = personalMode && PersonalSigns ? (
@@ -1424,7 +1463,7 @@ export function TranslatorExperience() {
         <main className="workspace-page" id="main" data-asl-engine={selected === "asl" ? (useAslV3 ? "v3.1" : "engine-1") : undefined}>
           <div className="workspace-title sr-only"><h1>Live sign recognition</h1><p>{model.language}</p></div>
           <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
-          <p className="sr-only" role="status" aria-live="polite">{cameraState === "active" ? "Camera on. Hand tracking is running." : cameraState === "idle" ? "Camera off." : cameraMessage}</p>
+          <p className="sr-only" role="status" aria-live="polite">{cameraState === "active" ? "Camera on. Hand tracking is running." : cameraState === "idle" ? (cameraMessage === HIDDEN_CAMERA_MESSAGE ? cameraMessage : "Camera off.") : cameraMessage}</p>
 
           <section className="live" aria-labelledby="camera-title">
             <h2 id="camera-title" className="sr-only" ref={cameraHeadingRef} tabIndex={-1}>Camera</h2>
@@ -1432,7 +1471,7 @@ export function TranslatorExperience() {
             <div className="live-camera" hidden={figure} data-quiet={(guide?.withoutCamera && !exampleWord) || undefined}>
               {demonstration && <DemonstrationStage word={practiceWord} />}
               <div className="stage-area" hidden={demonstration}>
-                <Stage videoRef={videoRef} canvasRef={canvasRef} camera={cameraState} cameraMessage={cameraMessage} online={online} guided={Boolean(guide)}
+                <Stage videoRef={videoRef} canvasRef={canvasRef} camera={cameraState} cameraMessage={cameraMessage} pausedWhileAway={cameraMessage === HIDDEN_CAMERA_MESSAGE} online={online} guided={Boolean(guide)}
                   showPoints={settings.showOverlay} onPoints={show => changeSettings({ showOverlay: show })} onStart={() => void requestCamera()} onStop={stopCamera}
                   advice={advice} recording={{ state: calibrationState, countdown, word: calibrationWord.text }}
                   framing={guide?.step === "position" ? (detection.person ? "found" : "waiting") : null} />
