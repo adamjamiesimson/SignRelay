@@ -2,7 +2,7 @@
 
   python adapt_cache.py MODEL_DIR PLAN.json LM_DIR OUT_DIR
 
-MODEL_DIR  engine-v4/models/v4.0-l1. PLAN and LM_DIR: any Adapt plan and the landmarks extracted for it.
+MODEL_DIR  engine-v4/models/v4.0-l1 or v4.1-l1 (which also gets the camera's shape, kept as "aspect" in rows.json). PLAN and LM_DIR: any Adapt plan and the landmarks extracted for it.
 Every recording is read the way the app would read a SAVED example: Adapt's stored clip (V3 slots, 48 frames at most, 1/8192 rounding),
 then V4's own hand assignment. OUT_DIR gets rows.json, emb.npy, logit.npy, len.npy, pts.npy, meta.json and policy-strict.json, so
 ADAPT_MODEL=OUT_DIR ADAPT_CACHE=OUT_DIR is all their scripts need. Prints how far a saved clip is from the live one.
@@ -29,8 +29,9 @@ def main(model, plan, lm, out):
     for f in glob.glob(f"{lm}/status-*.jsonl"):
         for line in open(f): r = json.loads(line); st[r["key"]] = r
     o = ort.SessionOptions(); o.intra_op_num_threads = 4; net = ort.InferenceSession(f"{model}/model.onnx", o, providers=["CPUExecutionProvider"])
-    def run(clips):
-        q = [prepare(c.astype(np.float32)) for c in clips]; l, e = net.run(["logits", "embedding"], {"x": np.stack([a[0] for a in q]), "valid": np.stack([a[1] for a in q]), "fmask": np.stack([a[2] for a in q])}); return l, e
+    shape = json.load(open(f"{model}/meta.json"))["input"]["contract"] == "clip4-3"
+    def run(clips, asp):
+        q = [prepare(c.astype(np.float32)) for c in clips]; l, e = net.run(["logits", "embedding"], {"x": np.stack([a[0] for a in q]), "valid": np.stack([a[1] for a in q]), "fmask": np.stack([a[2] for a in q]), **({"aspect": np.array(asp, np.float32)} if shape else {})}); return l, e
     keep = ("signer", "label", "role", "order", "known_to_general", "confusable", "new_day", "primary", "oov_group", "recorded"); rows, E, L, N, P, cos, same, seen = [], [], [], [], [], [], [], set()
     todo = [(f"{r['split']}/{r['sign']}/{r['file'][:-4]}", r) for r in json.load(open(plan))]
     for i in range(0, len(todo), 32):
@@ -40,9 +41,9 @@ def main(model, plan, lm, out):
             if not s or s["status"] != "ok" or s["sha256"] in seen: continue
             z = np.load(f"{lm}/{k}.npz"); c = stored(z)
             if c is None or np.isfinite(c[:, :42, 0]).any(1).sum() < 4: continue
-            seen.add(s["sha256"]); a.append(c); b.append(gather(z)[0]); rr.append({**{x: r.get(x) for x in keep}, "key": k, "sha": s["sha256"]})
+            seen.add(s["sha256"]); a.append(c); b.append(gather(z)[0]); rr.append({**{x: r.get(x) for x in keep}, "key": k, "sha": s["sha256"], "aspect": float(z["width"]) / max(float(z["width"]), float(z["height"]))})
         if not a: continue
-        l, e = run([assign(c.astype(np.float32)) for c in a]); l2, e2 = run([assign(c) for c in b])
+        asp = [r["aspect"] for r in rr]; l, e = run([assign(c.astype(np.float32)) for c in a], asp); l2, e2 = run([assign(c) for c in b], asp)
         cos += list((e * e2).sum(1) / np.linalg.norm(e, axis=1) / np.linalg.norm(e2, axis=1)); same += list(l[:, :-1].argmax(1) == l2[:, :-1].argmax(1)); rows += rr; E.append(e); L.append(l); N += [len(c) for c in a]
         for c in a: q = np.full((TMAX, 55, 3), np.nan, np.float16); q[:len(c)] = c; P.append(q)
     for n, v in (("emb", np.concatenate(E)), ("logit", np.concatenate(L)), ("len", np.array(N)), ("pts", np.stack(P))): np.save(f"{out}/{n}.npy", v)

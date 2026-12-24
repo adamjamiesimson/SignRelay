@@ -15,6 +15,7 @@ const hex = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest(
 export function prepareInput(frames, contract, aspect) {
   if (contract === "clip4-3" && !(aspect > 0 && aspect <= 1)) throw new Error("This model needs the camera's aspect (width / longer side)");
   const p = prepareClip4(frames); if (!p) return null;
+  /** @type {Record<string, [Float32Array, number[]]>} */
   const input = { x: [p.x, [1, TMAX4, N_POINTS4, 3]], valid: [p.valid, [1, TMAX4, N_POINTS4]], fmask: [p.fmask, [1, TMAX4]] };
   if (contract === "clip4-3") input.aspect = [Float32Array.of(aspect), [1]];
   return input;

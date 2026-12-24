@@ -1,6 +1,6 @@
 # Handoff to Adapt: V4 L embeddings
 
-For the personalisation team. Published 24 December 2026, before Sprint 10's own training, so nobody has to wait for V4.1.
+For the personalisation team. Published 24 December 2026, before Sprint 10's own training. **The last section, on V4.1, was added at the end of the sprint.**
 It answers [V4-HANDOFF.md](https://github.com/adamjamiesimson/SignRelay/blob/sprint/adapt-v4/docs/adapt/V4-HANDOFF.md) (PR 79).
 No Adapt file was changed.
 
@@ -90,7 +90,31 @@ Counted on V4's real training lists ([OVERLAP-AUDIT.md](OVERLAP-AUDIT.md), machi
 
 Freeze the fit before scoring A and C, and compare V3.1 and V4 L on the same draws.
 
-## Would V4.1 change this?
+## V4.1: worth trying in Adapt? Yes
 
-V4.1 will have a new id, and probably a new input version, because Sprint 10 tests a depth correction. Everything above except the numbers
-stays the same. **A fit made for V4 L will not be valid for V4.1.** If V4.1 is worth using in Adapt, this file will say so at the end of the sprint.
+Added after V4.1's final test. `v4.1-l1` is **not** recommended for general recognition ([report](REPORT.md)), but its embedding is the best one so far for taught signs.
+Development test on the same 8 people as above, in SignRelay's own simple matching (`engine-v4/bench/fewshot.py`):
+
+| Taught signs found at 5 % false matches | 1 example | 3 examples | 5 examples |
+| --- | --- | --- | --- |
+| V3.1 | 65.1 % | 79.2 % | 82.3 % |
+| V4 L | 73.4 % | 88.9 % | 90.5 % |
+| **V4.1 L** | **77.2 %** | **90.0 %** | **91.4 %** |
+| V4.1 against V4 L | +3.8 (0.5 to 6.9) | +1.1 (−0.9 to 2.4) | +0.9 (−0.7 to 2.4) |
+
+If you have already fitted on V4 L, the step to V4.1 matters mainly for signs taught with one example. If you have not started, start with V4.1.
+
+| What changes | V4 L | V4.1 L |
+| --- | --- | --- |
+| Embedding id | `asl-v4.0-l1:c035dbab16b5` | `asl-v4.1-l1:84a3741678b7` |
+| Vector | 640 values | **896 values** (four networks) |
+| Input | `clip4-2` | **`clip4-3`: the same frames, plus `aspect`** = image width / longer side: 1 for landscape, 0.75 for a 3:4 and 0.5625 for a 9:16 portrait phone |
+| Files | `engine-v4/models/v4.0-l1/` | `engine-v4/models/v4.1-l1/`, 8.5 MB, 21 ms |
+
+- **Saved clips stay valid as they are, but save the camera's `aspect` next to each one.** `recognize(frames, { aspect })` throws without it, and `reembed()` returns such
+  examples as `lost`. It never guesses. If your saved clips lack it, ask the person to teach the sign again, or stay on V4 L.
+- **Nothing fitted for V4 L is valid for V4.1.** Fit space, decision and limits again. Step 1 above works with `engine-v4/models/v4.1-l1`
+  too, and writes each recording's `aspect` into `rows.json`.
+- **Tests A and C** stay free of training recordings and people for V4.1 L. But some of their people helped compare V4.1's designs: 1 of 8 in test A (149 recordings) and 2 of 14 in test C
+  (266), besides 3 V4 development people. Report them with and without those people. Test B remains unusable: all 8 people are in training.
+- V4.1 accepts **more** unknown webcam signs than V4 L (7.7 against 6.0 %). Do not use its unknown score as a safety net.

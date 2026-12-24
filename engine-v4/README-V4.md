@@ -54,6 +54,7 @@ The final test, `bench/final.sh`, refuses to run twice into the same folder, or 
 | --- | --- |
 | `web/clip4.mjs`, `web/runtime.mjs` | input step and runtime for the browser |
 | `models/v4.0-l1/` | the licence-clean candidate |
+| `models/v4.1-l1/` | V4.1 (Sprint 10): [report](../docs/sprint-10/REPORT.md), [how to reproduce](../docs/sprint-10/REPRODUCE.md) |
 | `train/clip4.py`, `train/model.py`, `train/data.py` | the same input step in Python, networks, augmentation |
 | `train/evaluate4.py` | clip-level comparison with V3.1 and Sprint 2 |
 | `bench/run.sh`, `bench/report.py` | the real recognition worker on recorded streams |

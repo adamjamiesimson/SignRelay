@@ -56,6 +56,17 @@ One entry of version 1 was wrong: it lists plan E as training data of the Sprint
 **No recording of isolated ASL is left that neither project has a claim on and that shows a new person**, unless the owner accepts
 Sem-Lex's terms. What is left for Sprint 10 is described in [PROTOCOL.md](PROTOCOL.md).
 
+## What V4.1 added
+
+`ledger-v41.jsonl.gz` and `overlap-v41.json`, built by `engine-v4/ledger/add_v41.py` from the clips the trainer really used.
+
+| | Recordings | People | Shared with V4.1 L training |
+| --- | --- | --- | --- |
+| Additional PopSign training clips | 12,907 | 58 | |
+| `aslc_h5`, final webcam test | 2,370 | 22 | none; no recording in any other evaluation |
+| `pop_h5`, final phone test | 1,679 | 10 | none; people reused, recordings new |
+| `aslc_dev5`, development | 2,373 | 12 | none; 509 recordings were in Sprint 2's test, 415 are in Adapt's tests A and C |
+
 ## Checking a new plan
 
 ```bash

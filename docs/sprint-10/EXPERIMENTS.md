@@ -54,3 +54,30 @@ partner hand, words of the third a base hand whose shape and place come from rea
 2.9 (2.1 to 3.9) points. With 27,000 clips, most of them labelled, it is not the lever. It could be with far more unlabelled signing.
 "Two views" includes a changed camera, a changed speed and lost tracking, so camera invariance was part of it. Signer invariance was not trained: the Spanish data has session
 numbers, not checked identities.
+
+## The final networks
+
+Development results on the live worker's cuts: best guess right, and right at 5 % false activations. f = first round, g = with 12,907 more phone clips (amendment 1).
+
+| Network | Epochs | Phone | Webcam A | Webcam B |
+| --- | --- | --- | --- | --- |
+| V4 L, three networks | | 80.5; 57.5 | 61.4; 33.5 | 61.4; 34.4 |
+| `f-tcn` | 44 | 76.6; 50.3 | 64.9; 33.0 | 64.6; 34.2 |
+| **`g-tcn`** | 30 | **80.5; 53.2** | **68.1; 36.7** | **66.7; 36.9** |
+| `f-v31`, V3.1 fine-tuned | 20 | 76.9; 50.4 | 61.2; 32.3 | 60.9; 31.5 |
+| `g-v31` | 14 | 77.6; 52.0 | 63.3; 33.0 | 61.8; 33.7 |
+| V3.1 member, unchanged | | 78.3; 51.9 | 55.8; 27.4 | 57.0; 28.7 |
+
+**More phone clips also help webcams.** One network of 2.1 M parameters now matches V4 L's three on phones at best guess and beats it by 5 to 7 points on webcams.
+
+Combinations at their own thresholds, fitted on permitted clips ([raw](results/candidates-dev.json)):
+
+| | Right shown: phone / webcam A / B | False activations, all three sets | INT8 |
+| --- | --- | --- | --- |
+| V4 L | 52.4 / 35.6 / 33.7 | 208 | 6.2 MB |
+| **A: `g-tcn`, `f-tcn`, `g-v31`, V3.1. Frozen as `v4.1-l1`** | 52.0 / 40.0 / 36.7 | **195** | 8.5 MB |
+| B: without `f-tcn` | **53.4** / 39.1 / 36.9 | 208 | 6.3 MB |
+| C: without `g-v31` | 52.0 / **40.9 / 39.5** | 221 | 6.5 MB |
+
+A was chosen for the most right best guesses on webcams and the fewest false activations. A fifth network was stopped after two epochs, because combinations already differed by less than noise.
+On the final test A did **not** keep its advantage in false activations ([report](REPORT.md)).

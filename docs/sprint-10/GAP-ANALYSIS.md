@@ -44,3 +44,17 @@ Right suggestions in % of known signs, at false activations worth 2 / 3.5 / 5 / 
 A learned rule would add risk for nothing, so V4.1 keeps the three gates. Thresholds per word were not pursued: with about five development clips per word they would fit noise.
 
 Training changes for rejection are in [EXPERIMENTS.md](EXPERIMENTS.md).
+
+## The same on the final test, with V4.1
+
+Of 100 signs (`results/gap-h5-*.json`):
+
+| | Webcam: V4 L | Webcam: V4.1 L | Phone: V4 L | Phone: V4.1 L |
+| --- | --- | --- | --- | --- |
+| **Right word shown** | 31.2 | **34.0** | 49.8 | **51.5** |
+| Best guess wrong (classification) | 39.8 | **35.0** | 15.7 | 14.9 |
+| Best guess right, held back (rejection) | 27.3 | 28.6 | 31.1 | 30.8 |
+| Cut wrongly (segmentation) | 1.8 | 2.3 | 3.4 | 2.9 |
+| *Won back by better thresholds alone* | *0.0* | *0.0* | *0.0* | *0.0* |
+
+V4.1 misreads fewer signs. About half of that gain is shown; the rest joins the signs that are held back. Rejection is still the open problem.
