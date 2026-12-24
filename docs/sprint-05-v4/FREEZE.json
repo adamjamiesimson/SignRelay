@@ -1,0 +1,55 @@
+{
+ "written": "2026-12-23, before any holdout-4 clip was scored",
+ "protocol": "PROTOCOL.md with amendments 1 and 2",
+ "models": {
+  "R": {
+   "version": "v4.0-r1",
+   "track": "R",
+   "members": [
+    "d-tcn",
+    "m-v31"
+   ],
+   "model.onnx": "707fbbadbe0fa4bf15ceec737d9e3a33d7f849affbe7536e82b2467dc73e1861",
+   "meta.json": "c834245a5ba91d3783088b5faf6ca721600e6bc2716d0ed8595d80e1f7d6ce9f",
+   "policy.json": "52f81c930dbde01bb51b52bfd43f8a5b09203b0514c397a8c888ae127047b807",
+   "policy": {
+    "temperature": 0.7,
+    "max_unknown": 0.05,
+    "min_top1": 0.93,
+    "min_margin": null,
+    "min_proto": 0.725,
+    "min_hand_frames": 3
+   }
+  },
+  "L": {
+   "version": "v4.0-l1",
+   "track": "L",
+   "members": [
+    "orig-bal (V3.1 member)",
+    "l-v31 (last epoch)",
+    "l-tcn"
+   ],
+   "model.onnx": "7027be80cedb1d6111b61a9fc85464d8a8216a44c1339c56019278c9d0fe437f",
+   "meta.json": "0c9209fc6a259e54217286b0a5c5fe53e226b9f17fea1f85bb053e3989b160fc",
+   "policy.json": "f98ed9e532f0ba4427e76baa0a4b0a994faf250e0043bf8eba9540911fbd3b7d",
+   "policy": {
+    "temperature": 0.75,
+    "max_unknown": 0.03,
+    "min_top1": 0.9,
+    "min_margin": null,
+    "min_proto": 0.775,
+    "min_hand_frames": 3
+   }
+  }
+ },
+ "baselines": {
+  "S2": {
+   "model.onnx": "30bba4c01d33100c085d4ced73b0690705d12a79321b12e94d0afc6af7cd5ca2"
+  },
+  "main": {
+   "model.onnx": "b3e05424f4674d8235ac8bc51970cef6822e12ac629c4a02bca596bc7f5d3090"
+  }
+ },
+ "two_handed_list_sha256": "c1b8c44b7899385d381e40450423bc03a2a8dd92478d4f8794ec68d153217316",
+ "opened": {}
+}
