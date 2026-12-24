@@ -17,6 +17,12 @@ Read against Adapt at commit `1d5b9f4` ([PR #74](https://github.com/adamjamiesim
 **The trap:** the personal space and the calibration are applied to whatever vector arrives. If only the embedder were swapped, and V4
 happened to use 384 values too, nothing would fail. Results would just be wrong. Every step below exists to make that impossible.
 
+## Is it worth it?
+
+Probably, and L is the model to try, because it may be shipped. On eight development signers with three examples per sign, L recognised 89 % of
+taught signs with 5 % of untaught ones getting through; V3.1 managed 79 % ([details](REPORT.md#teaching-new-signs-adapt)). This tested embeddings only, not Adapt.
+Step 5 below decides.
+
 ## Identity
 
 A V4 model names its embedding space in `meta.json`:

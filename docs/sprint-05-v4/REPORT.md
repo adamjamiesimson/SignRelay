@@ -14,6 +14,9 @@ Two V4 models were trained, frozen and opened once on recordings kept back for t
   **no better on webcam signers** (+0.6, within chance). It does not pass the rule set for recommending it.
 * **Neither helps with continuous signing.** Over 34 minutes of real continuous ASL, every version suggested nothing.
 
+* **Both look better for personal signs.** In a development test, V4 embeddings recognised taught signs about 10 points more often
+  at the same rate of false matches. This holds for L too.
+
 **Recommendation: keep the Sprint 2 engine in production, and seek the rights to two-handed webcam data.** The method works; the
 missing part is data we may use.
 
@@ -140,7 +143,18 @@ is loose, so the true share of right words is somewhat higher.
 
 ## Teaching new signs (Adapt)
 
-The few-shot comparison of V3.1 and V4 embeddings is still running. Its result will be added here.
+Development test, not independent: 8 PopSign validation signers, who also helped choose the V4 models. Each is taught about 40 signs from
+their earlier recordings and tested on later ones. The model compares a clip with the average of the examples.
+
+| Examples per sign | V3.1 | S2 | R | L |
+| --- | --- | --- | --- | --- |
+| Right among the taught signs: 1 / 3 / 5 | 90 / 94 / 96 % | 90 / 95 / 95 % | 92 / 96 / 97 % | 90 / 95 / 96 % |
+| **Right while only 5 % of untaught signs get through**: 1 / 3 / 5 | 65 / 79 / 82 % | 66 / 80 / 83 % | **78 / 90 / 92 %** | **73 / 89 / 91 %** |
+| Right for signs outside SignRelay's vocabulary: 1 / 3 / 5 | 86 / 91 / 94 % | 84 / 91 / 93 % | 90 / 95 / 99 % | 85 / 93 / 98 % |
+
+**V4 embeddings tell taught from untaught signs better**, with three examples by 11 points for R [5, 18] and **10 points for L [4, 17]**. L may be shipped.
+This compares the embeddings alone. Adapt adds landmark matching and its own fitted space, so its gain may be smaller. It must be measured in Adapt, on
+other signers, after the refit in [ADAPT-MIGRATION.md](ADAPT-MIGRATION.md). Old and new vectors must never be mixed; the code refuses to.
 
 ## Browser speed
 
@@ -175,7 +189,8 @@ So **no V4 model should go to production now**. In order of value:
    35 signers were enough for this gain. The Sem-Lex authors are a third route, though its listed licence is also non-commercial.
 2. If permission comes, **fix the reaction to ordinary motion before release**, and test live with fluent signers.
 3. **Continuous signing needs its own model**, trained on real sentences. It is the largest gap that remains.
-4. L is a safe small gain for phone users. It is not worth a release and an Adapt migration by itself.
+4. **Try L in Adapt.** For general recognition it is a small gain on phones only. For personal signs it looks clearly better than V3.1, and its
+   licence allows shipping. That needs its own test on new signers first.
 
 ## Files
 

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | May be shipped with attribution. **Not recommended** by the sprint's rule: no measurable webcam gain |
+| Status | May be shipped with attribution. **Not recommended for general recognition** by the sprint's rule: no measurable webcam gain. Worth testing in Adapt |
 | Networks | One V3.1 member unchanged, V3.1 fine-tuned (last epoch), `l-tcn` (temporal convolutions, 2.1 M parameters), probabilities averaged |
 | File | INT8 ONNX, 6.2 MB, SHA-256 `7027be80cedb1d6111b61a9fc85464d8a8216a44c1339c56019278c9d0fe437f` |
 | Embedding | Own space, 640 values, id in `meta.json`. Not comparable with V3.1 or R |
