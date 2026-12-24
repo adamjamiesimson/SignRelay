@@ -1,5 +1,7 @@
 # Performance baseline
 
+> Sprint 09 measured again, before and after its changes and with compressed files, as a real host sends them: [handoff](../sprint-09/RELEASE_HANDOFF.md#startup-in-detail).
+
 Measured on 23 December 2026 in a Linux container with 4 processor cores, headless Chrome and **no graphics card**. Weaker computers were imitated by limiting Chrome to fewer cores. **No physical device was used, so these are not figures for the Dell Latitude 3510.** Use them to compare versions on the same machine.
 
 ## A session

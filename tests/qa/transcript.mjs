@@ -76,7 +76,7 @@ export default area("transcript", check => {
     assert.deepEqual(await app.words(), ["I", "Need", "Help"]);
   });
 
-  check("confirmed words survive a closed tab", async app => {
+  check("confirmed words survive leaving the page and coming back", async app => {
     await app.start(); await app.add("Hello");
     await app.send("Page.navigate", { url: "about:blank" });
     await app.open(); await app.click("Start signing");

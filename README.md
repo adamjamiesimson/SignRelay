@@ -18,6 +18,8 @@ Start with the [developer handoff](docs/DEVELOPER_HANDOFF.md) for a fresh checko
 - Confirmed text can be edited, removed, saved locally, cleared and spoken.
 - Auto speak, volume, rate and landmark overlay preferences are stored locally.
 - Camera frames are not uploaded or stored.
+- Unsaved words stay in the tab: a reload keeps them, closing the tab ends them. Keeping them longer is opt-in, and private sessions store nothing.
+- After one visit with a connection, a language also works without one (`scripts/service-worker.mjs`).
 
 ## Offline ASL demo and October research history
 
@@ -175,7 +177,7 @@ npm run demo:check -- /path/to/chrome
 npm run readiness -- --label final --browser /path/to/chrome --build rehearsal,asl-demo
 ```
 
-Browser smokes take a Chrome executable: `tests/workspace-browser-smoke.mjs`, `landmark-lifecycle-browser-smoke.mjs`, `rsl-`, `bdsl-` and `lse-browser-smoke.mjs` and `a11y-axe-smoke.mjs` need the full export; `offline-vision-smoke.mjs`, `offline-demo-strict-smoke.mjs`, `lifecycle-stress-smoke.mjs` and `fault-injection-smoke.mjs` need the ASL demo export; `gitex-rehearsal-smoke.mjs` and `transcript-a11y-smoke.mjs` need `npm run build:rehearsal`. Do not run a build while a smoke is using `out/`. `npm run qa -- /path/to/chrome` runs the independent checks in `tests/qa` against the full export; [docs/qa](docs/qa/INDEPENDENT_AUDIT.md) explains them and lists the open defects.
+Browser smokes take a Chrome executable: `tests/workspace-browser-smoke.mjs`, `landmark-lifecycle-browser-smoke.mjs`, `rsl-`, `bdsl-` and `lse-browser-smoke.mjs` and `a11y-axe-smoke.mjs` need the full export; `offline-vision-smoke.mjs`, `offline-demo-strict-smoke.mjs`, `lifecycle-stress-smoke.mjs` and `fault-injection-smoke.mjs` need the ASL demo export; `gitex-rehearsal-smoke.mjs` and `transcript-a11y-smoke.mjs` need `npm run build:rehearsal`. Do not run a build while a smoke is using `out/`. `npm run qa -- /path/to/chrome` runs the independent checks in `tests/qa` against the full export; [docs/qa](docs/qa/INDEPENDENT_AUDIT.md) explains them. [docs/sprint-09/RELEASE_HANDOFF.md](docs/sprint-09/RELEASE_HANDOFF.md) has the state of every defect, startup measurements, privacy and offline behaviour, rollback and device tests. `node scripts/diagnostics/startup-audit.mjs /path/to/chrome` measures what a visit downloads and when recognition is ready.
 
 Every pull request runs:
 

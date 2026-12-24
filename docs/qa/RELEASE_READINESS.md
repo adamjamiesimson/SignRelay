@@ -1,5 +1,7 @@
 # Release readiness
 
+> **Superseded on 24 December 2026.** This is the state at the end of sprint 08. The current assessment, defect matrix and device instructions are in the [sprint 09 handoff](../sprint-09/RELEASE_HANDOFF.md).
+
 **Verdict: not ready for production.** Assessed on 23 December 2026.
 
 | Version | Verdict | Why |
