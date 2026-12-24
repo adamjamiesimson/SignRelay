@@ -1,0 +1,1527 @@
+{
+ "models": {
+  "v3.1": {
+   "uses": [
+    "fs-train",
+    "v31-train-A",
+    "v31-train-B",
+    "v31-train-D"
+   ],
+   "recordings": 20327,
+   "signers": 113,
+   "by_dataset": {
+    "fsboard-daun-v3": [
+     740,
+     94
+    ],
+    "popsign-v2.1": [
+     19587,
+     58
+    ]
+   }
+  },
+  "s2": {
+   "uses": [
+    "fs-train",
+    "v31-train-A",
+    "v31-train-B",
+    "v31-train-D"
+   ],
+   "recordings": 20327,
+   "signers": 113,
+   "by_dataset": {
+    "fsboard-daun-v3": [
+     740,
+     94
+    ],
+    "popsign-v2.1": [
+     19587,
+     58
+    ]
+   }
+  },
+  "v4-l": {
+   "uses": [
+    "v31-train-A",
+    "v31-train-B",
+    "v31-train-D",
+    "v4-actual-fs-train",
+    "v4-actual-train"
+   ],
+   "recordings": 30496,
+   "signers": 113,
+   "by_dataset": {
+    "fsboard-daun-v3": [
+     735,
+     94
+    ],
+    "popsign-v2.1": [
+     29761,
+     58
+    ]
+   }
+  },
+  "v4-r": {
+   "uses": [
+    "v31-train-A",
+    "v31-train-B",
+    "v31-train-D",
+    "v4-actual-aslc-train",
+    "v4-actual-fs-train",
+    "v4-actual-train"
+   ],
+   "recordings": 44723,
+   "signers": 148,
+   "by_dataset": {
+    "asl-citizen": [
+     14227,
+     35
+    ],
+    "fsboard-daun-v3": [
+     735,
+     94
+    ],
+    "popsign-v2.1": [
+     29761,
+     58
+    ]
+   }
+  }
+ },
+ "evaluations": {
+  "fs-cal": {
+   "recordings": 120,
+   "signers": 15,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 120,
+    "clean_signers": 15
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 120,
+    "clean_signers": 15
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 120,
+    "clean_signers": 15
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 120,
+    "clean_signers": 15
+   }
+  },
+  "pop-val": {
+   "recordings": 2458,
+   "signers": 8,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 2458,
+    "clean_signers": 8
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 2458,
+    "clean_signers": 8
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 2458,
+    "clean_signers": 8
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 2458,
+    "clean_signers": 8
+   }
+  },
+  "pop-val-neg": {
+   "recordings": 132,
+   "signers": 7,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 132,
+    "clean_signers": 7
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 132,
+    "clean_signers": 7
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 132,
+    "clean_signers": 7
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 132,
+    "clean_signers": 7
+   }
+  },
+  "holdout-1": {
+   "recordings": 3111,
+   "signers": 10,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3111,
+    "clean_signers": 10
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3111,
+    "clean_signers": 10
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3111,
+    "clean_signers": 10
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3111,
+    "clean_signers": 10
+   }
+  },
+  "holdout-2-pop": {
+   "recordings": 3043,
+   "signers": 10,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3043,
+    "clean_signers": 10
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3043,
+    "clean_signers": 10
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3043,
+    "clean_signers": 10
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3043,
+    "clean_signers": 10
+   }
+  },
+  "holdout-3-pop": {
+   "recordings": 3010,
+   "signers": 10,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3010,
+    "clean_signers": 10
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3010,
+    "clean_signers": 10
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3010,
+    "clean_signers": 10
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3010,
+    "clean_signers": 10
+   }
+  },
+  "holdout-3-aslc": {
+   "recordings": 1604,
+   "signers": 34,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1604,
+    "clean_signers": 34
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1604,
+    "clean_signers": 34
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1604,
+    "clean_signers": 34
+   },
+   "v4-r": {
+    "trained_recordings": 1282,
+    "trained_signers": 34,
+    "clean_recordings": 0,
+    "clean_signers": 0
+   }
+  },
+  "aslc-dev-s2": {
+   "recordings": 752,
+   "signers": 5,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 752,
+    "clean_signers": 5
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 752,
+    "clean_signers": 5
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 752,
+    "clean_signers": 5
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 752,
+    "clean_signers": 5
+   }
+  },
+  "slovo-noevent": {
+   "recordings": 400,
+   "signers": 56,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 400,
+    "clean_signers": 56
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 400,
+    "clean_signers": 56
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 400,
+    "clean_signers": 56
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 400,
+    "clean_signers": 56
+   }
+  },
+  "adapt3-dev": {
+   "recordings": 1287,
+   "signers": 4,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1287,
+    "clean_signers": 4
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1287,
+    "clean_signers": 4
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1287,
+    "clean_signers": 4
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1287,
+    "clean_signers": 4
+   }
+  },
+  "adapt3-eval": {
+   "recordings": 1881,
+   "signers": 6,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1881,
+    "clean_signers": 6
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1881,
+    "clean_signers": 6
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1881,
+    "clean_signers": 6
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1881,
+    "clean_signers": 6
+   }
+  },
+  "adapt31-dev2": {
+   "recordings": 3498,
+   "signers": 8,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3498,
+    "clean_signers": 8
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3498,
+    "clean_signers": 8
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3498,
+    "clean_signers": 8
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 3498,
+    "clean_signers": 8
+   }
+  },
+  "adapt31-fresh": {
+   "recordings": 4836,
+   "signers": 4,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 4836,
+    "clean_signers": 4
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 4836,
+    "clean_signers": 4
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 4836,
+    "clean_signers": 4
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 4836,
+    "clean_signers": 4
+   }
+  },
+  "adapt31-scale": {
+   "recordings": 1930,
+   "signers": 1,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1930,
+    "clean_signers": 1
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1930,
+    "clean_signers": 1
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1930,
+    "clean_signers": 1
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1930,
+    "clean_signers": 1
+   }
+  },
+  "adapt3-slovo": {
+   "recordings": 360,
+   "signers": 4,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 360,
+    "clean_signers": 4
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 360,
+    "clean_signers": 4
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 360,
+    "clean_signers": 4
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 360,
+    "clean_signers": 4
+   }
+  },
+  "adapt4-dev4": {
+   "recordings": 23678,
+   "signers": 18,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 23678,
+    "clean_signers": 18
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 23678,
+    "clean_signers": 18
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 23678,
+    "clean_signers": 18
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 23678,
+    "clean_signers": 18
+   }
+  },
+  "adapt4-new": {
+   "recordings": 15039,
+   "signers": 8,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 8,
+    "clean_recordings": 0,
+    "clean_signers": 0
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 8,
+    "clean_recordings": 0,
+    "clean_signers": 0
+   },
+   "v4-l": {
+    "trained_recordings": 1699,
+    "trained_signers": 8,
+    "clean_recordings": 0,
+    "clean_signers": 0
+   },
+   "v4-r": {
+    "trained_recordings": 1699,
+    "trained_signers": 8,
+    "clean_recordings": 0,
+    "clean_signers": 0
+   }
+  },
+  "adapt4-aslc": {
+   "recordings": 5448,
+   "signers": 8,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 5448,
+    "clean_signers": 8
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 5448,
+    "clean_signers": 8
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 5448,
+    "clean_signers": 8
+   },
+   "v4-r": {
+    "trained_recordings": 1085,
+    "trained_signers": 4,
+    "clean_recordings": 2566,
+    "clean_signers": 4
+   }
+  },
+  "v4-dev-aslc": {
+   "recordings": 1585,
+   "signers": 5,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1585,
+    "clean_signers": 5
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1585,
+    "clean_signers": 5
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1585,
+    "clean_signers": 5
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 1585,
+    "clean_signers": 5
+   }
+  },
+  "v4-dev-flores": {
+   "recordings": 60,
+   "signers": 1,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 60,
+    "clean_signers": 1
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 60,
+    "clean_signers": 1
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 60,
+    "clean_signers": 1
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 60,
+    "clean_signers": 1
+   }
+  },
+  "holdout-4-aslc": {
+   "recordings": 4084,
+   "signers": 11,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 4084,
+    "clean_signers": 11
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 4084,
+    "clean_signers": 11
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 4084,
+    "clean_signers": 11
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 4084,
+    "clean_signers": 11
+   }
+  },
+  "holdout-4-pop": {
+   "recordings": 2826,
+   "signers": 10,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 2826,
+    "clean_signers": 10
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 2826,
+    "clean_signers": 10
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 2826,
+    "clean_signers": 10
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 2826,
+    "clean_signers": 10
+   }
+  },
+  "holdout-4-wlasl": {
+   "recordings": 2940,
+   "signers": 70,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 2940,
+    "clean_signers": 70
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 2940,
+    "clean_signers": 70
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 2940,
+    "clean_signers": 70
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 2940,
+    "clean_signers": 70
+   }
+  },
+  "holdout-4-flores": {
+   "recordings": 100,
+   "signers": 1,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 100,
+    "clean_signers": 1
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 100,
+    "clean_signers": 1
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 100,
+    "clean_signers": 1
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 100,
+    "clean_signers": 1
+   }
+  },
+  "holdout-4-fs": {
+   "recordings": 240,
+   "signers": 15,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 240,
+    "clean_signers": 15
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 240,
+    "clean_signers": 15
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 240,
+    "clean_signers": 15
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 240,
+    "clean_signers": 15
+   }
+  },
+  "oct-project": {
+   "recordings": 6,
+   "signers": 2,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 2,
+    "clean_recordings": 0,
+    "clean_signers": 0
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 2,
+    "clean_recordings": 0,
+    "clean_signers": 0
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 2,
+    "clean_recordings": 0,
+    "clean_signers": 0
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 2,
+    "clean_recordings": 0,
+    "clean_signers": 0
+   }
+  },
+  "oct-development": {
+   "recordings": 5,
+   "signers": 4,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 3,
+    "clean_recordings": 1,
+    "clean_signers": 1
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 3,
+    "clean_recordings": 1,
+    "clean_signers": 1
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 3,
+    "clean_recordings": 1,
+    "clean_signers": 1
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 3,
+    "clean_recordings": 1,
+    "clean_signers": 1
+   }
+  },
+  "oct-reserved": {
+   "recordings": 5,
+   "signers": 4,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 2,
+    "clean_recordings": 3,
+    "clean_signers": 2
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 2,
+    "clean_recordings": 3,
+    "clean_signers": 2
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 2,
+    "clean_recordings": 3,
+    "clean_signers": 2
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 2,
+    "clean_recordings": 3,
+    "clean_signers": 2
+   }
+  },
+  "replay-s2-calibration": {
+   "recordings": 52,
+   "signers": 8,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 52,
+    "clean_signers": 8
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 52,
+    "clean_signers": 8
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 52,
+    "clean_signers": 8
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 52,
+    "clean_signers": 8
+   }
+  },
+  "replay-s2-holdout": {
+   "recordings": 74,
+   "signers": 16,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 74,
+    "clean_signers": 16
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 74,
+    "clean_signers": 16
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 74,
+    "clean_signers": 16
+   },
+   "v4-r": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 74,
+    "clean_signers": 16
+   }
+  },
+  "adapt4-aslc2": {
+   "recordings": 8400,
+   "signers": 14,
+   "v3.1": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 8400,
+    "clean_signers": 14
+   },
+   "s2": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 8400,
+    "clean_signers": 14
+   },
+   "v4-l": {
+    "trained_recordings": 0,
+    "trained_signers": 0,
+    "clean_recordings": 8400,
+    "clean_signers": 14
+   },
+   "v4-r": {
+    "trained_recordings": 866,
+    "trained_signers": 4,
+    "clean_recordings": 6112,
+    "clean_signers": 10
+   }
+  }
+ },
+ "shared": [
+  [
+   "fs-cal",
+   "pop-val",
+   0,
+   6
+  ],
+  [
+   "fs-cal",
+   "pop-val-neg",
+   0,
+   5
+  ],
+  [
+   "fs-cal",
+   "adapt3-dev",
+   0,
+   4
+  ],
+  [
+   "fs-cal",
+   "adapt31-dev2",
+   0,
+   6
+  ],
+  [
+   "fs-cal",
+   "adapt31-scale",
+   0,
+   1
+  ],
+  [
+   "fs-cal",
+   "adapt4-dev4",
+   0,
+   6
+  ],
+  [
+   "fs-cal",
+   "oct-development",
+   0,
+   1
+  ],
+  [
+   "fs-cal",
+   "oct-reserved",
+   0,
+   2
+  ],
+  [
+   "fs-cal",
+   "replay-s2-calibration",
+   0,
+   6
+  ],
+  [
+   "fs-cal",
+   "replay-s2-holdout",
+   0,
+   5
+  ],
+  [
+   "pop-val",
+   "pop-val-neg",
+   0,
+   7
+  ],
+  [
+   "pop-val",
+   "adapt3-dev",
+   86,
+   4
+  ],
+  [
+   "pop-val",
+   "adapt31-dev2",
+   391,
+   8
+  ],
+  [
+   "pop-val",
+   "adapt31-scale",
+   438,
+   1
+  ],
+  [
+   "pop-val",
+   "adapt4-dev4",
+   2148,
+   8
+  ],
+  [
+   "pop-val",
+   "oct-development",
+   0,
+   1
+  ],
+  [
+   "pop-val",
+   "oct-reserved",
+   0,
+   2
+  ],
+  [
+   "pop-val",
+   "replay-s2-calibration",
+   4,
+   8
+  ],
+  [
+   "pop-val",
+   "replay-s2-holdout",
+   4,
+   7
+  ],
+  [
+   "pop-val-neg",
+   "adapt3-dev",
+   35,
+   4
+  ],
+  [
+   "pop-val-neg",
+   "adapt31-dev2",
+   115,
+   7
+  ],
+  [
+   "pop-val-neg",
+   "adapt31-scale",
+   31,
+   1
+  ],
+  [
+   "pop-val-neg",
+   "adapt4-dev4",
+   115,
+   7
+  ],
+  [
+   "pop-val-neg",
+   "oct-development",
+   0,
+   1
+  ],
+  [
+   "pop-val-neg",
+   "oct-reserved",
+   0,
+   1
+  ],
+  [
+   "pop-val-neg",
+   "replay-s2-calibration",
+   0,
+   7
+  ],
+  [
+   "pop-val-neg",
+   "replay-s2-holdout",
+   0,
+   6
+  ],
+  [
+   "holdout-1",
+   "holdout-2-pop",
+   0,
+   10
+  ],
+  [
+   "holdout-1",
+   "holdout-3-pop",
+   0,
+   10
+  ],
+  [
+   "holdout-1",
+   "adapt3-eval",
+   132,
+   6
+  ],
+  [
+   "holdout-1",
+   "adapt31-fresh",
+   1016,
+   4
+  ],
+  [
+   "holdout-1",
+   "adapt4-dev4",
+   2898,
+   10
+  ],
+  [
+   "holdout-1",
+   "holdout-4-pop",
+   0,
+   10
+  ],
+  [
+   "holdout-1",
+   "holdout-4-fs",
+   0,
+   5
+  ],
+  [
+   "holdout-1",
+   "replay-s2-holdout",
+   5,
+   9
+  ],
+  [
+   "holdout-2-pop",
+   "holdout-3-pop",
+   0,
+   10
+  ],
+  [
+   "holdout-2-pop",
+   "adapt3-eval",
+   125,
+   6
+  ],
+  [
+   "holdout-2-pop",
+   "adapt31-fresh",
+   1023,
+   4
+  ],
+  [
+   "holdout-2-pop",
+   "adapt4-dev4",
+   2903,
+   10
+  ],
+  [
+   "holdout-2-pop",
+   "holdout-4-pop",
+   0,
+   10
+  ],
+  [
+   "holdout-2-pop",
+   "holdout-4-fs",
+   0,
+   5
+  ],
+  [
+   "holdout-2-pop",
+   "replay-s2-holdout",
+   2,
+   9
+  ],
+  [
+   "holdout-3-pop",
+   "adapt3-eval",
+   128,
+   6
+  ],
+  [
+   "holdout-3-pop",
+   "adapt31-fresh",
+   1052,
+   4
+  ],
+  [
+   "holdout-3-pop",
+   "adapt4-dev4",
+   2946,
+   10
+  ],
+  [
+   "holdout-3-pop",
+   "holdout-4-pop",
+   0,
+   10
+  ],
+  [
+   "holdout-3-pop",
+   "holdout-4-fs",
+   0,
+   5
+  ],
+  [
+   "holdout-3-pop",
+   "replay-s2-holdout",
+   2,
+   9
+  ],
+  [
+   "holdout-3-aslc",
+   "adapt4-aslc",
+   152,
+   4
+  ],
+  [
+   "holdout-3-aslc",
+   "adapt4-aslc2",
+   144,
+   4
+  ],
+  [
+   "aslc-dev-s2",
+   "v4-dev-aslc",
+   612,
+   5
+  ],
+  [
+   "aslc-dev-s2",
+   "adapt4-aslc2",
+   196,
+   3
+  ],
+  [
+   "adapt3-dev",
+   "adapt31-dev2",
+   393,
+   4
+  ],
+  [
+   "adapt3-dev",
+   "adapt31-scale",
+   154,
+   1
+  ],
+  [
+   "adapt3-dev",
+   "adapt4-dev4",
+   633,
+   4
+  ],
+  [
+   "adapt3-dev",
+   "oct-development",
+   0,
+   1
+  ],
+  [
+   "adapt3-dev",
+   "oct-reserved",
+   0,
+   1
+  ],
+  [
+   "adapt3-dev",
+   "replay-s2-calibration",
+   2,
+   4
+  ],
+  [
+   "adapt3-dev",
+   "replay-s2-holdout",
+   1,
+   4
+  ],
+  [
+   "adapt3-eval",
+   "adapt4-dev4",
+   1881,
+   6
+  ],
+  [
+   "adapt3-eval",
+   "holdout-4-pop",
+   0,
+   6
+  ],
+  [
+   "adapt3-eval",
+   "holdout-4-fs",
+   0,
+   4
+  ],
+  [
+   "adapt3-eval",
+   "replay-s2-holdout",
+   2,
+   6
+  ],
+  [
+   "adapt31-dev2",
+   "adapt31-scale",
+   403,
+   1
+  ],
+  [
+   "adapt31-dev2",
+   "adapt4-dev4",
+   3493,
+   8
+  ],
+  [
+   "adapt31-dev2",
+   "oct-development",
+   0,
+   1
+  ],
+  [
+   "adapt31-dev2",
+   "oct-reserved",
+   0,
+   2
+  ],
+  [
+   "adapt31-dev2",
+   "replay-s2-calibration",
+   11,
+   8
+  ],
+  [
+   "adapt31-dev2",
+   "replay-s2-holdout",
+   6,
+   7
+  ],
+  [
+   "adapt31-fresh",
+   "adapt4-dev4",
+   4836,
+   4
+  ],
+  [
+   "adapt31-fresh",
+   "holdout-4-pop",
+   0,
+   4
+  ],
+  [
+   "adapt31-fresh",
+   "holdout-4-fs",
+   0,
+   1
+  ],
+  [
+   "adapt31-fresh",
+   "replay-s2-holdout",
+   4,
+   3
+  ],
+  [
+   "adapt31-scale",
+   "adapt4-dev4",
+   1914,
+   1
+  ],
+  [
+   "adapt31-scale",
+   "replay-s2-calibration",
+   3,
+   1
+  ],
+  [
+   "adapt31-scale",
+   "replay-s2-holdout",
+   3,
+   1
+  ],
+  [
+   "adapt4-dev4",
+   "holdout-4-pop",
+   227,
+   10
+  ],
+  [
+   "adapt4-dev4",
+   "holdout-4-fs",
+   0,
+   5
+  ],
+  [
+   "adapt4-dev4",
+   "oct-development",
+   0,
+   1
+  ],
+  [
+   "adapt4-dev4",
+   "oct-reserved",
+   0,
+   2
+  ],
+  [
+   "adapt4-dev4",
+   "replay-s2-calibration",
+   19,
+   8
+  ],
+  [
+   "adapt4-dev4",
+   "replay-s2-holdout",
+   21,
+   16
+  ],
+  [
+   "adapt4-aslc",
+   "holdout-4-aslc",
+   551,
+   4
+  ],
+  [
+   "v4-dev-aslc",
+   "adapt4-aslc2",
+   437,
+   3
+  ],
+  [
+   "v4-dev-flores",
+   "holdout-4-flores",
+   0,
+   1
+  ],
+  [
+   "holdout-4-aslc",
+   "adapt4-aslc2",
+   825,
+   7
+  ],
+  [
+   "holdout-4-pop",
+   "holdout-4-fs",
+   0,
+   5
+  ],
+  [
+   "holdout-4-pop",
+   "replay-s2-holdout",
+   3,
+   9
+  ],
+  [
+   "holdout-4-fs",
+   "replay-s2-holdout",
+   0,
+   5
+  ],
+  [
+   "oct-development",
+   "replay-s2-calibration",
+   0,
+   1
+  ],
+  [
+   "oct-development",
+   "replay-s2-holdout",
+   0,
+   1
+  ],
+  [
+   "oct-reserved",
+   "replay-s2-calibration",
+   0,
+   2
+  ],
+  [
+   "oct-reserved",
+   "replay-s2-holdout",
+   0,
+   2
+  ],
+  [
+   "replay-s2-calibration",
+   "replay-s2-holdout",
+   32,
+   7
+  ]
+ ]
+}
