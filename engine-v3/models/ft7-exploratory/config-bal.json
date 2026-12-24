@@ -1,0 +1,28 @@
+{
+ "kind": "convformer",
+ "dim": 192,
+ "depth": 2,
+ "no_face": true,
+ "shape": false,
+ "init": "$D/runs/v31-bal",
+ "cache": "$D/cacheft7",
+ "out": "$D/runs/ft7-bal",
+ "epochs": 10,
+ "bs": 64,
+ "lr": 0.0004,
+ "splice": 0.5,
+ "straddle": 0.25,
+ "second": 0.35,
+ "unknown_weight": 0.3,
+ "balance": 0.5,
+ "seed": 1,
+ "distill": 0.5,
+ "teacher": [
+  "$D/runs/v31-s0",
+  "$D/runs/v31-bal"
+ ],
+ "freeze_bn": false,
+ "threads": 2,
+ "limit": 0,
+ "ema": 0.995
+}

@@ -13,7 +13,7 @@ function fixture(edit: (root: string) => void = () => {}) {
   for (const dir of [join(root, "vision/wasm"), join(root, "vision/models"), join(root, "models/asl2000-tgcn"), join(root, "workers"), wasm, ort]) mkdirSync(dir, { recursive: true });
   for (const [dir, name] of [[wasm, "a.wasm"], [join(root, "vision/wasm"), "a.wasm"]]) writeFileSync(join(dir, name), "wasm-bytes");
   writeFileSync(join(root, "vision/models/hand.task"), "model-bytes");
-  for (const dir of [ort, join(root, "workers")]) for (const file of ["ort-wasm-simd-threaded.jsep.wasm", "ort-wasm-simd-threaded.jsep.mjs"]) writeFileSync(join(dir, file), file);
+  for (const dir of [ort, join(root, "workers")]) for (const file of ["ort-wasm-simd-threaded.wasm", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.jsep.wasm", "ort-wasm-simd-threaded.jsep.mjs"]) writeFileSync(join(dir, file), file);
   writeFileSync(join(root, "models/asl2000-tgcn/model.json"), "asl-model");
   const pins = `${sha("asl-model")}  model.json\n${sha("[]")}  labels.json\n`;
   writeFileSync(join(root, "models/asl2000-tgcn/sha256.txt"), pins);
@@ -23,10 +23,11 @@ function fixture(edit: (root: string) => void = () => {}) {
   mkdirSync(join(root, "models/asl-v31"));
   writeFileSync(join(root, "models/asl-v31/model.onnx"), "model-v31");
   writeFileSync(join(root, "workers/asl-v3-tracker.worker.js"), "tracker-v31");
+  writeFileSync(join(root, "sw.js"), "service-worker");
   edit(root);
   return { root, wasmSource: wasm, ortSource: ort, wasmFiles: ["a.wasm"], committedWorker: sha("worker-v1"),
     expectedAslPins: sha(pins), expectedTemplateWorker: sha("template-worker-v1"),
-    v31Pins: { "model.onnx": { bytes: 9, sha256: sha("model-v31") } },
+    v31Model: "model.onnx", v31Pins: { "model.onnx": { bytes: 9, sha256: sha("model-v31") } },
     models: { hand: { file: "hand.task", bytes: 11, sha256: sha("model-bytes") } },
     evaluated: [{ worker_sha256: sha("worker-v1"), outcome: { correct: 5 }, evidence: ["x"] }] };
 }
@@ -44,6 +45,7 @@ describe("deterministic runtime verifier", () => {
     ["a modified ASL model", (root: string) => writeFileSync(join(root, "models/asl2000-tgcn/model.json"), "patched"), "does not match sha256.txt"],
     ["a rewritten ASL checksum list", (root: string) => writeFileSync(join(root, "models/asl2000-tgcn/sha256.txt"), `${sha("asl-model")}  model.json\n`), "differs from the source checksum list"],
     ["missing ASL labels", (root: string) => rmSync(join(root, "models/asl2000-tgcn/labels.json")), "missing models/asl2000-tgcn/labels.json"],
+    ["a missing service worker", (root: string) => rmSync(join(root, "sw.js")), "missing sw.js"],
     ["a missing ONNX Runtime file", (root: string) => rmSync(join(root, "workers/ort-wasm-simd-threaded.jsep.wasm")), "missing workers/ort-wasm"],
     ["an uncommitted worker build", (root: string) => writeFileSync(join(root, "workers/recognition.worker.js"), "worker-v2"), "differs from the committed bundle"],
     ["a missing personal-template worker", (root: string) => rmSync(join(root, "workers/template-matching.worker.js")), "missing workers/template-matching.worker.js"],

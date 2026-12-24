@@ -17,6 +17,12 @@ if [[ -e out/.signrelay-private-capture-included || -e out/field-test.html || -e
   exit 1
 fi
 
+# Previews with experimental settings are not production releases.
+if [[ -e out/.signrelay-experiments-included && "${SIGNRELAY_DEPLOY_EXPERIMENTS:-}" != "1" ]]; then
+  echo "Refusing to deploy: out/ includes experimental settings. Rebuild without NEXT_PUBLIC_SIGNRELAY_EXPERIMENTS and NEXT_PUBLIC_SIGNRELAY_ADAPT."
+  exit 1
+fi
+
 # The demo and rehearsal commands also write to out/. Deploy only a full export.
 if ! node --input-type=module -e 'import {readFileSync} from "node:fs"; process.exit(JSON.parse(readFileSync("out/runtime-manifest.json", "utf8")).profile === "full" ? 0 : 1);'; then
   echo "Refusing to deploy: out/ has no full runtime manifest. Run npm run build:firebase."

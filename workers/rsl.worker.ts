@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import * as ort from "onnxruntime-web";
+import * as ort from "onnxruntime-web/wasm";
 import { decodeRslOutput, packRslFrames, rslClipHasMotion, type RslInput, type RslOutput } from "../lib/rsl-video";
 
 ort.env.wasm.numThreads = 1;

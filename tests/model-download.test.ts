@@ -43,3 +43,38 @@ describe("interruptible model download (separate from inference)", () => {
     await expect(downloadModelBytes("/model")).rejects.toThrow("connection interrupted");
   });
 });
+
+describe("carrying on after the connection was lost", () => {
+  /** Sends `sent` bytes of a file and then breaks off, like a dropped connection. */
+  const broken = (sent: number[], headers: Record<string, string>) => new Response(new ReadableStream<Uint8Array>({
+    start(controller) { controller.enqueue(new Uint8Array(sent)); setTimeout(() => controller.error(new TypeError("network error")), 5); } }), { headers });
+  const run = async (task: Promise<Uint8Array>) => { const settled = task.then(value => ({ value, error: null }), error => ({ value: null, error })); await vi.advanceTimersByTimeAsync(10000); return settled; };
+
+  it("asks only for the missing part, also when the first part came compressed", async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn().mockResolvedValueOnce(broken([1, 2], { etag: '"v1-br"', "content-encoding": "br" }))
+      .mockResolvedValueOnce(new Response(new Uint8Array([3, 4]), { status: 206, headers: { etag: '"v1"', "content-range": "bytes 2-3/4", "content-length": "2" } }));
+    vi.stubGlobal("fetch", fetch);
+    expect((await run(downloadModelBytes("/model", { retries: 2 }))).value).toEqual(new Uint8Array([1, 2, 3, 4]));
+    expect(fetch.mock.calls[1][1].headers).toEqual({ Range: "bytes=2-" }); expect(vi.getTimerCount()).toBe(0);
+  });
+  it("starts again when the file has changed in between, and never joins two versions", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(broken([1, 2], { etag: '"v1"' }))
+      .mockResolvedValueOnce(new Response(new Uint8Array([8, 9]), { status: 206, headers: { etag: '"v2"', "content-range": "bytes 2-3/4" } }))
+      .mockResolvedValueOnce(new Response(new Uint8Array([6, 7, 8, 9]), { headers: { etag: '"v2"' } })));
+    expect((await run(downloadModelBytes("/model", { retries: 2 }))).value).toEqual(new Uint8Array([6, 7, 8, 9]));
+  });
+  it("starts again with a host that ignores ranges", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(broken([1, 2], { etag: '"v1"' })).mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { headers: { etag: '"v1"' } })));
+    expect((await run(downloadModelBytes("/model", { retries: 2 }))).value).toEqual(new Uint8Array([1, 2, 3]));
+  });
+  it("gives up after the allowed attempts, and at once when the file does not exist", async () => {
+    vi.useFakeTimers();
+    const lost = vi.fn().mockRejectedValue(new TypeError("network error")); vi.stubGlobal("fetch", lost);
+    expect((await run(downloadModelBytes("/model", { retries: 2 }))).error).toBeInstanceOf(TypeError); expect(lost).toHaveBeenCalledTimes(3);
+    const missing = vi.fn().mockResolvedValue(new Response("", { status: 404 })); vi.stubGlobal("fetch", missing);
+    expect((await run(downloadModelBytes("/model", { retries: 2 }))).error?.message).toContain("404"); expect(missing).toHaveBeenCalledTimes(1);
+  });
+});

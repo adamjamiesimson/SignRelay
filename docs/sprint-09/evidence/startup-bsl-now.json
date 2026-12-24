@@ -1,0 +1,147 @@
+{
+  "mbps": 10,
+  "latency": 40,
+  "language": "bsl",
+  "cores": null,
+  "results": {
+    "first": {
+      "interactive_ms": 597,
+      "largest_paint_ms": 172,
+      "start_pressed_ms": 898,
+      "camera_ready_after_start_ms": 23014,
+      "recognition_ready_after_start_ms": 50482,
+      "first_suggestion_after_start_ms": null,
+      "wire_mb_until_ready": 61.99,
+      "raw_mb_until_ready": 101.27,
+      "wire_mb_page": 0.51,
+      "wire_mb_in_total": 62.33,
+      "raw_mb_in_total": 102.86,
+      "requests": 80,
+      "downloaded_twice": [
+        "/",
+        "/how-it-works",
+        "/",
+        "/languages",
+        "/privacy",
+        "/workers/recognition.worker.js"
+      ],
+      "files": [
+        {
+          "path": "/_next/static/chunks/092r-mewpaf3q.js",
+          "status": 200,
+          "start_ms": -757,
+          "end_ms": -572,
+          "wire_mb": 0.06,
+          "raw_mb": 0.23,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/signrelay-mark.webp",
+          "status": 200,
+          "start_ms": -613,
+          "end_ms": -510,
+          "wire_mb": 0.07,
+          "raw_mb": 0.07,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/workers/recognition.worker.js",
+          "status": 200,
+          "start_ms": 32,
+          "end_ms": 228,
+          "wire_mb": 0.16,
+          "raw_mb": 0.83,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/vision/wasm/vision_wasm_internal.js",
+          "status": 200,
+          "start_ms": 213,
+          "end_ms": 304,
+          "wire_mb": 0.06,
+          "raw_mb": 0.32,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/workers/ort-wasm-simd-threaded.jsep.wasm",
+          "status": 200,
+          "start_ms": 258,
+          "end_ms": 9529,
+          "wire_mb": 3.3,
+          "raw_mb": 23.82,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/vision/wasm/vision_wasm_internal.wasm",
+          "status": 200,
+          "start_ms": 315,
+          "end_ms": 5964,
+          "wire_mb": 2.3,
+          "raw_mb": 11.15,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/models/bsl1064-pose2sign/model.onnx",
+          "status": 200,
+          "start_ms": 321,
+          "end_ms": 49843,
+          "wire_mb": 42.16,
+          "raw_mb": 45.94,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/vision/models/face_landmarker.task",
+          "status": 200,
+          "start_ms": 6054,
+          "end_ms": 16949,
+          "wire_mb": 3.15,
+          "raw_mb": 3.76,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/vision/models/gesture_recognizer.task",
+          "status": 200,
+          "start_ms": 6074,
+          "end_ms": 22531,
+          "wire_mb": 5.88,
+          "raw_mb": 8.37,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/vision/models/pose_landmarker_lite.task",
+          "status": 200,
+          "start_ms": 6082,
+          "end_ms": 20469,
+          "wire_mb": 4.59,
+          "raw_mb": 5.78,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/workers/recognition.worker.js",
+          "status": 200,
+          "start_ms": 54090,
+          "end_ms": 54261,
+          "wire_mb": 0.16,
+          "raw_mb": 0.83,
+          "needed_for_ready": false
+        }
+      ]
+    },
+    "return": {
+      "interactive_ms": 128,
+      "largest_paint_ms": 84,
+      "start_pressed_ms": 430,
+      "camera_ready_after_start_ms": 970,
+      "recognition_ready_after_start_ms": 1124,
+      "first_suggestion_after_start_ms": null,
+      "wire_mb_until_ready": 0,
+      "raw_mb_until_ready": 0,
+      "wire_mb_page": 0,
+      "wire_mb_in_total": 0,
+      "raw_mb_in_total": 0,
+      "requests": 26,
+      "downloaded_twice": [],
+      "files": []
+    }
+  }
+}

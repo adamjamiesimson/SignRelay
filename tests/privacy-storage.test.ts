@@ -12,11 +12,16 @@ function storage(values: Record<string, string> = {}) {
 describe("untrusted and unavailable browser storage", () => {
   it("validates settings instead of trusting stored object properties", () => {
     storage({ "signrelay.settings.v1": JSON.stringify({ autoSpeak: "true", volume: 50, rate: -1, showOverlay: null }) });
-    expect(loadSettings()).toEqual({ autoSpeak: false, volume: 1, rate: 0.5, showOverlay: true });
+    expect(loadSettings()).toEqual({ autoSpeak: false, volume: 1, rate: 0.5, showOverlay: true, keepWords: false });
   });
   it("rejects malformed history and invalid entries", () => {
     storage({ "signrelay.history.v1": JSON.stringify([null, {}, { entries: [{ text: {} }] }]) });
     expect(loadHistory()).toEqual([]);
+  });
+  it("rejects a session whose time is not a date, which the history could not show", () => {
+    const session = (createdAt: number) => ({ id: "1", language: "asl", createdAt, entries: [] });
+    storage({ "signrelay.history.v1": JSON.stringify([session(9e15), session(-9e15), session(1)]) });
+    expect(loadHistory().map(s => s.createdAt)).toEqual([1]);
   });
   it("handles browser storage denial without crashing", () => {
     vi.stubGlobal("window", {});
@@ -38,7 +43,8 @@ describe("untrusted and unavailable browser storage", () => {
     });
     vi.stubGlobal("localStorage", { removeItem });
     expect(clearLocalSignRelayData()).toBe(false);
-    expect(removeItem.mock.calls).toEqual([["signrelay.settings.v1"], ["signrelay.history.v1"], ["signrelay.onboarding.v1"]]);
+    expect(removeItem.mock.calls).toEqual([["signrelay.settings.v1"], ["signrelay.history.v1"], ["signrelay.language.v1"],
+      ["signrelay.introduction.v1"], ["signrelay.theme.v1"], ["signrelay.recognition.v1"], ["signrelay.camera.v1"], ["signrelay.onboarding.v1"]]);
     removeItem.mockImplementation(() => {});
     expect(clearLocalSignRelayData()).toBe(true);
   });

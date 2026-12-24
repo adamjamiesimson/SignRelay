@@ -1,0 +1,1551 @@
+{
+ "note": "Sealed holdout-3, opened once. Keys: cohort-stream-credit window in ms, or stall. test = PopSign test round 2; aslc_h3 = ASL Citizen webcam signers (its out-of-vocabulary signs are counted under \"motion\"); ne = Slovo ordinary motion. continuous and sustained streams are constructed.",
+ "streams": {
+  "aslc_h3-continuous-1000": {
+   "B0": {
+    "signs": 1197,
+    "correct": 19,
+    "wrong": 10,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 10,
+    "minutes": 25.31,
+    "recall": 0.0159,
+    "wrong_rate": 0.0084,
+    "precision": 0.6552,
+    "delay_p50": 596,
+    "delay_p95": 932
+   },
+   "F-iso": {
+    "signs": 1197,
+    "correct": 18,
+    "wrong": 12,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 12,
+    "minutes": 25.31,
+    "recall": 0.015,
+    "wrong_rate": 0.01,
+    "precision": 0.6,
+    "delay_p50": 594,
+    "delay_p95": 669,
+    "vs_B0": {
+     "correct": {
+      "points": -0.08,
+      "ci95": [
+       -0.6,
+       0.39
+      ],
+      "signers": 34
+     },
+     "wrong": {
+      "points": 0.17,
+      "ci95": [
+       -0.27,
+       0.64
+      ],
+      "signers": 34
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 1197,
+    "correct": 282,
+    "wrong": 179,
+    "duplicate": 5,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 176,
+    "minutes": 25.31,
+    "recall": 0.2356,
+    "wrong_rate": 0.1495,
+    "precision": 0.6117,
+    "delay_p50": 538,
+    "delay_p95": 935,
+    "vs_B0": {
+     "correct": {
+      "points": 21.97,
+      "ci95": [
+       18.56,
+       25.24
+      ],
+      "signers": 34
+     },
+     "wrong": {
+      "points": 14.12,
+      "ci95": [
+       11.22,
+       16.82
+      ],
+      "signers": 34
+     }
+    }
+   }
+  },
+  "aslc_h3-continuous-2500": {
+   "B0": {
+    "signs": 1197,
+    "correct": 26,
+    "wrong": 3,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 3,
+    "minutes": 25.31,
+    "recall": 0.0217,
+    "wrong_rate": 0.0025,
+    "precision": 0.8966,
+    "delay_p50": 601,
+    "delay_p95": 2068
+   },
+   "F-iso": {
+    "signs": 1197,
+    "correct": 26,
+    "wrong": 4,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 4,
+    "minutes": 25.31,
+    "recall": 0.0217,
+    "wrong_rate": 0.0033,
+    "precision": 0.8667,
+    "delay_p50": 599,
+    "delay_p95": 2196,
+    "vs_B0": {
+     "correct": {
+      "points": 0.0,
+      "ci95": [
+       -0.79,
+       0.75
+      ],
+      "signers": 34
+     },
+     "wrong": {
+      "points": 0.08,
+      "ci95": [
+       0.0,
+       0.26
+      ],
+      "signers": 34
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 1197,
+    "correct": 410,
+    "wrong": 51,
+    "duplicate": 5,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 50,
+    "minutes": 25.31,
+    "recall": 0.3425,
+    "wrong_rate": 0.0426,
+    "precision": 0.8894,
+    "delay_p50": 672,
+    "delay_p95": 1663,
+    "vs_B0": {
+     "correct": {
+      "points": 32.08,
+      "ci95": [
+       27.23,
+       36.42
+      ],
+      "signers": 34
+     },
+     "wrong": {
+      "points": 4.01,
+      "ci95": [
+       2.74,
+       5.27
+      ],
+      "signers": 34
+     }
+    }
+   }
+  },
+  "aslc_h3-isolated-1000": {
+   "B0": {
+    "signs": 1204,
+    "correct": 382,
+    "wrong": 37,
+    "duplicate": 1,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 400,
+    "motion_accepts": 26,
+    "stray": 0,
+    "wrong_signs": 37,
+    "minutes": 76.39,
+    "recall": 0.3173,
+    "wrong_rate": 0.0307,
+    "precision": 0.9117,
+    "delay_p50": 600,
+    "delay_p95": 670,
+    "false_per_min": 0.3404
+   },
+   "F-iso": {
+    "signs": 1204,
+    "correct": 429,
+    "wrong": 41,
+    "duplicate": 1,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 400,
+    "motion_accepts": 32,
+    "stray": 0,
+    "wrong_signs": 41,
+    "minutes": 76.39,
+    "recall": 0.3563,
+    "wrong_rate": 0.0341,
+    "precision": 0.9128,
+    "delay_p50": 600,
+    "delay_p95": 671,
+    "false_per_min": 0.4189,
+    "vs_B0": {
+     "correct": {
+      "points": 3.9,
+      "ci95": [
+       2.19,
+       5.69
+      ],
+      "signers": 34
+     },
+     "wrong": {
+      "points": 0.33,
+      "ci95": [
+       -0.41,
+       1.22
+      ],
+      "signers": 34
+     },
+     "motion accepts": {
+      "points": 1.5,
+      "ci95": [
+       0.0,
+       3.08
+      ],
+      "signers": 30
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 1204,
+    "correct": 435,
+    "wrong": 47,
+    "duplicate": 1,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 400,
+    "motion_accepts": 38,
+    "stray": 0,
+    "wrong_signs": 47,
+    "minutes": 76.39,
+    "recall": 0.3613,
+    "wrong_rate": 0.039,
+    "precision": 0.9025,
+    "delay_p50": 600,
+    "delay_p95": 671,
+    "false_per_min": 0.4975,
+    "vs_B0": {
+     "correct": {
+      "points": 4.4,
+      "ci95": [
+       2.49,
+       6.46
+      ],
+      "signers": 34
+     },
+     "wrong": {
+      "points": 0.83,
+      "ci95": [
+       -0.09,
+       1.84
+      ],
+      "signers": 34
+     },
+     "motion accepts": {
+      "points": 3.0,
+      "ci95": [
+       0.31,
+       6.67
+      ],
+      "signers": 30
+     }
+    }
+   }
+  },
+  "aslc_h3-isolated-2500": {
+   "B0": {
+    "signs": 1204,
+    "correct": 382,
+    "wrong": 37,
+    "duplicate": 1,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 400,
+    "motion_accepts": 26,
+    "stray": 0,
+    "wrong_signs": 37,
+    "minutes": 76.39,
+    "recall": 0.3173,
+    "wrong_rate": 0.0307,
+    "precision": 0.9117,
+    "delay_p50": 600,
+    "delay_p95": 670,
+    "false_per_min": 0.3404
+   },
+   "F-iso": {
+    "signs": 1204,
+    "correct": 429,
+    "wrong": 41,
+    "duplicate": 1,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 400,
+    "motion_accepts": 32,
+    "stray": 0,
+    "wrong_signs": 41,
+    "minutes": 76.39,
+    "recall": 0.3563,
+    "wrong_rate": 0.0341,
+    "precision": 0.9128,
+    "delay_p50": 600,
+    "delay_p95": 671,
+    "false_per_min": 0.4189,
+    "vs_B0": {
+     "correct": {
+      "points": 3.9,
+      "ci95": [
+       2.19,
+       5.69
+      ],
+      "signers": 34
+     },
+     "wrong": {
+      "points": 0.33,
+      "ci95": [
+       -0.41,
+       1.22
+      ],
+      "signers": 34
+     },
+     "motion accepts": {
+      "points": 1.5,
+      "ci95": [
+       0.0,
+       3.08
+      ],
+      "signers": 30
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 1204,
+    "correct": 435,
+    "wrong": 47,
+    "duplicate": 1,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 400,
+    "motion_accepts": 38,
+    "stray": 0,
+    "wrong_signs": 47,
+    "minutes": 76.39,
+    "recall": 0.3613,
+    "wrong_rate": 0.039,
+    "precision": 0.9025,
+    "delay_p50": 600,
+    "delay_p95": 671,
+    "false_per_min": 0.4975,
+    "vs_B0": {
+     "correct": {
+      "points": 4.4,
+      "ci95": [
+       2.49,
+       6.46
+      ],
+      "signers": 34
+     },
+     "wrong": {
+      "points": 0.83,
+      "ci95": [
+       -0.09,
+       1.84
+      ],
+      "signers": 34
+     },
+     "motion accepts": {
+      "points": 3.0,
+      "ci95": [
+       0.31,
+       6.67
+      ],
+      "signers": 30
+     }
+    }
+   }
+  },
+  "aslc_h3-isolated-stall": {
+   "B0": {
+    "signs": 1204,
+    "correct": 58,
+    "wrong": 7,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 400,
+    "motion_accepts": 3,
+    "stray": 0,
+    "wrong_signs": 7,
+    "minutes": 76.39,
+    "recall": 0.0482,
+    "wrong_rate": 0.0058,
+    "precision": 0.8923,
+    "delay_p50": 601,
+    "delay_p95": 938,
+    "false_per_min": 0.0393
+   },
+   "F-iso": {
+    "signs": 1204,
+    "correct": 360,
+    "wrong": 37,
+    "duplicate": 1,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 400,
+    "motion_accepts": 28,
+    "stray": 0,
+    "wrong_signs": 37,
+    "minutes": 76.39,
+    "recall": 0.299,
+    "wrong_rate": 0.0307,
+    "precision": 0.9068,
+    "delay_p50": 600,
+    "delay_p95": 873,
+    "false_per_min": 0.3666,
+    "vs_B0": {
+     "correct": {
+      "points": 25.08,
+      "ci95": [
+       21.31,
+       28.56
+      ],
+      "signers": 34
+     },
+     "wrong": {
+      "points": 2.49,
+      "ci95": [
+       1.5,
+       3.4
+      ],
+      "signers": 34
+     },
+     "motion accepts": {
+      "points": 6.25,
+      "ci95": [
+       3.94,
+       8.45
+      ],
+      "signers": 30
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 1204,
+    "correct": 363,
+    "wrong": 39,
+    "duplicate": 1,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 400,
+    "motion_accepts": 37,
+    "stray": 0,
+    "wrong_signs": 39,
+    "minutes": 76.39,
+    "recall": 0.3015,
+    "wrong_rate": 0.0324,
+    "precision": 0.903,
+    "delay_p50": 600,
+    "delay_p95": 873,
+    "false_per_min": 0.4844,
+    "vs_B0": {
+     "correct": {
+      "points": 25.33,
+      "ci95": [
+       21.64,
+       28.72
+      ],
+      "signers": 34
+     },
+     "wrong": {
+      "points": 2.66,
+      "ci95": [
+       1.64,
+       3.6
+      ],
+      "signers": 34
+     },
+     "motion accepts": {
+      "points": 8.5,
+      "ci95": [
+       5.96,
+       11.28
+      ],
+      "signers": 30
+     }
+    }
+   }
+  },
+  "aslc_h3-sustained-1000": {
+   "B0": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 396,
+    "motion_accepts": 1,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 9.98,
+    "false_per_min": 0.1002
+   },
+   "F-iso": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 396,
+    "motion_accepts": 2,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 9.98,
+    "false_per_min": 0.2005,
+    "vs_B0": {
+     "motion accepts": {
+      "points": 0.25,
+      "ci95": [
+       0.0,
+       0.77
+      ],
+      "signers": 30
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 396,
+    "motion_accepts": 41,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 9.98,
+    "false_per_min": 4.11,
+    "vs_B0": {
+     "motion accepts": {
+      "points": 10.1,
+      "ci95": [
+       7.03,
+       13.05
+      ],
+      "signers": 30
+     }
+    }
+   }
+  },
+  "aslc_h3-sustained-2500": {
+   "B0": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 396,
+    "motion_accepts": 1,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 9.98,
+    "false_per_min": 0.1002
+   },
+   "F-iso": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 396,
+    "motion_accepts": 2,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 9.98,
+    "false_per_min": 0.2005,
+    "vs_B0": {
+     "motion accepts": {
+      "points": 0.25,
+      "ci95": [
+       0.0,
+       0.77
+      ],
+      "signers": 30
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 396,
+    "motion_accepts": 41,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 9.98,
+    "false_per_min": 4.11,
+    "vs_B0": {
+     "motion accepts": {
+      "points": 10.1,
+      "ci95": [
+       7.03,
+       13.05
+      ],
+      "signers": 30
+     }
+    }
+   }
+  },
+  "ne-motion-1000": {
+   "B0": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 235,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 7.08,
+    "false_per_min": 0.0
+   },
+   "F-iso": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 235,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 7.08,
+    "false_per_min": 0.0,
+    "vs_B0": {
+     "motion accepts": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "signers": 17
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 235,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 7.08,
+    "false_per_min": 0.0,
+    "vs_B0": {
+     "motion accepts": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "signers": 17
+     }
+    }
+   }
+  },
+  "ne-motion-2500": {
+   "B0": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 235,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 7.08,
+    "false_per_min": 0.0
+   },
+   "F-iso": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 235,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 7.08,
+    "false_per_min": 0.0,
+    "vs_B0": {
+     "motion accepts": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "signers": 17
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 235,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 7.08,
+    "false_per_min": 0.0,
+    "vs_B0": {
+     "motion accepts": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "signers": 17
+     }
+    }
+   }
+  },
+  "ne-sustained-1000": {
+   "B0": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 72,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 1.77,
+    "false_per_min": 0.0
+   },
+   "F-iso": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 72,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 1.77,
+    "false_per_min": 0.0,
+    "vs_B0": {
+     "motion accepts": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "signers": 7
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 72,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 1.77,
+    "false_per_min": 0.0,
+    "vs_B0": {
+     "motion accepts": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "signers": 7
+     }
+    }
+   }
+  },
+  "ne-sustained-2500": {
+   "B0": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 72,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 1.77,
+    "false_per_min": 0.0
+   },
+   "F-iso": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 72,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 1.77,
+    "false_per_min": 0.0,
+    "vs_B0": {
+     "motion accepts": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "signers": 7
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 72,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 1.77,
+    "false_per_min": 0.0,
+    "vs_B0": {
+     "motion accepts": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "signers": 7
+     }
+    }
+   }
+  },
+  "test-continuous-1000": {
+   "B0": {
+    "signs": 2826,
+    "correct": 123,
+    "wrong": 49,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 49,
+    "minutes": 76.09,
+    "recall": 0.0435,
+    "wrong_rate": 0.0173,
+    "precision": 0.7151,
+    "delay_p50": 599,
+    "delay_p95": 740
+   },
+   "F-iso": {
+    "signs": 2826,
+    "correct": 118,
+    "wrong": 50,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 50,
+    "minutes": 76.09,
+    "recall": 0.0418,
+    "wrong_rate": 0.0177,
+    "precision": 0.7024,
+    "delay_p50": 599,
+    "delay_p95": 797,
+    "vs_B0": {
+     "correct": {
+      "points": -0.18,
+      "ci95": [
+       -0.32,
+       -0.04
+      ],
+      "signers": 10
+     },
+     "wrong": {
+      "points": 0.04,
+      "ci95": [
+       -0.07,
+       0.16
+      ],
+      "signers": 10
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 2826,
+    "correct": 1070,
+    "wrong": 446,
+    "duplicate": 77,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 424,
+    "minutes": 76.09,
+    "recall": 0.3786,
+    "wrong_rate": 0.1578,
+    "precision": 0.7058,
+    "delay_p50": 532,
+    "delay_p95": 933,
+    "vs_B0": {
+     "correct": {
+      "points": 33.51,
+      "ci95": [
+       25.71,
+       42.59
+      ],
+      "signers": 10
+     },
+     "wrong": {
+      "points": 14.05,
+      "ci95": [
+       11.45,
+       16.8
+      ],
+      "signers": 10
+     }
+    }
+   }
+  },
+  "test-continuous-2500": {
+   "B0": {
+    "signs": 2826,
+    "correct": 155,
+    "wrong": 17,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 17,
+    "minutes": 76.09,
+    "recall": 0.0548,
+    "wrong_rate": 0.006,
+    "precision": 0.9012,
+    "delay_p50": 603,
+    "delay_p95": 1663
+   },
+   "F-iso": {
+    "signs": 2826,
+    "correct": 151,
+    "wrong": 17,
+    "duplicate": 0,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 17,
+    "minutes": 76.09,
+    "recall": 0.0534,
+    "wrong_rate": 0.006,
+    "precision": 0.8988,
+    "delay_p50": 604,
+    "delay_p95": 1597,
+    "vs_B0": {
+     "correct": {
+      "points": -0.14,
+      "ci95": [
+       -0.34,
+       0.04
+      ],
+      "signers": 10
+     },
+     "wrong": {
+      "points": 0.0,
+      "ci95": [
+       -0.09,
+       0.11
+      ],
+      "signers": 10
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 2826,
+    "correct": 1359,
+    "wrong": 152,
+    "duplicate": 82,
+    "unknown": 0,
+    "unknown_accepted": 0,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 139,
+    "minutes": 76.09,
+    "recall": 0.4809,
+    "wrong_rate": 0.0538,
+    "precision": 0.8994,
+    "delay_p50": 597,
+    "delay_p95": 1733,
+    "vs_B0": {
+     "correct": {
+      "points": 42.6,
+      "ci95": [
+       34.27,
+       51.66
+      ],
+      "signers": 10
+     },
+     "wrong": {
+      "points": 4.78,
+      "ci95": [
+       3.63,
+       6.27
+      ],
+      "signers": 10
+     }
+    }
+   }
+  },
+  "test-isolated-1000": {
+   "B0": {
+    "signs": 2852,
+    "correct": 1491,
+    "wrong": 96,
+    "duplicate": 2,
+    "unknown": 158,
+    "unknown_accepted": 13,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 92,
+    "minutes": 138.51,
+    "recall": 0.5228,
+    "wrong_rate": 0.0337,
+    "precision": 0.9395,
+    "delay_p50": 600,
+    "delay_p95": 672,
+    "unknown_far": 0.0823
+   },
+   "F-iso": {
+    "signs": 2852,
+    "correct": 1521,
+    "wrong": 93,
+    "duplicate": 2,
+    "unknown": 158,
+    "unknown_accepted": 13,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 90,
+    "minutes": 138.51,
+    "recall": 0.5333,
+    "wrong_rate": 0.0326,
+    "precision": 0.9424,
+    "delay_p50": 600,
+    "delay_p95": 672,
+    "unknown_far": 0.0823,
+    "vs_B0": {
+     "correct": {
+      "points": 1.05,
+      "ci95": [
+       0.5,
+       1.59
+      ],
+      "signers": 10
+     },
+     "wrong": {
+      "points": -0.11,
+      "ci95": [
+       -0.28,
+       0.06
+      ],
+      "signers": 10
+     },
+     "unknown accepted": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "signers": 10
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 2852,
+    "correct": 1542,
+    "wrong": 128,
+    "duplicate": 60,
+    "unknown": 158,
+    "unknown_accepted": 17,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 116,
+    "minutes": 138.51,
+    "recall": 0.5407,
+    "wrong_rate": 0.0449,
+    "precision": 0.9234,
+    "delay_p50": 600,
+    "delay_p95": 671,
+    "unknown_far": 0.1076,
+    "vs_B0": {
+     "correct": {
+      "points": 1.79,
+      "ci95": [
+       0.58,
+       3.97
+      ],
+      "signers": 10
+     },
+     "wrong": {
+      "points": 1.12,
+      "ci95": [
+       0.4,
+       2.21
+      ],
+      "signers": 10
+     },
+     "unknown accepted": {
+      "points": 2.53,
+      "ci95": [
+       0.67,
+       4.51
+      ],
+      "signers": 10
+     }
+    }
+   }
+  },
+  "test-isolated-2500": {
+   "B0": {
+    "signs": 2852,
+    "correct": 1491,
+    "wrong": 98,
+    "duplicate": 2,
+    "unknown": 158,
+    "unknown_accepted": 11,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 95,
+    "minutes": 138.51,
+    "recall": 0.5228,
+    "wrong_rate": 0.0344,
+    "precision": 0.9383,
+    "delay_p50": 600,
+    "delay_p95": 672,
+    "unknown_far": 0.0696
+   },
+   "F-iso": {
+    "signs": 2852,
+    "correct": 1521,
+    "wrong": 95,
+    "duplicate": 2,
+    "unknown": 158,
+    "unknown_accepted": 11,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 92,
+    "minutes": 138.51,
+    "recall": 0.5333,
+    "wrong_rate": 0.0333,
+    "precision": 0.9412,
+    "delay_p50": 600,
+    "delay_p95": 672,
+    "unknown_far": 0.0696,
+    "vs_B0": {
+     "correct": {
+      "points": 1.05,
+      "ci95": [
+       0.5,
+       1.59
+      ],
+      "signers": 10
+     },
+     "wrong": {
+      "points": -0.11,
+      "ci95": [
+       -0.28,
+       0.06
+      ],
+      "signers": 10
+     },
+     "unknown accepted": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "signers": 10
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 2852,
+    "correct": 1542,
+    "wrong": 130,
+    "duplicate": 60,
+    "unknown": 158,
+    "unknown_accepted": 15,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 117,
+    "minutes": 138.51,
+    "recall": 0.5407,
+    "wrong_rate": 0.0456,
+    "precision": 0.9222,
+    "delay_p50": 600,
+    "delay_p95": 671,
+    "unknown_far": 0.0949,
+    "vs_B0": {
+     "correct": {
+      "points": 1.79,
+      "ci95": [
+       0.58,
+       3.97
+      ],
+      "signers": 10
+     },
+     "wrong": {
+      "points": 1.12,
+      "ci95": [
+       0.4,
+       2.21
+      ],
+      "signers": 10
+     },
+     "unknown accepted": {
+      "points": 2.53,
+      "ci95": [
+       0.67,
+       4.51
+      ],
+      "signers": 10
+     }
+    }
+   }
+  },
+  "test-isolated-stall": {
+   "B0": {
+    "signs": 2852,
+    "correct": 158,
+    "wrong": 29,
+    "duplicate": 0,
+    "unknown": 158,
+    "unknown_accepted": 2,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 28,
+    "minutes": 138.51,
+    "recall": 0.0554,
+    "wrong_rate": 0.0102,
+    "precision": 0.8449,
+    "delay_p50": 603,
+    "delay_p95": 936,
+    "unknown_far": 0.0127
+   },
+   "F-iso": {
+    "signs": 2852,
+    "correct": 1358,
+    "wrong": 92,
+    "duplicate": 2,
+    "unknown": 158,
+    "unknown_accepted": 13,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 91,
+    "minutes": 138.51,
+    "recall": 0.4762,
+    "wrong_rate": 0.0323,
+    "precision": 0.9366,
+    "delay_p50": 601,
+    "delay_p95": 874,
+    "unknown_far": 0.0823,
+    "vs_B0": {
+     "correct": {
+      "points": 42.08,
+      "ci95": [
+       35.62,
+       49.64
+      ],
+      "signers": 10
+     },
+     "wrong": {
+      "points": 2.21,
+      "ci95": [
+       1.03,
+       3.71
+      ],
+      "signers": 10
+     },
+     "unknown accepted": {
+      "points": 6.96,
+      "ci95": [
+       4.47,
+       9.35
+      ],
+      "signers": 10
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 2852,
+    "correct": 1374,
+    "wrong": 122,
+    "duplicate": 48,
+    "unknown": 158,
+    "unknown_accepted": 16,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 114,
+    "minutes": 138.51,
+    "recall": 0.4818,
+    "wrong_rate": 0.0428,
+    "precision": 0.9184,
+    "delay_p50": 600,
+    "delay_p95": 872,
+    "unknown_far": 0.1013,
+    "vs_B0": {
+     "correct": {
+      "points": 42.64,
+      "ci95": [
+       36.73,
+       49.65
+      ],
+      "signers": 10
+     },
+     "wrong": {
+      "points": 3.26,
+      "ci95": [
+       1.86,
+       5.06
+      ],
+      "signers": 10
+     },
+     "unknown accepted": {
+      "points": 8.86,
+      "ci95": [
+       6.36,
+       11.8
+      ],
+      "signers": 10
+     }
+    }
+   }
+  },
+  "test-sustained-1000": {
+   "B0": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 158,
+    "unknown_accepted": 2,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 4.5,
+    "unknown_far": 0.0127
+   },
+   "F-iso": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 158,
+    "unknown_accepted": 2,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 4.5,
+    "unknown_far": 0.0127,
+    "vs_B0": {
+     "unknown accepted": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "signers": 10
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 158,
+    "unknown_accepted": 25,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 4.5,
+    "unknown_far": 0.1582,
+    "vs_B0": {
+     "unknown accepted": {
+      "points": 14.56,
+      "ci95": [
+       9.15,
+       20.75
+      ],
+      "signers": 10
+     }
+    }
+   }
+  },
+  "test-sustained-2500": {
+   "B0": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 158,
+    "unknown_accepted": 2,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 4.5,
+    "unknown_far": 0.0127
+   },
+   "F-iso": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 158,
+    "unknown_accepted": 2,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 4.5,
+    "unknown_far": 0.0127,
+    "vs_B0": {
+     "unknown accepted": {
+      "points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "signers": 10
+     }
+    }
+   },
+   "F-cont": {
+    "signs": 0,
+    "correct": 0,
+    "wrong": 0,
+    "duplicate": 0,
+    "unknown": 158,
+    "unknown_accepted": 24,
+    "motion_items": 0,
+    "motion_accepts": 0,
+    "stray": 0,
+    "wrong_signs": 0,
+    "minutes": 4.5,
+    "unknown_far": 0.1519,
+    "vs_B0": {
+     "unknown accepted": {
+      "points": 13.92,
+      "ci95": [
+       8.51,
+       20.0
+      ],
+      "signers": 10
+     }
+    }
+   }
+  }
+ }
+}

@@ -9,9 +9,15 @@ import json, os, sys, glob
 import numpy as np
 from points import POSE, FACE, N_POINTS
 
-def gather(z):
+def gather(z, keep_dropped=False):
+    """keep_dropped: put a second hand that shared the first one's label into the free slot (sprint 02 fix)."""
     w, h = float(z["width"]), float(z["height"]); L = max(w, h)
     hands = z["hands"].astype(np.float32).reshape(-1, 42, 3)
+    if keep_dropped and "hand_dropped" in z:
+        d = z["hand_dropped"].astype(np.float32)
+        for t in np.nonzero(np.isfinite(d[:, 0, 0]))[0]:
+            free = [s for s in (0, 1) if not np.isfinite(hands[t, s * 21, 0])]
+            if free: hands[t, free[0] * 21:free[0] * 21 + 21] = d[t]
     pose = z["pose"].astype(np.float32)[:, POSE, :3]
     face = z["face"].astype(np.float32)[:, FACE, :]
     p = np.concatenate([hands, pose, face], 1)
@@ -38,7 +44,7 @@ def main(lmdir, outdir, splits=("train", "val", "test")):
             if ident in seen_sha:
                 excluded.append({"key": r["key"], "reason": f"duplicate of {seen_sha[ident]}"}); continue
             seen_sha[ident] = r["key"]
-            p = gather(np.load(f"{lmdir}/{r['key']}.npz"))
+            p = gather(np.load(f"{lmdir}/{r['key']}.npz"), os.environ.get("KEEP_DROPPED") == "1")
             chunks.append(p.astype(np.float16)); offs.append(offs[-1] + len(p))
             meta.append({k: r[k] for k in ("key", "sign", "signer", "sha256", "frames", "hand_frames", "width", "height", "fps", "duration")})
         if not meta: continue

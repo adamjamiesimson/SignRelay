@@ -1,0 +1,156 @@
+{
+ "dev2": {
+  "split": "val",
+  "clips": 3498,
+  "roles": {
+   "enrol": 1501,
+   "test": 908,
+   "untaught": 640,
+   "unknown": 449
+  },
+  "sha256_of_urls": "d587ed7a38b0dc563ba222646b31bf4a26172af0918ab194cc44bfed50570dc2",
+  "signers": {
+   "2b19": {
+    "clips": 424,
+    "taught": 40,
+    "primary": 40,
+    "unknown_signs": 3,
+    "unknown_clips": 24,
+    "tests_on_new_day": 118,
+    "tests": 120
+   },
+   "a459": {
+    "clips": 408,
+    "taught": 40,
+    "primary": 40,
+    "unknown_signs": 1,
+    "unknown_clips": 8,
+    "tests_on_new_day": 119,
+    "tests": 120
+   },
+   "c6e5": {
+    "clips": 558,
+    "taught": 40,
+    "primary": 40,
+    "unknown_signs": 21,
+    "unknown_clips": 158,
+    "tests_on_new_day": 92,
+    "tests": 120
+   },
+   "ebdb": {
+    "clips": 474,
+    "taught": 40,
+    "primary": 40,
+    "unknown_signs": 19,
+    "unknown_clips": 74,
+    "tests_on_new_day": 0,
+    "tests": 120
+   },
+   "d5fd": {
+    "clips": 392,
+    "taught": 39,
+    "primary": 39,
+    "unknown_signs": 0,
+    "unknown_clips": 0,
+    "tests_on_new_day": 103,
+    "tests": 117
+   },
+   "f56c": {
+    "clips": 504,
+    "taught": 40,
+    "primary": 40,
+    "unknown_signs": 13,
+    "unknown_clips": 104,
+    "tests_on_new_day": 118,
+    "tests": 120
+   },
+   "661f": {
+    "clips": 402,
+    "taught": 36,
+    "primary": 36,
+    "unknown_signs": 5,
+    "unknown_clips": 34,
+    "tests_on_new_day": 104,
+    "tests": 108
+   },
+   "6aaa": {
+    "clips": 336,
+    "taught": 40,
+    "primary": 40,
+    "unknown_signs": 14,
+    "unknown_clips": 47,
+    "tests_on_new_day": 47,
+    "tests": 83
+   }
+  }
+ },
+ "fresh": {
+  "split": "test",
+  "clips": 4836,
+  "roles": {
+   "enrol": 3268,
+   "test": 1160,
+   "unknown": 408
+  },
+  "sha256_of_urls": "c97e2d66d9a7b6e9b38d7f5ca87d7cb9cd557a91596c73dd2f4745c8fefe03e8",
+  "signers": {
+   "3d3f": {
+    "clips": 1206,
+    "taught": 250,
+    "primary": 20,
+    "unknown_signs": 13,
+    "unknown_clips": 99,
+    "tests_on_new_day": 285,
+    "tests": 290
+   },
+   "16f0": {
+    "clips": 1210,
+    "taught": 250,
+    "primary": 20,
+    "unknown_signs": 14,
+    "unknown_clips": 108,
+    "tests_on_new_day": 288,
+    "tests": 290
+   },
+   "66e7": {
+    "clips": 1222,
+    "taught": 250,
+    "primary": 20,
+    "unknown_signs": 13,
+    "unknown_clips": 103,
+    "tests_on_new_day": 280,
+    "tests": 290
+   },
+   "933d": {
+    "clips": 1198,
+    "taught": 250,
+    "primary": 20,
+    "unknown_signs": 13,
+    "unknown_clips": 98,
+    "tests_on_new_day": 284,
+    "tests": 290
+   }
+  }
+ },
+ "scale": {
+  "split": "val",
+  "clips": 1930,
+  "roles": {
+   "enrol": 1293,
+   "test": 431,
+   "unknown": 206
+  },
+  "sha256_of_urls": "691388ed31ac900c99038cd6096e097c5f2e54a79225fb4a55cb95507f1b0c86",
+  "signers": {
+   "c6e5": {
+    "clips": 1930,
+    "taught": 431,
+    "primary": 0,
+    "unknown_signs": 27,
+    "unknown_clips": 206,
+    "tests_on_new_day": 409,
+    "tests": 431
+   }
+  }
+ }
+}

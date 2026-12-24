@@ -1,10 +1,10 @@
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+var __require = /* @__PURE__ */ ((x2) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x2, {
   get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
-}) : x)(function(x) {
+}) : x2)(function(x2) {
   if (typeof require !== "undefined") return require.apply(this, arguments);
-  throw Error('Dynamic require of "' + x + '" is not supported');
+  throw Error('Dynamic require of "' + x2 + '" is not supported');
 });
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
@@ -218,10 +218,10 @@ function completedFistNod(history) {
     const pitches2 = [5, 9, 13, 17].map((i) => Math.atan2(p[i].z - p[0].z, p[0].y - p[i].y));
     const anchor = pitches2[0];
     const unwrapped = pitches2.map((angle) => anchor + Math.atan2(Math.sin(angle - anchor), Math.cos(angle - anchor))).sort((a, b) => a - b);
-    const x = (p[5].x + p[9].x + p[13].x + p[17].x) / 4 - p[0].x;
+    const x2 = (p[5].x + p[9].x + p[13].x + p[17].x) / 4 - p[0].x;
     const y = (p[5].y + p[9].y + p[13].y + p[17].y) / 4 - p[0].y;
-    const z = (p[5].z + p[9].z + p[13].z + p[17].z) / 4 - p[0].z;
-    return { pitch: (unwrapped[1] + unwrapped[2]) / 2, sideways: Math.atan2(x, Math.hypot(y, z)) };
+    const z2 = (p[5].z + p[9].z + p[13].z + p[17].z) / 4 - p[0].z;
+    return { pitch: (unwrapped[1] + unwrapped[2]) / 2, sideways: Math.atan2(x2, Math.hypot(y, z2)) };
   });
   const pitches = [orientations[0].pitch];
   for (let i = 1; i < orientations.length; i++) {
@@ -278,17 +278,17 @@ function circularMotion(xs2, ys2, requireClosure) {
     enclosed += (xs2[index] - cx) / width * ((ys2[next] - cy) / height) - (xs2[next] - cx) / width * ((ys2[index] - cy) / height);
   }
   if (Math.abs(enclosed) / 2 < 0.3) return false;
-  const angles = xs2.map((x, index) => Math.atan2((ys2[index] - cy) / height, (x - cx) / width));
+  const angles = xs2.map((x2, index) => Math.atan2((ys2[index] - cy) / height, (x2 - cx) / width));
   let turn = 0;
-  let travel = 0;
+  let travel2 = 0;
   for (let index = 1; index < angles.length; index++) {
     let delta = angles[index] - angles[index - 1];
     if (delta > Math.PI) delta -= 2 * Math.PI;
     if (delta < -Math.PI) delta += 2 * Math.PI;
     turn += delta;
-    travel += Math.abs(delta);
+    travel2 += Math.abs(delta);
   }
-  return Math.abs(turn) > 4.2 && Math.abs(turn) / Math.max(travel, 0.01) > 0.8;
+  return Math.abs(turn) > 4.2 && Math.abs(turn) / Math.max(travel2, 0.01) > 0.8;
 }
 function departingMouthStroke(samples) {
   const near = samples.filter((sample) => sample.open >= 3 && sample.mouth && sample.mouthRadius && distance2(sample.tip, sample.mouth) <= sample.mouthRadius);
@@ -336,8 +336,8 @@ function scan(frames2, completion) {
     const tracked = samples.map((sample) => bodyReference(sample.frame, sample.hand)).filter((ref) => ref.tracked);
     const scale = tracked.length ? tracked[Math.floor(tracked.length / 2)].scale : handScale(samples[0].hand) * 4;
     const first = samples[0];
-    const travel = (a, b) => distance2(a.landmarks[0], b.landmarks[0]) / scale;
-    const excursion = samples.some((sample) => travel(first.hand, sample.hand) > 0.18 || shapeDistance(first.hand, sample.hand) > 0.5);
+    const travel2 = (a, b) => distance2(a.landmarks[0], b.landmarks[0]) / scale;
+    const excursion = samples.some((sample) => travel2(first.hand, sample.hand) > 0.18 || shapeDistance(first.hand, sample.hand) > 0.5);
     if (!excursion) continue;
     let startIndex = -1;
     let lastActive = 0;
@@ -350,10 +350,10 @@ function scan(frames2, completion) {
           break;
         }
       }
-      if (travel(before.hand, current.hand) > 0.035 || shapeDistance(before.hand, current.hand) > 0.14) {
+      if (travel2(before.hand, current.hand) > 0.035 || shapeDistance(before.hand, current.hand) > 0.14) {
         if (startIndex < 0) startIndex = Math.max(0, before.index - 1);
         const previous = samples[index - 1];
-        if (travel(previous.hand, current.hand) > 0.01 || shapeDistance(previous.hand, current.hand) > 0.05) {
+        if (travel2(previous.hand, current.hand) > 0.01 || shapeDistance(previous.hand, current.hand) > 0.05) {
           lastActive = current.frame.timestamp;
         }
       }
@@ -457,7 +457,34 @@ function range(values) {
 // lib/model-download.ts
 var DOWNLOAD_TIMEOUT_MS = 3e5;
 var DOWNLOAD_IDLE_TIMEOUT_MS = 45e3;
+var FinalError = class extends Error {
+};
+var version = (etag) => etag?.replace(/^W\//, "").replace(/-(br|gzip)"$/, '"') ?? null;
 async function downloadModelBytes(url, options = {}) {
+  const partial = { chunks: [], size: 0, etag: null };
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await attemptDownload(url, options, partial);
+    } catch (error) {
+      if (options.signal?.aborted || error instanceof FinalError || attempt >= (options.retries ?? 0)) throw error;
+      await waitToRetry(1e3 * 3 ** attempt, options.signal);
+    }
+  }
+}
+function waitToRetry(ms3, signal) {
+  return new Promise((resolve, reject2) => {
+    const stop = () => {
+      clearTimeout(timer);
+      reject2(signal?.reason);
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", stop);
+      resolve();
+    }, ms3);
+    signal?.addEventListener("abort", stop, { once: true });
+  });
+}
+async function attemptDownload(url, options, partial) {
   const controller = new AbortController();
   const abort = () => controller.abort(options.signal?.reason);
   options.signal?.throwIfAborted();
@@ -476,24 +503,30 @@ async function downloadModelBytes(url, options = {}) {
   controller.signal.addEventListener("abort", cancelReader, { once: true });
   try {
     progress();
-    const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok || !response.body) throw new Error(`Model download failed (${response.status})`);
+    const response = await fetch(url, { signal: controller.signal, ...partial.size ? { headers: { Range: `bytes=${partial.size}-` } } : {} });
+    if (!response.ok || !response.body) {
+      if (response.status === 416) Object.assign(partial, { chunks: [], size: 0, etag: null });
+      throw new (response.status >= 400 && response.status < 500 && response.status !== 416 && response.status !== 429 ? FinalError : Error)(`Model download failed (${response.status})`);
+    }
+    const continues = response.status === 206 && response.headers.get("content-range")?.startsWith(`bytes ${partial.size}-`) && version(response.headers.get("etag")) === partial.etag && !response.headers.get("content-encoding");
+    if (!continues) Object.assign(partial, { chunks: [], size: 0, etag: version(response.headers.get("etag")) });
+    if (response.status === 206 && !continues) throw new Error("Model download could not continue");
     reader = response.body.getReader();
-    const chunks = [];
-    let size = 0;
+    const already = partial.size;
     const maxBytes = options.maxBytes ?? 128 * 1024 * 1024;
     const expected = Number(response.headers.get("content-length")) || 0;
-    if (expected > maxBytes) throw new Error("Model exceeds download size limit");
+    if (expected + already > maxBytes) throw new FinalError("Model exceeds download size limit");
     while (true) {
       const { value, done } = await reader.read();
       controller.signal.throwIfAborted();
       if (done) break;
-      size += value.byteLength;
-      if (size > maxBytes) throw new Error("Model exceeds download size limit");
-      chunks.push(value);
+      partial.size += value.byteLength;
+      if (partial.size > maxBytes) throw new FinalError("Model exceeds download size limit");
+      partial.chunks.push(value);
       progress();
     }
-    if (!size || expected && !response.headers.get("content-encoding") && size !== expected) {
+    const { size, chunks } = partial;
+    if (!size || expected && !response.headers.get("content-encoding") && size !== expected + already) {
       throw new Error("Model download was incomplete");
     }
     const bytes = new Uint8Array(size);
@@ -590,7 +623,7 @@ function framingTransform(nodes) {
   if (![neck.x, neck.y, width].every(Number.isFinite) || width < 0.05) return null;
   const sx = target.shoulderWidth / width;
   const sy = Number.isFinite(height) && height > 0.03 ? target.eyeHeight / height : sx;
-  return (x, y) => ({ x: target.neck.x + (x - neck.x) * sx, y: target.neck.y + (y - neck.y) * sy });
+  return (x2, y) => ({ x: target.neck.x + (x2 - neck.x) * sx, y: target.neck.y + (y - neck.y) * sy });
 }
 function prepareAsl2000Input(sequence, sequenceLength = 50) {
   const features = sequenceLength * 2;
@@ -605,15 +638,15 @@ function prepareAsl2000Input(sequence, sequenceLength = 50) {
   const end = sequence.at(-1).timestamp;
   let source = 0;
   for (let frame = 0; frame < sequenceLength; frame++) {
-    const at2 = start + frame * 1e3 / PUBLISHER_FPS;
-    if (at2 <= end + 1e-6) {
-      while (source + 1 < sequence.length && sequence[source + 1].timestamp <= at2 + 1e-6) source++;
+    const at3 = start + frame * 1e3 / PUBLISHER_FPS;
+    if (at3 <= end + 1e-6) {
+      while (source + 1 < sequence.length && sequence[source + 1].timestamp <= at3 + 1e-6) source++;
     }
     for (let node = 0; node < NODE_COUNT; node++) {
       const point3 = skeletons[source][node];
       if (!point3) continue;
-      const x = 2 * (point3.x - 0.5), y = 2 * (point3.y - 0.5);
-      const mapped = transform ? transform(x, y) : { x, y };
+      const x2 = 2 * (point3.x - 0.5), y = 2 * (point3.y - 0.5);
+      const mapped = transform ? transform(x2, y) : { x: x2, y };
       const offset = node * features + frame * 2;
       input[offset] = mapped.x;
       input[offset + 1] = mapped.y;
@@ -635,11 +668,11 @@ function hasHandEvidence(window2, sequenceLength = 50) {
     let changed = previous < 0;
     for (let node = BODY_NODE_COUNT; node < NODE_COUNT; node++) {
       const offset = node * features + frame * 2;
-      const x = window2[offset], y = window2[offset + 1];
-      if (x !== -1 || y !== -1) observed = true;
+      const x2 = window2[offset], y = window2[offset + 1];
+      if (x2 !== -1 || y !== -1) observed = true;
       if (!changed) {
         const priorOffset = node * features + previous * 2;
-        changed = x !== window2[priorOffset] || y !== window2[priorOffset + 1];
+        changed = x2 !== window2[priorOffset] || y !== window2[priorOffset + 1];
       }
     }
     if (!observed) continue;
@@ -1002,9 +1035,9 @@ var oa = L(() => {
       u === void 0 || u.mean === void 0 ? d = [255, 255, 255, 255] : typeof u.mean == "number" ? d = [u.mean, u.mean, u.mean, u.mean] : (d = [u.mean[0], u.mean[1], u.mean[2], 0], u.mean[3] !== void 0 && (d[3] = u.mean[3])), u === void 0 || u.bias === void 0 ? c = [0, 0, 0, 0] : typeof u.bias == "number" ? c = [u.bias, u.bias, u.bias, u.bias] : (c = [u.bias[0], u.bias[1], u.bias[2], 0], u.bias[3] !== void 0 && (c[3] = u.bias[3]));
       let m = a * o, f = 0, g = m, _ = m * 2, b = -1;
       s === "RGBA" ? (f = 0, g = m, _ = m * 2, b = m * 3) : s === "RGB" ? (f = 0, g = m, _ = m * 2) : s === "RBG" && (f = 0, _ = m, g = m * 2);
-      for (let w = 0; w < a; w++) for (let x = 0; x < o; x++) {
+      for (let w = 0; w < a; w++) for (let x2 = 0; x2 < o; x2++) {
         let v = (e.data[f++] - c[0]) * d[0], $ = (e.data[g++] - c[1]) * d[1], T = (e.data[_++] - c[2]) * d[2], C = b === -1 ? 255 : (e.data[b++] - c[3]) * d[3];
-        r.fillStyle = "rgba(" + v + "," + $ + "," + T + "," + C + ")", r.fillRect(x, w, 1, 1);
+        r.fillStyle = "rgba(" + v + "," + $ + "," + T + "," + C + ")", r.fillRect(x2, w, 1, 1);
       }
       if ("toDataURL" in n) return n.toDataURL();
       throw new Error("toDataURL is not supported");
@@ -1018,9 +1051,9 @@ var oa = L(() => {
       d === void 0 || d.mean === void 0 ? c = [255, 255, 255, 255] : typeof d.mean == "number" ? c = [d.mean, d.mean, d.mean, d.mean] : (c = [d.mean[0], d.mean[1], d.mean[2], 255], d.mean[3] !== void 0 && (c[3] = d.mean[3])), d === void 0 || d.bias === void 0 ? m = [0, 0, 0, 0] : typeof d.bias == "number" ? m = [d.bias, d.bias, d.bias, d.bias] : (m = [d.bias[0], d.bias[1], d.bias[2], 0], d.bias[3] !== void 0 && (m[3] = d.bias[3]));
       let f = a * o;
       if (t !== void 0 && (t.format !== void 0 && s === 4 && t.format !== "RGBA" || s === 3 && t.format !== "RGB" && t.format !== "BGR")) throw new Error("Tensor format doesn't match input tensor dims");
-      let g = 4, _ = 0, b = 1, w = 2, x = 3, v = 0, $ = f, T = f * 2, C = -1;
+      let g = 4, _ = 0, b = 1, w = 2, x2 = 3, v = 0, $ = f, T = f * 2, C = -1;
       u === "RGBA" ? (v = 0, $ = f, T = f * 2, C = f * 3) : u === "RGB" ? (v = 0, $ = f, T = f * 2) : u === "RBG" && (v = 0, T = f, $ = f * 2), r = n.createImageData(o, a);
-      for (let A = 0; A < a * o; _ += g, b += g, w += g, x += g, A++) r.data[_] = (e.data[v++] - m[0]) * c[0], r.data[b] = (e.data[$++] - m[1]) * c[1], r.data[w] = (e.data[T++] - m[2]) * c[2], r.data[x] = C === -1 ? 255 : (e.data[C++] - m[3]) * c[3];
+      for (let A = 0; A < a * o; _ += g, b += g, w += g, x2 += g, A++) r.data[_] = (e.data[v++] - m[0]) * c[0], r.data[b] = (e.data[$++] - m[1]) * c[1], r.data[w] = (e.data[T++] - m[2]) * c[2], r.data[x2] = C === -1 ? 255 : (e.data[C++] - m[3]) * c[3];
     } else throw new Error("Can not access image data");
     return r;
   };
@@ -1040,9 +1073,9 @@ var da = L(() => {
     if (t.tensorLayout === "NHWC") throw new Error("NHWC Tensor layout is not supported yet");
     let { height: n, width: r } = t, o = t.norm ?? { mean: 255, bias: 0 }, a, s;
     typeof o.mean == "number" ? a = [o.mean, o.mean, o.mean, o.mean] : a = [o.mean[0], o.mean[1], o.mean[2], o.mean[3] ?? 255], typeof o.bias == "number" ? s = [o.bias, o.bias, o.bias, o.bias] : s = [o.bias[0], o.bias[1], o.bias[2], o.bias[3] ?? 0];
-    let u = t.format !== void 0 ? t.format : "RGBA", d = t.tensorFormat !== void 0 && t.tensorFormat !== void 0 ? t.tensorFormat : "RGB", c = n * r, m = d === "RGBA" ? new Float32Array(c * 4) : new Float32Array(c * 3), f = 4, g = 0, _ = 1, b = 2, w = 3, x = 0, v = c, $ = c * 2, T = -1;
-    u === "RGB" && (f = 3, g = 0, _ = 1, b = 2, w = -1), d === "RGBA" ? T = c * 3 : d === "RBG" ? (x = 0, $ = c, v = c * 2) : d === "BGR" && ($ = 0, v = c, x = c * 2);
-    for (let A = 0; A < c; A++, g += f, b += f, _ += f, w += f) m[x++] = (e[g] + s[0]) / a[0], m[v++] = (e[_] + s[1]) / a[1], m[$++] = (e[b] + s[2]) / a[2], T !== -1 && w !== -1 && (m[T++] = (e[w] + s[3]) / a[3]);
+    let u = t.format !== void 0 ? t.format : "RGBA", d = t.tensorFormat !== void 0 && t.tensorFormat !== void 0 ? t.tensorFormat : "RGB", c = n * r, m = d === "RGBA" ? new Float32Array(c * 4) : new Float32Array(c * 3), f = 4, g = 0, _ = 1, b = 2, w = 3, x2 = 0, v = c, $ = c * 2, T = -1;
+    u === "RGB" && (f = 3, g = 0, _ = 1, b = 2, w = -1), d === "RGBA" ? T = c * 3 : d === "RBG" ? (x2 = 0, $ = c, v = c * 2) : d === "BGR" && ($ = 0, v = c, x2 = c * 2);
+    for (let A = 0; A < c; A++, g += f, b += f, _ += f, w += f) m[x2++] = (e[g] + s[0]) / a[0], m[v++] = (e[_] + s[1]) / a[1], m[$++] = (e[b] + s[2]) / a[2], T !== -1 && w !== -1 && (m[T++] = (e[w] + s[3]) / a[3]);
     return d === "RGBA" ? new De("float32", m, [1, 4, n, r]) : new De("float32", m, [1, 3, n, r]);
   }, ia = async (e, t) => {
     let n = typeof HTMLImageElement < "u" && e instanceof HTMLImageElement, r = typeof ImageData < "u" && e instanceof ImageData, o = typeof ImageBitmap < "u" && e instanceof ImageBitmap, a = typeof e == "string", s, u = t ?? {}, d = () => {
@@ -1597,11 +1630,11 @@ var Pa = L(() => {
     };
     let m = () => {
       let i = (l, p, h) => (...y) => {
-        let S = Xe, k = p?.();
+        let S = Xe2, k = p?.();
         y = l(...y);
         let B = p?.();
-        return k !== B && (l = B, h(k), p = h = null), Xe != S ? new Promise((U, G) => {
-          kn = { resolve: U, reject: G };
+        return k !== B && (l = B, h(k), p = h = null), Xe2 != S ? new Promise((U, G) => {
+          kn2 = { resolve: U, reject: G };
         }) : y;
       };
       (() => {
@@ -1634,18 +1667,18 @@ var Pa = L(() => {
         throw Error(l.status + " : " + l.url);
       };
     }
-    var x, v, $, T, C, A, I, z, D, R, H, q, Y, ne, F, me = console.log.bind(console), oe = console.error.bind(console), j = me, ie = oe, Z = false, ce = (i) => i.startsWith("file://");
-    function Te() {
+    var x2, v, $, T, C, A, I, z2, D, R, H, q, Y, ne, F2, me = console.log.bind(console), oe2 = console.error.bind(console), j2 = me, ie = oe2, Z = false, ce = (i) => i.startsWith("file://");
+    function Te2() {
       return v.buffer != C.buffer && fe(), C;
     }
-    function pe() {
+    function pe2() {
       return v.buffer != C.buffer && fe(), A;
     }
     function J() {
       return v.buffer != C.buffer && fe(), I;
     }
     function V() {
-      return v.buffer != C.buffer && fe(), z;
+      return v.buffer != C.buffer && fe(), z2;
     }
     function O() {
       return v.buffer != C.buffer && fe(), D;
@@ -1653,7 +1686,7 @@ var Pa = L(() => {
     function X() {
       return v.buffer != C.buffer && fe(), R;
     }
-    function ze() {
+    function ze2() {
       return v.buffer != C.buffer && fe(), H;
     }
     function Oe() {
@@ -1672,46 +1705,46 @@ var Pa = L(() => {
             };
             for (let S of p.Sb) r[S] && !r[S].proxy || (r[S] = (...k) => {
               postMessage({ Db: "callHandler", Rb: S, args: k });
-            }, S == "print" && (j = r[S]), S == "printErr" && (ie = r[S]));
-            v = p.kc, fe(), F(p.lc);
+            }, S == "print" && (j2 = r[S]), S == "printErr" && (ie = r[S]));
+            v = p.kc, fe(), F2(p.lc);
           } else if (h === "run") {
-            vc(p.Bb), Mn(p.Bb, 0, 0, 1, 0, 0), qo(), An(p.Bb), xe || (Ui(), xe = true);
+            vc(p.Bb), Mn2(p.Bb, 0, 0, 1, 0, 0), qo2(), An2(p.Bb), xe2 || (Ui(), xe2 = true);
             try {
               $c(p.hc, p.Jb);
             } catch (y) {
               if (y != "unwind") throw y;
             }
-          } else p.target !== "setimmediate" && (h === "checkMailbox" ? xe && dr() : h && (ie(`worker: received unknown command ${h}`), ie(p)));
+          } else p.target !== "setimmediate" && (h === "checkMailbox" ? xe2 && dr() : h && (ie(`worker: received unknown command ${h}`), ie(p)));
         } catch (y) {
           throw Ni(), y;
         }
       };
-      var Tg = i, xe = false;
+      var Tg = i, xe2 = false;
       self.onunhandledrejection = (l) => {
         throw l.reason || l;
       }, self.onmessage = i;
     }
     function fe() {
       var i = v.buffer;
-      r.HEAP8 = C = new Int8Array(i), I = new Int16Array(i), r.HEAPU8 = A = new Uint8Array(i), z = new Uint16Array(i), r.HEAP32 = D = new Int32Array(i), r.HEAPU32 = R = new Uint32Array(i), H = new Float32Array(i), ne = new Float64Array(i), q = new BigInt64Array(i), Y = new BigUint64Array(i);
+      r.HEAP8 = C = new Int8Array(i), I = new Int16Array(i), r.HEAPU8 = A = new Uint8Array(i), z2 = new Uint16Array(i), r.HEAP32 = D = new Int32Array(i), r.HEAPU32 = R = new Uint32Array(i), H = new Float32Array(i), ne = new Float64Array(i), q = new BigInt64Array(i), Y = new BigUint64Array(i);
     }
     function Fe() {
       u ? startWorker(r) : M.Da();
     }
-    var mt, ft = 0, Nt = null;
+    var mt2, ft2 = 0, Nt2 = null;
     function No() {
-      if (--ft == 0 && Nt) {
-        var i = Nt;
-        Nt = null, i();
+      if (--ft2 == 0 && Nt2) {
+        var i = Nt2;
+        Nt2 = null, i();
       }
     }
-    function ht(i) {
+    function ht2(i) {
       throw ie(i = "Aborted(" + i + ")"), Z = true, i = new WebAssembly.RuntimeError(i + ". Build with -sASSERTIONS for more info."), n(i), i;
     }
-    function Vo() {
-      return { a: { L: Lp, Aa: Vp, b: Sc, $: Qo, A: Jo, pa: ei, X: ti, Z: ri, qa: ni, na: oi, ga: ii, ma: ai, J: si, Y: ui, V: li, oa: di, W: ci, va: Tc, E: Ic, Q: Ac, O: kc, D: Oc, v: zc, s: Dc, P: Bc, z: Wc, R: Gc, ja: Hc, T: Fc, aa: qc, M: jc, F: Kc, ia: An, sa: Zc, r: Qc, Ca: Yc, w: ep, o: tp, m: np, c: Sn, Ba: op, n: ip, j: up, u: lp, p: dp, f: cp, t: pp, l: mp, e: fp, k: hp, h: gp, g: yp, d: bp, da: _p, ea: wp, fa: vp, ba: Si, ca: Ti, N: Ci, xa: xp, ua: Cp, i: Ip, C: Ap, G: Ep, ta: Sp, x: kp, ra: Pp, U: Op, q: $p, y: zp, K: Dp, S: Bp, za: Mp, ya: Rp, ka: ki, la: Pi, _: wn, B: Oi, I: zi, ha: Di, H: Bi, a: v, wa: _n } };
+    function Vo2() {
+      return { a: { L: Lp, Aa: Vp, b: Sc, $: Qo2, A: Jo2, pa: ei, X: ti, Z: ri, qa: ni, na: oi, ga: ii, ma: ai, J: si, Y: ui, V: li, oa: di, W: ci, va: Tc, E: Ic, Q: Ac, O: kc, D: Oc, v: zc, s: Dc, P: Bc, z: Wc, R: Gc, ja: Hc, T: Fc, aa: qc, M: jc, F: Kc, ia: An2, sa: Zc, r: Qc, Ca: Yc, w: ep, o: tp, m: np, c: Sn2, Ba: op, n: ip, j: up, u: lp, p: dp, f: cp, t: pp, l: mp, e: fp, k: hp, h: gp, g: yp, d: bp, da: _p, ea: wp, fa: vp, ba: Si, ca: Ti, N: Ci, xa: xp, ua: Cp, i: Ip, C: Ap, G: Ep, ta: Sp, x: kp, ra: Pp, U: Op, q: $p, y: zp, K: Dp, S: Bp, za: Mp, ya: Rp, ka: ki, la: Pi, _: wn2, B: Oi, I: zi, ha: Di, H: Bi, a: v, wa: _n2 } };
     }
-    class yn {
+    class yn2 {
       constructor(l) {
         __publicField(this, "name", "ExitStatus");
         this.message = `Program terminated with exit(${l})`, this.status = l;
@@ -1720,47 +1753,47 @@ var Pa = L(() => {
     var Lo = (i) => {
       i.terminate(), i.onmessage = () => {
       };
-    }, bn = [], Wo = (i) => {
-      yt.length == 0 && (Ko(), jo(yt[0]));
-      var l = yt.pop();
+    }, bn2 = [], Wo = (i) => {
+      yt2.length == 0 && (Ko2(), jo2(yt2[0]));
+      var l = yt2.pop();
       if (!l) return 6;
-      Zt.push(l), It[i.Bb] = l, l.Bb = i.Bb;
+      Zt2.push(l), It[i.Bb] = l, l.Bb = i.Bb;
       var p = { Db: "run", hc: i.fc, Jb: i.Jb, Bb: i.Bb };
       return l.postMessage(p, i.Nb), 0;
-    }, gt = 0, $e = (i, l, ...p) => {
-      for (var h = 2 * p.length, y = Nn(), S = Un(8 * h), k = S >>> 3, B = 0; B < p.length; B++) {
+    }, gt2 = 0, $e2 = (i, l, ...p) => {
+      for (var h = 2 * p.length, y = Nn2(), S = Un2(8 * h), k = S >>> 3, B = 0; B < p.length; B++) {
         var U = p[B];
         typeof U == "bigint" ? (q[k + 2 * B] = 1n, q[k + 2 * B + 1] = U) : (q[k + 2 * B] = 0n, Oe()[k + 2 * B + 1 >>> 0] = U);
       }
       return i = Vi(i, 0, h, S, l), _r(y), i;
     };
-    function _n(i) {
-      if (u) return $e(0, 1, i);
-      if (T = i, !(0 < gt)) {
-        for (var l of Zt) Lo(l);
-        for (l of yt) Lo(l);
-        yt = [], Zt = [], It = {}, Z = true;
+    function _n2(i) {
+      if (u) return $e2(0, 1, i);
+      if (T = i, !(0 < gt2)) {
+        for (var l of Zt2) Lo(l);
+        for (l of yt2) Lo(l);
+        yt2 = [], Zt2 = [], It = {}, Z = true;
       }
-      _(0, new yn(i));
+      _(0, new yn2(i));
     }
     function Go(i) {
-      if (u) return $e(1, 0, i);
-      wn(i);
+      if (u) return $e2(1, 0, i);
+      wn2(i);
     }
-    var wn = (i) => {
+    var wn2 = (i) => {
       if (T = i, u) throw Go(i), "unwind";
-      _n(i);
-    }, yt = [], Zt = [], Ho = [], It = {}, Fo = (i) => {
+      _n2(i);
+    }, yt2 = [], Zt2 = [], Ho2 = [], It = {}, Fo = (i) => {
       var l = i.Bb;
-      delete It[l], yt.push(i), Zt.splice(Zt.indexOf(i), 1), i.Bb = 0, Li(l);
+      delete It[l], yt2.push(i), Zt2.splice(Zt2.indexOf(i), 1), i.Bb = 0, Li(l);
     };
-    function qo() {
-      Ho.forEach((i) => i());
+    function qo2() {
+      Ho2.forEach((i) => i());
     }
-    var jo = (i) => new Promise((l) => {
+    var jo2 = (i) => new Promise((l) => {
       i.onmessage = (y) => {
         var S = (y = y.data).Db;
-        if (y.Hb && y.Hb != Bn()) {
+        if (y.Hb && y.Hb != Bn2()) {
           var k = It[y.Hb];
           k ? k.postMessage(y, y.Nb) : ie(`Internal error! Worker sent a message "${S}" to target pthread ${y.Hb}, but that thread no longer exists!`);
         } else S === "checkMailbox" ? dr() : S === "spawnThread" ? Wo(y) : S === "cleanupThread" ? Fo(It[y.ic]) : S === "loaded" ? (i.loaded = true, l(i)) : y.target === "setimmediate" ? i.postMessage(y) : S === "callHandler" ? r[y.Rb](...y.args) : S && ie(`worker sent an unknown command ${S}`);
@@ -1771,19 +1804,19 @@ var Pa = L(() => {
       for (p of []) r.propertyIsEnumerable(p) && h.push(p);
       i.postMessage({ Db: "load", Sb: h, kc: v, lc: $ });
     });
-    function Ko() {
+    function Ko2() {
       var i = new Worker((() => {
         let l = URL;
         return import.meta.url > "file:" && import.meta.url < "file;" ? new l("ort.bundle.min.mjs", import.meta.url) : new URL(import.meta.url);
       })(), { type: "module", workerData: "em-pthread", name: "em-pthread" });
-      yt.push(i);
+      yt2.push(i);
     }
     var vc = (i) => {
       fe();
       var l = X()[i + 52 >>> 2 >>> 0];
       i = X()[i + 56 >>> 2 >>> 0], Hi(l, l - i), _r(l);
     }, $c = (i, l) => {
-      gt = 0, i = Fi(i, l), 0 < gt ? T = i : Rn(i);
+      gt2 = 0, i = Fi(i, l), 0 < gt2 ? T = i : Rn2(i);
     };
     class xc {
       constructor(l) {
@@ -1794,18 +1827,18 @@ var Pa = L(() => {
       var h = new xc(i >>>= 0);
       throw l >>>= 0, p >>>= 0, X()[h.Ib + 16 >>> 2 >>> 0] = 0, X()[h.Ib + 4 >>> 2 >>> 0] = l, X()[h.Ib + 8 >>> 2 >>> 0] = p, i;
     }
-    function Zo(i, l, p, h) {
-      return u ? $e(2, 1, i, l, p, h) : Qo(i, l, p, h);
+    function Zo2(i, l, p, h) {
+      return u ? $e2(2, 1, i, l, p, h) : Qo2(i, l, p, h);
     }
-    function Qo(i, l, p, h) {
+    function Qo2(i, l, p, h) {
       if (i >>>= 0, p >>>= 0, h >>>= 0, d === void 0) return 6;
       var y = [];
-      return u && y.length === 0 ? Zo(i, l >>>= 0, p, h) : (i = { fc: p, Bb: i, Jb: h, Nb: y }, u ? (i.Db = "spawnThread", postMessage(i, y), 0) : Wo(i));
+      return u && y.length === 0 ? Zo2(i, l >>>= 0, p, h) : (i = { fc: p, Bb: i, Jb: h, Nb: y }, u ? (i.Db = "spawnThread", postMessage(i, y), 0) : Wo(i));
     }
-    var Yo = typeof TextDecoder < "u" ? new TextDecoder() : void 0, Xo = (i, l = 0, p = NaN) => {
+    var Yo2 = typeof TextDecoder < "u" ? new TextDecoder() : void 0, Xo2 = (i, l = 0, p = NaN) => {
       var h = (l >>>= 0) + p;
       for (p = l; i[p] && !(p >= h); ) ++p;
-      if (16 < p - l && i.buffer && Yo) return Yo.decode(i.buffer instanceof ArrayBuffer ? i.subarray(l, p) : i.slice(l, p));
+      if (16 < p - l && i.buffer && Yo2) return Yo2.decode(i.buffer instanceof ArrayBuffer ? i.subarray(l, p) : i.slice(l, p));
       for (h = ""; l < p; ) {
         var y = i[l++];
         if (128 & y) {
@@ -1818,69 +1851,69 @@ var Pa = L(() => {
         } else h += String.fromCharCode(y);
       }
       return h;
-    }, Ce = (i, l) => (i >>>= 0) ? Xo(pe(), i, l) : "";
-    function Jo(i, l, p) {
-      return u ? $e(3, 1, i, l, p) : 0;
+    }, Ce2 = (i, l) => (i >>>= 0) ? Xo2(pe2(), i, l) : "";
+    function Jo2(i, l, p) {
+      return u ? $e2(3, 1, i, l, p) : 0;
     }
     function ei(i, l) {
-      if (u) return $e(4, 1, i, l);
+      if (u) return $e2(4, 1, i, l);
     }
     function ti(i, l) {
-      if (u) return $e(5, 1, i, l);
+      if (u) return $e2(5, 1, i, l);
     }
     function ri(i, l, p) {
-      if (u) return $e(6, 1, i, l, p);
+      if (u) return $e2(6, 1, i, l, p);
     }
     function ni(i, l, p) {
-      return u ? $e(7, 1, i, l, p) : 0;
+      return u ? $e2(7, 1, i, l, p) : 0;
     }
     function oi(i, l) {
-      if (u) return $e(8, 1, i, l);
+      if (u) return $e2(8, 1, i, l);
     }
     function ii(i, l, p) {
-      if (u) return $e(9, 1, i, l, p);
+      if (u) return $e2(9, 1, i, l, p);
     }
     function ai(i, l, p, h) {
-      if (u) return $e(10, 1, i, l, p, h);
+      if (u) return $e2(10, 1, i, l, p, h);
     }
     function si(i, l, p, h) {
-      if (u) return $e(11, 1, i, l, p, h);
+      if (u) return $e2(11, 1, i, l, p, h);
     }
     function ui(i, l, p, h) {
-      if (u) return $e(12, 1, i, l, p, h);
+      if (u) return $e2(12, 1, i, l, p, h);
     }
     function li(i) {
-      if (u) return $e(13, 1, i);
+      if (u) return $e2(13, 1, i);
     }
     function di(i, l) {
-      if (u) return $e(14, 1, i, l);
+      if (u) return $e2(14, 1, i, l);
     }
     function ci(i, l, p) {
-      if (u) return $e(15, 1, i, l, p);
+      if (u) return $e2(15, 1, i, l, p);
     }
-    var pi, Tc = () => ht(""), Ye = (i) => {
-      for (var l = ""; pe()[i >>> 0]; ) l += pi[pe()[i++ >>> 0]];
+    var pi, Tc = () => ht2(""), Ye = (i) => {
+      for (var l = ""; pe2()[i >>> 0]; ) l += pi[pe2()[i++ >>> 0]];
       return l;
-    }, vn = {}, $n = {}, Cc = {}, Vt = r.BindingError = class extends Error {
+    }, vn2 = {}, $n2 = {}, Cc = {}, Vt2 = r.BindingError = class extends Error {
       constructor(i) {
         super(i), this.name = "BindingError";
       }
     };
-    function st(i, l, p = {}) {
+    function st2(i, l, p = {}) {
       return (function(h, y, S = {}) {
         var k = y.name;
-        if (!h) throw new Vt(`type "${k}" must have a positive integer typeid pointer`);
-        if ($n.hasOwnProperty(h)) {
+        if (!h) throw new Vt2(`type "${k}" must have a positive integer typeid pointer`);
+        if ($n2.hasOwnProperty(h)) {
           if (S.Tb) return;
-          throw new Vt(`Cannot register type '${k}' twice`);
+          throw new Vt2(`Cannot register type '${k}' twice`);
         }
-        $n[h] = y, delete Cc[h], vn.hasOwnProperty(h) && (y = vn[h], delete vn[h], y.forEach((B) => B()));
+        $n2[h] = y, delete Cc[h], vn2.hasOwnProperty(h) && (y = vn2[h], delete vn2[h], y.forEach((B) => B()));
       })(i, l, p);
     }
     var mi = (i, l, p) => {
       switch (l) {
         case 1:
-          return p ? (h) => Te()[h >>> 0] : (h) => pe()[h >>> 0];
+          return p ? (h) => Te2()[h >>> 0] : (h) => pe2()[h >>> 0];
         case 2:
           return p ? (h) => J()[h >>> 1 >>> 0] : (h) => V()[h >>> 1 >>> 0];
         case 4:
@@ -1892,29 +1925,29 @@ var Pa = L(() => {
       }
     };
     function Ic(i, l, p) {
-      p >>>= 0, st(i >>>= 0, { name: l = Ye(l >>> 0), fromWireType: (h) => h, toWireType: function(h, y) {
+      p >>>= 0, st2(i >>>= 0, { name: l = Ye(l >>> 0), fromWireType: (h) => h, toWireType: function(h, y) {
         if (typeof y != "bigint" && typeof y != "number") throw y = y === null ? "null" : (h = typeof y) == "object" || h === "array" || h === "function" ? y.toString() : "" + y, new TypeError(`Cannot convert "${y}" to ${this.name}`);
         return typeof y == "number" && (y = BigInt(y)), y;
-      }, Cb: bt, readValueFromPointer: mi(l, p, l.indexOf("u") == -1), Eb: null });
+      }, Cb: bt2, readValueFromPointer: mi(l, p, l.indexOf("u") == -1), Eb: null });
     }
-    var bt = 8;
+    var bt2 = 8;
     function Ac(i, l, p, h) {
-      st(i >>>= 0, { name: l = Ye(l >>> 0), fromWireType: function(y) {
+      st2(i >>>= 0, { name: l = Ye(l >>> 0), fromWireType: function(y) {
         return !!y;
       }, toWireType: function(y, S) {
         return S ? p : h;
-      }, Cb: bt, readValueFromPointer: function(y) {
-        return this.fromWireType(pe()[y >>> 0]);
+      }, Cb: bt2, readValueFromPointer: function(y) {
+        return this.fromWireType(pe2()[y >>> 0]);
       }, Eb: null });
     }
-    var xn = [], ut = [];
-    function Sn(i) {
-      9 < (i >>>= 0) && --ut[i + 1] == 0 && (ut[i] = void 0, xn.push(i));
+    var xn2 = [], ut2 = [];
+    function Sn2(i) {
+      9 < (i >>>= 0) && --ut2[i + 1] == 0 && (ut2[i] = void 0, xn2.push(i));
     }
     var Be = (i) => {
-      if (!i) throw new Vt(`Cannot use deleted val. handle = ${i}`);
-      return ut[i];
-    }, Ge = (i) => {
+      if (!i) throw new Vt2(`Cannot use deleted val. handle = ${i}`);
+      return ut2[i];
+    }, Ge2 = (i) => {
       switch (i) {
         case void 0:
           return 2;
@@ -1925,25 +1958,25 @@ var Pa = L(() => {
         case false:
           return 8;
         default:
-          let l = xn.pop() || ut.length;
-          return ut[l] = i, ut[l + 1] = 1, l;
+          let l = xn2.pop() || ut2.length;
+          return ut2[l] = i, ut2[l + 1] = 1, l;
       }
     };
-    function Tn(i) {
+    function Tn2(i) {
       return this.fromWireType(X()[i >>> 2 >>> 0]);
     }
     var Ec = { name: "emscripten::val", fromWireType: (i) => {
       var l = Be(i);
-      return Sn(i), l;
-    }, toWireType: (i, l) => Ge(l), Cb: bt, readValueFromPointer: Tn, Eb: null };
+      return Sn2(i), l;
+    }, toWireType: (i, l) => Ge2(l), Cb: bt2, readValueFromPointer: Tn2, Eb: null };
     function kc(i) {
-      return st(i >>> 0, Ec);
+      return st2(i >>> 0, Ec);
     }
     var Pc = (i, l) => {
       switch (l) {
         case 4:
           return function(p) {
-            return this.fromWireType(ze()[p >>> 2 >>> 0]);
+            return this.fromWireType(ze2()[p >>> 2 >>> 0]);
           };
         case 8:
           return function(p) {
@@ -1954,7 +1987,7 @@ var Pa = L(() => {
       }
     };
     function Oc(i, l, p) {
-      p >>>= 0, st(i >>>= 0, { name: l = Ye(l >>> 0), fromWireType: (h) => h, toWireType: (h, y) => y, Cb: bt, readValueFromPointer: Pc(l, p), Eb: null });
+      p >>>= 0, st2(i >>>= 0, { name: l = Ye(l >>> 0), fromWireType: (h) => h, toWireType: (h, y) => y, Cb: bt2, readValueFromPointer: Pc(l, p), Eb: null });
     }
     function zc(i, l, p, h, y) {
       if (i >>>= 0, p >>>= 0, l = Ye(l >>> 0), y === -1 && (y = 4294967295), y = (B) => B, h === 0) {
@@ -1966,18 +1999,18 @@ var Pa = L(() => {
       } : function(B, U) {
         return U;
       };
-      st(i, { name: l, fromWireType: y, toWireType: k, Cb: bt, readValueFromPointer: mi(l, p, h !== 0), Eb: null });
+      st2(i, { name: l, fromWireType: y, toWireType: k, Cb: bt2, readValueFromPointer: mi(l, p, h !== 0), Eb: null });
     }
     function Dc(i, l, p) {
       function h(S) {
         var k = X()[S >>> 2 >>> 0];
-        return S = X()[S + 4 >>> 2 >>> 0], new y(Te().buffer, S, k);
+        return S = X()[S + 4 >>> 2 >>> 0], new y(Te2().buffer, S, k);
       }
       var y = [Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array][l];
-      st(i >>>= 0, { name: p = Ye(p >>> 0), fromWireType: h, Cb: bt, readValueFromPointer: h }, { Tb: true });
+      st2(i >>>= 0, { name: p = Ye(p >>> 0), fromWireType: h, Cb: bt2, readValueFromPointer: h }, { Tb: true });
     }
     var At = (i, l, p) => {
-      var h = pe();
+      var h = pe2();
       if (l >>>= 0, 0 < p) {
         var y = l;
         p = l + p - 1;
@@ -2006,7 +2039,7 @@ var Pa = L(() => {
         h[l >>> 0] = 0, i = l - y;
       } else i = 0;
       return i;
-    }, Cn = (i) => {
+    }, Cn2 = (i) => {
       for (var l = 0, p = 0; p < i.length; ++p) {
         var h = i.charCodeAt(p);
         127 >= h ? l++ : 2047 >= h ? l += 2 : 55296 <= h && 57343 >= h ? (l += 4, ++p) : l += 3;
@@ -2014,25 +2047,25 @@ var Pa = L(() => {
       return l;
     };
     function Bc(i, l) {
-      st(i >>>= 0, { name: l = Ye(l >>> 0), fromWireType: function(p) {
+      st2(i >>>= 0, { name: l = Ye(l >>> 0), fromWireType: function(p) {
         for (var h, y = X()[p >>> 2 >>> 0], S = p + 4, k = S, B = 0; B <= y; ++B) {
           var U = S + B;
-          B != y && pe()[U >>> 0] != 0 || (k = Ce(k, U - k), h === void 0 ? h = k : (h += "\0", h += k), k = U + 1);
+          B != y && pe2()[U >>> 0] != 0 || (k = Ce2(k, U - k), h === void 0 ? h = k : (h += "\0", h += k), k = U + 1);
         }
-        return lt(p), h;
+        return lt2(p), h;
       }, toWireType: function(p, h) {
         h instanceof ArrayBuffer && (h = new Uint8Array(h));
         var y = typeof h == "string";
-        if (!(y || ArrayBuffer.isView(h) && h.BYTES_PER_ELEMENT == 1)) throw new Vt("Cannot pass non-string to std::string");
-        var S = y ? Cn(h) : h.length, k = br(4 + S + 1), B = k + 4;
-        return X()[k >>> 2 >>> 0] = S, y ? At(h, B, S + 1) : pe().set(h, B >>> 0), p !== null && p.push(lt, k), k;
-      }, Cb: bt, readValueFromPointer: Tn, Eb(p) {
-        lt(p);
+        if (!(y || ArrayBuffer.isView(h) && h.BYTES_PER_ELEMENT == 1)) throw new Vt2("Cannot pass non-string to std::string");
+        var S = y ? Cn2(h) : h.length, k = br(4 + S + 1), B = k + 4;
+        return X()[k >>> 2 >>> 0] = S, y ? At(h, B, S + 1) : pe2().set(h, B >>> 0), p !== null && p.push(lt2, k), k;
+      }, Cb: bt2, readValueFromPointer: Tn2, Eb(p) {
+        lt2(p);
       } });
     }
     var fi = typeof TextDecoder < "u" ? new TextDecoder("utf-16le") : void 0, Mc = (i, l) => {
       for (var p = i >> 1, h = p + l / 2; !(p >= h) && V()[p >>> 0]; ) ++p;
-      if (32 < (p <<= 1) - i && fi) return fi.decode(pe().slice(i, p));
+      if (32 < (p <<= 1) - i && fi) return fi.decode(pe2().slice(i, p));
       for (p = "", h = 0; !(h >= l / 2); ++h) {
         var y = J()[i + 2 * h >>> 1 >>> 0];
         if (y == 0) break;
@@ -2074,56 +2107,56 @@ var Pa = L(() => {
     function Wc(i, l, p) {
       if (i >>>= 0, l >>>= 0, p = Ye(p >>>= 0), l === 2) var h = Mc, y = Rc, S = Uc, k = (B) => V()[B >>> 1 >>> 0];
       else l === 4 && (h = Nc, y = Vc, S = Lc, k = (B) => X()[B >>> 2 >>> 0]);
-      st(i, { name: p, fromWireType: (B) => {
-        for (var U, G = X()[B >>> 2 >>> 0], Q = B + 4, re = 0; re <= G; ++re) {
-          var de = B + 4 + re * l;
-          re != G && k(de) != 0 || (Q = h(Q, de - Q), U === void 0 ? U = Q : (U += "\0", U += Q), Q = de + l);
+      st2(i, { name: p, fromWireType: (B) => {
+        for (var U, G = X()[B >>> 2 >>> 0], Q = B + 4, re2 = 0; re2 <= G; ++re2) {
+          var de = B + 4 + re2 * l;
+          re2 != G && k(de) != 0 || (Q = h(Q, de - Q), U === void 0 ? U = Q : (U += "\0", U += Q), Q = de + l);
         }
-        return lt(B), U;
+        return lt2(B), U;
       }, toWireType: (B, U) => {
-        if (typeof U != "string") throw new Vt(`Cannot pass non-string to C++ string type ${p}`);
+        if (typeof U != "string") throw new Vt2(`Cannot pass non-string to C++ string type ${p}`);
         var G = S(U), Q = br(4 + G + l);
-        return X()[Q >>> 2 >>> 0] = G / l, y(U, Q + 4, G + l), B !== null && B.push(lt, Q), Q;
-      }, Cb: bt, readValueFromPointer: Tn, Eb(B) {
-        lt(B);
+        return X()[Q >>> 2 >>> 0] = G / l, y(U, Q + 4, G + l), B !== null && B.push(lt2, Q), Q;
+      }, Cb: bt2, readValueFromPointer: Tn2, Eb(B) {
+        lt2(B);
       } });
     }
     function Gc(i, l) {
-      st(i >>>= 0, { Ub: true, name: l = Ye(l >>> 0), Cb: 0, fromWireType: () => {
+      st2(i >>>= 0, { Ub: true, name: l = Ye(l >>> 0), Cb: 0, fromWireType: () => {
       }, toWireType: () => {
       } });
     }
     function Hc(i) {
-      Mn(i >>> 0, !s, 1, !a, 131072, false), qo();
+      Mn2(i >>> 0, !s, 1, !a, 131072, false), qo2();
     }
-    var In = (i) => {
+    var In2 = (i) => {
       if (!Z) try {
-        if (i(), !(0 < gt)) try {
-          u ? Rn(T) : wn(T);
+        if (i(), !(0 < gt2)) try {
+          u ? Rn2(T) : wn2(T);
         } catch (l) {
-          l instanceof yn || l == "unwind" || _(0, l);
+          l instanceof yn2 || l == "unwind" || _(0, l);
         }
       } catch (l) {
-        l instanceof yn || l == "unwind" || _(0, l);
+        l instanceof yn2 || l == "unwind" || _(0, l);
       }
     };
-    function An(i) {
+    function An2(i) {
       i >>>= 0, typeof Atomics.jc == "function" && (Atomics.jc(O(), i >>> 2, i).value.then(dr), i += 128, Atomics.store(O(), i >>> 2, 1));
     }
     var dr = () => {
-      var i = Bn();
-      i && (An(i), In(Gi));
+      var i = Bn2();
+      i && (An2(i), In2(Gi));
     };
     function Fc(i, l) {
       (i >>>= 0) == l >>> 0 ? setTimeout(dr) : u ? postMessage({ Hb: i, Db: "checkMailbox" }) : (i = It[i]) && i.postMessage({ Db: "checkMailbox" });
     }
-    var En = [];
+    var En2 = [];
     function qc(i, l, p, h, y) {
-      for (l >>>= 0, h /= 2, En.length = h, p = y >>> 0 >>> 3, y = 0; y < h; y++) En[y] = q[p + 2 * y] ? q[p + 2 * y + 1] : Oe()[p + 2 * y + 1 >>> 0];
-      return (l ? Dn[l] : Np[i])(...En);
+      for (l >>>= 0, h /= 2, En2.length = h, p = y >>> 0 >>> 3, y = 0; y < h; y++) En2[y] = q[p + 2 * y] ? q[p + 2 * y + 1] : Oe()[p + 2 * y + 1 >>> 0];
+      return (l ? Dn2[l] : Np[i])(...En2);
     }
     var jc = () => {
-      gt = 0;
+      gt2 = 0;
     };
     function Kc(i) {
       i >>>= 0, u ? postMessage({ Db: "cleanupThread", ic: i }) : Fo(It[i]);
@@ -2131,12 +2164,12 @@ var Pa = L(() => {
     function Zc(i) {
     }
     var cr = (i, l) => {
-      var p = $n[i];
-      if (p === void 0) throw i = Ri(i), p = Ye(i), lt(i), new Vt(`${l} has unknown type ${p}`);
+      var p = $n2[i];
+      if (p === void 0) throw i = Ri(i), p = Ye(i), lt2(i), new Vt2(`${l} has unknown type ${p}`);
       return p;
     }, hi = (i, l, p) => {
       var h = [];
-      return i = i.toWireType(h, p), h.length && (X()[l >>> 2 >>> 0] = Ge(h)), i;
+      return i = i.toWireType(h, p), h.length && (X()[l >>> 2 >>> 0] = Ge2(h)), i;
     };
     function Qc(i, l, p) {
       return l >>>= 0, p >>>= 0, i = Be(i >>> 0), l = cr(l, "emval::as"), hi(l, p, i);
@@ -2148,9 +2181,9 @@ var Pa = L(() => {
       try {
         i();
       } catch (l) {
-        ht(l);
+        ht2(l);
       }
-    }, _t = 0, Xe = null, gi = 0, mr = [], yi = {}, bi = {}, Xc = 0, kn = null, Jc = [];
+    }, _t = 0, Xe2 = null, gi = 0, mr = [], yi = {}, bi = {}, Xc = 0, kn2 = null, Jc = [];
     function _i(i) {
       return (function(l) {
         if (!Z) {
@@ -2158,29 +2191,29 @@ var Pa = L(() => {
             var p = false, h = false;
             l((y = 0) => {
               if (!Z && (gi = y, p = true, h)) {
-                _t = 2, pr(() => Ki(Xe)), typeof MainLoop < "u" && MainLoop.Qb && MainLoop.resume(), y = false;
+                _t = 2, pr(() => Ki(Xe2)), typeof MainLoop < "u" && MainLoop.Qb && MainLoop.resume(), y = false;
                 try {
                   var S = (function() {
-                    var U = O()[Xe + 8 >>> 2 >>> 0];
-                    return U = M[bi[U]], --gt, U();
+                    var U = O()[Xe2 + 8 >>> 2 >>> 0];
+                    return U = M[bi[U]], --gt2, U();
                   })();
                 } catch (U) {
                   S = U, y = true;
                 }
                 var k = false;
-                if (!Xe) {
-                  var B = kn;
-                  B && (kn = null, (y ? B.reject : B.resolve)(S), k = true);
+                if (!Xe2) {
+                  var B = kn2;
+                  B && (kn2 = null, (y ? B.reject : B.resolve)(S), k = true);
                 }
                 if (y && !k) throw S;
               }
-            }), h = true, p || (_t = 1, Xe = (function() {
+            }), h = true, p || (_t = 1, Xe2 = (function() {
               var y = br(65548), S = y + 12;
               X()[y >>> 2 >>> 0] = S, X()[y + 4 >>> 2 >>> 0] = S + 65536, S = mr[0];
               var k = yi[S];
               return k === void 0 && (k = Xc++, yi[S] = k, bi[k] = S), S = k, O()[y + 8 >>> 2 >>> 0] = S, y;
-            })(), typeof MainLoop < "u" && MainLoop.Qb && MainLoop.pause(), pr(() => qi(Xe)));
-          } else _t === 2 ? (_t = 0, pr(Zi), lt(Xe), Xe = null, Jc.forEach(In)) : ht(`invalid state: ${_t}`);
+            })(), typeof MainLoop < "u" && MainLoop.Qb && MainLoop.pause(), pr(() => qi(Xe2)));
+          } else _t === 2 ? (_t = 0, pr(Zi), lt2(Xe2), Xe2 = null, Jc.forEach(In2)) : ht2(`invalid state: ${_t}`);
           return gi;
         }
       })((l) => {
@@ -2190,7 +2223,7 @@ var Pa = L(() => {
     function ep(i) {
       return i >>>= 0, _i(async () => {
         var l = await Be(i);
-        return Ge(l);
+        return Ge2(l);
       });
     }
     var fr = [];
@@ -2209,7 +2242,7 @@ var Pa = L(() => {
     }
     var wi = () => typeof globalThis == "object" ? globalThis : Function("return this")();
     function ip(i) {
-      return (i >>>= 0) == 0 ? Ge(wi()) : (i = hr(i), Ge(wi()[i]));
+      return (i >>>= 0) == 0 ? Ge2(wi()) : (i = hr(i), Ge2(wi()[i]));
     }
     var ap = (i) => {
       var l = fr.length;
@@ -2232,40 +2265,40 @@ var Pa = L(() => {
 `)(...U), p = `methodCaller<(${l.map((Q) => Q.name).join(", ")}) => ${h.name}>`, ap(Object.defineProperty(i, "name", { value: p }));
     }
     function lp(i) {
-      return i = hr(i >>> 0), Ge(r[i]);
+      return i = hr(i >>> 0), Ge2(r[i]);
     }
     function dp(i, l) {
-      return l >>>= 0, i = Be(i >>> 0), l = Be(l), Ge(i[l]);
+      return l >>>= 0, i = Be(i >>> 0), l = Be(l), Ge2(i[l]);
     }
     function cp(i) {
-      9 < (i >>>= 0) && (ut[i + 1] += 1);
+      9 < (i >>>= 0) && (ut2[i + 1] += 1);
     }
     function pp() {
-      return Ge([]);
+      return Ge2([]);
     }
     function mp(i) {
       i = Be(i >>> 0);
       for (var l = Array(i.length), p = 0; p < i.length; p++) l[p] = i[p];
-      return Ge(l);
+      return Ge2(l);
     }
     function fp(i) {
-      return Ge(hr(i >>> 0));
+      return Ge2(hr(i >>> 0));
     }
     function hp() {
-      return Ge({});
+      return Ge2({});
     }
     function gp(i) {
       for (var l = Be(i >>>= 0); l.length; ) {
         var p = l.pop();
         l.pop()(p);
       }
-      Sn(i);
+      Sn2(i);
     }
     function yp(i, l, p) {
       l >>>= 0, p >>>= 0, i = Be(i >>> 0), l = Be(l), p = Be(p), i[l] = p;
     }
     function bp(i, l) {
-      return l >>>= 0, i = (i = cr(i >>> 0, "_emval_take_value")).readValueFromPointer(l), Ge(i);
+      return l >>>= 0, i = (i = cr(i >>> 0, "_emval_take_value")).readValueFromPointer(l), Ge2(i);
     }
     function _p(i, l) {
       i = -9007199254740992 > i || 9007199254740992 < i ? NaN : Number(i), l >>>= 0, i = new Date(1e3 * i), O()[l >>> 2 >>> 0] = i.getUTCSeconds(), O()[l + 4 >>> 2 >>> 0] = i.getUTCMinutes(), O()[l + 8 >>> 2 >>> 0] = i.getUTCHours(), O()[l + 12 >>> 2 >>> 0] = i.getUTCDate(), O()[l + 16 >>> 2 >>> 0] = i.getUTCMonth(), O()[l + 20 >>> 2 >>> 0] = i.getUTCFullYear() - 1900, O()[l + 24 >>> 2 >>> 0] = i.getUTCDay(), i = (i.getTime() - Date.UTC(i.getUTCFullYear(), 0, 1, 0, 0, 0, 0)) / 864e5 | 0, O()[l + 28 >>> 2 >>> 0] = i;
@@ -2284,19 +2317,19 @@ var Pa = L(() => {
       return 0 > p ? O()[i + 32 >>> 2 >>> 0] = +(y != S && k == h) : 0 < p != (k == h) && (y = Math.max(S, y), l.setTime(l.getTime() + 6e4 * ((0 < p ? k : y) - h))), O()[i + 24 >>> 2 >>> 0] = l.getDay(), p = (vi(l.getFullYear()) ? $i : xi)[l.getMonth()] + l.getDate() - 1 | 0, O()[i + 28 >>> 2 >>> 0] = p, O()[i >>> 2 >>> 0] = l.getSeconds(), O()[i + 4 >>> 2 >>> 0] = l.getMinutes(), O()[i + 8 >>> 2 >>> 0] = l.getHours(), O()[i + 12 >>> 2 >>> 0] = l.getDate(), O()[i + 16 >>> 2 >>> 0] = l.getMonth(), O()[i + 20 >>> 2 >>> 0] = l.getYear(), i = l.getTime(), BigInt(isNaN(i) ? -1 : i / 1e3);
     }
     function Si(i, l, p, h, y, S, k) {
-      return u ? $e(16, 1, i, l, p, h, y, S, k) : -52;
+      return u ? $e2(16, 1, i, l, p, h, y, S, k) : -52;
     }
     function Ti(i, l, p, h, y, S) {
-      if (u) return $e(17, 1, i, l, p, h, y, S);
+      if (u) return $e2(17, 1, i, l, p, h, y, S);
     }
-    var Qt = {}, $p = () => performance.timeOrigin + performance.now();
+    var Qt2 = {}, $p = () => performance.timeOrigin + performance.now();
     function Ci(i, l) {
-      if (u) return $e(18, 1, i, l);
-      if (Qt[i] && (clearTimeout(Qt[i].id), delete Qt[i]), !l) return 0;
+      if (u) return $e2(18, 1, i, l);
+      if (Qt2[i] && (clearTimeout(Qt2[i].id), delete Qt2[i]), !l) return 0;
       var p = setTimeout(() => {
-        delete Qt[i], In(() => Wi(i, performance.timeOrigin + performance.now()));
+        delete Qt2[i], In2(() => Wi(i, performance.timeOrigin + performance.now()));
       }, l);
-      return Qt[i] = { id: p, rc: l }, 0;
+      return Qt2[i] = { id: p, rc: l }, 0;
     }
     function xp(i, l, p, h) {
       i >>>= 0, l >>>= 0, p >>>= 0, h >>>= 0;
@@ -2318,38 +2351,38 @@ var Pa = L(() => {
       }
       return q[p >>> 0 >>> 3] = BigInt(Math.round(1e6 * i)), 0;
     }
-    var Pn = [], Ii = (i, l) => {
-      Pn.length = 0;
-      for (var p; p = pe()[i++ >>> 0]; ) {
+    var Pn2 = [], Ii = (i, l) => {
+      Pn2.length = 0;
+      for (var p; p = pe2()[i++ >>> 0]; ) {
         var h = p != 105;
-        l += (h &= p != 112) && l % 8 ? 4 : 0, Pn.push(p == 112 ? X()[l >>> 2 >>> 0] : p == 106 ? q[l >>> 3] : p == 105 ? O()[l >>> 2 >>> 0] : Oe()[l >>> 3 >>> 0]), l += h ? 8 : 4;
+        l += (h &= p != 112) && l % 8 ? 4 : 0, Pn2.push(p == 112 ? X()[l >>> 2 >>> 0] : p == 106 ? q[l >>> 3] : p == 105 ? O()[l >>> 2 >>> 0] : Oe()[l >>> 3 >>> 0]), l += h ? 8 : 4;
       }
-      return Pn;
+      return Pn2;
     };
     function Ip(i, l, p) {
-      return i >>>= 0, l = Ii(l >>> 0, p >>> 0), Dn[i](...l);
+      return i >>>= 0, l = Ii(l >>> 0, p >>> 0), Dn2[i](...l);
     }
     function Ap(i, l, p) {
-      return i >>>= 0, l = Ii(l >>> 0, p >>> 0), Dn[i](...l);
+      return i >>>= 0, l = Ii(l >>> 0, p >>> 0), Dn2[i](...l);
     }
     var Ep = () => {
     };
     function kp(i, l) {
-      return ie(Ce(i >>> 0, l >>> 0));
+      return ie(Ce2(i >>> 0, l >>> 0));
     }
     var Pp = () => {
-      throw gt += 1, "unwind";
+      throw gt2 += 1, "unwind";
     };
     function Op() {
       return 4294901760;
     }
     var zp = () => navigator.hardwareConcurrency;
     function Dp() {
-      return ht("Cannot use emscripten_pc_get_function without -sUSE_OFFSET_CONVERTER"), 0;
+      return ht2("Cannot use emscripten_pc_get_function without -sUSE_OFFSET_CONVERTER"), 0;
     }
     function Bp(i) {
       i >>>= 0;
-      var l = pe().length;
+      var l = pe2().length;
       if (i <= l || 4294901760 < i) return false;
       for (var p = 1; 4 >= p; p *= 2) {
         var h = l * (1 + 0.2 / p);
@@ -2368,7 +2401,7 @@ var Pa = L(() => {
       }
       return false;
     }
-    var gr = () => (ht("Cannot use convertFrameToPC (needed by __builtin_return_address) without -sUSE_OFFSET_CONVERTER"), 0), Lt = {}, Ai = (i) => {
+    var gr = () => (ht2("Cannot use convertFrameToPC (needed by __builtin_return_address) without -sUSE_OFFSET_CONVERTER"), 0), Lt = {}, Ai = (i) => {
       i.forEach((l) => {
         var p = gr();
         p && (Lt[p] = l);
@@ -2387,18 +2420,18 @@ var Pa = L(() => {
       for (i = 0; i < p && h[i + y]; ++i) O()[l + 4 * i >>> 2 >>> 0] = gr();
       return i;
     }
-    var On, zn = {}, Ei = () => {
-      if (!On) {
+    var On2, zn2 = {}, Ei = () => {
+      if (!On2) {
         var i, l = { USER: "web_user", LOGNAME: "web_user", PATH: "/", PWD: "/", HOME: "/home/web_user", LANG: (typeof navigator == "object" && navigator.languages && navigator.languages[0] || "C").replace("-", "_") + ".UTF-8", _: "./this.program" };
-        for (i in zn) zn[i] === void 0 ? delete l[i] : l[i] = zn[i];
+        for (i in zn2) zn2[i] === void 0 ? delete l[i] : l[i] = zn2[i];
         var p = [];
         for (i in l) p.push(`${i}=${l[i]}`);
-        On = p;
+        On2 = p;
       }
-      return On;
+      return On2;
     };
     function ki(i, l) {
-      if (u) return $e(19, 1, i, l);
+      if (u) return $e2(19, 1, i, l);
       i >>>= 0, l >>>= 0;
       var p, h = 0, y = 0;
       for (p of Ei()) {
@@ -2408,50 +2441,50 @@ var Pa = L(() => {
       return 0;
     }
     function Pi(i, l) {
-      if (u) return $e(20, 1, i, l);
+      if (u) return $e2(20, 1, i, l);
       i >>>= 0, l >>>= 0;
       var p = Ei();
-      for (var h of (X()[i >>> 2 >>> 0] = p.length, i = 0, p)) i += Cn(h) + 1;
+      for (var h of (X()[i >>> 2 >>> 0] = p.length, i = 0, p)) i += Cn2(h) + 1;
       return X()[l >>> 2 >>> 0] = i, 0;
     }
     function Oi(i) {
-      return u ? $e(21, 1, i) : 52;
+      return u ? $e2(21, 1, i) : 52;
     }
     function zi(i, l, p, h) {
-      return u ? $e(22, 1, i, l, p, h) : 52;
+      return u ? $e2(22, 1, i, l, p, h) : 52;
     }
     function Di(i, l, p, h) {
-      return u ? $e(23, 1, i, l, p, h) : 70;
+      return u ? $e2(23, 1, i, l, p, h) : 70;
     }
     var Up = [null, [], []];
     function Bi(i, l, p, h) {
-      if (u) return $e(24, 1, i, l, p, h);
+      if (u) return $e2(24, 1, i, l, p, h);
       l >>>= 0, p >>>= 0, h >>>= 0;
       for (var y = 0, S = 0; S < p; S++) {
         var k = X()[l >>> 2 >>> 0], B = X()[l + 4 >>> 2 >>> 0];
         l += 8;
         for (var U = 0; U < B; U++) {
-          var G = i, Q = pe()[k + U >>> 0], re = Up[G];
-          Q === 0 || Q === 10 ? ((G === 1 ? j : ie)(Xo(re)), re.length = 0) : re.push(Q);
+          var G = i, Q = pe2()[k + U >>> 0], re2 = Up[G];
+          Q === 0 || Q === 10 ? ((G === 1 ? j2 : ie)(Xo2(re2)), re2.length = 0) : re2.push(Q);
         }
         y += B;
       }
       return X()[h >>> 2 >>> 0] = y, 0;
     }
     u || (function() {
-      for (var i = r.numThreads - 1; i--; ) Ko();
-      bn.push(() => {
-        ft++, (function(l) {
-          u ? l() : Promise.all(yt.map(jo)).then(l);
+      for (var i = r.numThreads - 1; i--; ) Ko2();
+      bn2.push(() => {
+        ft2++, (function(l) {
+          u ? l() : Promise.all(yt2.map(jo2)).then(l);
         })(() => No());
       });
     })();
     for (var Mi = Array(256), yr = 0; 256 > yr; ++yr) Mi[yr] = String.fromCharCode(yr);
-    pi = Mi, ut.push(0, 1, void 0, 1, null, 1, true, 1, false, 1), r.count_emval_handles = () => ut.length / 2 - 5 - xn.length, u || (v = new WebAssembly.Memory({ initial: 256, maximum: 65536, shared: true }), fe()), r.wasmBinary && (x = r.wasmBinary), r.stackSave = () => Nn(), r.stackRestore = (i) => _r(i), r.stackAlloc = (i) => Un(i), r.setValue = function(i, l, p = "i8") {
+    pi = Mi, ut2.push(0, 1, void 0, 1, null, 1, true, 1, false, 1), r.count_emval_handles = () => ut2.length / 2 - 5 - xn2.length, u || (v = new WebAssembly.Memory({ initial: 256, maximum: 65536, shared: true }), fe()), r.wasmBinary && (x2 = r.wasmBinary), r.stackSave = () => Nn2(), r.stackRestore = (i) => _r(i), r.stackAlloc = (i) => Un2(i), r.setValue = function(i, l, p = "i8") {
       switch (p.endsWith("*") && (p = "*"), p) {
         case "i1":
         case "i8":
-          Te()[i >>> 0] = l;
+          Te2()[i >>> 0] = l;
           break;
         case "i16":
           J()[i >>> 1 >>> 0] = l;
@@ -2463,7 +2496,7 @@ var Pa = L(() => {
           q[i >>> 3] = BigInt(l);
           break;
         case "float":
-          ze()[i >>> 2 >>> 0] = l;
+          ze2()[i >>> 2 >>> 0] = l;
           break;
         case "double":
           Oe()[i >>> 3 >>> 0] = l;
@@ -2472,13 +2505,13 @@ var Pa = L(() => {
           X()[i >>> 2 >>> 0] = l;
           break;
         default:
-          ht(`invalid type for setValue: ${p}`);
+          ht2(`invalid type for setValue: ${p}`);
       }
     }, r.getValue = function(i, l = "i8") {
       switch (l.endsWith("*") && (l = "*"), l) {
         case "i1":
         case "i8":
-          return Te()[i >>> 0];
+          return Te2()[i >>> 0];
         case "i16":
           return J()[i >>> 1 >>> 0];
         case "i32":
@@ -2486,24 +2519,24 @@ var Pa = L(() => {
         case "i64":
           return q[i >>> 3];
         case "float":
-          return ze()[i >>> 2 >>> 0];
+          return ze2()[i >>> 2 >>> 0];
         case "double":
           return Oe()[i >>> 3 >>> 0];
         case "*":
           return X()[i >>> 2 >>> 0];
         default:
-          ht(`invalid type for getValue: ${l}`);
+          ht2(`invalid type for getValue: ${l}`);
       }
-    }, r.UTF8ToString = Ce, r.stringToUTF8 = At, r.lengthBytesUTF8 = Cn;
-    var Np = [_n, Go, Zo, Jo, ei, ti, ri, ni, oi, ii, ai, si, ui, li, di, ci, Si, Ti, Ci, ki, Pi, Oi, zi, Di, Bi], Dn = { 893836: (i, l, p, h, y) => {
+    }, r.UTF8ToString = Ce2, r.stringToUTF8 = At, r.lengthBytesUTF8 = Cn2;
+    var Np = [_n2, Go, Zo2, Jo2, ei, ti, ri, ni, oi, ii, ai, si, ui, li, di, ci, Si, Ti, Ci, ki, Pi, Oi, zi, Di, Bi], Dn2 = { 893836: (i, l, p, h, y) => {
       if (r === void 0 || !r.Fb) return 1;
-      if ((i = Ce(Number(i >>> 0))).startsWith("./") && (i = i.substring(2)), !(i = r.Fb.get(i))) return 2;
+      if ((i = Ce2(Number(i >>> 0))).startsWith("./") && (i = i.substring(2)), !(i = r.Fb.get(i))) return 2;
       if (l = Number(l >>> 0), p = Number(p >>> 0), h = Number(h >>> 0), l + p > i.byteLength) return 3;
       try {
         let S = i.subarray(l, l + p);
         switch (y) {
           case 0:
-            pe().set(S, h >>> 0);
+            pe2().set(S, h >>> 0);
             break;
           case 1:
             r.mc ? r.mc(h, S) : r.cc(h, S);
@@ -2516,7 +2549,7 @@ var Pa = L(() => {
         return 4;
       }
     }, 894660: (i, l, p) => {
-      r.Pb(i, pe().subarray(l >>> 0, l + p >>> 0));
+      r.Pb(i, pe2().subarray(l >>> 0, l + p >>> 0));
     }, 894724: () => r.oc(), 894766: (i) => {
       r.Ob(i);
     }, 894803: () => {
@@ -2638,33 +2671,33 @@ var Pa = L(() => {
     }, 899228: (i, l, p) => {
       r.Ab("Transpose", i, { perm: l ? Array.from(O().subarray(Number(l) >>> 0, Number(p) >>> 0)) : [] });
     }, 899352: (i, l, p, h) => {
-      r.Ab("DepthToSpace", i, { blocksize: l, mode: Ce(p), format: h ? "NHWC" : "NCHW" });
+      r.Ab("DepthToSpace", i, { blocksize: l, mode: Ce2(p), format: h ? "NHWC" : "NCHW" });
     }, 899485: (i, l, p, h) => {
-      r.Ab("DepthToSpace", i, { blocksize: l, mode: Ce(p), format: h ? "NHWC" : "NCHW" });
-    }, 899618: (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie) => {
-      r.Ab("ConvTranspose", i, { format: U ? "NHWC" : "NCHW", autoPad: l, dilations: [p], group: h, kernelShape: [y], pads: [S, k], strides: [B], wIsConst: () => !!Te()[G >>> 0], outputPadding: Q ? Array.from(O().subarray(Number(Q) >>> 0, Number(re) >>> 0)) : [], outputShape: de ? Array.from(O().subarray(Number(de) >>> 0, Number(ge) >>> 0)) : [], activation: Ce(Ie) });
-    }, 900051: (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge) => {
-      r.Ab("ConvTranspose", i, { format: B ? "NHWC" : "NCHW", autoPad: l, dilations: Array.from(O().subarray(Number(p) >>> 0, 2 + (Number(p) >>> 0) >>> 0)), group: h, kernelShape: Array.from(O().subarray(Number(y) >>> 0, 2 + (Number(y) >>> 0) >>> 0)), pads: Array.from(O().subarray(Number(S) >>> 0, 4 + (Number(S) >>> 0) >>> 0)), strides: Array.from(O().subarray(Number(k) >>> 0, 2 + (Number(k) >>> 0) >>> 0)), wIsConst: () => !!Te()[U >>> 0], outputPadding: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], outputShape: re ? Array.from(O().subarray(Number(re) >>> 0, Number(de) >>> 0)) : [], activation: Ce(ge) });
-    }, 900712: (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie) => {
-      r.Ab("ConvTranspose", i, { format: U ? "NHWC" : "NCHW", autoPad: l, dilations: [p], group: h, kernelShape: [y], pads: [S, k], strides: [B], wIsConst: () => !!Te()[G >>> 0], outputPadding: Q ? Array.from(O().subarray(Number(Q) >>> 0, Number(re) >>> 0)) : [], outputShape: de ? Array.from(O().subarray(Number(de) >>> 0, Number(ge) >>> 0)) : [], activation: Ce(Ie) });
-    }, 901145: (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge) => {
-      r.Ab("ConvTranspose", i, { format: B ? "NHWC" : "NCHW", autoPad: l, dilations: Array.from(O().subarray(Number(p) >>> 0, 2 + (Number(p) >>> 0) >>> 0)), group: h, kernelShape: Array.from(O().subarray(Number(y) >>> 0, 2 + (Number(y) >>> 0) >>> 0)), pads: Array.from(O().subarray(Number(S) >>> 0, 4 + (Number(S) >>> 0) >>> 0)), strides: Array.from(O().subarray(Number(k) >>> 0, 2 + (Number(k) >>> 0) >>> 0)), wIsConst: () => !!Te()[U >>> 0], outputPadding: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], outputShape: re ? Array.from(O().subarray(Number(re) >>> 0, Number(de) >>> 0)) : [], activation: Ce(ge) });
+      r.Ab("DepthToSpace", i, { blocksize: l, mode: Ce2(p), format: h ? "NHWC" : "NCHW" });
+    }, 899618: (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie) => {
+      r.Ab("ConvTranspose", i, { format: U ? "NHWC" : "NCHW", autoPad: l, dilations: [p], group: h, kernelShape: [y], pads: [S, k], strides: [B], wIsConst: () => !!Te2()[G >>> 0], outputPadding: Q ? Array.from(O().subarray(Number(Q) >>> 0, Number(re2) >>> 0)) : [], outputShape: de ? Array.from(O().subarray(Number(de) >>> 0, Number(ge2) >>> 0)) : [], activation: Ce2(Ie) });
+    }, 900051: (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2) => {
+      r.Ab("ConvTranspose", i, { format: B ? "NHWC" : "NCHW", autoPad: l, dilations: Array.from(O().subarray(Number(p) >>> 0, 2 + (Number(p) >>> 0) >>> 0)), group: h, kernelShape: Array.from(O().subarray(Number(y) >>> 0, 2 + (Number(y) >>> 0) >>> 0)), pads: Array.from(O().subarray(Number(S) >>> 0, 4 + (Number(S) >>> 0) >>> 0)), strides: Array.from(O().subarray(Number(k) >>> 0, 2 + (Number(k) >>> 0) >>> 0)), wIsConst: () => !!Te2()[U >>> 0], outputPadding: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], outputShape: re2 ? Array.from(O().subarray(Number(re2) >>> 0, Number(de) >>> 0)) : [], activation: Ce2(ge2) });
+    }, 900712: (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie) => {
+      r.Ab("ConvTranspose", i, { format: U ? "NHWC" : "NCHW", autoPad: l, dilations: [p], group: h, kernelShape: [y], pads: [S, k], strides: [B], wIsConst: () => !!Te2()[G >>> 0], outputPadding: Q ? Array.from(O().subarray(Number(Q) >>> 0, Number(re2) >>> 0)) : [], outputShape: de ? Array.from(O().subarray(Number(de) >>> 0, Number(ge2) >>> 0)) : [], activation: Ce2(Ie) });
+    }, 901145: (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2) => {
+      r.Ab("ConvTranspose", i, { format: B ? "NHWC" : "NCHW", autoPad: l, dilations: Array.from(O().subarray(Number(p) >>> 0, 2 + (Number(p) >>> 0) >>> 0)), group: h, kernelShape: Array.from(O().subarray(Number(y) >>> 0, 2 + (Number(y) >>> 0) >>> 0)), pads: Array.from(O().subarray(Number(S) >>> 0, 4 + (Number(S) >>> 0) >>> 0)), strides: Array.from(O().subarray(Number(k) >>> 0, 2 + (Number(k) >>> 0) >>> 0)), wIsConst: () => !!Te2()[U >>> 0], outputPadding: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], outputShape: re2 ? Array.from(O().subarray(Number(re2) >>> 0, Number(de) >>> 0)) : [], activation: Ce2(ge2) });
     }, 901806: (i, l) => {
       r.Ab("GlobalAveragePool", i, { format: l ? "NHWC" : "NCHW" });
-    }, 901897: (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge) => {
-      r.Ab("AveragePool", i, { format: ge ? "NHWC" : "NCHW", auto_pad: l, ceil_mode: p, count_include_pad: h, storage_order: y, dilations: S ? Array.from(O().subarray(Number(S) >>> 0, Number(k) >>> 0)) : [], kernel_shape: B ? Array.from(O().subarray(Number(B) >>> 0, Number(U) >>> 0)) : [], pads: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], strides: re ? Array.from(O().subarray(Number(re) >>> 0, Number(de) >>> 0)) : [] });
+    }, 901897: (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2) => {
+      r.Ab("AveragePool", i, { format: ge2 ? "NHWC" : "NCHW", auto_pad: l, ceil_mode: p, count_include_pad: h, storage_order: y, dilations: S ? Array.from(O().subarray(Number(S) >>> 0, Number(k) >>> 0)) : [], kernel_shape: B ? Array.from(O().subarray(Number(B) >>> 0, Number(U) >>> 0)) : [], pads: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], strides: re2 ? Array.from(O().subarray(Number(re2) >>> 0, Number(de) >>> 0)) : [] });
     }, 902376: (i, l) => {
       r.Ab("GlobalAveragePool", i, { format: l ? "NHWC" : "NCHW" });
-    }, 902467: (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge) => {
-      r.Ab("AveragePool", i, { format: ge ? "NHWC" : "NCHW", auto_pad: l, ceil_mode: p, count_include_pad: h, storage_order: y, dilations: S ? Array.from(O().subarray(Number(S) >>> 0, Number(k) >>> 0)) : [], kernel_shape: B ? Array.from(O().subarray(Number(B) >>> 0, Number(U) >>> 0)) : [], pads: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], strides: re ? Array.from(O().subarray(Number(re) >>> 0, Number(de) >>> 0)) : [] });
+    }, 902467: (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2) => {
+      r.Ab("AveragePool", i, { format: ge2 ? "NHWC" : "NCHW", auto_pad: l, ceil_mode: p, count_include_pad: h, storage_order: y, dilations: S ? Array.from(O().subarray(Number(S) >>> 0, Number(k) >>> 0)) : [], kernel_shape: B ? Array.from(O().subarray(Number(B) >>> 0, Number(U) >>> 0)) : [], pads: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], strides: re2 ? Array.from(O().subarray(Number(re2) >>> 0, Number(de) >>> 0)) : [] });
     }, 902946: (i, l) => {
       r.Ab("GlobalMaxPool", i, { format: l ? "NHWC" : "NCHW" });
-    }, 903033: (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge) => {
-      r.Ab("MaxPool", i, { format: ge ? "NHWC" : "NCHW", auto_pad: l, ceil_mode: p, count_include_pad: h, storage_order: y, dilations: S ? Array.from(O().subarray(Number(S) >>> 0, Number(k) >>> 0)) : [], kernel_shape: B ? Array.from(O().subarray(Number(B) >>> 0, Number(U) >>> 0)) : [], pads: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], strides: re ? Array.from(O().subarray(Number(re) >>> 0, Number(de) >>> 0)) : [] });
+    }, 903033: (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2) => {
+      r.Ab("MaxPool", i, { format: ge2 ? "NHWC" : "NCHW", auto_pad: l, ceil_mode: p, count_include_pad: h, storage_order: y, dilations: S ? Array.from(O().subarray(Number(S) >>> 0, Number(k) >>> 0)) : [], kernel_shape: B ? Array.from(O().subarray(Number(B) >>> 0, Number(U) >>> 0)) : [], pads: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], strides: re2 ? Array.from(O().subarray(Number(re2) >>> 0, Number(de) >>> 0)) : [] });
     }, 903508: (i, l) => {
       r.Ab("GlobalMaxPool", i, { format: l ? "NHWC" : "NCHW" });
-    }, 903595: (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge) => {
-      r.Ab("MaxPool", i, { format: ge ? "NHWC" : "NCHW", auto_pad: l, ceil_mode: p, count_include_pad: h, storage_order: y, dilations: S ? Array.from(O().subarray(Number(S) >>> 0, Number(k) >>> 0)) : [], kernel_shape: B ? Array.from(O().subarray(Number(B) >>> 0, Number(U) >>> 0)) : [], pads: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], strides: re ? Array.from(O().subarray(Number(re) >>> 0, Number(de) >>> 0)) : [] });
+    }, 903595: (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2) => {
+      r.Ab("MaxPool", i, { format: ge2 ? "NHWC" : "NCHW", auto_pad: l, ceil_mode: p, count_include_pad: h, storage_order: y, dilations: S ? Array.from(O().subarray(Number(S) >>> 0, Number(k) >>> 0)) : [], kernel_shape: B ? Array.from(O().subarray(Number(B) >>> 0, Number(U) >>> 0)) : [], pads: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], strides: re2 ? Array.from(O().subarray(Number(re2) >>> 0, Number(de) >>> 0)) : [] });
     }, 904070: (i, l, p, h, y) => {
       r.Ab("Gemm", i, { alpha: l, beta: p, transA: h, transB: y });
     }, 904174: (i) => {
@@ -2688,7 +2721,7 @@ var Pa = L(() => {
     }, 904927: (i, l) => {
       r.Ab("GatherND", i, { batch_dims: Number(l) });
     }, 905006: (i, l, p, h, y, S, k, B, U, G, Q) => {
-      r.Ab("Resize", i, { antialias: l, axes: p ? Array.from(O().subarray(Number(p) >>> 0, Number(h) >>> 0)) : [], coordinateTransformMode: Ce(y), cubicCoeffA: S, excludeOutside: k, extrapolationValue: B, keepAspectRatioPolicy: Ce(U), mode: Ce(G), nearestMode: Ce(Q) });
+      r.Ab("Resize", i, { antialias: l, axes: p ? Array.from(O().subarray(Number(p) >>> 0, Number(h) >>> 0)) : [], coordinateTransformMode: Ce2(y), cubicCoeffA: S, excludeOutside: k, extrapolationValue: B, keepAspectRatioPolicy: Ce2(U), mode: Ce2(G), nearestMode: Ce2(Q) });
     }, 905368: (i, l, p, h, y, S, k) => {
       r.Ab("Slice", i, { starts: l ? Array.from(O().subarray(Number(l) >>> 0, Number(p) >>> 0)) : [], ends: h ? Array.from(O().subarray(Number(h) >>> 0, Number(y) >>> 0)) : [], axes: S ? Array.from(O().subarray(Number(S) >>> 0, Number(k) >>> 0)) : [] });
     }, 905632: (i) => {
@@ -2700,7 +2733,7 @@ var Pa = L(() => {
     }, 905912: (i) => {
       r.Ab("Range", i, void 0);
     }, 905965: (i, l) => {
-      r.Ab("Einsum", i, { equation: Ce(l) });
+      r.Ab("Einsum", i, { equation: Ce2(l) });
     }, 906046: (i, l, p, h, y) => {
       r.Ab("Pad", i, { mode: l, value: p, pads: h ? Array.from(O().subarray(Number(h) >>> 0, Number(y) >>> 0)) : [] });
     }, 906189: (i, l, p, h, y, S) => {
@@ -2712,11 +2745,11 @@ var Pa = L(() => {
     }, 906624: (i, l, p) => {
       r.Ab("DequantizeLinear", i, { axis: l, blockSize: p });
     }, 906714: (i, l, p, h, y) => {
-      r.Ab("GridSample", i, { align_corners: l, mode: Ce(p), padding_mode: Ce(h), format: y ? "NHWC" : "NCHW" });
+      r.Ab("GridSample", i, { align_corners: l, mode: Ce2(p), padding_mode: Ce2(h), format: y ? "NHWC" : "NCHW" });
     }, 906884: (i, l, p, h, y) => {
-      r.Ab("GridSample", i, { align_corners: l, mode: Ce(p), padding_mode: Ce(h), format: y ? "NHWC" : "NCHW" });
+      r.Ab("GridSample", i, { align_corners: l, mode: Ce2(p), padding_mode: Ce2(h), format: y ? "NHWC" : "NCHW" });
     }, 907054: (i, l) => {
-      r.Ab("ScatterND", i, { reduction: Ce(l) });
+      r.Ab("ScatterND", i, { reduction: Ce2(l) });
     }, 907139: (i, l, p, h, y, S, k, B, U) => {
       r.Ab("Attention", i, { numHeads: l, isUnidirectional: p, maskFilterValue: h, scale: y, doRotary: S, qkvHiddenSizes: k ? Array.from(O().subarray(Number(B) >>> 0, Number(B) + k >>> 0)) : [], pastPresentShareBuffer: !!U });
     }, 907411: (i) => {
@@ -2725,8 +2758,8 @@ var Pa = L(() => {
       r.Ab("BiasSplitGelu", i, void 0);
     }, 907527: (i) => {
       r.Ab("FastGelu", i, void 0);
-    }, 907583: (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue) => {
-      r.Ab("Conv", i, { format: re ? "NHWC" : "NCHW", auto_pad: l, dilations: p ? Array.from(O().subarray(Number(p) >>> 0, Number(h) >>> 0)) : [], group: y, kernel_shape: S ? Array.from(O().subarray(Number(S) >>> 0, Number(k) >>> 0)) : [], pads: B ? Array.from(O().subarray(Number(B) >>> 0, Number(U) >>> 0)) : [], strides: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], w_is_const: () => !!Te()[Number(de) >>> 0], activation: Ce(ge), activation_params: Ie ? Array.from(ze().subarray(Number(Ie) >>> 0, Number(Ue) >>> 0)) : [] });
+    }, 907583: (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2) => {
+      r.Ab("Conv", i, { format: re2 ? "NHWC" : "NCHW", auto_pad: l, dilations: p ? Array.from(O().subarray(Number(p) >>> 0, Number(h) >>> 0)) : [], group: y, kernel_shape: S ? Array.from(O().subarray(Number(S) >>> 0, Number(k) >>> 0)) : [], pads: B ? Array.from(O().subarray(Number(B) >>> 0, Number(U) >>> 0)) : [], strides: G ? Array.from(O().subarray(Number(G) >>> 0, Number(Q) >>> 0)) : [], w_is_const: () => !!Te2()[Number(de) >>> 0], activation: Ce2(ge2), activation_params: Ie ? Array.from(ze2().subarray(Number(Ie) >>> 0, Number(Ue2) >>> 0)) : [] });
     }, 908167: (i) => {
       r.Ab("Gelu", i, void 0);
     }, 908219: (i, l, p, h, y, S, k, B, U) => {
@@ -2769,33 +2802,33 @@ var Pa = L(() => {
             try {
               return U(...G);
             } finally {
-              Z || (mr.pop(), Xe && _t === 1 && mr.length === 0 && (_t = 0, gt += 1, pr(ji), typeof Fibers < "u" && Fibers.sc()));
+              Z || (mr.pop(), Xe2 && _t === 1 && mr.length === 0 && (_t = 0, gt2 += 1, pr(ji), typeof Fibers < "u" && Fibers.sc()));
             }
           } : U;
           return k;
         })(), M = (function() {
           var S = M, k = (U) => (G) => U(G) >>> 0, B = (U) => () => U() >>> 0;
           return (S = Object.assign({}, S)).Ea = k(S.Ea), S.gb = B(S.gb), S.ib = k(S.ib), S.tb = k(S.tb), S.ub = B(S.ub), S.__cxa_get_exception_ptr = k(S.__cxa_get_exception_ptr), S;
-        })(), Ho.push(M.jb), $ = y, No(), M;
+        })(), Ho2.push(M.jb), $ = y, No(), M;
       }
-      ft++;
-      var l = Vo();
+      ft2++;
+      var l = Vo2();
       if (r.instantiateWasm) return new Promise((h) => {
         r.instantiateWasm(l, (y, S) => {
           h(i(y, S));
         });
       });
       if (u) return new Promise((h) => {
-        F = (y) => {
-          var S = new WebAssembly.Instance(y, Vo());
+        F2 = (y) => {
+          var S = new WebAssembly.Instance(y, Vo2());
           h(i(S, y));
         };
       });
-      mt ?? (mt = r.locateFile ? r.locateFile ? r.locateFile("ort-wasm-simd-threaded.jsep.wasm", w) : w + "ort-wasm-simd-threaded.jsep.wasm" : new URL("ort-wasm-simd-threaded.jsep.wasm", import.meta.url).href);
+      mt2 ?? (mt2 = r.locateFile ? r.locateFile ? r.locateFile("ort-wasm-simd-threaded.jsep.wasm", w) : w + "ort-wasm-simd-threaded.jsep.wasm" : new URL("ort-wasm-simd-threaded.jsep.wasm", import.meta.url).href);
       try {
         var p = await (async function(h) {
-          var y = mt;
-          if (!x && typeof WebAssembly.instantiateStreaming == "function" && !ce(y)) try {
+          var y = mt2;
+          if (!x2 && typeof WebAssembly.instantiateStreaming == "function" && !ce(y)) try {
             var S = fetch(y, { credentials: "same-origin" });
             return await WebAssembly.instantiateStreaming(S, h);
           } catch (k) {
@@ -2804,12 +2837,12 @@ var Pa = L(() => {
           return (async function(k, B) {
             try {
               var U = await (async function(G) {
-                if (!x) try {
+                if (!x2) try {
                   var Q = await f(G);
                   return new Uint8Array(Q);
                 } catch {
                 }
-                if (G == mt && x) G = new Uint8Array(x);
+                if (G == mt2 && x2) G = new Uint8Array(x2);
                 else {
                   if (!g) throw "both async and sync fetching of the wasm failed";
                   G = g(G);
@@ -2818,7 +2851,7 @@ var Pa = L(() => {
               })(k);
               return await WebAssembly.instantiate(U, B);
             } catch (G) {
-              ie(`failed to asynchronously prepare wasm: ${G}`), ht(G);
+              ie(`failed to asynchronously prepare wasm: ${G}`), ht2(G);
             }
           })(y, h);
         })(l);
@@ -2828,15 +2861,15 @@ var Pa = L(() => {
       }
     })(), Ri = (i) => (Ri = M.Ea)(i), Ui = () => (Ui = M.Fa)();
     r._OrtInit = (i, l) => (r._OrtInit = M.Ga)(i, l), r._OrtGetLastError = (i, l) => (r._OrtGetLastError = M.Ha)(i, l), r._OrtCreateSessionOptions = (i, l, p, h, y, S, k, B, U, G) => (r._OrtCreateSessionOptions = M.Ia)(i, l, p, h, y, S, k, B, U, G), r._OrtAppendExecutionProvider = (i, l, p, h, y) => (r._OrtAppendExecutionProvider = M.Ja)(i, l, p, h, y), r._OrtAddFreeDimensionOverride = (i, l, p) => (r._OrtAddFreeDimensionOverride = M.Ka)(i, l, p), r._OrtAddSessionConfigEntry = (i, l, p) => (r._OrtAddSessionConfigEntry = M.La)(i, l, p), r._OrtReleaseSessionOptions = (i) => (r._OrtReleaseSessionOptions = M.Ma)(i), r._OrtCreateSession = (i, l, p) => (r._OrtCreateSession = M.Na)(i, l, p), r._OrtReleaseSession = (i) => (r._OrtReleaseSession = M.Oa)(i), r._OrtGetInputOutputCount = (i, l, p) => (r._OrtGetInputOutputCount = M.Pa)(i, l, p), r._OrtGetInputOutputMetadata = (i, l, p, h) => (r._OrtGetInputOutputMetadata = M.Qa)(i, l, p, h), r._OrtFree = (i) => (r._OrtFree = M.Ra)(i), r._OrtCreateTensor = (i, l, p, h, y, S) => (r._OrtCreateTensor = M.Sa)(i, l, p, h, y, S), r._OrtGetTensorData = (i, l, p, h, y) => (r._OrtGetTensorData = M.Ta)(i, l, p, h, y), r._OrtReleaseTensor = (i) => (r._OrtReleaseTensor = M.Ua)(i), r._OrtCreateRunOptions = (i, l, p, h) => (r._OrtCreateRunOptions = M.Va)(i, l, p, h), r._OrtAddRunConfigEntry = (i, l, p) => (r._OrtAddRunConfigEntry = M.Wa)(i, l, p), r._OrtReleaseRunOptions = (i) => (r._OrtReleaseRunOptions = M.Xa)(i), r._OrtCreateBinding = (i) => (r._OrtCreateBinding = M.Ya)(i), r._OrtBindInput = (i, l, p) => (r._OrtBindInput = M.Za)(i, l, p), r._OrtBindOutput = (i, l, p, h) => (r._OrtBindOutput = M._a)(i, l, p, h), r._OrtClearBoundOutputs = (i) => (r._OrtClearBoundOutputs = M.$a)(i), r._OrtReleaseBinding = (i) => (r._OrtReleaseBinding = M.ab)(i), r._OrtRunWithBinding = (i, l, p, h, y) => (r._OrtRunWithBinding = M.bb)(i, l, p, h, y), r._OrtRun = (i, l, p, h, y, S, k, B) => (r._OrtRun = M.cb)(i, l, p, h, y, S, k, B), r._OrtEndProfiling = (i) => (r._OrtEndProfiling = M.db)(i), r._JsepOutput = (i, l, p) => (r._JsepOutput = M.eb)(i, l, p), r._JsepGetNodeName = (i) => (r._JsepGetNodeName = M.fb)(i);
-    var Bn = () => (Bn = M.gb)(), lt = r._free = (i) => (lt = r._free = M.hb)(i), br = r._malloc = (i) => (br = r._malloc = M.ib)(i), Mn = (i, l, p, h, y, S) => (Mn = M.kb)(i, l, p, h, y, S), Ni = () => (Ni = M.lb)(), Vi = (i, l, p, h, y) => (Vi = M.mb)(i, l, p, h, y), Li = (i) => (Li = M.nb)(i), Rn = (i) => (Rn = M.ob)(i), Wi = (i, l) => (Wi = M.pb)(i, l), Gi = () => (Gi = M.qb)(), Hi = (i, l) => (Hi = M.rb)(i, l), _r = (i) => (_r = M.sb)(i), Un = (i) => (Un = M.tb)(i), Nn = () => (Nn = M.ub)(), Fi = r.dynCall_ii = (i, l) => (Fi = r.dynCall_ii = M.vb)(i, l);
-    r.dynCall_vii = (i, l, p) => (r.dynCall_vii = M.dynCall_vii)(i, l, p), r.dynCall_iiiii = (i, l, p, h, y) => (r.dynCall_iiiii = M.dynCall_iiiii)(i, l, p, h, y), r.dynCall_iii = (i, l, p) => (r.dynCall_iii = M.dynCall_iii)(i, l, p), r.dynCall_iiiiii = (i, l, p, h, y, S) => (r.dynCall_iiiiii = M.dynCall_iiiiii)(i, l, p, h, y, S), r.dynCall_iiiiiiii = (i, l, p, h, y, S, k, B) => (r.dynCall_iiiiiiii = M.dynCall_iiiiiiii)(i, l, p, h, y, S, k, B), r.dynCall_iiiiiii = (i, l, p, h, y, S, k) => (r.dynCall_iiiiiii = M.dynCall_iiiiiii)(i, l, p, h, y, S, k), r.dynCall_vi = (i, l) => (r.dynCall_vi = M.dynCall_vi)(i, l), r.dynCall_iiii = (i, l, p, h) => (r.dynCall_iiii = M.dynCall_iiii)(i, l, p, h), r.dynCall_i = (i) => (r.dynCall_i = M.dynCall_i)(i), r.dynCall_viiiiiiii = (i, l, p, h, y, S, k, B, U) => (r.dynCall_viiiiiiii = M.dynCall_viiiiiiii)(i, l, p, h, y, S, k, B, U), r.dynCall_viii = (i, l, p, h) => (r.dynCall_viii = M.dynCall_viii)(i, l, p, h), r.dynCall_viijj = (i, l, p, h, y) => (r.dynCall_viijj = M.dynCall_viijj)(i, l, p, h, y), r.dynCall_viiiiii = (i, l, p, h, y, S, k) => (r.dynCall_viiiiii = M.dynCall_viiiiii)(i, l, p, h, y, S, k), r.dynCall_viiii = (i, l, p, h, y) => (r.dynCall_viiii = M.dynCall_viiii)(i, l, p, h, y), r.dynCall_viiiii = (i, l, p, h, y, S) => (r.dynCall_viiiii = M.dynCall_viiiii)(i, l, p, h, y, S), r.dynCall_vfiii = (i, l, p, h, y) => (r.dynCall_vfiii = M.dynCall_vfiii)(i, l, p, h, y), r.dynCall_viiiiff = (i, l, p, h, y, S, k) => (r.dynCall_viiiiff = M.dynCall_viiiiff)(i, l, p, h, y, S, k), r.dynCall_viiiiiff = (i, l, p, h, y, S, k, B) => (r.dynCall_viiiiiff = M.dynCall_viiiiiff)(i, l, p, h, y, S, k, B), r.dynCall_ffff = (i, l, p, h) => (r.dynCall_ffff = M.dynCall_ffff)(i, l, p, h), r.dynCall_viiff = (i, l, p, h, y) => (r.dynCall_viiff = M.dynCall_viiff)(i, l, p, h, y), r.dynCall_fffffff = (i, l, p, h, y, S, k) => (r.dynCall_fffffff = M.dynCall_fffffff)(i, l, p, h, y, S, k), r.dynCall_jjjjjjj = (i, l, p, h, y, S, k) => (r.dynCall_jjjjjjj = M.dynCall_jjjjjjj)(i, l, p, h, y, S, k), r.dynCall_jjjjjj = (i, l, p, h, y, S) => (r.dynCall_jjjjjj = M.dynCall_jjjjjj)(i, l, p, h, y, S), r.dynCall_iijjii = (i, l, p, h, y, S) => (r.dynCall_iijjii = M.dynCall_iijjii)(i, l, p, h, y, S), r.dynCall_viiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge) => (r.dynCall_viiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re, de, ge), r.dynCall_viiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q) => (r.dynCall_viiiiiiiiii = M.dynCall_viiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q), r.dynCall_viiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re) => (r.dynCall_viiiiiiiiiii = M.dynCall_viiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re), r.dynCall_viiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re, de) => (r.dynCall_viiiiiiiiiiii = M.dynCall_viiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re, de), r.dynCall_viiiiiiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue, dt, Et, Yt) => (r.dynCall_viiiiiiiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue, dt, Et, Yt), r.dynCall_viiiiiiiii = (i, l, p, h, y, S, k, B, U, G) => (r.dynCall_viiiiiiiii = M.dynCall_viiiiiiiii)(i, l, p, h, y, S, k, B, U, G), r.dynCall_viiiiiiiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue, dt, Et, Yt, Vn) => (r.dynCall_viiiiiiiiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue, dt, Et, Yt, Vn), r.dynCall_viiiiiii = (i, l, p, h, y, S, k, B) => (r.dynCall_viiiiiii = M.dynCall_viiiiiii)(i, l, p, h, y, S, k, B), r.dynCall_viiiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue) => (r.dynCall_viiiiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue), r.dynCall_jiji = (i, l, p, h) => (r.dynCall_jiji = M.dynCall_jiji)(i, l, p, h), r.dynCall_v = (i) => (r.dynCall_v = M.dynCall_v)(i), r.dynCall_iidiiii = (i, l, p, h, y, S, k) => (r.dynCall_iidiiii = M.dynCall_iidiiii)(i, l, p, h, y, S, k), r.dynCall_iiiiiiiii = (i, l, p, h, y, S, k, B, U) => (r.dynCall_iiiiiiiii = M.dynCall_iiiiiiiii)(i, l, p, h, y, S, k, B, U), r.dynCall_iiij = (i, l, p, h) => (r.dynCall_iiij = M.dynCall_iiij)(i, l, p, h), r.dynCall_iiiiiiiiii = (i, l, p, h, y, S, k, B, U, G) => (r.dynCall_iiiiiiiiii = M.dynCall_iiiiiiiiii)(i, l, p, h, y, S, k, B, U, G), r.dynCall_iiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re, de) => (r.dynCall_iiiiiiiiiiiii = M.dynCall_iiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re, de), r.dynCall_iiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q) => (r.dynCall_iiiiiiiiiii = M.dynCall_iiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q), r.dynCall_ji = (i, l) => (r.dynCall_ji = M.dynCall_ji)(i, l), r.dynCall_iijii = (i, l, p, h, y) => (r.dynCall_iijii = M.dynCall_iijii)(i, l, p, h, y), r.dynCall_vij = (i, l, p) => (r.dynCall_vij = M.dynCall_vij)(i, l, p), r.dynCall_viiijii = (i, l, p, h, y, S, k) => (r.dynCall_viiijii = M.dynCall_viiijii)(i, l, p, h, y, S, k), r.dynCall_viijiiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue, dt, Et) => (r.dynCall_viijiiiiiiiiiiiiii = M.dynCall_viijiiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue, dt, Et), r.dynCall_viiiji = (i, l, p, h, y, S) => (r.dynCall_viiiji = M.dynCall_viiiji)(i, l, p, h, y, S), r.dynCall_fiii = (i, l, p, h) => (r.dynCall_fiii = M.dynCall_fiii)(i, l, p, h), r.dynCall_viijii = (i, l, p, h, y, S) => (r.dynCall_viijii = M.dynCall_viijii)(i, l, p, h, y, S), r.dynCall_viij = (i, l, p, h) => (r.dynCall_viij = M.dynCall_viij)(i, l, p, h), r.dynCall_jiij = (i, l, p, h) => (r.dynCall_jiij = M.dynCall_jiij)(i, l, p, h), r.dynCall_fi = (i, l) => (r.dynCall_fi = M.dynCall_fi)(i, l), r.dynCall_fii = (i, l, p) => (r.dynCall_fii = M.dynCall_fii)(i, l, p), r.dynCall_jii = (i, l, p) => (r.dynCall_jii = M.dynCall_jii)(i, l, p), r.dynCall_dii = (i, l, p) => (r.dynCall_dii = M.dynCall_dii)(i, l, p), r.dynCall_fiiii = (i, l, p, h, y) => (r.dynCall_fiiii = M.dynCall_fiiii)(i, l, p, h, y), r.dynCall_fif = (i, l, p) => (r.dynCall_fif = M.dynCall_fif)(i, l, p), r.dynCall_jfi = (i, l, p) => (r.dynCall_jfi = M.dynCall_jfi)(i, l, p), r.dynCall_viiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie) => (r.dynCall_viiiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie), r.dynCall_viiiiiiiiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue, dt, Et, Yt, Vn, Wp) => (r.dynCall_viiiiiiiiiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue, dt, Et, Yt, Vn, Wp), r.dynCall_viiiiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue, dt) => (r.dynCall_viiiiiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re, de, ge, Ie, Ue, dt), r.dynCall_iif = (i, l, p) => (r.dynCall_iif = M.dynCall_iif)(i, l, p), r.dynCall_jiiii = (i, l, p, h, y) => (r.dynCall_jiiii = M.dynCall_jiiii)(i, l, p, h, y), r.dynCall_jiii = (i, l, p, h) => (r.dynCall_jiii = M.dynCall_jiii)(i, l, p, h), r.dynCall_viif = (i, l, p, h) => (r.dynCall_viif = M.dynCall_viif)(i, l, p, h), r.dynCall_viiij = (i, l, p, h, y) => (r.dynCall_viiij = M.dynCall_viiij)(i, l, p, h, y), r.dynCall_viiiijii = (i, l, p, h, y, S, k, B) => (r.dynCall_viiiijii = M.dynCall_viiiijii)(i, l, p, h, y, S, k, B), r.dynCall_iiiiij = (i, l, p, h, y, S) => (r.dynCall_iiiiij = M.dynCall_iiiiij)(i, l, p, h, y, S), r.dynCall_iiiiid = (i, l, p, h, y, S) => (r.dynCall_iiiiid = M.dynCall_iiiiid)(i, l, p, h, y, S), r.dynCall_iiiiijj = (i, l, p, h, y, S, k) => (r.dynCall_iiiiijj = M.dynCall_iiiiijj)(i, l, p, h, y, S, k), r.dynCall_iiiiiijj = (i, l, p, h, y, S, k, B) => (r.dynCall_iiiiiijj = M.dynCall_iiiiiijj)(i, l, p, h, y, S, k, B);
+    var Bn2 = () => (Bn2 = M.gb)(), lt2 = r._free = (i) => (lt2 = r._free = M.hb)(i), br = r._malloc = (i) => (br = r._malloc = M.ib)(i), Mn2 = (i, l, p, h, y, S) => (Mn2 = M.kb)(i, l, p, h, y, S), Ni = () => (Ni = M.lb)(), Vi = (i, l, p, h, y) => (Vi = M.mb)(i, l, p, h, y), Li = (i) => (Li = M.nb)(i), Rn2 = (i) => (Rn2 = M.ob)(i), Wi = (i, l) => (Wi = M.pb)(i, l), Gi = () => (Gi = M.qb)(), Hi = (i, l) => (Hi = M.rb)(i, l), _r = (i) => (_r = M.sb)(i), Un2 = (i) => (Un2 = M.tb)(i), Nn2 = () => (Nn2 = M.ub)(), Fi = r.dynCall_ii = (i, l) => (Fi = r.dynCall_ii = M.vb)(i, l);
+    r.dynCall_vii = (i, l, p) => (r.dynCall_vii = M.dynCall_vii)(i, l, p), r.dynCall_iiiii = (i, l, p, h, y) => (r.dynCall_iiiii = M.dynCall_iiiii)(i, l, p, h, y), r.dynCall_iii = (i, l, p) => (r.dynCall_iii = M.dynCall_iii)(i, l, p), r.dynCall_iiiiii = (i, l, p, h, y, S) => (r.dynCall_iiiiii = M.dynCall_iiiiii)(i, l, p, h, y, S), r.dynCall_iiiiiiii = (i, l, p, h, y, S, k, B) => (r.dynCall_iiiiiiii = M.dynCall_iiiiiiii)(i, l, p, h, y, S, k, B), r.dynCall_iiiiiii = (i, l, p, h, y, S, k) => (r.dynCall_iiiiiii = M.dynCall_iiiiiii)(i, l, p, h, y, S, k), r.dynCall_vi = (i, l) => (r.dynCall_vi = M.dynCall_vi)(i, l), r.dynCall_iiii = (i, l, p, h) => (r.dynCall_iiii = M.dynCall_iiii)(i, l, p, h), r.dynCall_i = (i) => (r.dynCall_i = M.dynCall_i)(i), r.dynCall_viiiiiiii = (i, l, p, h, y, S, k, B, U) => (r.dynCall_viiiiiiii = M.dynCall_viiiiiiii)(i, l, p, h, y, S, k, B, U), r.dynCall_viii = (i, l, p, h) => (r.dynCall_viii = M.dynCall_viii)(i, l, p, h), r.dynCall_viijj = (i, l, p, h, y) => (r.dynCall_viijj = M.dynCall_viijj)(i, l, p, h, y), r.dynCall_viiiiii = (i, l, p, h, y, S, k) => (r.dynCall_viiiiii = M.dynCall_viiiiii)(i, l, p, h, y, S, k), r.dynCall_viiii = (i, l, p, h, y) => (r.dynCall_viiii = M.dynCall_viiii)(i, l, p, h, y), r.dynCall_viiiii = (i, l, p, h, y, S) => (r.dynCall_viiiii = M.dynCall_viiiii)(i, l, p, h, y, S), r.dynCall_vfiii = (i, l, p, h, y) => (r.dynCall_vfiii = M.dynCall_vfiii)(i, l, p, h, y), r.dynCall_viiiiff = (i, l, p, h, y, S, k) => (r.dynCall_viiiiff = M.dynCall_viiiiff)(i, l, p, h, y, S, k), r.dynCall_viiiiiff = (i, l, p, h, y, S, k, B) => (r.dynCall_viiiiiff = M.dynCall_viiiiiff)(i, l, p, h, y, S, k, B), r.dynCall_ffff = (i, l, p, h) => (r.dynCall_ffff = M.dynCall_ffff)(i, l, p, h), r.dynCall_viiff = (i, l, p, h, y) => (r.dynCall_viiff = M.dynCall_viiff)(i, l, p, h, y), r.dynCall_fffffff = (i, l, p, h, y, S, k) => (r.dynCall_fffffff = M.dynCall_fffffff)(i, l, p, h, y, S, k), r.dynCall_jjjjjjj = (i, l, p, h, y, S, k) => (r.dynCall_jjjjjjj = M.dynCall_jjjjjjj)(i, l, p, h, y, S, k), r.dynCall_jjjjjj = (i, l, p, h, y, S) => (r.dynCall_jjjjjj = M.dynCall_jjjjjj)(i, l, p, h, y, S), r.dynCall_iijjii = (i, l, p, h, y, S) => (r.dynCall_iijjii = M.dynCall_iijjii)(i, l, p, h, y, S), r.dynCall_viiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2) => (r.dynCall_viiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2), r.dynCall_viiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q) => (r.dynCall_viiiiiiiiii = M.dynCall_viiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q), r.dynCall_viiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re2) => (r.dynCall_viiiiiiiiiii = M.dynCall_viiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re2), r.dynCall_viiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re2, de) => (r.dynCall_viiiiiiiiiiii = M.dynCall_viiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re2, de), r.dynCall_viiiiiiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2, dt2, Et2, Yt2) => (r.dynCall_viiiiiiiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2, dt2, Et2, Yt2), r.dynCall_viiiiiiiii = (i, l, p, h, y, S, k, B, U, G) => (r.dynCall_viiiiiiiii = M.dynCall_viiiiiiiii)(i, l, p, h, y, S, k, B, U, G), r.dynCall_viiiiiiiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2, dt2, Et2, Yt2, Vn2) => (r.dynCall_viiiiiiiiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2, dt2, Et2, Yt2, Vn2), r.dynCall_viiiiiii = (i, l, p, h, y, S, k, B) => (r.dynCall_viiiiiii = M.dynCall_viiiiiii)(i, l, p, h, y, S, k, B), r.dynCall_viiiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2) => (r.dynCall_viiiiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2), r.dynCall_jiji = (i, l, p, h) => (r.dynCall_jiji = M.dynCall_jiji)(i, l, p, h), r.dynCall_v = (i) => (r.dynCall_v = M.dynCall_v)(i), r.dynCall_iidiiii = (i, l, p, h, y, S, k) => (r.dynCall_iidiiii = M.dynCall_iidiiii)(i, l, p, h, y, S, k), r.dynCall_iiiiiiiii = (i, l, p, h, y, S, k, B, U) => (r.dynCall_iiiiiiiii = M.dynCall_iiiiiiiii)(i, l, p, h, y, S, k, B, U), r.dynCall_iiij = (i, l, p, h) => (r.dynCall_iiij = M.dynCall_iiij)(i, l, p, h), r.dynCall_iiiiiiiiii = (i, l, p, h, y, S, k, B, U, G) => (r.dynCall_iiiiiiiiii = M.dynCall_iiiiiiiiii)(i, l, p, h, y, S, k, B, U, G), r.dynCall_iiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re2, de) => (r.dynCall_iiiiiiiiiiiii = M.dynCall_iiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re2, de), r.dynCall_iiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q) => (r.dynCall_iiiiiiiiiii = M.dynCall_iiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q), r.dynCall_ji = (i, l) => (r.dynCall_ji = M.dynCall_ji)(i, l), r.dynCall_iijii = (i, l, p, h, y) => (r.dynCall_iijii = M.dynCall_iijii)(i, l, p, h, y), r.dynCall_vij = (i, l, p) => (r.dynCall_vij = M.dynCall_vij)(i, l, p), r.dynCall_viiijii = (i, l, p, h, y, S, k) => (r.dynCall_viiijii = M.dynCall_viiijii)(i, l, p, h, y, S, k), r.dynCall_viijiiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2, dt2, Et2) => (r.dynCall_viijiiiiiiiiiiiiii = M.dynCall_viijiiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2, dt2, Et2), r.dynCall_viiiji = (i, l, p, h, y, S) => (r.dynCall_viiiji = M.dynCall_viiiji)(i, l, p, h, y, S), r.dynCall_fiii = (i, l, p, h) => (r.dynCall_fiii = M.dynCall_fiii)(i, l, p, h), r.dynCall_viijii = (i, l, p, h, y, S) => (r.dynCall_viijii = M.dynCall_viijii)(i, l, p, h, y, S), r.dynCall_viij = (i, l, p, h) => (r.dynCall_viij = M.dynCall_viij)(i, l, p, h), r.dynCall_jiij = (i, l, p, h) => (r.dynCall_jiij = M.dynCall_jiij)(i, l, p, h), r.dynCall_fi = (i, l) => (r.dynCall_fi = M.dynCall_fi)(i, l), r.dynCall_fii = (i, l, p) => (r.dynCall_fii = M.dynCall_fii)(i, l, p), r.dynCall_jii = (i, l, p) => (r.dynCall_jii = M.dynCall_jii)(i, l, p), r.dynCall_dii = (i, l, p) => (r.dynCall_dii = M.dynCall_dii)(i, l, p), r.dynCall_fiiii = (i, l, p, h, y) => (r.dynCall_fiiii = M.dynCall_fiiii)(i, l, p, h, y), r.dynCall_fif = (i, l, p) => (r.dynCall_fif = M.dynCall_fif)(i, l, p), r.dynCall_jfi = (i, l, p) => (r.dynCall_jfi = M.dynCall_jfi)(i, l, p), r.dynCall_viiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie) => (r.dynCall_viiiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie), r.dynCall_viiiiiiiiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2, dt2, Et2, Yt2, Vn2, Wp) => (r.dynCall_viiiiiiiiiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2, dt2, Et2, Yt2, Vn2, Wp), r.dynCall_viiiiiiiiiiiiiiii = (i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2, dt2) => (r.dynCall_viiiiiiiiiiiiiiii = M.dynCall_viiiiiiiiiiiiiiii)(i, l, p, h, y, S, k, B, U, G, Q, re2, de, ge2, Ie, Ue2, dt2), r.dynCall_iif = (i, l, p) => (r.dynCall_iif = M.dynCall_iif)(i, l, p), r.dynCall_jiiii = (i, l, p, h, y) => (r.dynCall_jiiii = M.dynCall_jiiii)(i, l, p, h, y), r.dynCall_jiii = (i, l, p, h) => (r.dynCall_jiii = M.dynCall_jiii)(i, l, p, h), r.dynCall_viif = (i, l, p, h) => (r.dynCall_viif = M.dynCall_viif)(i, l, p, h), r.dynCall_viiij = (i, l, p, h, y) => (r.dynCall_viiij = M.dynCall_viiij)(i, l, p, h, y), r.dynCall_viiiijii = (i, l, p, h, y, S, k, B) => (r.dynCall_viiiijii = M.dynCall_viiiijii)(i, l, p, h, y, S, k, B), r.dynCall_iiiiij = (i, l, p, h, y, S) => (r.dynCall_iiiiij = M.dynCall_iiiiij)(i, l, p, h, y, S), r.dynCall_iiiiid = (i, l, p, h, y, S) => (r.dynCall_iiiiid = M.dynCall_iiiiid)(i, l, p, h, y, S), r.dynCall_iiiiijj = (i, l, p, h, y, S, k) => (r.dynCall_iiiiijj = M.dynCall_iiiiijj)(i, l, p, h, y, S, k), r.dynCall_iiiiiijj = (i, l, p, h, y, S, k, B) => (r.dynCall_iiiiiijj = M.dynCall_iiiiiijj)(i, l, p, h, y, S, k, B);
     var qi = (i) => (qi = M.wb)(i), ji = () => (ji = M.xb)(), Ki = (i) => (Ki = M.yb)(i), Zi = () => (Zi = M.zb)();
     return (function i() {
-      if (0 < ft) Nt = i;
+      if (0 < ft2) Nt2 = i;
       else if (u) t(r), Fe();
       else {
-        for (; 0 < bn.length; ) bn.shift()(r);
-        0 < ft ? Nt = i : (r.calledRun = true, Z || (Fe(), t(r)));
+        for (; 0 < bn2.length; ) bn2.shift()(r);
+        0 < ft2 ? Nt2 = i : (r.calledRun = true, Z || (Fe(), t(r)));
       }
     })(), r.PTR_SIZE = 4, o;
   }, Qp = Ea, Yp = globalThis.self?.name?.startsWith("em-pthread");
@@ -2955,7 +2988,7 @@ var $t = L(() => {
       setTimeout(() => {
         _ = true, w();
       }, t);
-    })), b.push(new Promise((w, x) => {
+    })), b.push(new Promise((w, x2) => {
       let v = { numThreads: n };
       if (m) v.wasmBinary = m;
       else if (c || a) v.locateFile = ($) => c ?? a + $;
@@ -2967,7 +3000,7 @@ var $t = L(() => {
       g(v).then(($) => {
         Dr = false, Jn = true, Xn = $, w(), f && URL.revokeObjectURL(f);
       }, ($) => {
-        Dr = false, Na = true, x($);
+        Dr = false, Na = true, x2($);
       });
     })), await Promise.race(b), _) throw new Error(`WebAssembly backend initializing failed due to timeout: ${t}ms`);
   }, _e = () => {
@@ -4165,7 +4198,7 @@ var ue = L(() => {
       n.length !== 0 && t.push({ type: 12, data: n }, { type: 12, data: E.computeStrides(n) });
     }), t;
   }, he = (e) => e % 4 === 0 ? 4 : e % 2 === 0 ? 2 : 1, fo = (e = "f32", t, n = "0") => !t || t === 1 ? `${e}(${n})` : `vec${t}<${e}>(${n})`, Mt = (e, t, n) => e === "f32" ? n : t === 1 ? `f32(${n})` : `vec${t}<f32>(${n})`, je = (e, t) => t === 4 ? `(${e}.x + ${e}.y + ${e}.z + ${e}.w)` : t === 2 ? `(${e}.x + ${e}.y)` : t === 3 ? `(${e}.x + ${e}.y + ${e}.z)` : e, K = (e, t, n, r) => e.startsWith("uniforms.") && n > 4 ? typeof t == "string" ? r === "f16" ? `${e}[(${t}) / 8][(${t}) % 8 / 4][(${t}) % 8 % 4]` : `${e}[(${t}) / 4][(${t}) % 4]` : r === "f16" ? `${e}[${Math.floor(t / 8)}][${Math.floor(t % 8 / 4)}][${t % 8 % 4}]` : `${e}[${Math.floor(t / 4)}][${t % 4}]` : n > 1 ? `${e}[${t}]` : e, jr = (e, t, n, r, o) => {
-    let a = typeof n == "number", s = a ? n : n.length, u = [...new Array(s).keys()], d = s < 2 ? "u32" : s <= 4 ? `vec${s}<u32>` : `array<u32, ${s}>`, c = mo(t, o), m = typeof c == "string" ? c : c[1], f = typeof c == "string" ? c : c[0], g = { indices: d, value: m, storage: f, tensor: t }, _ = (V) => typeof V == "string" ? V : `${V}u`, b = { offsetToIndices: false, indicesToOffset: false, broadcastedIndicesToOffset: false, set: false, setByIndices: false, get: false, getByIndices: false }, w = a ? "uniforms." : "", x = `${w}${e}_shape`, v = `${w}${e}_strides`, $ = "";
+    let a = typeof n == "number", s = a ? n : n.length, u = [...new Array(s).keys()], d = s < 2 ? "u32" : s <= 4 ? `vec${s}<u32>` : `array<u32, ${s}>`, c = mo(t, o), m = typeof c == "string" ? c : c[1], f = typeof c == "string" ? c : c[0], g = { indices: d, value: m, storage: f, tensor: t }, _ = (V) => typeof V == "string" ? V : `${V}u`, b = { offsetToIndices: false, indicesToOffset: false, broadcastedIndicesToOffset: false, set: false, setByIndices: false, get: false, getByIndices: false }, w = a ? "uniforms." : "", x2 = `${w}${e}_shape`, v = `${w}${e}_strides`, $ = "";
     for (let V = 0; V < s - 1; V++) $ += `
     let dim${V} = current / ${K(v, V, s)};
     let rest${V} = current % ${K(v, V, s)};
@@ -4184,17 +4217,17 @@ var ue = L(() => {
     let I = s < 2 ? "" : `
   fn i2o_${e}(indices: ${g.indices}) -> u32 {
     return ${A.join("+")};
-  }`, z = (V) => (b.indicesToOffset = true, s < 2 ? V : `i2o_${e}(${V})`), D = (...V) => s === 0 ? "0u" : `${g.indices}(${V.map(_).join(",")})`, R = (V, O) => s < 2 ? `${V}` : `${K(V, O, s)}`, H = (V, O, X) => s < 2 ? `${V}=${X};` : `${K(V, O, s)}=${X};`, q = {}, Y = (V, O) => {
+  }`, z2 = (V) => (b.indicesToOffset = true, s < 2 ? V : `i2o_${e}(${V})`), D = (...V) => s === 0 ? "0u" : `${g.indices}(${V.map(_).join(",")})`, R = (V, O) => s < 2 ? `${V}` : `${K(V, O, s)}`, H = (V, O, X) => s < 2 ? `${V}=${X};` : `${K(V, O, s)}=${X};`, q = {}, Y = (V, O) => {
       b.broadcastedIndicesToOffset = true;
       let X = `${O.name}broadcastedIndicesTo${e}Offset`;
       if (X in q) return `${X}(${V})`;
-      let ze = [];
+      let ze2 = [];
       for (let Oe = s - 1; Oe >= 0; Oe--) {
-        let xe = O.indicesGet("outputIndices", Oe + O.rank - s);
-        ze.push(`${R(v, Oe)} * (${xe} % ${R(x, Oe)})`);
+        let xe2 = O.indicesGet("outputIndices", Oe + O.rank - s);
+        ze2.push(`${R(v, Oe)} * (${xe2} % ${R(x2, Oe)})`);
       }
       return q[X] = `fn ${X}(outputIndices: ${O.type.indices}) -> u32 {
-             return ${ze.length > 0 ? ze.join("+") : "0u"};
+             return ${ze2.length > 0 ? ze2.join("+") : "0u"};
            }`, `${X}(${V})`;
     }, ne = (V, O) => (() => {
       if (g.storage === g.value) return `${e}[${V}]=${O};`;
@@ -4202,7 +4235,7 @@ var ue = L(() => {
       if (g.storage === "vec2<u32>" && g.value === "u32") return `${e}[${V}]=vec2<u32>(u32(${O}), 0u);`;
       if (g.storage === "u32" && g.value === "vec4<bool>") return `${e}[${V}]=dot(vec4<u32>(0x1, 0x100, 0x10000, 0x1000000), vec4<u32>(${O}));`;
       throw new Error(`not supported combination of storage type ${g.storage} and value type ${g.value} yet`);
-    })(), F = (V) => (() => {
+    })(), F2 = (V) => (() => {
       if (g.storage === g.value) return `${e}[${V}]`;
       if (g.storage === "vec2<u32>" && g.value === "i32") return `i32(${e}[${V}].x)`;
       if (g.storage === "vec2<u32>" && g.value === "u32") return `u32(${e}[${V}].x)`;
@@ -4210,18 +4243,18 @@ var ue = L(() => {
       throw new Error(`not supported combination of storage type ${g.storage} and value type ${g.value} yet`);
     })(), me = s < 2 ? "" : `
   fn get_${e}ByIndices(indices: ${g.indices}) -> ${m} {
-    return ${F(`i2o_${e}(indices)`)};
-  }`, oe = s < 2 ? "" : (() => {
+    return ${F2(`i2o_${e}(indices)`)};
+  }`, oe2 = s < 2 ? "" : (() => {
       let V = u.map((X) => `d${X}: u32`).join(", "), O = u.map((X) => `d${X}`).join(", ");
       return `
   fn get_${e}(${V}) -> ${m} {
     return get_${e}ByIndices(${D(O)});
   }`;
-    })(), j = (...V) => {
+    })(), j2 = (...V) => {
       if (V.length !== s) throw new Error(`indices length must be ${s}`);
       let O = V.map(_).join(",");
-      return s === 0 ? F("0u") : s === 1 ? F(O[0]) : (b.get = true, b.getByIndices = true, b.indicesToOffset = true, `get_${e}(${O})`);
-    }, ie = (V) => s < 2 ? F(V) : (b.getByIndices = true, b.indicesToOffset = true, `get_${e}ByIndices(${V})`), Z = s < 2 ? "" : `
+      return s === 0 ? F2("0u") : s === 1 ? F2(O[0]) : (b.get = true, b.getByIndices = true, b.indicesToOffset = true, `get_${e}(${O})`);
+    }, ie = (V) => s < 2 ? F2(V) : (b.getByIndices = true, b.indicesToOffset = true, `get_${e}ByIndices(${V})`), Z = s < 2 ? "" : `
   fn set_${e}ByIndices(indices: ${g.indices}, value: ${m}) {
     ${ne(`i2o_${e}(indices)`, "value")}
   }`, ce = s < 2 ? "" : (() => {
@@ -4233,15 +4266,15 @@ var ue = L(() => {
     })();
     return { impl: () => {
       let V = [], O = false;
-      return b.offsetToIndices && (V.push(T), O = true), b.indicesToOffset && (V.push(I), O = true), b.broadcastedIndicesToOffset && (Object.values(q).forEach((X) => V.push(X)), O = true), b.set && (V.push(ce), O = true), b.setByIndices && (V.push(Z), O = true), b.get && (V.push(oe), O = true), b.getByIndices && (V.push(me), O = true), !a && O && V.unshift(`const ${x} = ${g.indices}(${n.join(",")});`, `const ${v} = ${g.indices}(${E.computeStrides(n).join(",")});`), V.join(`
+      return b.offsetToIndices && (V.push(T), O = true), b.indicesToOffset && (V.push(I), O = true), b.broadcastedIndicesToOffset && (Object.values(q).forEach((X) => V.push(X)), O = true), b.set && (V.push(ce), O = true), b.setByIndices && (V.push(Z), O = true), b.get && (V.push(oe2), O = true), b.getByIndices && (V.push(me), O = true), !a && O && V.unshift(`const ${x2} = ${g.indices}(${n.join(",")});`, `const ${v} = ${g.indices}(${E.computeStrides(n).join(",")});`), V.join(`
 `);
-    }, type: g, offsetToIndices: C, indicesToOffset: z, broadcastedIndicesToOffset: Y, indices: D, indicesGet: R, indicesSet: H, set: (...V) => {
+    }, type: g, offsetToIndices: C, indicesToOffset: z2, broadcastedIndicesToOffset: Y, indices: D, indicesGet: R, indicesSet: H, set: (...V) => {
       if (V.length !== s + 1) throw new Error(`indices length must be ${s}`);
       let O = V[s];
       if (typeof O != "string") throw new Error("value must be string");
       let X = V.slice(0, s).map(_).join(",");
       return s === 0 ? ne("0u", O) : s === 1 ? ne(X[0], O) : (b.set = true, b.setByIndices = true, b.indicesToOffset = true, `set_${e}(${X}, ${O})`);
-    }, setByOffset: ne, setByIndices: (V, O) => s < 2 ? ne(V, O) : (b.setByIndices = true, b.indicesToOffset = true, `set_${e}ByIndices(${V}, ${O});`), get: j, getByOffset: F, getByIndices: ie, usage: r, name: e, strides: v, shape: x, rank: s };
+    }, setByOffset: ne, setByIndices: (V, O) => s < 2 ? ne(V, O) : (b.setByIndices = true, b.indicesToOffset = true, `set_${e}ByIndices(${V}, ${O});`), get: j2, getByOffset: F2, getByIndices: ie, usage: r, name: e, strides: v, shape: x2, rank: s };
   }, P = (e, t, n, r = 1) => jr(e, t, n, "input", r), N = (e, t, n, r = 1) => jr(e, t, n, "output", r), as = (e, t, n) => jr(e, t, n, "atomicOutput", 1), Kr = (e, t, n, r = 1) => jr(e, t, n, "internal", r), po = class {
     constructor(t, n) {
       this.normalizedDispatchGroup = t;
@@ -4361,9 +4394,9 @@ var ct = L(() => {
   }, Pe = (e, t) => {
     let n = e.dataType, r = e.dims.length, o = us(r, t), a = bm(e.dims, o), s = e.dims, u = a, d = r < 2 || vm(o, e.dims), c;
     if (d) return c = (w) => {
-      let x = P("input", n, s, 4), v = N("output", n, u, 4);
+      let x2 = P("input", n, s, 4), v = N("output", n, u, 4);
       return `
-  ${w.registerUniform("output_size", "u32").declareVariables(x, v)}
+  ${w.registerUniform("output_size", "u32").declareVariables(x2, v)}
   ${w.mainStart()}
     ${w.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
     output[global_idx] = input[global_idx];
@@ -4376,12 +4409,12 @@ var ct = L(() => {
     if (m.length === 2 || g || _) {
       s = g ? [m[0], m[1] * m[2]] : _ ? [m[0] * m[1], m[2]] : m, u = [s[1], s[0]];
       let w = 16;
-      return c = (x) => {
+      return c = (x2) => {
         let v = P("a", n, s.length), $ = N("output", n, u.length);
         return `
-  ${x.registerUniform("output_size", "u32").declareVariables(v, $)}
+  ${x2.registerUniform("output_size", "u32").declareVariables(v, $)}
   var<workgroup> tile : array<array<${$.type.value}, ${w + 1}>, ${w}>;
-  ${x.mainStart([w, w, 1])}
+  ${x2.mainStart([w, w, 1])}
     let stride = (uniforms.output_shape[1] - 1) / ${w} + 1;
     let workgroup_id_x = workgroup_index % stride;
     let workgroup_id_y = workgroup_index / stride;
@@ -4399,16 +4432,16 @@ var ct = L(() => {
     }
   }`;
       }, { name: "TransposeShared", shaderCache: { inputDependencies: ["type"] }, getRunData: () => {
-        let x = E.size(a);
-        return { outputs: [{ dims: a, dataType: e.dataType }], dispatchGroup: { x: Math.ceil(u[1] / w), y: Math.ceil(u[0] / w) }, programUniforms: [{ type: 12, data: x }, ...W(s, u)] };
+        let x2 = E.size(a);
+        return { outputs: [{ dims: a, dataType: e.dataType }], dispatchGroup: { x: Math.ceil(u[1] / w), y: Math.ceil(u[0] / w) }, programUniforms: [{ type: 12, data: x2 }, ...W(s, u)] };
       }, getShaderSource: c };
     }
     return c = (w) => {
-      let x = P("a", n, s.length), v = N("output", n, u.length);
+      let x2 = P("a", n, s.length), v = N("output", n, u.length);
       return `
-  ${w.registerUniform("output_size", "u32").declareVariables(x, v)}
+  ${w.registerUniform("output_size", "u32").declareVariables(x2, v)}
 
-  ${_m(o, r, x, v)}
+  ${_m(o, r, x2, v)}
 
   ${w.mainStart()}
     ${w.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
@@ -4416,7 +4449,7 @@ var ct = L(() => {
     let indices = ${v.offsetToIndices("global_idx")};
     let aIndices = perm(indices);
 
-    ${v.setByOffset("global_idx", x.getByIndices("aIndices"))}
+    ${v.setByOffset("global_idx", x2.getByIndices("aIndices"))}
   }`;
     }, { name: "Transpose", shaderCache: { hint: `${t}`, inputDependencies: ["rank"] }, getRunData: () => {
       let w = E.size(a);
@@ -4587,23 +4620,23 @@ var Zr = L(() => {
     if (e.length === 2 && e[1].dims.length !== 1) throw new Error("Invalid axes input dims.");
   }, Om = (e) => ["", "", `var value = ${e.getByIndices("input_indices")};`, ""], Qr = (e, t, n, r, o, a, s = false, u = false) => {
     let d = [], c = n[0].dims, m = c.length, f = E.normalizeAxes(o, m), g = !u && f.length === 0;
-    c.forEach((x, v) => {
-      g || f.indexOf(v) >= 0 ? s && d.push(1) : d.push(x);
+    c.forEach((x2, v) => {
+      g || f.indexOf(v) >= 0 ? s && d.push(1) : d.push(x2);
     });
     let _ = d.length, b = E.size(d);
-    return { name: e, shaderCache: t, getShaderSource: (x) => {
+    return { name: e, shaderCache: t, getShaderSource: (x2) => {
       let v = [], $ = P("_A", n[0].dataType, m), T = N("output", a, _), C = r($, T, f), A = C[2];
-      for (let I = 0, z = 0; I < m; I++) g || f.indexOf(I) >= 0 ? (s && z++, A = `for(var j${I}: u32 = 0; j${I} < ${c[I]}; j${I}++) {
+      for (let I = 0, z2 = 0; I < m; I++) g || f.indexOf(I) >= 0 ? (s && z2++, A = `for(var j${I}: u32 = 0; j${I} < ${c[I]}; j${I}++) {
                   ${C[2].includes("last_index") ? `let last_index = j${I};` : ""}
                   ${$.indicesSet("input_indices", I, `j${I}`)}
                   ${A}
-                }`) : (v.push(`${$.indicesSet("input_indices", I, T.indicesGet("output_indices", z))};`), z++);
+                }`) : (v.push(`${$.indicesSet("input_indices", I, T.indicesGet("output_indices", z2))};`), z2++);
       return `
 
-        ${x.registerUniform("output_size", "u32").declareVariables($, T)}
+        ${x2.registerUniform("output_size", "u32").declareVariables($, T)}
 
-        ${x.mainStart()}
-          ${x.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
+        ${x2.mainStart()}
+          ${x2.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
           var input_indices: ${$.type.indices};
           let output_indices = ${T.offsetToIndices("global_idx")};
 
@@ -4766,14 +4799,14 @@ var Yr = L(() => {
       if (s.dims[4] !== g / t.numHeads) throw new Error('Input "past" fifth dimension must be k_hidden_size / num_heads');
       t.pastPresentShareBuffer || (w = s.dims[3]);
     }
-    let x = b + w, v = -1, $ = 0;
+    let x2 = b + w, v = -1, $ = 0;
     if (a) throw new Error("Mask not supported");
     if (s) throw new Error("past is not supported");
     if (u) {
       if (u.dims.length !== 4) throw new Error('Input "attention_bias" must have 4 dimensions');
-      if (u.dims[0] !== d || u.dims[1] !== t.numHeads || u.dims[2] !== c || u.dims[3] !== x) throw new Error('Expect "attention_bias" shape (batch_size, num_heads, sequence_length, total_sequence_length)');
+      if (u.dims[0] !== d || u.dims[1] !== t.numHeads || u.dims[2] !== c || u.dims[3] !== x2) throw new Error('Expect "attention_bias" shape (batch_size, num_heads, sequence_length, total_sequence_length)');
     }
-    return { batchSize: d, sequenceLength: c, pastSequenceLength: w, kvSequenceLength: b, totalSequenceLength: x, maxSequenceLength: v, inputHiddenSize: m, hiddenSize: f, vHiddenSize: _, headSize: Math.floor(f / t.numHeads), vHeadSize: Math.floor(_ / t.numHeads), numHeads: t.numHeads, isUnidirectional: false, pastPresentShareBuffer: false, maskFilterValue: t.maskFilterValue, maskType: $, scale: t.scale, broadcastResPosBias: false, passPastInKv: false, qkvFormat: 1 };
+    return { batchSize: d, sequenceLength: c, pastSequenceLength: w, kvSequenceLength: b, totalSequenceLength: x2, maxSequenceLength: v, inputHiddenSize: m, hiddenSize: f, vHiddenSize: _, headSize: Math.floor(f / t.numHeads), vHeadSize: Math.floor(_ / t.numHeads), numHeads: t.numHeads, isUnidirectional: false, pastPresentShareBuffer: false, maskFilterValue: t.maskFilterValue, maskType: $, scale: t.scale, broadcastResPosBias: false, passPastInKv: false, qkvFormat: 1 };
   }, yo = (e, t, n) => t && e ? `
       let total_sequence_length_input = u32(${t.getByOffset("0")});
       let present_sequence_length = max(total_sequence_length_input, uniforms.past_sequence_length);
@@ -4792,16 +4825,16 @@ var Yr = L(() => {
     m < c && (c = 32);
     let f = Math.ceil(a / d / c), g = [{ type: 12, data: t }, { type: 12, data: n }, { type: 12, data: r }, { type: 12, data: o }, { type: 12, data: m }, { type: 12, data: f }], _ = ve(e.dataType, d), b = ke(1, d), w = ["type"];
     s && w.push("type"), u && w.push("type");
-    let x = (v) => {
+    let x2 = (v) => {
       let $ = N("x", e.dataType, e.dims, d), T = [$], C = s ? P("seq_lens", s.dataType, s.dims) : void 0;
       C && T.push(C);
       let A = u ? P("total_sequence_length_input", u.dataType, u.dims) : void 0;
       A && T.push(A);
-      let I = ke(e.dataType), z = [{ name: "batch_size", type: "u32" }, { name: "num_heads", type: "u32" }, { name: "past_sequence_length", type: "u32" }, { name: "sequence_length", type: "u32" }, { name: "total_sequence_length", type: "u32" }, { name: "elements_per_thread", type: "u32" }];
+      let I = ke(e.dataType), z2 = [{ name: "batch_size", type: "u32" }, { name: "num_heads", type: "u32" }, { name: "past_sequence_length", type: "u32" }, { name: "sequence_length", type: "u32" }, { name: "total_sequence_length", type: "u32" }, { name: "elements_per_thread", type: "u32" }];
       return `
   var<workgroup> thread_max: array<f32, ${c}>;
   var<workgroup> thread_sum: array<f32, ${c}>;
-  ${v.registerUniforms(z).declareVariables(...T)}
+  ${v.registerUniforms(z2).declareVariables(...T)}
   ${v.mainStart([c, 1, 1])}
     let batchIdx = workgroup_id.z / uniforms.num_heads;
     let headIdx = workgroup_id.z % uniforms.num_heads;
@@ -4873,32 +4906,32 @@ var Yr = L(() => {
         }` : ""};
   }`;
     };
-    return { name: "AttentionProbsSoftmax", shaderCache: { hint: `${c};${_};${d}`, inputDependencies: w }, getShaderSource: x, getRunData: () => ({ outputs: [], dispatchGroup: { x: 1, y: o, z: t * n }, programUniforms: g }) };
+    return { name: "AttentionProbsSoftmax", shaderCache: { hint: `${c};${_};${d}`, inputDependencies: w }, getShaderSource: x2, getRunData: () => ({ outputs: [], dispatchGroup: { x: 1, y: o, z: t * n }, programUniforms: g }) };
   }, Fm = (e, t, n, r, o, a, s, u, d) => {
-    let c = s + a.kvSequenceLength, m = [a.batchSize, a.numHeads, a.sequenceLength, c], f = e > 1 && r, g = a.kvNumHeads ? a.kvNumHeads : a.numHeads, _ = f ? [a.batchSize, g, c, a.headSize] : void 0, b = a.nReps ? a.nReps : 1, w = a.scale === 0 ? 1 / Math.sqrt(a.headSize) : a.scale, x = he(a.headSize), v = a.headSize / x, $ = 12, T = { x: Math.ceil(c / $), y: Math.ceil(a.sequenceLength / $), z: a.batchSize * a.numHeads }, C = [{ type: 12, data: a.sequenceLength }, { type: 12, data: v }, { type: 12, data: c }, { type: 12, data: a.numHeads }, { type: 12, data: a.headSize }, { type: 1, data: w }, { type: 12, data: s }, { type: 12, data: a.kvSequenceLength }, { type: 12, data: b }], A = f && r && E.size(r.dims) > 0, I = ["type", "type"];
+    let c = s + a.kvSequenceLength, m = [a.batchSize, a.numHeads, a.sequenceLength, c], f = e > 1 && r, g = a.kvNumHeads ? a.kvNumHeads : a.numHeads, _ = f ? [a.batchSize, g, c, a.headSize] : void 0, b = a.nReps ? a.nReps : 1, w = a.scale === 0 ? 1 / Math.sqrt(a.headSize) : a.scale, x2 = he(a.headSize), v = a.headSize / x2, $ = 12, T = { x: Math.ceil(c / $), y: Math.ceil(a.sequenceLength / $), z: a.batchSize * a.numHeads }, C = [{ type: 12, data: a.sequenceLength }, { type: 12, data: v }, { type: 12, data: c }, { type: 12, data: a.numHeads }, { type: 12, data: a.headSize }, { type: 1, data: w }, { type: 12, data: s }, { type: 12, data: a.kvSequenceLength }, { type: 12, data: b }], A = f && r && E.size(r.dims) > 0, I = ["type", "type"];
     A && I.push("type"), o && I.push("type"), u && I.push("type"), d && I.push("type");
-    let z = [{ dims: m, dataType: t.dataType, gpuDataType: 0 }];
-    f && z.push({ dims: _, dataType: t.dataType, gpuDataType: 0 });
+    let z2 = [{ dims: m, dataType: t.dataType, gpuDataType: 0 }];
+    f && z2.push({ dims: _, dataType: t.dataType, gpuDataType: 0 });
     let D = (R) => {
-      let H = P("q", t.dataType, t.dims, x), q = P("key", n.dataType, n.dims, x), Y = [H, q];
+      let H = P("q", t.dataType, t.dims, x2), q = P("key", n.dataType, n.dims, x2), Y = [H, q];
       if (A) {
-        let Z = P("past_key", r.dataType, r.dims, x);
+        let Z = P("past_key", r.dataType, r.dims, x2);
         Y.push(Z);
       }
       o && Y.push(P("attention_bias", o.dataType, o.dims));
       let ne = u ? P("seq_lens", u.dataType, u.dims) : void 0;
       ne && Y.push(ne);
-      let F = d ? P("total_sequence_length_input", d.dataType, d.dims) : void 0;
-      F && Y.push(F);
-      let me = N("output", t.dataType, m), oe = [me];
-      f && oe.push(N("present_key", t.dataType, _, x));
-      let j = ke(1, x), ie = [{ name: "M", type: "u32" }, { name: "K", type: "u32" }, { name: "N", type: "u32" }, { name: "num_heads", type: "u32" }, { name: "head_size", type: "u32" }, { name: "alpha", type: "f32" }, { name: "past_sequence_length", type: "u32" }, { name: "kv_sequence_length", type: "u32" }, { name: "n_reps", type: "u32" }];
+      let F2 = d ? P("total_sequence_length_input", d.dataType, d.dims) : void 0;
+      F2 && Y.push(F2);
+      let me = N("output", t.dataType, m), oe2 = [me];
+      f && oe2.push(N("present_key", t.dataType, _, x2));
+      let j2 = ke(1, x2), ie = [{ name: "M", type: "u32" }, { name: "K", type: "u32" }, { name: "N", type: "u32" }, { name: "num_heads", type: "u32" }, { name: "head_size", type: "u32" }, { name: "alpha", type: "f32" }, { name: "past_sequence_length", type: "u32" }, { name: "kv_sequence_length", type: "u32" }, { name: "n_reps", type: "u32" }];
       return `
   const TILE_SIZE = ${$}u;
 
   var<workgroup> tileQ: array<${H.type.storage}, ${$ * $}>;
   var<workgroup> tileK: array<${H.type.storage}, ${$ * $}>;
-  ${R.registerUniforms(ie).declareVariables(...Y, ...oe)}
+  ${R.registerUniforms(ie).declareVariables(...Y, ...oe2)}
   ${R.mainStart([$, $, 1])}
     // x holds the N and y holds the M
     let headIdx = workgroup_id.z % uniforms.num_heads;
@@ -4909,13 +4942,13 @@ var Yr = L(() => {
     let n = workgroup_id.x * TILE_SIZE;
     let sequence_length = uniforms.M;
     var total_sequence_length = uniforms.N;
-    ${yo(ne, F, true)}
+    ${yo(ne, F2, true)}
     let absKvHeadIdx = batchIdx * kv_num_heads + kvHeadIdx;
     let qOffset = workgroup_id.z * uniforms.M * uniforms.K + m * uniforms.K;
     ${A && f ? "let pastKeyOffset = absKvHeadIdx * uniforms.past_sequence_length * uniforms.K;" : ""};
     let kOffset = absKvHeadIdx * uniforms.kv_sequence_length * uniforms.K;
     ${f ? "let presentKeyOffset = absKvHeadIdx * uniforms.N * uniforms.K;" : ""}
-    var value = ${j}(0);
+    var value = ${j2}(0);
     for (var w: u32 = 0u; w < uniforms.K; w += TILE_SIZE) {
       if (global_id.y < uniforms.M && w + local_id.x < uniforms.K) {
         tileQ[TILE_SIZE * local_id.y + local_id.x] = q[qOffset + local_id.y * uniforms.K + w + local_id.x];
@@ -4938,7 +4971,7 @@ var Yr = L(() => {
       workgroupBarrier();
 
       for (var k: u32 = 0u; k < TILE_SIZE && w+k < uniforms.K; k++) {
-          value += ${j}(tileQ[TILE_SIZE * local_id.y + k] * tileK[TILE_SIZE * local_id.x + k]);
+          value += ${j2}(tileQ[TILE_SIZE * local_id.y + k] * tileK[TILE_SIZE * local_id.x + k]);
       }
 
       workgroupBarrier();
@@ -4948,7 +4981,7 @@ var Yr = L(() => {
       let headOffset = workgroup_id.z * uniforms.M * uniforms.N;
       let outputIdx = headOffset + global_id.y * uniforms.N + global_id.x;
       var sum: f32 = ${(() => {
-        switch (x) {
+        switch (x2) {
           case 1:
             return "value";
           case 2:
@@ -4956,21 +4989,21 @@ var Yr = L(() => {
           case 4:
             return "value.x + value.y + value.z + value.w";
           default:
-            throw new Error(`Unsupported components: ${x}`);
+            throw new Error(`Unsupported components: ${x2}`);
         }
       })()};
         output[outputIdx] = ${me.type.value} (sum * uniforms.alpha) + ${o ? "attention_bias[outputIdx]" : "0.0"};
     }
   }`;
     };
-    return { name: "AttentionProbs", shaderCache: { hint: `${x};${o !== void 0};${r !== void 0};${e}`, inputDependencies: I }, getRunData: () => ({ outputs: z, dispatchGroup: T, programUniforms: C }), getShaderSource: D };
+    return { name: "AttentionProbs", shaderCache: { hint: `${x2};${o !== void 0};${r !== void 0};${e}`, inputDependencies: I }, getRunData: () => ({ outputs: z2, dispatchGroup: T, programUniforms: C }), getShaderSource: D };
   }, qm = (e, t, n, r, o, a, s = void 0, u = void 0) => {
-    let d = a + o.kvSequenceLength, c = o.nReps ? o.nReps : 1, m = o.vHiddenSize * c, f = e > 1 && r, g = o.kvNumHeads ? o.kvNumHeads : o.numHeads, _ = f ? [o.batchSize, g, d, o.headSize] : void 0, b = [o.batchSize, o.sequenceLength, m], w = 12, x = { x: Math.ceil(o.vHeadSize / w), y: Math.ceil(o.sequenceLength / w), z: o.batchSize * o.numHeads }, v = [{ type: 12, data: o.sequenceLength }, { type: 12, data: d }, { type: 12, data: o.vHeadSize }, { type: 12, data: o.numHeads }, { type: 12, data: o.headSize }, { type: 12, data: m }, { type: 12, data: a }, { type: 12, data: o.kvSequenceLength }, { type: 12, data: c }], $ = f && r && E.size(r.dims) > 0, T = ["type", "type"];
+    let d = a + o.kvSequenceLength, c = o.nReps ? o.nReps : 1, m = o.vHiddenSize * c, f = e > 1 && r, g = o.kvNumHeads ? o.kvNumHeads : o.numHeads, _ = f ? [o.batchSize, g, d, o.headSize] : void 0, b = [o.batchSize, o.sequenceLength, m], w = 12, x2 = { x: Math.ceil(o.vHeadSize / w), y: Math.ceil(o.sequenceLength / w), z: o.batchSize * o.numHeads }, v = [{ type: 12, data: o.sequenceLength }, { type: 12, data: d }, { type: 12, data: o.vHeadSize }, { type: 12, data: o.numHeads }, { type: 12, data: o.headSize }, { type: 12, data: m }, { type: 12, data: a }, { type: 12, data: o.kvSequenceLength }, { type: 12, data: c }], $ = f && r && E.size(r.dims) > 0, T = ["type", "type"];
     $ && T.push("type"), s && T.push("type"), u && T.push("type");
     let C = [{ dims: b, dataType: t.dataType, gpuDataType: 0 }];
     f && C.push({ dims: _, dataType: t.dataType, gpuDataType: 0 });
     let A = (I) => {
-      let z = P("probs", t.dataType, t.dims), D = P("v", n.dataType, n.dims), R = [z, D];
+      let z2 = P("probs", t.dataType, t.dims), D = P("v", n.dataType, n.dims), R = [z2, D];
       $ && R.push(P("past_value", r.dataType, r.dims));
       let H = s ? P("seq_lens", s.dataType, s.dims) : void 0;
       s && R.push(H);
@@ -4978,12 +5011,12 @@ var Yr = L(() => {
       u && R.push(q);
       let ne = [N("output", t.dataType, b)];
       f && ne.push(N("present_value", t.dataType, _));
-      let F = [{ name: "M", type: "u32" }, { name: "K", type: "u32" }, { name: "N", type: "u32" }, { name: "num_heads", type: "u32" }, { name: "head_size", type: "u32" }, { name: "v_hidden_size", type: "u32" }, { name: "past_sequence_length", type: "u32" }, { name: "kv_sequence_length", type: "u32" }, { name: "n_reps", type: "u32" }];
+      let F2 = [{ name: "M", type: "u32" }, { name: "K", type: "u32" }, { name: "N", type: "u32" }, { name: "num_heads", type: "u32" }, { name: "head_size", type: "u32" }, { name: "v_hidden_size", type: "u32" }, { name: "past_sequence_length", type: "u32" }, { name: "kv_sequence_length", type: "u32" }, { name: "n_reps", type: "u32" }];
       return `
   const TILE_SIZE = ${w}u;
-  var<workgroup> tileQ: array<${z.type.value}, ${w * w}>;
-  var<workgroup> tileV: array<${z.type.value}, ${w * w}>;
-  ${I.registerUniforms(F).declareVariables(...R, ...ne)}
+  var<workgroup> tileQ: array<${z2.type.value}, ${w * w}>;
+  var<workgroup> tileV: array<${z2.type.value}, ${w * w}>;
+  ${I.registerUniforms(F2).declareVariables(...R, ...ne)}
   ${I.mainStart([w, w, 1])}
    let headIdx = workgroup_id.z % uniforms.num_heads;
    let batchIdx = workgroup_id.z / uniforms.num_heads;
@@ -4999,7 +5032,7 @@ var Yr = L(() => {
    ${$ && f ? "let pastValueOffset = absKvHeadIdx * uniforms.N * uniforms.past_sequence_length + n;" : ""};
    let vOffset = absKvHeadIdx * uniforms.N * uniforms.kv_sequence_length + n;
    ${f ? "let presentValueOffset = absKvHeadIdx * uniforms.N * uniforms.K + n;" : ""}
-   var value = ${z.type.storage}(0);
+   var value = ${z2.type.storage}(0);
    for (var w: u32 = 0u; w < uniforms.K; w += TILE_SIZE) {
       if (m < uniforms.M && w + local_id.x < uniforms.K) {
         tileQ[TILE_SIZE * local_id.y + local_id.x] = probs[offsetA + w + local_id.x];
@@ -5036,24 +5069,24 @@ var Yr = L(() => {
    }
   }`;
     };
-    return { name: "AttentionScore", shaderCache: { hint: `${r !== void 0};${e}`, inputDependencies: T }, getRunData: () => ({ outputs: C, dispatchGroup: x, programUniforms: v }), getShaderSource: A };
+    return { name: "AttentionScore", shaderCache: { hint: `${r !== void 0};${e}`, inputDependencies: T }, getRunData: () => ({ outputs: C, dispatchGroup: x2, programUniforms: v }), getShaderSource: A };
   }, Ht = (e, t, n, r, o, a, s, u, d, c, m = void 0, f = void 0) => {
-    let g = Math.min(e.outputCount, 1 + (s ? 1 : 0) + (u ? 1 : 0)), _ = g > 1 ? c.pastSequenceLength : 0, b = _ + c.kvSequenceLength, w = d && E.size(d.dims) > 0 ? d : void 0, x = [t, n];
-    g > 1 && s && E.size(s.dims) > 0 && x.push(s), w && x.push(w), m && x.push(m), f && x.push(f);
-    let v = e.compute(Fm(g, t, n, s, w, c, _, m, f), { inputs: x, outputs: g > 1 ? [-1, 1] : [-1] })[0];
+    let g = Math.min(e.outputCount, 1 + (s ? 1 : 0) + (u ? 1 : 0)), _ = g > 1 ? c.pastSequenceLength : 0, b = _ + c.kvSequenceLength, w = d && E.size(d.dims) > 0 ? d : void 0, x2 = [t, n];
+    g > 1 && s && E.size(s.dims) > 0 && x2.push(s), w && x2.push(w), m && x2.push(m), f && x2.push(f);
+    let v = e.compute(Fm(g, t, n, s, w, c, _, m, f), { inputs: x2, outputs: g > 1 ? [-1, 1] : [-1] })[0];
     e.compute(Hm(v, c.batchSize, c.numHeads, _, c.sequenceLength, b, m, f), { inputs: m && f ? [v, m, f] : [v], outputs: [] });
     let $ = [v, r];
     g > 1 && u && E.size(u.dims) > 0 && $.push(u), m && $.push(m), f && $.push(f), e.compute(qm(g, v, r, u, c, _, m, f), { inputs: $, outputs: g > 1 ? [0, 2] : [0] });
   }, jm = (e, t) => {
     let n = [t.batchSize, t.numHeads, t.sequenceLength, t.headSize], r = t.sequenceLength, o = t.inputHiddenSize, a = t.headSize, s = 12, u = { x: Math.ceil(t.headSize / s), y: Math.ceil(t.sequenceLength / s), z: t.batchSize * t.numHeads }, d = [e.inputs[0], e.inputs[1], e.inputs[2]], c = [{ type: 12, data: r }, { type: 12, data: o }, { type: 12, data: a }, { type: 12, data: t.numHeads }, { type: 12, data: t.headSize }, { type: 12, data: t.hiddenSize }, { type: 12, data: t.hiddenSize + t.hiddenSize + t.vHiddenSize }], m = (f) => {
-      let g = N("output_q", d[0].dataType, n), _ = N("output_k", d[0].dataType, n), b = N("output_v", d[0].dataType, n), w = P("input", d[0].dataType, d[0].dims), x = P("weight", d[1].dataType, d[1].dims), v = P("bias", d[2].dataType, d[2].dims), $ = w.type.storage, T = [{ name: "M", type: "u32" }, { name: "K", type: "u32" }, { name: "N", type: "u32" }, { name: "num_heads", type: "u32" }, { name: "head_size", type: "u32" }, { name: "hidden_size", type: "u32" }, { name: "ldb", type: "u32" }];
+      let g = N("output_q", d[0].dataType, n), _ = N("output_k", d[0].dataType, n), b = N("output_v", d[0].dataType, n), w = P("input", d[0].dataType, d[0].dims), x2 = P("weight", d[1].dataType, d[1].dims), v = P("bias", d[2].dataType, d[2].dims), $ = w.type.storage, T = [{ name: "M", type: "u32" }, { name: "K", type: "u32" }, { name: "N", type: "u32" }, { name: "num_heads", type: "u32" }, { name: "head_size", type: "u32" }, { name: "hidden_size", type: "u32" }, { name: "ldb", type: "u32" }];
       return `
   const TILE_SIZE = ${s}u;
   var<workgroup> tileInput: array<${$}, ${s * s}>;
   var<workgroup> tileWeightQ: array<${$}, ${s * s}>;
   var<workgroup> tileWeightK: array<${$}, ${s * s}>;
   var<workgroup> tileWeightV: array<${$}, ${s * s}>;
-  ${f.registerUniforms(T).declareVariables(w, x, v, g, _, b)}
+  ${f.registerUniforms(T).declareVariables(w, x2, v, g, _, b)}
   ${f.mainStart([s, s, 1])}
     let batchIndex = workgroup_id.z / uniforms.num_heads;
     let headNumber = workgroup_id.z % uniforms.num_heads;
@@ -5135,12 +5168,12 @@ var Us = L(() => {
       n(e[1].dims, r, "Invalid input scale"), n(e[2].dims, r, "Invalid input B"), n(e[3].dims, r, "Invalid input mean"), n(e[4].dims, r, "Invalid input var");
     } else n(e[1].dims, [1], "Invalid input scale"), n(e[2].dims, [1], "Invalid input B"), n(e[3].dims, [1], "Invalid input mean"), n(e[4].dims, [1], "Invalid input var");
   }, Zm = (e, t) => {
-    let { epsilon: n, spatial: r, format: o } = t, a = e[0].dims, s = r ? he(a[a.length - 1]) : 1, u = o === "NHWC" && a.length > 1 ? s : 1, d = E.size(a) / s, c = r, m = c ? a.length : a, f = P("x", e[0].dataType, e[0].dims, s), g = P("scale", e[1].dataType, e[1].dims, u), _ = P("bias", e[2].dataType, e[2].dims, u), b = P("inputMean", e[3].dataType, e[3].dims, u), w = P("inputVar", e[4].dataType, e[4].dims, u), x = N("y", e[0].dataType, m, s), v = () => {
+    let { epsilon: n, spatial: r, format: o } = t, a = e[0].dims, s = r ? he(a[a.length - 1]) : 1, u = o === "NHWC" && a.length > 1 ? s : 1, d = E.size(a) / s, c = r, m = c ? a.length : a, f = P("x", e[0].dataType, e[0].dims, s), g = P("scale", e[1].dataType, e[1].dims, u), _ = P("bias", e[2].dataType, e[2].dims, u), b = P("inputMean", e[3].dataType, e[3].dims, u), w = P("inputVar", e[4].dataType, e[4].dims, u), x2 = N("y", e[0].dataType, m, s), v = () => {
       let T = "";
       if (r) T = `let cOffset = ${a.length === 1 ? "0u" : o === "NHWC" ? `outputIndices[${a.length - 1}] / ${s}` : "outputIndices[1]"};`;
       else if (o === "NCHW") T = `
-            ${x.indicesSet("outputIndices", "0", "0")}
-            let cOffset = ${x.indicesToOffset("outputIndices")};`;
+            ${x2.indicesSet("outputIndices", "0", "0")}
+            let cOffset = ${x2.indicesToOffset("outputIndices")};`;
       else {
         T = `var cIndices = ${g.type.indices}(0);
                        cIndices[0] = outputIndices[${a.length - 1}];`;
@@ -5150,10 +5183,10 @@ var Us = L(() => {
       return T;
     }, $ = (T) => `
   const epsilon = ${n};
-  ${T.registerUniform("outputSize", "u32").declareVariables(f, g, _, b, w, x)}
+  ${T.registerUniform("outputSize", "u32").declareVariables(f, g, _, b, w, x2)}
   ${T.mainStart()}
   ${T.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.outputSize")}
-    var outputIndices = ${x.offsetToIndices(`global_idx * ${s}`)};
+    var outputIndices = ${x2.offsetToIndices(`global_idx * ${s}`)};
     ${v()}
     let scale = ${g.getByOffset("cOffset")};
     let bias = ${_.getByOffset("cOffset")};
@@ -5161,7 +5194,7 @@ var Us = L(() => {
     let inputVar = ${w.getByOffset("cOffset")};
     let x = ${f.getByOffset("global_idx")};
     let value = (x - inputMean) * inverseSqrt(inputVar + epsilon) * scale + bias;
-    ${x.setByOffset("global_idx", "value")}
+    ${x2.setByOffset("global_idx", "value")}
   }`;
     return { name: "BatchNormalization", shaderCache: { hint: `${t.epsilon}_${t.format}_${r}_${s}`, inputDependencies: c ? ["rank", "type", "type", "type", "type"] : void 0 }, getShaderSource: $, getRunData: () => ({ outputs: [{ dims: e[0].dims, dataType: e[0].dataType }], dispatchGroup: { x: Math.ceil(d / 64) }, programUniforms: c ? [{ type: 12, data: d }, ...W(a)] : [{ type: 12, data: d }] }) };
   }, Qm = (e) => te(e), Rs = (e, t) => {
@@ -5485,29 +5518,29 @@ var Mu = L(() => {
   af = (e, t, n, r, o, a, s, u, d, c, m, f) => {
     let g, _;
     typeof u == "string" ? g = _ = ($, T) => `${u}((${$}),(${T}))` : typeof u == "function" ? g = _ = u : (g = u.scalar, _ = u.vector);
-    let b = N("outputData", m, r.length, 4), w = P("aData", d, t.length, 4), x = P("bData", c, n.length, 4), v;
+    let b = N("outputData", m, r.length, 4), w = P("aData", d, t.length, 4), x2 = P("bData", c, n.length, 4), v;
     if (o) if (a) {
       let $ = E.size(t) === 1, T = E.size(n) === 1, C = t.length > 0 && t[t.length - 1] % 4 === 0, A = n.length > 0 && n[n.length - 1] % 4 === 0;
-      $ || T ? v = b.setByOffset("global_idx", _($ ? `${w.type.value}(${w.getByOffset("0")}.x)` : w.getByOffset("global_idx"), T ? `${x.type.value}(${x.getByOffset("0")}.x)` : x.getByOffset("global_idx"))) : v = `
+      $ || T ? v = b.setByOffset("global_idx", _($ ? `${w.type.value}(${w.getByOffset("0")}.x)` : w.getByOffset("global_idx"), T ? `${x2.type.value}(${x2.getByOffset("0")}.x)` : x2.getByOffset("global_idx"))) : v = `
             let outputIndices = ${b.offsetToIndices("global_idx * 4u")};
             let offsetA = ${w.broadcastedIndicesToOffset("outputIndices", b)};
-            let offsetB = ${x.broadcastedIndicesToOffset("outputIndices", b)};
-            ${b.setByOffset("global_idx", _(s || C ? w.getByOffset("offsetA / 4u") : `${w.type.value}(${w.getByOffset("offsetA / 4u")}[offsetA % 4u])`, s || A ? x.getByOffset("offsetB / 4u") : `${x.type.value}(${x.getByOffset("offsetB / 4u")}[offsetB % 4u])`))}
+            let offsetB = ${x2.broadcastedIndicesToOffset("outputIndices", b)};
+            ${b.setByOffset("global_idx", _(s || C ? w.getByOffset("offsetA / 4u") : `${w.type.value}(${w.getByOffset("offsetA / 4u")}[offsetA % 4u])`, s || A ? x2.getByOffset("offsetB / 4u") : `${x2.type.value}(${x2.getByOffset("offsetB / 4u")}[offsetB % 4u])`))}
           `;
-    } else v = b.setByOffset("global_idx", _(w.getByOffset("global_idx"), x.getByOffset("global_idx")));
+    } else v = b.setByOffset("global_idx", _(w.getByOffset("global_idx"), x2.getByOffset("global_idx")));
     else {
       if (!a) throw new Error("no necessary to use scalar implementation for element-wise binary op implementation.");
       let $ = (T, C, A = "") => {
-        let I = `aData[indexA${C}][componentA${C}]`, z = `bData[indexB${C}][componentB${C}]`;
+        let I = `aData[indexA${C}][componentA${C}]`, z2 = `bData[indexB${C}][componentB${C}]`;
         return `
             let outputIndices${C} = ${b.offsetToIndices(`global_idx * 4u + ${C}u`)};
             let offsetA${C} = ${w.broadcastedIndicesToOffset(`outputIndices${C}`, b)};
-            let offsetB${C} = ${x.broadcastedIndicesToOffset(`outputIndices${C}`, b)};
+            let offsetB${C} = ${x2.broadcastedIndicesToOffset(`outputIndices${C}`, b)};
             let indexA${C} = offsetA${C} / 4u;
             let indexB${C} = offsetB${C} / 4u;
             let componentA${C} = offsetA${C} % 4u;
             let componentB${C} = offsetB${C} % 4u;
-            ${T}[${C}] = ${A}(${g(I, z)});
+            ${T}[${C}] = ${A}(${g(I, z2)});
           `;
       };
       m === 9 ? v = `
@@ -5524,7 +5557,7 @@ var Mu = L(() => {
           `;
     }
     return `
-        ${e.registerUniform("vec_size", "u32").declareVariables(w, x, b)}
+        ${e.registerUniform("vec_size", "u32").declareVariables(w, x2, b)}
 
         ${f ?? ""}
 
@@ -5538,15 +5571,15 @@ var Mu = L(() => {
       let w = tt.calcShape(u, d, false);
       if (!w) throw new Error("Can't perform binary op on the given tensors");
       m = w.slice(), f = E.size(m);
-      let x = E.size(u) === 1, v = E.size(d) === 1, $ = u.length > 0 && u[u.length - 1] % 4 === 0, T = d.length > 0 && d[d.length - 1] % 4 === 0;
-      b.push(x), b.push(v), b.push($), b.push(T);
+      let x2 = E.size(u) === 1, v = E.size(d) === 1, $ = u.length > 0 && u[u.length - 1] % 4 === 0, T = d.length > 0 && d[d.length - 1] % 4 === 0;
+      b.push(x2), b.push(v), b.push($), b.push(T);
       let C = 1;
       for (let A = 1; A < m.length; A++) {
-        let I = u[u.length - A], z = d[d.length - A];
-        if (I === z) C *= I;
+        let I = u[u.length - A], z2 = d[d.length - A];
+        if (I === z2) C *= I;
         else break;
       }
-      C % 4 === 0 ? (_ = true, g = true) : (x || v || $ || T) && (g = true);
+      C % 4 === 0 ? (_ = true, g = true) : (x2 || v || $ || T) && (g = true);
     } else g = true;
     return b.push(g), { name: e, shaderCache: { hint: t + b.map((w) => w.toString()).join("_"), inputDependencies: ["rank", "rank"] }, getShaderSource: (w) => af(w, u, d, m, g, c, _, o, n.dataType, r.dataType, s, a), getRunData: () => ({ outputs: [{ dims: m, dataType: s }], dispatchGroup: { x: Math.ceil(f / 64 / 4) }, programUniforms: [{ type: 12, data: Math.ceil(E.size(m) / 4) }, ...W(u, d, m)] }) };
   }, at = (e, t, n, r, o, a) => {
@@ -5637,7 +5670,7 @@ var Nu = L(() => {
 
   ${(() => {
       w.registerUniform("outputSize", "u32");
-      for (let x = 0; x < e.length; x++) w.registerUniform(`sizeInConcatAxis${x}`, "u32");
+      for (let x2 = 0; x2 < e.length; x2++) w.registerUniform(`sizeInConcatAxis${x2}`, "u32");
       return w.declareVariables(...s, f);
     })()}
 
@@ -5768,30 +5801,30 @@ var nn = L(() => {
       }`).join("")}
 `;
   }, rn = (e, t, n, r, o = false, a) => {
-    let s = e[0].dims, u = e[1].dims, d = s[s.length - 2], c = u[u.length - 1], m = s[s.length - 1], f = he(c), g = he(m), _ = he(d), b = E.size(n) / f / _, w = e.length > 2, x = r ? r.slice(0, -2) : n.slice(0, -2), $ = [E.size(x), d, c], T = [{ type: 12, data: b }, { type: 12, data: d }, { type: 12, data: c }, { type: 12, data: m }];
-    Ze(t, T), T.push(...W(x, s, u)), w && T.push(...W(e[2].dims)), T.push(...W($));
+    let s = e[0].dims, u = e[1].dims, d = s[s.length - 2], c = u[u.length - 1], m = s[s.length - 1], f = he(c), g = he(m), _ = he(d), b = E.size(n) / f / _, w = e.length > 2, x2 = r ? r.slice(0, -2) : n.slice(0, -2), $ = [E.size(x2), d, c], T = [{ type: 12, data: b }, { type: 12, data: d }, { type: 12, data: c }, { type: 12, data: m }];
+    Ze(t, T), T.push(...W(x2, s, u)), w && T.push(...W(e[2].dims)), T.push(...W($));
     let C = (A) => {
-      let I = Kr("batch_dims", e[0].dataType, x.length), z = P("a", e[0].dataType, s.length, g), D = P("b", e[1].dataType, u.length, f), R = N("output", e[0].dataType, $.length, f), H = ve(R.type.tensor), q = Ke(t, R.type.value, H), Y = [z, D], ne = "";
+      let I = Kr("batch_dims", e[0].dataType, x2.length), z2 = P("a", e[0].dataType, s.length, g), D = P("b", e[1].dataType, u.length, f), R = N("output", e[0].dataType, $.length, f), H = ve(R.type.tensor), q = Ke(t, R.type.value, H), Y = [z2, D], ne = "";
       if (w) {
-        let oe = o ? f : 1;
-        Y.push(P("bias", e[2].dataType, e[2].dims.length, oe)), ne = `${o ? `value += bias[col / ${oe}];` : `value += ${R.type.value}(bias[row + i]);`}`;
+        let oe2 = o ? f : 1;
+        Y.push(P("bias", e[2].dataType, e[2].dims.length, oe2)), ne = `${o ? `value += bias[col / ${oe2}];` : `value += ${R.type.value}(bias[row + i]);`}`;
       }
-      let F = [{ name: "output_size", type: "u32" }, { name: "M", type: "u32" }, { name: "N", type: "u32" }, { name: "K", type: "u32" }];
-      Qe(t, F);
+      let F2 = [{ name: "output_size", type: "u32" }, { name: "M", type: "u32" }, { name: "N", type: "u32" }, { name: "K", type: "u32" }];
+      Qe(t, F2);
       let me = () => {
-        let oe = `var a_data: ${z.type.value};`;
-        for (let j = 0; j < g; j++) oe += `
-              let b_data${j} = b[(b_offset + (k + ${j}) * uniforms.N + col) / ${f}];`;
-        for (let j = 0; j < _; j++) {
-          oe += `a_data = a[(a_offset + (row + ${j}) * uniforms.K + k) / ${g}];`;
-          for (let ie = 0; ie < g; ie++) oe += `
-            values[${j}] = fma(${D.type.value}(a_data${g === 1 ? "" : `[${ie}]`}), b_data${ie}, values[${j}]);
+        let oe2 = `var a_data: ${z2.type.value};`;
+        for (let j2 = 0; j2 < g; j2++) oe2 += `
+              let b_data${j2} = b[(b_offset + (k + ${j2}) * uniforms.N + col) / ${f}];`;
+        for (let j2 = 0; j2 < _; j2++) {
+          oe2 += `a_data = a[(a_offset + (row + ${j2}) * uniforms.K + k) / ${g}];`;
+          for (let ie = 0; ie < g; ie++) oe2 += `
+            values[${j2}] = fma(${D.type.value}(a_data${g === 1 ? "" : `[${ie}]`}), b_data${ie}, values[${j2}]);
 `;
         }
-        return oe;
+        return oe2;
       };
       return `
-  ${A.registerUniforms(F).registerInternalVariables(I).declareVariables(...Y, R)}
+  ${A.registerUniforms(F2).registerInternalVariables(I).declareVariables(...Y, R)}
   ${A.mainStart()}
     ${A.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
     let col = (global_idx % (uniforms.N / ${f})) * ${f};
@@ -5802,11 +5835,11 @@ var nn = L(() => {
 
     ${n.length === 2 ? "" : `let batch_indices = ${I.offsetToIndices("batch")};`}
 
-    var a_indices: ${z.type.indices};
-    ${ir("a_indices", z, z.rank - 2, I.rank, "batch_indices")}
-    ${z.indicesSet("a_indices", z.rank - 2, 0)}
-    ${z.indicesSet("a_indices", z.rank - 1, 0)}
-    let a_offset = ${z.indicesToOffset("a_indices")};
+    var a_indices: ${z2.type.indices};
+    ${ir("a_indices", z2, z2.rank - 2, I.rank, "batch_indices")}
+    ${z2.indicesSet("a_indices", z2.rank - 2, 0)}
+    ${z2.indicesSet("a_indices", z2.rank - 1, 0)}
+    let a_offset = ${z2.indicesToOffset("a_indices")};
 
     var b_indices: ${D.type.indices};
     ${ir("b_indices", D, D.rank - 2, I.rank, "batch_indices")}
@@ -5952,7 +5985,7 @@ fn main(@builtin(local_invocation_id) localId : vec3<u32>,
             `, hf = (e) => e ? "let ACached = mm_Asub[k][tileRow + innerRow];" : "let ACached = mm_Asub[tileRow + innerRow][k];", vo = (e, t, n = "f32", r, o = false, a = 32, s = false, u = 32, d = false) => {
     let c = e[1] * t[1], m = e[0] * t[0], f = o ? c : a, g = o ? a : c;
     if (!(g % t[1] === 0 && f % t[0] === 0 && a % t[1] === 0)) throw new Error(`tileAHight ${g} must be divisible by workgroupSize[1]${t[1]}, tileAWidth ${f} must be divisible by workgroupSize[0]${t[0]}, tileInner ${a} must be divisible by workgroupSize[1]${t[1]}`);
-    let _ = g / t[1], b = f / t[0], w = a / t[1], x = d ? `
+    let _ = g / t[1], b = f / t[0], w = a / t[1], x2 = d ? `
     let localRow = i32(localId.y);
     let localCol = i32(localId.x);
     let globalRowStart = i32(workgroupId.y) * ${c};
@@ -6077,7 +6110,7 @@ fn main(@builtin(local_invocation_id) localId : vec3<u32>,
     var kStart = ${s ? `i32(globalId.z) * ${u}` : "0"};
 
     var acc : array<array<${n}, colPerThread>, rowPerThread>;
-    ${x}
+    ${x2}
   }
 `;
   }, gf = (e, t, n, r, o = false) => {
@@ -6123,26 +6156,26 @@ fn main(@builtin(local_invocation_id) localId : vec3<u32>,
     }
     `;
   }, ar = (e, t, n, r, o = false, a) => {
-    let s = e[0].dims, u = e[1].dims, d = s.slice(0, -2), c = u.slice(0, -2), m = r ? r.slice(0, -2) : n.slice(0, -2), f = E.size(m), g = s[s.length - 2], _ = s[s.length - 1], b = u[u.length - 1], w = _ % 4 === 0 && b % 4 === 0, x = g <= 8 ? [4, 1, 1] : [4, 4, 1], v = [8, 8, 1], $ = [Math.ceil(b / v[0] / x[0]), Math.ceil(g / v[1] / x[1]), Math.ceil(f / v[2] / x[2])], T = w ? 4 : 1, C = [...d, g, _ / T], A = C.length, I = [...c, _, b / T], z = I.length, D = [f, g, b / T], R = [{ type: 6, data: g }, { type: 6, data: b }, { type: 6, data: _ }];
+    let s = e[0].dims, u = e[1].dims, d = s.slice(0, -2), c = u.slice(0, -2), m = r ? r.slice(0, -2) : n.slice(0, -2), f = E.size(m), g = s[s.length - 2], _ = s[s.length - 1], b = u[u.length - 1], w = _ % 4 === 0 && b % 4 === 0, x2 = g <= 8 ? [4, 1, 1] : [4, 4, 1], v = [8, 8, 1], $ = [Math.ceil(b / v[0] / x2[0]), Math.ceil(g / v[1] / x2[1]), Math.ceil(f / v[2] / x2[2])], T = w ? 4 : 1, C = [...d, g, _ / T], A = C.length, I = [...c, _, b / T], z2 = I.length, D = [f, g, b / T], R = [{ type: 6, data: g }, { type: 6, data: b }, { type: 6, data: _ }];
     Ze(t, R), R.push(...W(m, C, I));
     let H = ["rank", "rank"], q = e.length > 2;
     q && (R.push(...W(e[2].dims)), H.push("rank")), R.push(...W(D));
     let Y = (ne) => {
-      let F = m.length, me = Kr("batchDims", e[0].dataType, F, 1), oe = ve(e[0].dataType), j = P("a", e[0].dataType, A, T), ie = P("b", e[1].dataType, z, T), Z = N("result", e[0].dataType, D.length, T), ce = [j, ie];
+      let F2 = m.length, me = Kr("batchDims", e[0].dataType, F2, 1), oe2 = ve(e[0].dataType), j2 = P("a", e[0].dataType, A, T), ie = P("b", e[1].dataType, z2, T), Z = N("result", e[0].dataType, D.length, T), ce = [j2, ie];
       if (q) {
         let O = o ? T : 1;
         ce.push(P("bias", e[2].dataType, e[2].dims.length, O));
       }
-      let Te = [{ name: "dim_a_outer", type: "i32" }, { name: "dim_b_outer", type: "i32" }, { name: "dim_inner", type: "i32" }];
-      Qe(t, Te);
-      let pe = ve(Z.type.tensor), J = Ke(t, Z.type.value, pe), V = gf(T, q, J, [me, j, ie, Z], o);
+      let Te2 = [{ name: "dim_a_outer", type: "i32" }, { name: "dim_b_outer", type: "i32" }, { name: "dim_inner", type: "i32" }];
+      Qe(t, Te2);
+      let pe2 = ve(Z.type.tensor), J = Ke(t, Z.type.value, pe2), V = gf(T, q, J, [me, j2, ie, Z], o);
       return `
-  ${ne.registerUniforms(Te).registerInternalVariables(me).declareVariables(...ce, Z)}
+  ${ne.registerUniforms(Te2).registerInternalVariables(me).declareVariables(...ce, Z)}
   ${V}
-  ${w ? wo(x, v, oe, me) : vo(x, v, oe, me)}
+  ${w ? wo(x2, v, oe2, me) : vo(x2, v, oe2, me)}
                    `;
     };
-    return { name: "MatMul", shaderCache: { hint: `${x};${t.activation};${w};${o}`, inputDependencies: H }, getRunData: () => ({ outputs: [{ dims: a ? a(n) : n, dataType: e[0].dataType }], dispatchGroup: { x: $[0], y: $[1], z: $[2] }, programUniforms: R }), getShaderSource: Y };
+    return { name: "MatMul", shaderCache: { hint: `${x2};${t.activation};${w};${o}`, inputDependencies: H }, getRunData: () => ({ outputs: [{ dims: a ? a(n) : n, dataType: e[0].dataType }], dispatchGroup: { x: $[0], y: $[1], z: $[2] }, programUniforms: R }), getShaderSource: Y };
   };
 });
 var yf;
@@ -6193,11 +6226,11 @@ var Fu = L(() => {
       row,
       col / outWidth,
       col % outWidth);
-    `, b = e ? "i32(uniforms.x_shape[1])" : "i32(uniforms.x_shape[2])", w = e ? "i32(uniforms.x_shape[2])" : "i32(uniforms.x_shape[3])", x = e ? "row" : "col", v = e ? "col" : "row", $ = `
+    `, b = e ? "i32(uniforms.x_shape[1])" : "i32(uniforms.x_shape[2])", w = e ? "i32(uniforms.x_shape[2])" : "i32(uniforms.x_shape[3])", x2 = e ? "row" : "col", v = e ? "col" : "row", $ = `
     let inChannels = i32(uniforms.w_shape[2]);
     let outWidth = ${e ? "i32(uniforms.result_shape[2])" : "i32(uniforms.result_shape[3])"};
-    let outRow = ${x} / outWidth;
-    let outCol = ${x} % outWidth;
+    let outRow = ${x2} / outWidth;
+    let outCol = ${x2} % outWidth;
 
     let WRow = ${v} / (i32(uniforms.w_shape[1]) * inChannels);
     let WCol = ${v} / inChannels % i32(uniforms.w_shape[1]);
@@ -6236,13 +6269,13 @@ var Fu = L(() => {
     if (row < uniforms.dim_inner && col < uniforms.dim_a_outer) {
       ${f(u)}
     }
-    return ${Ae(u, c)}(0.0);`, A = Ae(d, c), I = e ? Ae(s, c) : Ae(u, c), z = e ? Ae(u, c) : Ae(s, c), D = Ke(a, A, c);
+    return ${Ae(u, c)}(0.0);`, A = Ae(d, c), I = e ? Ae(s, c) : Ae(u, c), z2 = e ? Ae(u, c) : Ae(s, c), D = Ke(a, A, c);
     return `
     fn mm_readA(batch: i32, row : i32, colIn : i32) -> ${I} {
       ${e ? T : C}
     }
 
-    fn mm_readB(batch: i32, row : i32, colIn : i32) -> ${z} {
+    fn mm_readB(batch: i32, row : i32, colIn : i32) -> ${z2} {
       ${e ? C : T}
     }
 
@@ -6259,15 +6292,15 @@ var Fu = L(() => {
       }
     }`;
   }, Hu = (e, t, n, r, o, a, s, u, d) => {
-    let c = t.format === "NHWC", m = c ? e[0].dims[3] : e[0].dims[1], f = n[0], g = c ? n[2] : n[3], _ = c ? n[1] : n[2], b = c ? n[3] : n[1], w = c && (m % 4 === 0 || m % 3 === 0) && b % 4 === 0, x = c ? b : g * _, v = c ? g * _ : b, $ = [8, 8, 1], T = r <= 8 ? [4, 1, 1] : [4, 4, 1], C = [Math.ceil(x / $[0] / T[0]), Math.ceil(v / $[1] / T[1]), Math.ceil(f / $[2] / T[2])];
+    let c = t.format === "NHWC", m = c ? e[0].dims[3] : e[0].dims[1], f = n[0], g = c ? n[2] : n[3], _ = c ? n[1] : n[2], b = c ? n[3] : n[1], w = c && (m % 4 === 0 || m % 3 === 0) && b % 4 === 0, x2 = c ? b : g * _, v = c ? g * _ : b, $ = [8, 8, 1], T = r <= 8 ? [4, 1, 1] : [4, 4, 1], C = [Math.ceil(x2 / $[0] / T[0]), Math.ceil(v / $[1] / T[1]), Math.ceil(f / $[2] / T[2])];
     le("verbose", () => `[conv2d_mm_webgpu] dispatch = ${C}`);
-    let A = w ? c && m % 4 !== 0 ? 3 : 4 : 1, I = $[1] * T[1], z = $[0] * T[0], D = Math.max($[0] * A, $[1]), R = r % I === 0, H = o % z === 0, q = a % D === 0, Y = w ? [A, 4, 4] : [1, 1, 1], ne = [{ type: 6, data: r }, { type: 6, data: o }, { type: 6, data: a }, { type: 6, data: [t.pads[0], t.pads[1]] }, { type: 6, data: t.strides }, { type: 6, data: t.dilations }];
+    let A = w ? c && m % 4 !== 0 ? 3 : 4 : 1, I = $[1] * T[1], z2 = $[0] * T[0], D = Math.max($[0] * A, $[1]), R = r % I === 0, H = o % z2 === 0, q = a % D === 0, Y = w ? [A, 4, 4] : [1, 1, 1], ne = [{ type: 6, data: r }, { type: 6, data: o }, { type: 6, data: a }, { type: 6, data: [t.pads[0], t.pads[1]] }, { type: 6, data: t.strides }, { type: 6, data: t.dilations }];
     Ze(t, ne), ne.push(...W(e[0].dims, e[1].dims));
-    let F = ["rank", "rank"];
-    s && (ne.push(...W(e[2].dims)), F.push("rank")), ne.push(...W(n));
-    let me = (oe) => {
-      let j = [{ name: "dim_a_outer", type: "i32" }, { name: "dim_b_outer", type: "i32" }, { name: "dim_inner", type: "i32" }, { name: "pad", type: "i32", length: 2 }, { name: "stride", type: "i32", length: 2 }, { name: "dilation", type: "i32", length: 2 }];
-      Qe(t, j);
+    let F2 = ["rank", "rank"];
+    s && (ne.push(...W(e[2].dims)), F2.push("rank")), ne.push(...W(n));
+    let me = (oe2) => {
+      let j2 = [{ name: "dim_a_outer", type: "i32" }, { name: "dim_b_outer", type: "i32" }, { name: "dim_inner", type: "i32" }, { name: "pad", type: "i32", length: 2 }, { name: "stride", type: "i32", length: 2 }, { name: "dilation", type: "i32", length: 2 }];
+      Qe(t, j2);
       let ie = w ? 4 : 1, Z = ve(e[0].dataType), ce = `
       fn setOutputAtIndex(flatIndex : i32, value : ${w ? `vec4<${Z}>` : Z}) {
         result[flatIndex] = ${w ? `vec4<${Z}>` : Z}(value);
@@ -6275,7 +6308,7 @@ var Fu = L(() => {
       fn setOutputAtCoords(d0 : i32, d1 : i32, d2 : i32, d3 : i32, value : ${w ? `vec4<${Z}>` : Z}) {
         let flatIndex = getOutputIndexFromCoords(vec4<i32>(d0, d1, d2, d3));
         setOutputAtIndex(flatIndex ${w ? "/ 4" : ""}, value);
-      }`, Te = P("x", e[0].dataType, e[0].dims.length, A === 3 ? 1 : A), pe = P("w", e[1].dataType, e[1].dims.length, ie), J = [Te, pe], V = N("result", e[0].dataType, n.length, ie);
+      }`, Te2 = P("x", e[0].dataType, e[0].dims.length, A === 3 ? 1 : A), pe2 = P("w", e[1].dataType, e[1].dims.length, ie), J = [Te2, pe2], V = N("result", e[0].dataType, n.length, ie);
       if (s) {
         let O = P("bias", e[2].dataType, e[2].dims.length, ie);
         J.push(O), ce += `
@@ -6288,12 +6321,12 @@ var Fu = L(() => {
         //struct Uniforms { xShape : vec4<i32>, wShape : vec4<i32>, outShape : vec4<i32>,
         //  outShapeStrides: vec3<i32>, filterDims : vec2<i32>, pad : vec2<i32>, stride : vec2<i32>,
         //  dilation : vec2<i32>, dimAOuter : i32, dimBOuter : i32, dimInner : i32 };
-        ${oe.registerUniforms(j).declareVariables(...J, V)}
+        ${oe2.registerUniforms(j2).declareVariables(...J, V)}
         ${ce}
         ${yf(c, R, H, q, s, t, Y[0], Y[1], Y[2], Z)}
         ${w ? wo(T, $, Z, void 0, !c, D) : vo(T, $, Z, void 0, !c, D, false, void 0, u)}`;
     };
-    return { name: "Conv2DMatMul", shaderCache: { hint: `${t.cacheKey};${A};${w};${R};${H};${q};${I};${z};${D}`, inputDependencies: F }, getRunData: () => ({ outputs: [{ dims: d ? d(n) : n, dataType: e[0].dataType }], dispatchGroup: { x: C[0], y: C[1], z: C[2] }, programUniforms: ne }), getShaderSource: me };
+    return { name: "Conv2DMatMul", shaderCache: { hint: `${t.cacheKey};${A};${w};${R};${H};${q};${I};${z2};${D}`, inputDependencies: F2 }, getRunData: () => ({ outputs: [{ dims: d ? d(n) : n, dataType: e[0].dataType }], dispatchGroup: { x: C[0], y: C[1], z: C[2] }, programUniforms: ne }), getShaderSource: me };
   };
 });
 var bf;
@@ -6331,13 +6364,13 @@ var Qu = L(() => {
       let b = ju([t, n, r, 1], [u, d, c], 1, [o, a, s], e);
       f = b[0], g = b[1], _ = b[2];
     } else if (Array.isArray(e)) {
-      if (!e.every((w, x, v) => w === v[0])) throw Error(`Unsupported padding parameter: ${e}`);
+      if (!e.every((w, x2, v) => w === v[0])) throw Error(`Unsupported padding parameter: ${e}`);
       m = { top: e[0], bottom: e[1], left: e[2], right: e[3], front: e[4], back: e[5] };
       let b = ju([t, n, r, 1], [u, d, c], 1, [o, a, s], e[0]);
       f = b[0], g = b[1], _ = b[2];
     } else if (e === "SAME_UPPER") {
       f = Math.ceil(t / o), g = Math.ceil(n / a), _ = Math.ceil(r / s);
-      let b = (f - 1) * o + u - t, w = (g - 1) * a + d - n, x = (_ - 1) * s + c - r, v = Math.floor(b / 2), $ = b - v, T = Math.floor(w / 2), C = w - T, A = Math.floor(x / 2), I = x - A;
+      let b = (f - 1) * o + u - t, w = (g - 1) * a + d - n, x2 = (_ - 1) * s + c - r, v = Math.floor(b / 2), $ = b - v, T = Math.floor(w / 2), C = w - T, A = Math.floor(x2 / 2), I = x2 - A;
       m = { top: T, bottom: C, left: A, right: I, front: v, back: $ };
     } else throw Error(`Unknown padding parameter: ${e}`);
     return { padInfo: m, outDepth: f, outHeight: g, outWidth: _ };
@@ -6346,20 +6379,20 @@ var Qu = L(() => {
     if (s === "channelsLast") [u, d, c, m, f] = e;
     else if (s === "channelsFirst") [u, f, d, c, m] = e;
     else throw new Error(`Unknown dataFormat ${s}`);
-    let [g, , _, b, w] = t, [x, v, $] = qu(n), [T, C, A] = qu(r), I = an(_, T), z = an(b, C), D = an(w, A), { padInfo: R, outDepth: H, outHeight: q, outWidth: Y } = wf(o, d, c, m, x, v, $, I, z, D), ne = a ? g * f : g, F = [0, 0, 0, 0, 0];
-    return s === "channelsFirst" ? F = [u, ne, H, q, Y] : s === "channelsLast" && (F = [u, H, q, Y, ne]), { batchSize: u, dataFormat: s, inDepth: d, inHeight: c, inWidth: m, inChannels: f, outDepth: H, outHeight: q, outWidth: Y, outChannels: ne, padInfo: R, strideDepth: x, strideHeight: v, strideWidth: $, filterDepth: _, filterHeight: b, filterWidth: w, effectiveFilterDepth: I, effectiveFilterHeight: z, effectiveFilterWidth: D, dilationDepth: T, dilationHeight: C, dilationWidth: A, inShape: e, outShape: F, filterShape: t };
+    let [g, , _, b, w] = t, [x2, v, $] = qu(n), [T, C, A] = qu(r), I = an(_, T), z2 = an(b, C), D = an(w, A), { padInfo: R, outDepth: H, outHeight: q, outWidth: Y } = wf(o, d, c, m, x2, v, $, I, z2, D), ne = a ? g * f : g, F2 = [0, 0, 0, 0, 0];
+    return s === "channelsFirst" ? F2 = [u, ne, H, q, Y] : s === "channelsLast" && (F2 = [u, H, q, Y, ne]), { batchSize: u, dataFormat: s, inDepth: d, inHeight: c, inWidth: m, inChannels: f, outDepth: H, outHeight: q, outWidth: Y, outChannels: ne, padInfo: R, strideDepth: x2, strideHeight: v, strideWidth: $, filterDepth: _, filterHeight: b, filterWidth: w, effectiveFilterDepth: I, effectiveFilterHeight: z2, effectiveFilterWidth: D, dilationDepth: T, dilationHeight: C, dilationWidth: A, inShape: e, outShape: F2, filterShape: t };
   }, Zu = (e, t, n, r, o, a) => {
     let s = a === "channelsLast", u = s ? e[0].dims[3] : e[0].dims[1], d = false, c = [64, 1, 1], m = { x: n.map(($, T) => T) }, f = [Math.ceil(bf(m.x.map(($) => n[$])) / c[0]), 1, 1];
     le("verbose", () => `[conv3d_naive_webgpu] dispatch = ${f}`);
     let g = d ? s && u % 4 !== 0 ? 3 : 4 : 1, _ = E.size(n), b = [{ type: 12, data: _ }, { type: 12, data: r }, { type: 12, data: o }, { type: 12, data: t.strides }, { type: 12, data: t.dilations }];
     Ze(t, b), b.push(...W(e[0].dims, e[1].dims));
-    let w = ["rank", "rank"], x = e.length === 3;
-    x && (b.push(...W(e[2].dims)), w.push("rank")), b.push(...W(n));
+    let w = ["rank", "rank"], x2 = e.length === 3;
+    x2 && (b.push(...W(e[2].dims)), w.push("rank")), b.push(...W(n));
     let v = ($) => {
       let T = [{ name: "output_size", type: "u32" }, { name: "filter_dims", type: "u32", length: r.length }, { name: "pads", type: "u32", length: o.length }, { name: "strides", type: "u32", length: t.strides.length }, { name: "dilations", type: "u32", length: t.dilations.length }];
       Qe(t, T);
-      let C = d ? 4 : 1, A = ve(e[0].dataType), I = P("x", e[0].dataType, e[0].dims.length, g === 3 ? 1 : g), z = P("W", e[1].dataType, e[1].dims.length, C), D = [I, z], R = N("result", e[0].dataType, n.length, C), H = "";
-      if (x) {
+      let C = d ? 4 : 1, A = ve(e[0].dataType), I = P("x", e[0].dataType, e[0].dims.length, g === 3 ? 1 : g), z2 = P("W", e[1].dataType, e[1].dims.length, C), D = [I, z2], R = N("result", e[0].dataType, n.length, C), H = "";
+      if (x2) {
         let ne = P("bias", e[2].dataType, e[2].dims.length, C);
         D.push(ne), H += `
         fn getBiasByOutputCoords(coords : array<u32, 5>) -> ${d ? `vec4<${A}>` : A} {
@@ -6375,7 +6408,7 @@ var Qu = L(() => {
             }
             fn getW(d0 : u32, d1 : u32, d2 : u32, d3 : u32, d4 : u32) -> f32 {
               let aIndices = array<u32, 5>(d0, d1, d2, d3, d4);
-              return ${z.getByIndices("aIndices")};
+              return ${z2.getByIndices("aIndices")};
             }
           ${$.registerUniforms(T).declareVariables(...D, R)}
           ${$.mainStart()}
@@ -6469,12 +6502,12 @@ var Qu = L(() => {
                   }
                 }
               }
-              ${x ? "value = value + getBiasByOutputCoords(coords)" : ""};
+              ${x2 ? "value = value + getBiasByOutputCoords(coords)" : ""};
               ${Y}
               result[global_idx] = f32(value);
           }`;
     };
-    return { name: "Conv3DNaive", shaderCache: { hint: `${t.cacheKey};${s};${g};${x}`, inputDependencies: w }, getRunData: () => ({ outputs: [{ dims: n, dataType: e[0].dataType }], dispatchGroup: { x: f[0], y: f[1], z: f[2] }, programUniforms: b }), getShaderSource: v };
+    return { name: "Conv3DNaive", shaderCache: { hint: `${t.cacheKey};${s};${g};${x2}`, inputDependencies: w }, getRunData: () => ({ outputs: [{ dims: n, dataType: e[0].dataType }], dispatchGroup: { x: f[0], y: f[1], z: f[2] }, programUniforms: b }), getShaderSource: v };
   };
 });
 var Yu;
@@ -6490,11 +6523,11 @@ var Ju = L(() => {
     Ze(t, _), _.push(...W(s, [u[0], u[1], u[2], u[3] / f]));
     let b = o ? ["rank", "rank", "rank"] : ["rank", "rank"];
     _.push(...W([n[0], n[1], n[2], n[3] / f]));
-    let w = (x) => {
+    let w = (x2) => {
       let v = N("output", e[0].dataType, n.length, f), $ = ve(v.type.tensor), T = Ke(t, v.type.value, $), C = P("x", e[0].dataType, s.length), A = P("w", e[1].dataType, u.length, f), I = [C, A];
       o && I.push(P("b", e[2].dataType, e[2].dims, f));
-      let z = [{ name: "output_size", type: "u32" }, { name: "dilations", type: "u32", length: t.dilations.length }, { name: "strides", type: "u32", length: 2 }, { name: "pads", type: "u32", length: 2 }, { name: "output_channels_per_group", type: "u32" }];
-      Qe(t, z);
+      let z2 = [{ name: "output_size", type: "u32" }, { name: "dilations", type: "u32", length: t.dilations.length }, { name: "strides", type: "u32", length: 2 }, { name: "pads", type: "u32", length: 2 }, { name: "output_channels_per_group", type: "u32" }];
+      Qe(t, z2);
       let D = d ? `
       for (var wHeight: u32 = 0u; wHeight < uniforms.w_shape[0]; wHeight++) {
         let xHeight = xRCCorner.x + wHeight * uniforms.dilations[0];
@@ -6541,10 +6574,10 @@ var Ju = L(() => {
       }
       `;
       return `
-  ${x.registerUniforms(z).declareVariables(...I, v)}
+  ${x2.registerUniforms(z2).declareVariables(...I, v)}
 
-  ${x.mainStart()}
-    ${x.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
+  ${x2.mainStart()}
+    ${x2.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
 
     let outputIndices = ${v.offsetToIndices("global_idx")};
     let batch: u32 = outputIndices[0];
@@ -6565,7 +6598,7 @@ var Ju = L(() => {
     let o = e.length > 2, a = he(n[3]), s = he(n[2]), u = E.size(n) / a / s, d = [e[0].dims[0], e[0].dims[1], e[0].dims[2], e[0].dims[3] / a], c = [e[1].dims[0], e[1].dims[1], e[1].dims[2], e[1].dims[3] / a], m = [n[0], n[1], n[2], n[3] / a], f = [{ type: 12, data: u }, { type: 6, data: [t.strides[0], t.strides[1]] }, { type: 6, data: [t.pads[0], t.pads[1]] }];
     Ze(t, f), f.push(...W(d, c, m));
     let g = (s - 1) * t.strides[1] + c[1], _ = (b) => {
-      let w = N("output", e[0].dataType, m.length, a), x = ve(w.type.tensor), v = Ke(t, w.type.value, x), $ = P("x", e[0].dataType, d.length, a), T = P("w", e[1].dataType, c.length, a), C = [$, T];
+      let w = N("output", e[0].dataType, m.length, a), x2 = ve(w.type.tensor), v = Ke(t, w.type.value, x2), $ = P("x", e[0].dataType, d.length, a), T = P("w", e[1].dataType, c.length, a), C = [$, T];
       o && C.push(P("b", e[2].dataType, e[2].dims, a));
       let A = o ? "value += b[output_channel];" : "", I = [{ name: "output_size", type: "u32" }, { name: "strides", type: "i32", length: 2 }, { name: "pads", type: "i32", length: 2 }];
       return Qe(t, I), `
@@ -6676,26 +6709,26 @@ var tl = L(() => {
     }
     let s = t.length === 3, u = t[0].dims[o ? 1 : 2], d = t[0].dims[o ? 2 : 3], c = t[0].dims[o ? 3 : 1], m = t[1].dims[2], f = t[1].dims[3], g = a[o ? 1 : 2], _ = a[o ? 2 : 3], b = a[o ? 3 : 1], w = o && m === u && f === d && n.pads[0] === 0 && n.pads[1] === 0;
     if (w || m === 1 && f === 1 && n.dilations[0] === 1 && n.dilations[1] === 1 && n.strides[0] === 1 && n.strides[1] === 1 && n.pads[0] === 0 && n.pads[1] === 0) {
-      let I = a[0], z, D, R, H = [];
+      let I = a[0], z2, D, R, H = [];
       if (o) {
         let ne = e.kernelCustomData.wT ?? e.compute(Pe(t[1], $o), { inputs: [1], outputs: [n.wIsConst ? -2 : -1] })[0];
         if (n.wIsConst && !e.kernelCustomData.wT && (e.kernelCustomData.wT = ne), w) {
-          let F = u * d * c;
-          z = t[0].reshape([1, I, F]), D = ne.reshape([1, F, b]), R = [1, I, b];
-        } else z = t[0].reshape([I, u * d, c]), D = ne.reshape([1, c, b]), R = [I, g * _, b];
-        H.push(z), H.push(D);
-      } else z = t[0].reshape([I, c, u * d]), D = t[1].reshape([1, b, c]), R = [I, b, g * _], H.push(D), H.push(z);
+          let F2 = u * d * c;
+          z2 = t[0].reshape([1, I, F2]), D = ne.reshape([1, F2, b]), R = [1, I, b];
+        } else z2 = t[0].reshape([I, u * d, c]), D = ne.reshape([1, c, b]), R = [I, g * _, b];
+        H.push(z2), H.push(D);
+      } else z2 = t[0].reshape([I, c, u * d]), D = t[1].reshape([1, b, c]), R = [I, b, g * _], H.push(D), H.push(z2);
       s && H.push(t[2]);
       let q = R[2], Y = H[0].dims[H[0].dims.length - 1];
       q < 8 && Y < 8 ? e.compute(rn(H, n, a, R, o, r), { inputs: H }) : e.compute(ar(H, n, a, R, o, r), { inputs: H });
       return;
     }
-    let x = true, v = e.kernelCustomData.wT ?? e.compute(Pe(t[1], $o), { inputs: [1], outputs: [n.wIsConst ? -2 : -1] })[0];
+    let x2 = true, v = e.kernelCustomData.wT ?? e.compute(Pe(t[1], $o), { inputs: [1], outputs: [n.wIsConst ? -2 : -1] })[0];
     n.wIsConst && !e.kernelCustomData.wT && (e.kernelCustomData.wT = v);
     let $ = [t[0], v];
     s && $.push(t[2]);
     let T = o ? g * _ : b, C = o ? b : g * _, A = m * f * c;
-    e.compute(Hu($, n, a, T, C, A, s, x, r), { inputs: $ });
+    e.compute(Hu($, n, a, T, C, A, s, x2, r), { inputs: $ });
   }, xf = (e, t) => {
     let n = t.format === "NHWC", r = [e.inputs[0].reshape(n ? [e.inputs[0].dims[0], 1, e.inputs[0].dims[1], e.inputs[0].dims[2]] : [e.inputs[0].dims[0], e.inputs[0].dims[1], 1, e.inputs[0].dims[2]]), e.inputs[1].reshape([e.inputs[1].dims[0], e.inputs[1].dims[1], 1, e.inputs[1].dims[2]])];
     e.inputs.length === 3 && r.push(e.inputs[2]);
@@ -6721,60 +6754,60 @@ var nl = L(() => {
   ae();
   ue();
   rl = (e, t, n) => {
-    let r = e.length > 2, o = t.outputShape, a = t.format === "NHWC", s = t.group, u = e[1].dims, d = u[2] / s, c = u[3], m = a ? he(d) : 1, f = a && c === 1 && d >= 4, g = f ? Math.floor(d / 4) * 4 : Math.floor(d / m) * m, _ = d - g, b = a ? he(c) : 1, w = a ? c === 1 ? m : b : 1, x = E.size(o) / b, v = [Math.ceil(x / 64), 1, 1];
+    let r = e.length > 2, o = t.outputShape, a = t.format === "NHWC", s = t.group, u = e[1].dims, d = u[2] / s, c = u[3], m = a ? he(d) : 1, f = a && c === 1 && d >= 4, g = f ? Math.floor(d / 4) * 4 : Math.floor(d / m) * m, _ = d - g, b = a ? he(c) : 1, w = a ? c === 1 ? m : b : 1, x2 = E.size(o) / b, v = [Math.ceil(x2 / 64), 1, 1];
     le("verbose", () => `[conv2d_backprop_webgpu] dispatch = ${v}`);
-    let $ = ["rank", "rank"], T = [t.strides[0], t.strides[1]], C = [t.kernelShape[a ? 1 : 2], t.kernelShape[a ? 2 : 3]], A = [t.dilations[0], t.dilations[1]], I = [C[0] + (t.dilations[0] <= 1 ? 0 : (t.kernelShape[a ? 1 : 2] - 1) * (t.dilations[0] - 1)), C[1] + (t.dilations[1] <= 1 ? 0 : (t.kernelShape[a ? 2 : 3] - 1) * (t.dilations[1] - 1))], z = [I[0] - 1 - Math.floor((t.pads[0] + t.pads[2]) / 2), I[1] - 1 - Math.floor((t.pads[1] + t.pads[3]) / 2)], D = [{ type: 12, data: x }, { type: 12, data: T }, { type: 12, data: C }, { type: 12, data: A }, { type: 12, data: I }, { type: 6, data: z }, { type: 12, data: g }, { type: 12, data: d }, { type: 12, data: c }, ...W(e[0].dims, e[1].dims)];
+    let $ = ["rank", "rank"], T = [t.strides[0], t.strides[1]], C = [t.kernelShape[a ? 1 : 2], t.kernelShape[a ? 2 : 3]], A = [t.dilations[0], t.dilations[1]], I = [C[0] + (t.dilations[0] <= 1 ? 0 : (t.kernelShape[a ? 1 : 2] - 1) * (t.dilations[0] - 1)), C[1] + (t.dilations[1] <= 1 ? 0 : (t.kernelShape[a ? 2 : 3] - 1) * (t.dilations[1] - 1))], z2 = [I[0] - 1 - Math.floor((t.pads[0] + t.pads[2]) / 2), I[1] - 1 - Math.floor((t.pads[1] + t.pads[3]) / 2)], D = [{ type: 12, data: x2 }, { type: 12, data: T }, { type: 12, data: C }, { type: 12, data: A }, { type: 12, data: I }, { type: 6, data: z2 }, { type: 12, data: g }, { type: 12, data: d }, { type: 12, data: c }, ...W(e[0].dims, e[1].dims)];
     r && (D.push(...W(e[2].dims)), $.push("rank")), D.push(...W(o));
     let R = (H) => {
-      let q = [{ name: "output_size", type: "u32" }, { name: "strides", type: "u32", length: T.length }, { name: "filter_dims", type: "u32", length: C.length }, { name: "dilations", type: "u32", length: C.length }, { name: "effective_filter_dims", type: "u32", length: I.length }, { name: "pads", type: "i32", length: z.length }, { name: "input_channels_per_group_int", type: "u32" }, { name: "input_channels_per_group", type: "u32" }, { name: "output_channels_per_group", type: "u32" }], Y = ve(e[0].dataType), ne = a ? 1 : 2, F = a ? 2 : 3, me = a ? 3 : 1, oe = P("W", e[1].dataType, e[1].dims.length, w), j = P("Dy", e[0].dataType, e[0].dims.length, m), ie = [j, oe];
+      let q = [{ name: "output_size", type: "u32" }, { name: "strides", type: "u32", length: T.length }, { name: "filter_dims", type: "u32", length: C.length }, { name: "dilations", type: "u32", length: C.length }, { name: "effective_filter_dims", type: "u32", length: I.length }, { name: "pads", type: "i32", length: z2.length }, { name: "input_channels_per_group_int", type: "u32" }, { name: "input_channels_per_group", type: "u32" }, { name: "output_channels_per_group", type: "u32" }], Y = ve(e[0].dataType), ne = a ? 1 : 2, F2 = a ? 2 : 3, me = a ? 3 : 1, oe2 = P("W", e[1].dataType, e[1].dims.length, w), j2 = P("Dy", e[0].dataType, e[0].dims.length, m), ie = [j2, oe2];
       r && ie.push(P("bias", e[2].dataType, [o[me]].length, b));
       let Z = N("result", e[0].dataType, o.length, b), ce = () => {
         let J = "";
         if (f) m === 4 ? J += `
-        let xValue = ${j.getByOffset("x_offset")};
-        let wValue = ${oe.getByOffset("w_offset")};
+        let xValue = ${j2.getByOffset("x_offset")};
+        let wValue = ${oe2.getByOffset("w_offset")};
         dotProd = dotProd + dot(xValue, wValue);
         x_offset += 1u;
         w_offset += 1u;` : m === 2 ? J += `
-          dotProd = dotProd + dot(vec4<${Y}>(${j.getByOffset("x_offset")}, ${j.getByOffset("x_offset + 1u")}), vec4<${Y}>(${oe.getByOffset("w_offset")}, ${oe.getByOffset("w_offset + 1u")}));
+          dotProd = dotProd + dot(vec4<${Y}>(${j2.getByOffset("x_offset")}, ${j2.getByOffset("x_offset + 1u")}), vec4<${Y}>(${oe2.getByOffset("w_offset")}, ${oe2.getByOffset("w_offset + 1u")}));
           x_offset += 2u;
           w_offset += 2u;` : m === 1 && (J += `
-          dotProd = dotProd + dot(vec4<${Y}>(${j.getByOffset("x_offset")}, ${j.getByOffset("x_offset + 1u")}, ${j.getByOffset("x_offset + 2u")}, ${j.getByOffset("x_offset + 3u")}), vec4<${Y}>(${oe.getByOffset("w_offset")}, ${oe.getByOffset("w_offset + 1u")}, ${oe.getByOffset("w_offset + 2u")}, ${oe.getByOffset("w_offset + 3u")}));
+          dotProd = dotProd + dot(vec4<${Y}>(${j2.getByOffset("x_offset")}, ${j2.getByOffset("x_offset + 1u")}, ${j2.getByOffset("x_offset + 2u")}, ${j2.getByOffset("x_offset + 3u")}), vec4<${Y}>(${oe2.getByOffset("w_offset")}, ${oe2.getByOffset("w_offset + 1u")}, ${oe2.getByOffset("w_offset + 2u")}, ${oe2.getByOffset("w_offset + 3u")}));
           x_offset += 4u;
           w_offset += 4u;`);
         else if (J += `
-                  let xValue = ${a ? j.getByOffset(`${j.indicesToOffset(`${j.type.indices}(batch, idyR, idyC, inputChannel)`)} / ${m}`) : j.get("batch", "inputChannel", "idyR", "idyC")};
+                  let xValue = ${a ? j2.getByOffset(`${j2.indicesToOffset(`${j2.type.indices}(batch, idyR, idyC, inputChannel)`)} / ${m}`) : j2.get("batch", "inputChannel", "idyR", "idyC")};
         `, m === 1) J += `
-          let w_offset = ${oe.indicesToOffset(`${oe.type.indices}(u32(wRPerm), u32(wCPerm), inputChannel, wOutChannel)`)};
-          let wValue = ${oe.getByOffset(`w_offset / ${w}`)};
+          let w_offset = ${oe2.indicesToOffset(`${oe2.type.indices}(u32(wRPerm), u32(wCPerm), inputChannel, wOutChannel)`)};
+          let wValue = ${oe2.getByOffset(`w_offset / ${w}`)};
           dotProd = dotProd + xValue * wValue;`;
         else for (let V = 0; V < m; V++) J += `
-            let wValue${V} = ${oe.getByOffset(`${oe.indicesToOffset(`${oe.type.indices}(u32(wRPerm), u32(wCPerm), inputChannel + ${V}, wOutChannel)`)} / ${w}`)};
+            let wValue${V} = ${oe2.getByOffset(`${oe2.indicesToOffset(`${oe2.type.indices}(u32(wRPerm), u32(wCPerm), inputChannel + ${V}, wOutChannel)`)} / ${w}`)};
             dotProd = dotProd + xValue[${V}] * wValue${V};`;
         return J;
-      }, Te = () => {
+      }, Te2 = () => {
         if (_ === 0) return "";
         if (!f) throw new Error(`packInputAs4 ${f} is not true.`);
         let J = "";
         if (m === 1) {
           J += "dotProd = dotProd";
           for (let V = 0; V < _; V++) J += `
-            + ${j.getByOffset(`x_offset + ${V}`)} * ${oe.getByOffset(`w_offset + ${V}`)}`;
+            + ${j2.getByOffset(`x_offset + ${V}`)} * ${oe2.getByOffset(`w_offset + ${V}`)}`;
           J += ";";
         } else if (m === 2) {
           if (_ !== 2) throw new Error(`Invalid inputChannelsRemainder ${_}.`);
           J += `
-          let xValue = ${j.getByOffset("x_offset")};
-          let wValue = ${oe.getByOffset("w_offset")};
+          let xValue = ${j2.getByOffset("x_offset")};
+          let wValue = ${oe2.getByOffset("w_offset")};
           dotProd = dotProd + dot(xValue, wValue);`;
         }
         return J;
-      }, pe = `
+      }, pe2 = `
             let outputIndices = ${Z.offsetToIndices(`global_idx * ${b}`)};
             let batch = ${Z.indicesGet("outputIndices", 0)};
             let d1 = ${Z.indicesGet("outputIndices", me)};
             let r = ${Z.indicesGet("outputIndices", ne)};
-            let c = ${Z.indicesGet("outputIndices", F)};
+            let c = ${Z.indicesGet("outputIndices", F2)};
             let dyCorner = vec2<i32>(i32(r), i32(c)) - uniforms.pads;
             let dyRCorner = dyCorner.x;
             let dyCCorner = dyCorner.y;
@@ -6810,21 +6843,21 @@ var nl = L(() => {
                 }
                 let dyC = (${Y}(dyCCorner) + ${Y}(wC)) / ${Y}(uniforms.strides.y);
                 let wCPerm = uniforms.filter_dims.y - 1 - wC / uniforms.dilations.y;
-                if (dyC < 0.0 || dyC >= ${Y}(uniforms.Dy_shape[${F}]) ||
+                if (dyC < 0.0 || dyC >= ${Y}(uniforms.Dy_shape[${F2}]) ||
                     fract(dyC) > 0.0 || wCPerm < 0) {
                   continue;
                 }
                 let idyC: u32 = u32(dyC);
                 var inputChannel = groupId * uniforms.input_channels_per_group;
                 ${f ? `
-                var x_offset = ${j.indicesToOffset(`${j.type.indices}(batch, idyR, idyC, inputChannel)`)} / ${m};
-                var w_offset = ${oe.indicesToOffset(`${oe.type.indices}(wRPerm, wCPerm, inputChannel, wOutChannel)`)} / ${w};
+                var x_offset = ${j2.indicesToOffset(`${j2.type.indices}(batch, idyR, idyC, inputChannel)`)} / ${m};
+                var w_offset = ${oe2.indicesToOffset(`${oe2.type.indices}(wRPerm, wCPerm, inputChannel, wOutChannel)`)} / ${w};
                   ` : ""}
                 for (var d2: u32 = 0; d2 < uniforms.input_channels_per_group_int; d2 = d2 + ${f ? 4 : m}) {
                   ${ce()}
                   inputChannel = inputChannel + ${f ? 4 : m};
                 }
-                ${Te()}
+                ${Te2()}
                 wC = wC + uniforms.strides.y - 1;
               }
               wR = wR + uniforms.strides[0] - 1;
@@ -6836,7 +6869,7 @@ var nl = L(() => {
     ${H.registerUniforms(q).declareVariables(...ie, Z)}
       ${H.mainStart()}
       ${H.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")};
-    ${pe}}`;
+    ${pe2}}`;
     };
     return { name: "ConvTranspose2D", shaderCache: { hint: `${t.cacheKey};${m}${w}${b}${f}${_}`, inputDependencies: $ }, getRunData: () => ({ dispatchGroup: { x: v[0], y: v[1], z: v[2] }, outputs: [{ dims: n ? n(o) : o, dataType: e[0].dataType }], programUniforms: D }), getShaderSource: R };
   };
@@ -6863,8 +6896,8 @@ var ul = L(() => {
     d.length < m && d.push(...Array(m - d.length).fill(0));
     let g = e[0], _ = t[u ? 3 : 1] * o;
     for (let b = 0, w = e.length - m - (u ? 1 : 0); b < m; ++b, ++w) {
-      let x = e[w], v = f ? x * s[b] : c[b], $ = Tf(x, s[b], a[b], t[w], n[b], v);
-      Cf($, r, a, b, b + m), f && c.push(s[b] * (x - 1) + d[b] + (t[w] - 1) * n[b] + 1 - a[b] - a[b + m]);
+      let x2 = e[w], v = f ? x2 * s[b] : c[b], $ = Tf(x2, s[b], a[b], t[w], n[b], v);
+      Cf($, r, a, b, b + m), f && c.push(s[b] * (x2 - 1) + d[b] + (t[w] - 1) * n[b] + 1 - a[b] - a[b + m]);
     }
     c.splice(0, 0, g), c.splice(u ? 3 : 1, 0, _);
   }, ol = (e, t) => {
@@ -6994,7 +7027,7 @@ var fl = L(() => {
   }, zf = (e, t) => {
     let n, r, o, a, s, u, d = t.format === "NHWC", c = t.blocksize, m = t.mode === "DCR";
     d ? ([n, r, o, a] = e.dims, s = m ? [n, r, o, c, c, a / c ** 2] : [n, r, o, a / c ** 2, c, c], u = m ? [0, 1, 3, 2, 4, 5] : [0, 1, 4, 2, 5, 3]) : ([n, r, o, a] = [e.dims[0], e.dims[2], e.dims[3], e.dims[1]], s = m ? [n, c, c, a / c ** 2, r, o] : [n, a / c ** 2, c, c, r, o], u = m ? [0, 3, 4, 1, 5, 2] : [0, 1, 4, 2, 5, 3]);
-    let f = e.reshape(s), g = f.dims.length, _ = e.dataType, b = P("a", _, g), w = N("output", _, g), x = (v) => `
+    let f = e.reshape(s), g = f.dims.length, _ = e.dataType, b = P("a", _, g), w = N("output", _, g), x2 = (v) => `
   ${v.registerUniform("output_size", "u32").declareVariables(b, w)}
 
   ${Of(u, g, b, w)}
@@ -7010,7 +7043,7 @@ var fl = L(() => {
     return { name: "DepthToSpace", shaderCache: { hint: `${e.dims};${t.blocksize};${t.mode}`, inputDependencies: ["rank"] }, getRunData: (v) => {
       let $ = d ? [n, r * c, o * c, a / c ** 2] : [n, a / c ** 2, r * c, o * c], T = E.size($), C = f.dims, A = E.sortBasedOnPerm(C, u);
       return { outputs: [{ dims: $, dataType: v[0].dataType }], dispatchGroup: { x: Math.ceil(T / 64) }, programUniforms: [{ type: 12, data: T }, ...W(C, A)] };
-    }, getShaderSource: x };
+    }, getShaderSource: x2 };
   }, pl = (e, t) => {
     Pf(e.inputs), e.compute(zf(e.inputs[0], t));
   }, ml = (e) => te({ blocksize: e.blocksize, mode: e.mode, format: e.format });
@@ -7093,30 +7126,30 @@ var _l = L(() => {
     }
   }, gl = (e) => e + "_max", Mf = (e, t, n, r) => {
     let a = e.map((m) => m.length).map((m, f) => P(`input${f}`, t, m)), s = E.size(r), u = N("output", t, r.length), d = [...n.symbolToInfo.keys()].filter((m) => !n.rhs.symbolToIndices.has(m)), c = (m) => {
-      let f = [], g = "var prod = 1.0;", _ = "var sum = 0.0;", b = "sum += prod;", w = [], x = [], v = [], $ = [], T = n.symbolToInfo.size === n.rhs.symbolToIndices.size;
+      let f = [], g = "var prod = 1.0;", _ = "var sum = 0.0;", b = "sum += prod;", w = [], x2 = [], v = [], $ = [], T = n.symbolToInfo.size === n.rhs.symbolToIndices.size;
       n.symbolToInfo.forEach((A, I) => {
         if (n.rhs.symbolToIndices.has(I)) {
-          let z = n.rhs.symbolToIndices.get(I)?.[0];
-          z !== void 0 && n.lhs.forEach((D, R) => {
+          let z2 = n.rhs.symbolToIndices.get(I)?.[0];
+          z2 !== void 0 && n.lhs.forEach((D, R) => {
             if (A.inputIndices.includes(R)) {
               let H = D.symbolToIndices.get(I);
               if (H === void 0) throw new Error("Invalid symbol error");
               H.forEach((q) => {
-                f.push(`${a[R].indicesSet(`input${R}Indices`, q, u.indicesGet("outputIndices", z))}`);
+                f.push(`${a[R].indicesSet(`input${R}Indices`, q, u.indicesGet("outputIndices", z2))}`);
               });
             }
           });
-        } else n.lhs.forEach((z, D) => {
+        } else n.lhs.forEach((z2, D) => {
           if (A.inputIndices.includes(D)) {
-            let R = z.symbolToIndices.get(I);
+            let R = z2.symbolToIndices.get(I);
             if (R === void 0) throw new Error("Invalid symbol error");
             R.forEach((H) => {
               w.push(`${a[D].indicesSet(`input${D}Indices`, H, `${I}`)}`);
             }), $.push(`prod *= ${a[D].getByIndices(`input${D}Indices`)};`);
           }
-        }), x.push(`for(var ${I}: u32 = 0; ${I} < uniforms.${gl(I)}; ${I}++) {`), v.push("}");
+        }), x2.push(`for(var ${I}: u32 = 0; ${I} < uniforms.${gl(I)}; ${I}++) {`), v.push("}");
       });
-      let C = T ? [...f, `let sum = ${a.map((A, I) => A.getByIndices(`input${I}Indices`)).join(" * ")};`] : [...f, _, ...x, ...w, g, ...$, b, ...v];
+      let C = T ? [...f, `let sum = ${a.map((A, I) => A.getByIndices(`input${I}Indices`)).join(" * ")};`] : [...f, _, ...x2, ...w, g, ...$, b, ...v];
       return `
             ${m.registerUniforms(d.map((A) => ({ name: `${gl(A)}`, type: "u32" }))).registerUniform("outputSize", "u32").declareVariables(...a, u)}
 
@@ -7167,12 +7200,12 @@ var $l = L(() => {
     let t = e[0].dims, n = Array.from(e[1].getBigInt64Array(), Number), r = Uf(t, n), o = e[0].dataType, a = o === 9 || E.size(t) === 1, s = o === 9 || t.length > 0 && t[t.length - 1] % 4 === 0 ? 4 : 1, u = a || r.length > 0 && r[r.length - 1] % 4 === 0 ? 4 : 1, d = Math.ceil(E.size(r) / u), c = (f) => {
       let g = P("input", o, t.length, s), _ = N("output", o, r.length, u), b;
       if (o === 9) {
-        let w = (x, v, $ = "") => `
+        let w = (x2, v, $ = "") => `
           let outputIndices${v} = ${_.offsetToIndices(`outputOffset + ${v}u`)};
           let offset${v} = ${g.broadcastedIndicesToOffset(`outputIndices${v}`, _)};
           let index${v} = offset${v} / 4u;
           let component${v} = offset${v} % 4u;
-          ${x}[${v}] = ${$}(${g.getByOffset(`index${v}`)}[component${v}]);
+          ${x2}[${v}] = ${$}(${g.getByOffset(`index${v}`)}[component${v}]);
         `;
         b = `
         let outputOffset = global_idx * ${u};
@@ -7249,7 +7282,7 @@ var Il = L(() => {
     let n = e[0].dims, r = e[1].dims, o = n.length, a = E.normalizeAxis(t.axis, o), s = n.slice(0);
     s.splice(a, 1, ...r);
     let u = n[a], d = e[0].dataType === 9 ? 4 : 1, c = Math.ceil(E.size(s) / d), m = [{ type: 12, data: c }, { type: 6, data: u }, { type: 12, data: a }, ...W(e[0].dims, e[1].dims, s)], f = (g) => {
-      let _ = P("data", e[0].dataType, e[0].dims.length, d), b = P("inputIndices", e[1].dataType, e[1].dims.length), w = N("output", e[0].dataType, s.length, d), x = ($) => {
+      let _ = P("data", e[0].dataType, e[0].dims.length, d), b = P("inputIndices", e[1].dataType, e[1].dims.length), w = N("output", e[0].dataType, s.length, d), x2 = ($) => {
         let T = r.length, C = `var indicesIndices${$}  = ${b.type.indices}(0);`;
         for (let A = 0; A < T; A++) C += `${T > 1 ? `indicesIndices${$}[${A}]` : `indicesIndices${$}`} = ${s.length > 1 ? `outputIndices${$}[uniforms.axis + ${A}]` : `outputIndices${$}`};`;
         C += `
@@ -7265,7 +7298,7 @@ var Il = L(() => {
       if (e[0].dataType === 9) {
         let $ = (T, C, A = "") => `
           let outputIndices${C} = ${w.offsetToIndices(`outputOffset + ${C}u`)};
-          ${x(C)};
+          ${x2(C)};
           let offset${C} = ${_.indicesToOffset(`dataIndices${C}`)};
           let index${C} = offset${C} / 4u;
           let component${C} = offset${C} % 4u;
@@ -7282,7 +7315,7 @@ var Il = L(() => {
       `;
       } else v = `
       let outputIndices = ${w.offsetToIndices("global_idx")};
-      ${x("")};
+      ${x2("")};
       let value = ${_.getByIndices("dataIndices")};
       ${w.setByOffset("global_idx", "value")};
       `;
@@ -7311,9 +7344,9 @@ var kl = L(() => {
     let c = [{ type: 12, data: a }, { type: 12, data: r }, { type: 12, data: o }, { type: 12, data: n }, { type: 12, data: s }, { type: 12, data: u }, { type: 12, data: d }], m = [a];
     c.push(...W(t.dims, m));
     let f = (g) => {
-      let _ = P("indices_data", t.dataType, t.dims.length), b = N("input_slice_offsets_data", 12, 1, 1), w = [_, b], x = [{ name: "output_size", type: "u32" }, { name: "batch_dims", type: "u32" }, { name: "input_dims", type: "u32", length: o.length }, { name: "sizes_from_slice_dims_data", type: "u32", length: n.length }, { name: "num_slices_per_batch", type: "u32" }, { name: "input_batch_stride", type: "u32" }, { name: "num_slice_dims", type: "u32" }];
+      let _ = P("indices_data", t.dataType, t.dims.length), b = N("input_slice_offsets_data", 12, 1, 1), w = [_, b], x2 = [{ name: "output_size", type: "u32" }, { name: "batch_dims", type: "u32" }, { name: "input_dims", type: "u32", length: o.length }, { name: "sizes_from_slice_dims_data", type: "u32", length: n.length }, { name: "num_slices_per_batch", type: "u32" }, { name: "input_batch_stride", type: "u32" }, { name: "num_slice_dims", type: "u32" }];
       return `
-  ${g.registerUniforms(x).declareVariables(...w)}
+  ${g.registerUniforms(x2).declareVariables(...w)}
   ${g.mainStart()}
     ${g.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
     let batch_idx = global_idx / uniforms.num_slices_per_batch;
@@ -7339,17 +7372,17 @@ var kl = L(() => {
     for (let C = 0; C < s; ++C) g[s - 1 - C] = _, _ *= r[t.batchDims + s - 1 - C];
     let b = Gf(e, n[1], g, t.batchDims, r, u, f, m, s), w = t.batchDims + s;
     if (w > r.length) throw new Error("last dimension of indices must not be larger than rank of input tensor");
-    let x = a.slice(0, -1).concat(r.slice(w)), v = E.size(x), $ = [{ type: 12, data: v }, { type: 12, data: d }, ...W(n[0].dims, b.dims, x)], T = (C) => {
-      let A = P("data", n[0].dataType, n[0].dims.length), I = P("slice_offsets", 12, b.dims.length), z = N("output", n[0].dataType, x.length);
+    let x2 = a.slice(0, -1).concat(r.slice(w)), v = E.size(x2), $ = [{ type: 12, data: v }, { type: 12, data: d }, ...W(n[0].dims, b.dims, x2)], T = (C) => {
+      let A = P("data", n[0].dataType, n[0].dims.length), I = P("slice_offsets", 12, b.dims.length), z2 = N("output", n[0].dataType, x2.length);
       return `
-          ${C.registerUniform("output_size", "u32").registerUniform("slice_size", "u32").declareVariables(A, I, z)}
+          ${C.registerUniform("output_size", "u32").registerUniform("slice_size", "u32").declareVariables(A, I, z2)}
             ${C.mainStart()}
             ${C.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
           let slice_offset = slice_offsets[global_idx / uniforms.slice_size];
           output[global_idx] = data[u32(slice_offset) + global_idx % uniforms.slice_size];
         }`;
     };
-    e.compute({ name: "GatherND", shaderCache: { hint: t.cacheKey, inputDependencies: ["rank", "rank"] }, getRunData: () => ({ outputs: [{ dims: x, dataType: o }], dispatchGroup: { x: Math.ceil(v / 64) }, programUniforms: $ }), getShaderSource: T }, { inputs: [n[0], b] });
+    e.compute({ name: "GatherND", shaderCache: { hint: t.cacheKey, inputDependencies: ["rank", "rank"] }, getRunData: () => ({ outputs: [{ dims: x2, dataType: o }], dispatchGroup: { x: Math.ceil(v / 64) }, programUniforms: $ }), getShaderSource: T }, { inputs: [n[0], b] });
   }, El = (e) => ({ batchDims: e.batch_dims, cacheKey: "" });
 });
 var Hf;
@@ -7374,25 +7407,25 @@ var zl = L(() => {
     let n = e[0].dims, r = e[1].dims, o = n.length, a = E.normalizeAxis(t.gatherAxis, o), s = E.normalizeAxis(t.quantizeAxis, o), u = n.slice(0);
     u.splice(a, 1, ...r);
     let d = E.size(u), c = e[2].dataType, f = e[0].dataType === 22, g = [{ type: 12, data: d }, { type: 12, data: s }, { type: 12, data: a }, { type: 12, data: t.blockSize }, ...W(...e.map((b, w) => b.dims), u)], _ = (b) => {
-      let w = P("data", e[0].dataType, e[0].dims.length), x = P("inputIndices", e[1].dataType, e[1].dims.length), v = P("scales", e[2].dataType, e[2].dims.length), $ = e.length > 3 ? P("zeroPoint", e[3].dataType, e[3].dims.length) : void 0, T = N("output", c, u.length), C = [w, x, v];
+      let w = P("data", e[0].dataType, e[0].dims.length), x2 = P("inputIndices", e[1].dataType, e[1].dims.length), v = P("scales", e[2].dataType, e[2].dims.length), $ = e.length > 3 ? P("zeroPoint", e[3].dataType, e[3].dims.length) : void 0, T = N("output", c, u.length), C = [w, x2, v];
       $ && C.push($);
       let A = [{ name: "output_size", type: "u32" }, { name: "quantize_axis", type: "u32" }, { name: "gather_axis", type: "u32" }, { name: "block_size", type: "u32" }];
       return `
         ${b.registerUniforms(A).declareVariables(...C, T)}
         ${b.mainStart()}
         let output_indices = ${T.offsetToIndices("global_idx")};
-        var indices_indices = ${x.type.indices}(0);
+        var indices_indices = ${x2.type.indices}(0);
         ${r.length > 1 ? `
           for (var i: u32 = 0; i < ${r.length}; i++) {
             let index = ${T.indicesGet("output_indices", "uniforms.gather_axis + i")};
-            ${x.indicesSet("indices_indices", "i", "index")};
+            ${x2.indicesSet("indices_indices", "i", "index")};
           }` : `indices_indices = ${T.indicesGet("output_indices", "uniforms.gather_axis")};`};
         var data_indices = ${w.type.indices}(0);
         for (var i: u32 = 0; i < uniforms.gather_axis; i++) {
           let index = ${T.indicesGet("output_indices", "i")};
           ${w.indicesSet("data_indices", "i", "index")};
         }
-        var index_from_indices = ${x.getByIndices("indices_indices")};
+        var index_from_indices = ${x2.getByIndices("indices_indices")};
         if (index_from_indices < 0) {
           index_from_indices += ${n[a]};
         }
@@ -7491,8 +7524,8 @@ var Nl = L(() => {
     let w = (v) => {
       let $ = "";
       t.transA && t.transB ? $ = "value += a[k * uniforms.M + m] * b[n * uniforms.K + k];" : t.transA && !t.transB ? $ = "value += a[k * uniforms.M + m] * b[k * uniforms.N + n];" : !t.transA && t.transB ? $ = "value += a[m * uniforms.K + k] * b[n * uniforms.K + k];" : !t.transA && !t.transB && ($ = "value += a[m * uniforms.K + k] * b[k * uniforms.N + n];");
-      let T = t.alpha === 1 ? "" : "value *= uniforms.alpha;", C = P("a", e[0].dataType, e[0].dims), A = P("b", e[1].dataType, e[1].dims), I = C.type.value, z = null, D = [C, A];
-      e.length === 3 && (z = P("c", e[2].dataType, e[2].dims.length), D.push(z));
+      let T = t.alpha === 1 ? "" : "value *= uniforms.alpha;", C = P("a", e[0].dataType, e[0].dims), A = P("b", e[1].dataType, e[1].dims), I = C.type.value, z2 = null, D = [C, A];
+      e.length === 3 && (z2 = P("c", e[2].dataType, e[2].dims.length), D.push(z2));
       let R = N("output", e[0].dataType, u.length);
       D.push(R);
       let H = [{ name: "output_size", type: "u32" }, { name: "M", type: "u32" }, { name: "N", type: "u32" }, { name: "K", type: "u32" }, { name: "alpha", type: "f32" }, { name: "beta", type: "f32" }];
@@ -7511,15 +7544,15 @@ var Nl = L(() => {
     }
 
     ${T}
-    ${z != null ? `let cOffset = ${z.broadcastedIndicesToOffset("vec2(m, n)", R)}; value += ${I}(uniforms.beta) * ${z.getByOffset("cOffset")};` : ""}
+    ${z2 != null ? `let cOffset = ${z2.broadcastedIndicesToOffset("vec2(m, n)", R)}; value += ${I}(uniforms.beta) * ${z2.getByOffset("cOffset")};` : ""}
     output[global_idx] = value;
   }`;
-    }, x = (v) => {
+    }, x2 = (v) => {
       let $ = P("a", e[0].dataType, e[0].dims), T = P("b", e[1].dataType, e[1].dims), C = null, A = [$, T];
       e.length === 3 && (C = P("c", e[2].dataType, e[2].dims.length), A.push(C));
       let I = N("output", e[0].dataType, u.length);
       A.push(I);
-      let z = [{ name: "num_tile_n", type: "u32" }, { name: "M", type: "u32" }, { name: "N", type: "u32" }, { name: "K", type: "u32" }, { name: "alpha", type: "f32" }, { name: "beta", type: "f32" }], D = "", R = "";
+      let z2 = [{ name: "num_tile_n", type: "u32" }, { name: "M", type: "u32" }, { name: "N", type: "u32" }, { name: "K", type: "u32" }, { name: "alpha", type: "f32" }, { name: "beta", type: "f32" }], D = "", R = "";
       t.transA && t.transB ? (R = `
       var col = tile_row_start + local_id.x;
       var row = k_start + local_id.y;
@@ -7587,7 +7620,7 @@ var Nl = L(() => {
       `, D = "value += tile_a[local_id.y][k] * tile_b[k][local_id.x];");
       let H = t.alpha === 1 ? "" : "value *= uniforms.alpha;";
       return `
-  ${v.registerUniforms(z).declareVariables(...A)}
+  ${v.registerUniforms(z2).declareVariables(...A)}
   var<workgroup> tile_a: array<array<${$.type.storage}, ${d}>, ${d}>;
   var<workgroup> tile_b: array<array<${T.type.storage}, ${d}>, ${d}>;
   ${v.mainStart([d, d, 1])}
@@ -7616,7 +7649,7 @@ var Nl = L(() => {
     }
   }`;
     };
-    return f ? { name: "GemmShared", shaderCache: { hint: `${t.cacheKey}`, inputDependencies: b }, getRunData: () => ({ outputs: [{ dims: u, dataType: e[0].dataType }], dispatchGroup: { x: c * m }, programUniforms: _ }), getShaderSource: x } : { name: "Gemm", shaderCache: { hint: `${t.cacheKey}`, inputDependencies: b }, getRunData: () => ({ outputs: [{ dims: u, dataType: e[0].dataType }], dispatchGroup: { x: Math.ceil(g / 64) }, programUniforms: _ }), getShaderSource: w };
+    return f ? { name: "GemmShared", shaderCache: { hint: `${t.cacheKey}`, inputDependencies: b }, getRunData: () => ({ outputs: [{ dims: u, dataType: e[0].dataType }], dispatchGroup: { x: c * m }, programUniforms: _ }), getShaderSource: x2 } : { name: "Gemm", shaderCache: { hint: `${t.cacheKey}`, inputDependencies: b }, getRunData: () => ({ outputs: [{ dims: u, dataType: e[0].dataType }], dispatchGroup: { x: Math.ceil(g / 64) }, programUniforms: _ }), getShaderSource: w };
   }, Rl = (e) => {
     let t = e.transA, n = e.transB, r = e.alpha, o = e.beta;
     return { transA: t, transB: n, alpha: r, beta: o, cacheKey: `${e.transA};${e.transB};${e.alpha === 1}` };
@@ -7846,11 +7879,11 @@ var Eo = L(() => {
   Re = (e, t) => e.length > t && e[t].dims.length > 0 ? e[t] : void 0, ah = (e, t) => {
     let n = e[0], r = Re(e, 1), o = Re(e, 2), a = Re(e, 3), s = Re(e, 4), u = Re(e, 5), d = Re(e, 6), c = Re(e, 7);
     if (n.dims.length !== 3 && n.dims.length !== 5) throw new Error("Input query is expected to have 3 or 5 dimensions");
-    let m = n.dims[0], f = n.dims[1], g = n.dims.length === 3 ? n.dims[2] : t.numHeads * n.dims[4], _ = f, b = 0, w = 0, x = Math.floor(g / t.numHeads);
+    let m = n.dims[0], f = n.dims[1], g = n.dims.length === 3 ? n.dims[2] : t.numHeads * n.dims[4], _ = f, b = 0, w = 0, x2 = Math.floor(g / t.numHeads);
     if (d && c && E.size(d.dims) && E.size(c.dims)) {
       if (d.dims.length !== 4) throw new Error('Input "past_key" is expected to have 4 dimensions');
-      if (d.dims[0] !== m || d.dims[1] !== t.numHeads || d.dims[3] !== x) throw new Error('Input "past_key" shape (batch_size, num_heads, past_sequence_length, head_size)');
-      if (c.dims[0] !== m || c.dims[1] !== t.numHeads || c.dims[3] !== x) throw new Error('Input "past_value" shape (batch_size, num_heads, past_sequence_length, head_size)');
+      if (d.dims[0] !== m || d.dims[1] !== t.numHeads || d.dims[3] !== x2) throw new Error('Input "past_key" shape (batch_size, num_heads, past_sequence_length, head_size)');
+      if (c.dims[0] !== m || c.dims[1] !== t.numHeads || c.dims[3] !== x2) throw new Error('Input "past_value" shape (batch_size, num_heads, past_sequence_length, head_size)');
       if (d.dims[2] !== c.dims[2]) throw new Error('Input "past_key" and "past_value" shall have same dim 2 (past_sequence_length)');
       if (c.dims.length !== 4) throw new Error('Input "past_value" is expected to have 4 dimensions');
       b = d.dims[2], w = d.dims[2];
@@ -7864,11 +7897,11 @@ var Eo = L(() => {
         if (r.dims[2] !== n.dims[2]) throw new Error('Input "query" and "key" shall have same dim 2 (hidden_size)');
         v = 2, _ = r.dims[1];
       } else if (r.dims.length === 5) {
-        if (r.dims[2] !== t.numHeads || r.dims[3] !== 2 || r.dims[4] !== x) throw new Error('Expect "key" shape (batch_size, kv_sequence_length, num_heads, 2, head_size) for packed kv');
+        if (r.dims[2] !== t.numHeads || r.dims[3] !== 2 || r.dims[4] !== x2) throw new Error('Expect "key" shape (batch_size, kv_sequence_length, num_heads, 2, head_size) for packed kv');
         if (o) throw new Error('Expect "value" be none when "key" has packed kv format.');
         v = 5, _ = r.dims[1];
       } else {
-        if (r.dims[1] !== t.numHeads || r.dims[3] !== x) throw new Error('Expect "key" shape (batch_size, num_heads, kv_sequence_length, head_size) for past_key');
+        if (r.dims[1] !== t.numHeads || r.dims[3] !== x2) throw new Error('Expect "key" shape (batch_size, num_heads, kv_sequence_length, head_size) for past_key');
         v = 0, _ = r.dims[2];
       }
     } else {
@@ -7883,8 +7916,8 @@ var Eo = L(() => {
     let $ = b + _, T = 0;
     if (s && E.size(s.dims) > 0) {
       T = 8;
-      let z = s.dims;
-      throw z.length === 1 ? z[0] === m ? T = 1 : z[0] === 3 * m + 2 && (T = 3) : z.length === 2 && z[0] === m && z[1] === $ && (T = 5), T === 8 ? new Error('Input "key_padding_mask" shape shall be (batch_size) or (batch_size, total_sequence_length)') : new Error("Mask not supported");
+      let z2 = s.dims;
+      throw z2.length === 1 ? z2[0] === m ? T = 1 : z2[0] === 3 * m + 2 && (T = 3) : z2.length === 2 && z2[0] === m && z2[1] === $ && (T = 5), T === 8 ? new Error('Input "key_padding_mask" shape shall be (batch_size) or (batch_size, total_sequence_length)') : new Error("Mask not supported");
     }
     let C = false, A = g;
     if (o && E.size(o.dims) > 0) {
@@ -7904,7 +7937,7 @@ var Eo = L(() => {
       if (u.dims.length !== 4) throw new Error('Input "attention_bias" is expected to have 4 dimensions');
       if (u.dims[0] !== m || u.dims[1] !== t.numHeads || u.dims[2] !== f || u.dims[3] !== $) throw new Error('Expect "attention_bias" shape (batch_size, num_heads, sequence_length, total_sequence_length)');
     }
-    return { batchSize: m, sequenceLength: f, pastSequenceLength: b, kvSequenceLength: _, totalSequenceLength: $, maxSequenceLength: w, inputHiddenSize: 0, hiddenSize: g, vHiddenSize: A, headSize: x, vHeadSize: Math.floor(A / t.numHeads), numHeads: t.numHeads, isUnidirectional: false, pastPresentShareBuffer: false, maskFilterValue: t.maskFilterValue, maskType: T, scale: t.scale, broadcastResPosBias: I, passPastInKv: C, qkvFormat: v };
+    return { batchSize: m, sequenceLength: f, pastSequenceLength: b, kvSequenceLength: _, totalSequenceLength: $, maxSequenceLength: w, inputHiddenSize: 0, hiddenSize: g, vHiddenSize: A, headSize: x2, vHeadSize: Math.floor(A / t.numHeads), numHeads: t.numHeads, isUnidirectional: false, pastPresentShareBuffer: false, maskFilterValue: t.maskFilterValue, maskType: T, scale: t.scale, broadcastResPosBias: I, passPastInKv: C, qkvFormat: v };
   }, Hl = (e) => te({ ...e }), Gl = te({ perm: [0, 2, 1, 3] }), sh = (e, t, n, r, o, a, s) => {
     let u = [r, o, a], d = E.size(u), c = [{ type: 12, data: d }, { type: 12, data: s }, { type: 12, data: a }], m = (f) => {
       let g = N("qkv_with_bias", t.dataType, u), _ = P("qkv", t.dataType, u), b = P("bias", n.dataType, u), w = [{ name: "output_size", type: "u32" }, { name: "bias_offset", type: "u32" }, { name: "hidden_size", type: "u32" }];
@@ -8034,16 +8067,16 @@ var Oo = L(() => {
     if (g / 2 !== o.dims[1] && u / 2 !== o.dims[1]) throw new Error(`Input 'cos_cache' dimension 1 should be same as head_size / 2 or rotary_embedding_dim / 2, got ${o.dims[1]}`);
     if (c > m) throw new Error("Updating cos_cache and sin_cache in RotaryEmbedding is not currently supported");
   }, un = (e, t) => {
-    let { interleaved: n, numHeads: r, rotaryEmbeddingDim: o, scale: a } = t, s = e[0].dims[0], u = E.sizeFromDimension(e[0].dims, 1), d = e[0].dims[e[0].dims.length - 2], c = u / d, m = e[2].dims[1], f = o === 0 ? m * 2 : c / r, g = new Array(s, d, c / f, f - m), _ = E.computeStrides(g), b = [{ type: 1, data: a }, { type: 12, data: g }, { type: 12, data: _ }, ...e[0].dims.length === 3 ? new Array({ type: 12, data: [u, c, f, 1] }) : [], ...e[0].dims.length === 4 ? new Array({ type: 12, data: [u, f, d * f, 1] }) : [], ...W(e[0].dims, e[1].dims, e[2].dims, e[3].dims, e[0].dims)], w = (x) => {
+    let { interleaved: n, numHeads: r, rotaryEmbeddingDim: o, scale: a } = t, s = e[0].dims[0], u = E.sizeFromDimension(e[0].dims, 1), d = e[0].dims[e[0].dims.length - 2], c = u / d, m = e[2].dims[1], f = o === 0 ? m * 2 : c / r, g = new Array(s, d, c / f, f - m), _ = E.computeStrides(g), b = [{ type: 1, data: a }, { type: 12, data: g }, { type: 12, data: _ }, ...e[0].dims.length === 3 ? new Array({ type: 12, data: [u, c, f, 1] }) : [], ...e[0].dims.length === 4 ? new Array({ type: 12, data: [u, f, d * f, 1] }) : [], ...W(e[0].dims, e[1].dims, e[2].dims, e[3].dims, e[0].dims)], w = (x2) => {
       let v = P("input", e[0].dataType, e[0].dims.length), $ = P("position_ids", e[1].dataType, e[1].dims.length), T = P("cos_cache", e[2].dataType, e[2].dims.length), C = P("sin_cache", e[3].dataType, e[3].dims.length), A = N("output", e[0].dataType, e[0].dims.length);
-      return x.registerUniforms([{ name: "scale", type: "f32" }, { name: "global_shape", type: "u32", length: g.length }, { name: "global_strides", type: "u32", length: _.length }, { name: "input_output_strides", type: "u32", length: _.length }]), `
-        ${x.declareVariables(v, $, T, C, A)}
+      return x2.registerUniforms([{ name: "scale", type: "f32" }, { name: "global_shape", type: "u32", length: g.length }, { name: "global_strides", type: "u32", length: _.length }, { name: "input_output_strides", type: "u32", length: _.length }]), `
+        ${x2.declareVariables(v, $, T, C, A)}
 
-        ${x.mainStart(Bt)}
+        ${x2.mainStart(Bt)}
           let half_rotary_emb_dim = uniforms.${T.name}_shape[1];
           let bsnh = global_idx / uniforms.global_strides % uniforms.global_shape;
           let size = uniforms.global_shape[0] * uniforms.global_strides[0];
-          ${x.guardAgainstOutOfBoundsWorkgroupSizes("size")}
+          ${x2.guardAgainstOutOfBoundsWorkgroupSizes("size")}
 
           if (bsnh[3] < half_rotary_emb_dim) {
             let position_ids_idx =
@@ -8095,13 +8128,13 @@ var Yl = L(() => {
     if (n.dims.length !== 3 && n.dims.length !== 5) throw new Error("Input query is expected to have 3 or 5 dimensions");
     let u = false, d = n.dims[0], c = n.dims[1], m = n.dims.length === 3 ? u ? n.dims[2] / 3 : n.dims[2] : t.numHeads * n.dims[4], f = c, g = 0, _ = !r || r.dims.length === 0, b = Math.floor(_ ? m / (t.numHeads + 2 * t.kvNumHeads) : m / t.numHeads);
     _ && (m = b * t.numHeads);
-    let w = a && a.dims.length !== 0, x = s && s.dims.length !== 0;
+    let w = a && a.dims.length !== 0, x2 = s && s.dims.length !== 0;
     if (w && a.dims.length === 4 && a.dims[0] === d && a.dims[1] !== t.kvNumHeads && a.dims[2] === t.kvNumHeads && a.dims[3] === b) throw new Error("BSNH pastKey/pastValue is not supported");
-    if (w && x) {
+    if (w && x2) {
       if (a.dims.length !== 4) throw new Error('Input "past_key" is expected to have 4 dimensions');
       if (s.dims.length !== 4) throw new Error('Input "past_value" is expected to have 4 dimensions');
       g = a.dims[2];
-    } else if (w || x) throw new Error('Input "past_key" and "past_value" shall be both present or both absent');
+    } else if (w || x2) throw new Error('Input "past_key" and "past_value" shall be both present or both absent');
     let $ = 1;
     if (r && r.dims.length > 0) {
       if (n.dims.length !== 3) throw new Error('Input "query" is expected to have 3 dimensions when key is given');
@@ -8182,14 +8215,14 @@ var Yl = L(() => {
     let n = mh(e.inputs, t);
     if (e.inputs[0].dims.length === 5) throw new Error("Packed QKV is not implemented");
     if (e.inputs[1]?.dims.length === 5) throw new Error("Packed KV is not implemented");
-    let r = e.inputs[0], o = e.inputs[1] && e.inputs[1].dims.length > 0 ? e.inputs[1] : void 0, a = e.inputs[2] && e.inputs[2].dims.length > 0 ? e.inputs[2] : void 0, s = e.inputs[3] && e.inputs[3].dims.length !== 0 ? e.inputs[3] : void 0, u = e.inputs[4] && e.inputs[4].dims.length !== 0 ? e.inputs[4] : void 0, d = e.inputs.length > 4 ? e.inputs[5] : void 0, c = e.inputs.length > 5 ? e.inputs[6] : void 0, m = n.kvNumHeads ? n.kvNumHeads : n.numHeads, f = te({ axis: 2, numOutputs: 3, splitSizes: [n.numHeads * n.headSize, m * n.headSize, m * n.headSize] }), [g, _, b] = !o && !a ? e.compute(ko([r], f), { inputs: [r], outputs: [-1, -1, -1] }) : [r, o, a], w, x;
+    let r = e.inputs[0], o = e.inputs[1] && e.inputs[1].dims.length > 0 ? e.inputs[1] : void 0, a = e.inputs[2] && e.inputs[2].dims.length > 0 ? e.inputs[2] : void 0, s = e.inputs[3] && e.inputs[3].dims.length !== 0 ? e.inputs[3] : void 0, u = e.inputs[4] && e.inputs[4].dims.length !== 0 ? e.inputs[4] : void 0, d = e.inputs.length > 4 ? e.inputs[5] : void 0, c = e.inputs.length > 5 ? e.inputs[6] : void 0, m = n.kvNumHeads ? n.kvNumHeads : n.numHeads, f = te({ axis: 2, numOutputs: 3, splitSizes: [n.numHeads * n.headSize, m * n.headSize, m * n.headSize] }), [g, _, b] = !o && !a ? e.compute(ko([r], f), { inputs: [r], outputs: [-1, -1, -1] }) : [r, o, a], w, x2;
     if (t.doRotary) {
-      let C = e.compute(hh(n.batchSize, n.sequenceLength, d, c), { inputs: [d, c], outputs: [-1] })[0], A = e.inputs[7], I = e.inputs[8], z = te({ interleaved: t.rotaryInterleaved !== 0, numHeads: n.numHeads, rotaryEmbeddingDim: 0, scale: t.scale }), D = [g, C, A, I], R = [-1];
-      w = e.compute(un(D, z), { inputs: D, outputs: R })[0], D.splice(0, 1, _);
+      let C = e.compute(hh(n.batchSize, n.sequenceLength, d, c), { inputs: [d, c], outputs: [-1] })[0], A = e.inputs[7], I = e.inputs[8], z2 = te({ interleaved: t.rotaryInterleaved !== 0, numHeads: n.numHeads, rotaryEmbeddingDim: 0, scale: t.scale }), D = [g, C, A, I], R = [-1];
+      w = e.compute(un(D, z2), { inputs: D, outputs: R })[0], D.splice(0, 1, _);
       let H = te({ interleaved: t.rotaryInterleaved !== 0, numHeads: n.kvNumHeads, rotaryEmbeddingDim: 0, scale: t.scale });
-      x = e.compute(un(D, H), { inputs: D, outputs: R })[0];
+      x2 = e.compute(un(D, H), { inputs: D, outputs: R })[0];
     }
-    let v = sr(e, n.batchSize, n.numHeads, n.sequenceLength, n.headSize, t.doRotary ? w : g, void 0, 0), $ = Zl(e, t.doRotary ? x : _, n), T = Zl(e, b, n);
+    let v = sr(e, n.batchSize, n.numHeads, n.sequenceLength, n.headSize, t.doRotary ? w : g, void 0, 0), $ = Zl(e, t.doRotary ? x2 : _, n), T = Zl(e, b, n);
     Ht(e, v, $, T, void 0, void 0, s, u, void 0, n, d, c);
   };
 });
@@ -8206,14 +8239,14 @@ var ed = L(() => {
   Xl = (e, t, n, r, o, a, s, u) => {
     let d = he(a), c = d === 1 ? "f32" : `vec${d}f`, m = d === 1 ? "vec2f" : `mat2x${d}f`, f = o * s, g = 64;
     f === 1 && (g = 256);
-    let _ = [o, s, a / d], b = [o, s, 2], w = ["rank", "type", "type"], x = [];
-    x.push(...W(_, b));
+    let _ = [o, s, a / d], b = [o, s, 2], w = ["rank", "type", "type"], x2 = [];
+    x2.push(...W(_, b));
     let v = ($) => {
-      let T = P("x", t.dataType, 3, d), C = P("scale", n.dataType, n.dims), A = P("bias", r.dataType, r.dims), I = N("output", 1, 3, 2), z = [T, C, A, I];
+      let T = P("x", t.dataType, 3, d), C = P("scale", n.dataType, n.dims), A = P("bias", r.dataType, r.dims), I = N("output", 1, 3, 2), z2 = [T, C, A, I];
       return `
   var<workgroup> workgroup_shared : array<${m}, ${g}>;
   const workgroup_size = ${g}u;
-  ${$.declareVariables(...z)}
+  ${$.declareVariables(...z2)}
   ${$.mainStart(g)}
     let batch = workgroup_index / uniforms.x_shape[1];
     let channel = workgroup_index % uniforms.x_shape[1];
@@ -8246,14 +8279,14 @@ var ed = L(() => {
     }
   }`;
     };
-    return e.compute({ name: "InstanceNormComputeChannelScaleShift", shaderCache: { hint: `${d};${u};${g}`, inputDependencies: w }, getRunData: () => ({ outputs: [{ dims: b, dataType: 1 }], dispatchGroup: { x: f }, programUniforms: x }), getShaderSource: v }, { inputs: [t, n, r], outputs: [-1] })[0];
+    return e.compute({ name: "InstanceNormComputeChannelScaleShift", shaderCache: { hint: `${d};${u};${g}`, inputDependencies: w }, getRunData: () => ({ outputs: [{ dims: b, dataType: 1 }], dispatchGroup: { x: f }, programUniforms: x2 }), getShaderSource: v }, { inputs: [t, n, r], outputs: [-1] })[0];
   }, gh = (e, t, n) => {
-    let r = t[0].dims, o = r, a = 2, s = r[0], u = r[1], d = E.sizeFromDimension(r, a), c = he(d), m = E.size(o) / c, f = Xl(e, t[0], t[1], t[2], s, d, u, n.epsilon), g = [s, u, d / c], _ = [s, u], b = ["type", "none"], w = (x) => {
+    let r = t[0].dims, o = r, a = 2, s = r[0], u = r[1], d = E.sizeFromDimension(r, a), c = he(d), m = E.size(o) / c, f = Xl(e, t[0], t[1], t[2], s, d, u, n.epsilon), g = [s, u, d / c], _ = [s, u], b = ["type", "none"], w = (x2) => {
       let v = P("x", t[0].dataType, g.length, c), $ = P("scale_shift", 1, _.length, 2), T = N("output", t[0].dataType, g.length, c), C = [v, $, T];
       return `
-  ${x.registerUniform("output_size", "u32").declareVariables(...C)}
-  ${x.mainStart()}
-  ${x.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
+  ${x2.registerUniform("output_size", "u32").declareVariables(...C)}
+  ${x2.mainStart()}
+  ${x2.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
       let outputIndices = ${T.offsetToIndices("global_idx")};
       let batch = outputIndices[0];
       let channel = outputIndices[1];
@@ -8267,9 +8300,9 @@ var ed = L(() => {
     let r = t[0].dims, o = r, a = r[0], s = r[r.length - 1], u = E.sizeFromDimension(r, 1) / s, d = he(s), c = E.size(o) / d, m = [{ type: 12, data: u }, { type: 12, data: Math.floor(s / d) }], f = ["type", "type"], g = false, _ = [0, r.length - 1];
     for (let v = 0; v < r.length - 2; v++) g = g || r[v + 1] !== 1, _.push(v + 1);
     g = g && r[r.length - 1] !== 1;
-    let b = g ? e.compute(Pe(e.inputs[0], _), { inputs: [e.inputs[0]], outputs: [-1] })[0] : e.inputs[0].reshape(Array.from({ length: r.length }, (v, $) => r[_[$]])), w = Xl(e, b, t[1], t[2], a, u, s, n.epsilon), x = (v) => {
-      let $ = ve(t[0].dataType), T = d === 1 ? "vec2f" : `mat${d}x2f`, C = (z) => {
-        let D = z === 0 ? "x" : "y", R = d === 1 ? "f32" : `vec${d}f`;
+    let b = g ? e.compute(Pe(e.inputs[0], _), { inputs: [e.inputs[0]], outputs: [-1] })[0] : e.inputs[0].reshape(Array.from({ length: r.length }, (v, $) => r[_[$]])), w = Xl(e, b, t[1], t[2], a, u, s, n.epsilon), x2 = (v) => {
+      let $ = ve(t[0].dataType), T = d === 1 ? "vec2f" : `mat${d}x2f`, C = (z2) => {
+        let D = z2 === 0 ? "x" : "y", R = d === 1 ? "f32" : `vec${d}f`;
         switch (d) {
           case 1:
             return `${$}(${R}(scale.${D}))`;
@@ -8297,7 +8330,7 @@ var ed = L(() => {
     output[global_idx] = fma(input[global_idx], ${C(0)}, ${C(1)});
   }`;
     };
-    e.compute({ name: "InstanceNormalizationNHWC", shaderCache: { hint: `${d}`, inputDependencies: f }, getRunData: () => ({ outputs: [{ dims: o, dataType: t[0].dataType }], dispatchGroup: { x: Math.ceil(c / 64) }, programUniforms: m }), getShaderSource: x }, { inputs: [t[0], w] });
+    e.compute({ name: "InstanceNormalizationNHWC", shaderCache: { hint: `${d}`, inputDependencies: f }, getRunData: () => ({ outputs: [{ dims: o, dataType: t[0].dataType }], dispatchGroup: { x: Math.ceil(c / 64) }, programUniforms: m }), getShaderSource: x2 }, { inputs: [t[0], w] });
   }, Jl = (e, t) => {
     t.format === "NHWC" ? yh(e, e.inputs, t) : gh(e, e.inputs, t);
   };
@@ -8319,14 +8352,14 @@ var rd = L(() => {
        Got scale size of ${f} and bias size of ${g}`);
     let _ = [];
     for (let A = 0; A < o.length; ++A) A < d ? _.push(o[A]) : _.push(1);
-    let b = he(m), w = ["type", "type"], x = [{ type: 12, data: c }, { type: 1, data: m }, { type: 12, data: Math.floor(m / b) }, { type: 1, data: t.epsilon }];
+    let b = he(m), w = ["type", "type"], x2 = [{ type: 12, data: c }, { type: 1, data: m }, { type: 12, data: Math.floor(m / b) }, { type: 1, data: t.epsilon }];
     s && w.push("type");
     let v = n > 1, $ = n > 2, T = (A) => {
-      let I = ve(e[0].dataType), z = [P("x", e[0].dataType, e[0].dims, b), P("scale", a.dataType, a.dims, b)];
-      s && z.push(P("bias", s.dataType, s.dims, b)), z.push(N("output", e[0].dataType, u, b)), v && z.push(N("mean_data_output", 1, _)), $ && z.push(N("inv_std_output", 1, _));
+      let I = ve(e[0].dataType), z2 = [P("x", e[0].dataType, e[0].dims, b), P("scale", a.dataType, a.dims, b)];
+      s && z2.push(P("bias", s.dataType, s.dims, b)), z2.push(N("output", e[0].dataType, u, b)), v && z2.push(N("mean_data_output", 1, _)), $ && z2.push(N("inv_std_output", 1, _));
       let D = [{ name: "norm_count", type: "u32" }, { name: "norm_size", type: "f32" }, { name: "norm_size_vectorized", type: "u32" }, { name: "epsilon", type: "f32" }];
       return `
-  ${A.registerUniforms(D).declareVariables(...z)}
+  ${A.registerUniforms(D).declareVariables(...z2)}
   ${A.mainStart()}
     ${A.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.norm_count")}
     let offset = global_idx * uniforms.norm_size_vectorized;
@@ -8344,7 +8377,7 @@ var rd = L(() => {
     for (var j: u32 = 0; j < uniforms.norm_size_vectorized; j++) {
       let f32input = ${Mt(I, b, "x[j + offset]")};
       let f32scale = ${Mt(I, b, "scale[j]")};
-      output[j + offset] = ${z[0].type.value}((f32input ${r ? "" : "- mean"}) * inv_std_dev * f32scale
+      output[j + offset] = ${z2[0].type.value}((f32input ${r ? "" : "- mean"}) * inv_std_dev * f32scale
         ${s ? `+ ${Mt(I, b, "bias[j]")}` : ""}
       );
     }
@@ -8353,7 +8386,7 @@ var rd = L(() => {
     ${$ ? "inv_std_output[global_idx] = inv_std_dev" : ""};
   }`;
     }, C = [{ dims: u, dataType: e[0].dataType }];
-    return v && C.push({ dims: _, dataType: 1 }), $ && C.push({ dims: _, dataType: 1 }), { name: "LayerNormalization", shaderCache: { hint: `${b};${n};${r}`, inputDependencies: w }, getRunData: () => ({ outputs: C, dispatchGroup: { x: Math.ceil(c / 64) }, programUniforms: x }), getShaderSource: T };
+    return v && C.push({ dims: _, dataType: 1 }), $ && C.push({ dims: _, dataType: 1 }), { name: "LayerNormalization", shaderCache: { hint: `${b};${n};${r}`, inputDependencies: w }, getRunData: () => ({ outputs: C, dispatchGroup: { x: Math.ceil(c / 64) }, programUniforms: x2 }), getShaderSource: T };
   }, td = (e, t) => {
     bh(e.inputs), e.compute(_h(e.inputs, t, e.outputCount));
   };
@@ -8407,26 +8440,26 @@ var sd = L(() => {
       if (E.size(m) !== f) throw new Error("zeroPoints input size error.");
     }
   }, $h = (e, t) => {
-    let n = e[0].dims, r = n.length, o = n[r - 2], a = t.k, s = t.n, u = n.slice(0, r - 2), d = E.size(u), m = e[1].dims[2] / 4, f = e[0].dataType, g = he(t.k), _ = he(m), b = he(s), w = u.concat([o, s]), x = o > 1 && s / b % 2 === 0 ? 2 : 1, v = E.size(w) / b / x, $ = 64, T = [], C = [d, o, a / g], A = E.convertShape(e[1].dims).slice();
+    let n = e[0].dims, r = n.length, o = n[r - 2], a = t.k, s = t.n, u = n.slice(0, r - 2), d = E.size(u), m = e[1].dims[2] / 4, f = e[0].dataType, g = he(t.k), _ = he(m), b = he(s), w = u.concat([o, s]), x2 = o > 1 && s / b % 2 === 0 ? 2 : 1, v = E.size(w) / b / x2, $ = 64, T = [], C = [d, o, a / g], A = E.convertShape(e[1].dims).slice();
     A.splice(-1, 1, m / _), T.push(...W(C)), T.push(...W(A)), T.push(...W(e[2].dims)), e.length === 4 && T.push(...W(E.convertShape(e[3].dims)));
     let I = [d, o, s / b];
     T.push(...W(I));
-    let z = (D) => {
-      let R = C.length, H = P("a", e[0].dataType, R, g), q = P("b", 12, A.length, _), Y = P("scales", e[2].dataType, e[2].dims.length), ne = [H, q, Y], F = e.length === 4 ? P("zero_points", 12, e[3].dims.length) : void 0;
-      F && ne.push(F);
-      let me = I.length, oe = N("output", e[0].dataType, me, b), j = ve(e[0].dataType), ie = (() => {
+    let z2 = (D) => {
+      let R = C.length, H = P("a", e[0].dataType, R, g), q = P("b", 12, A.length, _), Y = P("scales", e[2].dataType, e[2].dims.length), ne = [H, q, Y], F2 = e.length === 4 ? P("zero_points", 12, e[3].dims.length) : void 0;
+      F2 && ne.push(F2);
+      let me = I.length, oe2 = N("output", e[0].dataType, me, b), j2 = ve(e[0].dataType), ie = (() => {
         switch (g) {
           case 1:
-            return `array<${j}, 8>`;
+            return `array<${j2}, 8>`;
           case 2:
-            return `mat4x2<${j}>`;
+            return `mat4x2<${j2}>`;
           case 4:
-            return `mat2x4<${j}>`;
+            return `mat2x4<${j2}>`;
           default:
             throw new Error(`${g}-component is not supported.`);
         }
       })(), Z = () => {
-        let pe = `
+        let pe2 = `
           // reuse a data
             var input_offset = ${H.indicesToOffset(`${H.type.indices}(batch, row, word_offset)`)};
             var a_data: ${ie};
@@ -8435,19 +8468,19 @@ var sd = L(() => {
               input_offset++;
             }
           `;
-        for (let J = 0; J < b * x; J++) pe += `
+        for (let J = 0; J < b * x2; J++) pe2 += `
             b_value = ${_ === 1 ? `b${J}_data` : `b${J}_data[i]`};
             b_value_lower = unpack4xU8(b_value & b_mask);
             b_value_upper = unpack4xU8((b_value >> 4) & b_mask);
-            b_quantized_values = ${ie}(${Array.from({ length: 4 }, (V, O) => `${j}(b_value_lower[${O}]), ${j}(b_value_upper[${O}])`).join(", ")});
-            b_dequantized_values = ${g === 1 ? `${ie}(${Array.from({ length: 8 }, (V, O) => `(b_quantized_values[${O}] - ${F ? `zero_point${J}` : "zero_point"}) * scale${J}`).join(", ")});` : `(b_quantized_values - ${ie}(${Array(8).fill(`${F ? `zero_point${J}` : "zero_point"}`).join(",")})) * scale${J};`};
-            workgroup_shared[local_id.x * ${x} + ${Math.floor(J / b)}]${b > 1 ? `[${J % b}]` : ""} += ${Array.from({ length: 8 / g }, (V, O) => `${g === 1 ? `a_data[${O}] * b_dequantized_values[${O}]` : `dot(a_data[${O}], b_dequantized_values[${O}])`}`).join(" + ")};
+            b_quantized_values = ${ie}(${Array.from({ length: 4 }, (V, O) => `${j2}(b_value_lower[${O}]), ${j2}(b_value_upper[${O}])`).join(", ")});
+            b_dequantized_values = ${g === 1 ? `${ie}(${Array.from({ length: 8 }, (V, O) => `(b_quantized_values[${O}] - ${F2 ? `zero_point${J}` : "zero_point"}) * scale${J}`).join(", ")});` : `(b_quantized_values - ${ie}(${Array(8).fill(`${F2 ? `zero_point${J}` : "zero_point"}`).join(",")})) * scale${J};`};
+            workgroup_shared[local_id.x * ${x2} + ${Math.floor(J / b)}]${b > 1 ? `[${J % b}]` : ""} += ${Array.from({ length: 8 / g }, (V, O) => `${g === 1 ? `a_data[${O}] * b_dequantized_values[${O}]` : `dot(a_data[${O}], b_dequantized_values[${O}])`}`).join(" + ")};
           `;
-        return pe;
+        return pe2;
       }, ce = () => {
-        let pe = `
+        let pe2 = `
             var col_index = col * ${b};
-            ${F ? `
+            ${F2 ? `
             let zero_point_bytes_per_col = (nBlocksPerCol + 1) / 2;
             var zero_point_byte_count: u32;
             var zero_point_word_index: u32;
@@ -8456,37 +8489,37 @@ var sd = L(() => {
             var zero_point_bits_offset: u32;
             var zero_point_word: u32;` : `
             // The default zero point is 8 for unsigned 4-bit quantization.
-            let zero_point = ${j}(8);`}
+            let zero_point = ${j2}(8);`}
             `;
-        for (let J = 0; J < b * x; J++) pe += `
+        for (let J = 0; J < b * x2; J++) pe2 += `
             let scale${J} = ${Y.getByOffset("col_index * nBlocksPerCol + block")};
-            ${F ? `
+            ${F2 ? `
             zero_point_byte_count = col_index * zero_point_bytes_per_col + (block >> 0x1u);
             zero_point_word_index = zero_point_byte_count >> 0x2u;
             zero_point_byte_offset = zero_point_byte_count & 0x3u;
             zero_point_bits_offset = (zero_point_byte_offset << 3) + (zero_point_nibble_offset << 2);
-            zero_point_word = ${F.getByOffset("zero_point_word_index")} >> zero_point_bits_offset;
-            let zero_point${J} = ${j}((zero_point_word) & 0xFu);` : ""}
+            zero_point_word = ${F2.getByOffset("zero_point_word_index")} >> zero_point_bits_offset;
+            let zero_point${J} = ${j2}((zero_point_word) & 0xFu);` : ""}
             col_index += 1;`;
-        return pe;
-      }, Te = () => {
-        let pe = `col_index = col * ${b};`;
-        for (let J = 0; J < b * x; J++) pe += `
+        return pe2;
+      }, Te2 = () => {
+        let pe2 = `col_index = col * ${b};`;
+        for (let J = 0; J < b * x2; J++) pe2 += `
             let b${J}_data = ${q.getByIndices(`${q.type.indices}(col_index, block, word)`)};
             col_index += 1;`;
-        return pe += `
+        return pe2 += `
             var b_value: u32;
             let b_mask: u32 = 0x0F0F0F0Fu;
             var b_value_lower: vec4<u32>;
             var b_value_upper: vec4<u32>;
             var b_quantized_values: ${ie};
-            var b_dequantized_values: ${ie};`, pe;
+            var b_dequantized_values: ${ie};`, pe2;
       };
       return `
-        var<workgroup> workgroup_shared: array<${oe.type.value}, ${x * $}>;
-        ${D.declareVariables(...ne, oe)}
+        var<workgroup> workgroup_shared: array<${oe2.type.value}, ${x2 * $}>;
+        ${D.declareVariables(...ne, oe2)}
         ${D.mainStart([$, 1, 1])}
-          let output_indices = ${oe.offsetToIndices(`(global_idx / ${$}) * ${x}`)};
+          let output_indices = ${oe2.offsetToIndices(`(global_idx / ${$}) * ${x2}`)};
           let col = output_indices[2];
           let row = output_indices[1];
           let batch = output_indices[0];
@@ -8497,7 +8530,7 @@ var sd = L(() => {
             var word_offset: u32 = block * ${t.blockSize / g};
             ${ce()}
             for (var word: u32 = 0; word < ${m}; word += ${_}) {
-              ${Te()}
+              ${Te2()}
               for (var i: u32 = 0; i < ${_}; i++) {
                 ${Z()}
                 word_offset += ${8 / g};
@@ -8506,27 +8539,27 @@ var sd = L(() => {
           }
           workgroupBarrier();
 
-          if (local_id.x < ${x}) {
-            var output_value: ${oe.type.value} = ${oe.type.value}(0);
+          if (local_id.x < ${x2}) {
+            var output_value: ${oe2.type.value} = ${oe2.type.value}(0);
             var workgroup_shared_offset: u32 = local_id.x;
             for (var b: u32 = 0u; b < ${$}u; b++) {
               output_value += workgroup_shared[workgroup_shared_offset];
-              workgroup_shared_offset += ${x};
+              workgroup_shared_offset += ${x2};
             }
-            ${oe.setByIndices(`${oe.type.indices}(batch, row, col + local_id.x)`, "output_value")};
+            ${oe2.setByIndices(`${oe2.type.indices}(batch, row, col + local_id.x)`, "output_value")};
           }
         }`;
     };
-    return { name: "MatMulNBits", shaderCache: { hint: `${t.blockSize};${t.bits};${g};${_};${b};${x};${$}`, inputDependencies: Array(e.length).fill("rank") }, getRunData: () => ({ outputs: [{ dims: w, dataType: f }], dispatchGroup: { x: v }, programUniforms: T }), getShaderSource: z };
+    return { name: "MatMulNBits", shaderCache: { hint: `${t.blockSize};${t.bits};${g};${_};${b};${x2};${$}`, inputDependencies: Array(e.length).fill("rank") }, getRunData: () => ({ outputs: [{ dims: w, dataType: f }], dispatchGroup: { x: v }, programUniforms: T }), getShaderSource: z2 };
   }, xh = (e, t) => {
-    let n = e[0].dims, r = n.length, o = n[r - 2], a = t.k, s = t.n, u = n.slice(0, r - 2), d = E.size(u), m = e[1].dims[2] / 4, f = e[0].dataType, g = he(t.k), _ = he(m), b = u.concat([o, s]), w = 128, x = s % 8 === 0 ? 8 : s % 4 === 0 ? 4 : 1, v = w / x, $ = v * _ * 8, T = $ / g, C = $ / t.blockSize, A = E.size(b) / x, I = [], z = [d, o, a / g], D = E.convertShape(e[1].dims).slice();
-    D.splice(-1, 1, m / _), I.push(...W(z)), I.push(...W(D)), I.push(...W(e[2].dims)), e.length === 4 && I.push(...W(E.convertShape(e[3].dims)));
+    let n = e[0].dims, r = n.length, o = n[r - 2], a = t.k, s = t.n, u = n.slice(0, r - 2), d = E.size(u), m = e[1].dims[2] / 4, f = e[0].dataType, g = he(t.k), _ = he(m), b = u.concat([o, s]), w = 128, x2 = s % 8 === 0 ? 8 : s % 4 === 0 ? 4 : 1, v = w / x2, $ = v * _ * 8, T = $ / g, C = $ / t.blockSize, A = E.size(b) / x2, I = [], z2 = [d, o, a / g], D = E.convertShape(e[1].dims).slice();
+    D.splice(-1, 1, m / _), I.push(...W(z2)), I.push(...W(D)), I.push(...W(e[2].dims)), e.length === 4 && I.push(...W(E.convertShape(e[3].dims)));
     let R = [d, o, s];
     I.push(...W(R));
     let H = (q) => {
-      let Y = z.length, ne = P("a", e[0].dataType, Y, g), F = P("b", 12, D.length, _), me = P("scales", e[2].dataType, e[2].dims.length), oe = [ne, F, me], j = e.length === 4 ? P("zero_points", 12, e[3].dims.length) : void 0;
-      j && oe.push(j);
-      let ie = R.length, Z = N("output", e[0].dataType, ie), ce = ve(e[0].dataType), Te = () => {
+      let Y = z2.length, ne = P("a", e[0].dataType, Y, g), F2 = P("b", 12, D.length, _), me = P("scales", e[2].dataType, e[2].dims.length), oe2 = [ne, F2, me], j2 = e.length === 4 ? P("zero_points", 12, e[3].dims.length) : void 0;
+      j2 && oe2.push(j2);
+      let ie = R.length, Z = N("output", e[0].dataType, ie), ce = ve(e[0].dataType), Te2 = () => {
         switch (g) {
           case 1:
             return `
@@ -8546,10 +8579,10 @@ var sd = L(() => {
       };
       return `
         var<workgroup> sub_a: array<${ne.type.value}, ${T}>;
-        var<workgroup> inter_results: array<array<${Z.type.value}, ${v}>, ${x}>;
-        ${q.declareVariables(...oe, Z)}
-        ${q.mainStart([v, x, 1])}
-          let output_indices = ${Z.offsetToIndices(`workgroup_index * ${x}`)};
+        var<workgroup> inter_results: array<array<${Z.type.value}, ${v}>, ${x2}>;
+        ${q.declareVariables(...oe2, Z)}
+        ${q.mainStart([v, x2, 1])}
+          let output_indices = ${Z.offsetToIndices(`workgroup_index * ${x2}`)};
           let col = output_indices[2];
           let row = output_indices[1];
           let batch = output_indices[0];
@@ -8575,34 +8608,34 @@ var sd = L(() => {
             // each thread process one block
             let b_row = col + local_id.y;
             let block = tile * ${C} + local_id.x;
-            ${j ? `
+            ${j2 ? `
             let zero_point_bytes_per_col = (n_blocks_per_col + 1) / 2;
             let zero_point_byte_count = b_row * zero_point_bytes_per_col + (block >> 0x1u);
             let zero_point_word_index = zero_point_byte_count >> 0x2u;
             let zero_point_byte_offset = zero_point_byte_count & 0x3u;
             let zero_point_nibble_offset: u32 = block & 0x1u;
             let zero_point_bits_offset = (zero_point_byte_offset << 3) + (zero_point_nibble_offset << 2);
-            let zero_point_word = ${j.getByOffset("zero_point_word_index")} >> zero_point_bits_offset;
+            let zero_point_word = ${j2.getByOffset("zero_point_word_index")} >> zero_point_bits_offset;
             let zero_point = ${ce}((zero_point_word) & 0xFu);` : `
             // The default zero point is 8 for unsigned 4-bit quantization.
             let zero_point = ${ce}(8);`}
             let scale = ${me.getByOffset("b_row * n_blocks_per_col + block")};
-            let b_data = ${F.getByIndices(`${F.type.indices}(b_row, block, 0)`)};
+            let b_data = ${F2.getByIndices(`${F2.type.indices}(b_row, block, 0)`)};
             var word_offset = local_id.x * ${t.blockSize / g};
             for (var i: u32 = 0; i < ${_}; i++) {
-              ${Te()}
+              ${Te2()}
               let b_value = ${_ === 1 ? "b_data" : "b_data[i]"};
               let b_value_lower = unpack4xU8(b_value & 0x0F0F0F0Fu);
               let b_value_upper = unpack4xU8((b_value >> 4) & 0x0F0F0F0Fu);
-              let b_quantized_values = mat2x4<${ce}>(${Array.from({ length: 4 }, (pe, J) => `${ce}(b_value_lower[${J}]), ${ce}(b_value_upper[${J}])`).join(", ")});
+              let b_quantized_values = mat2x4<${ce}>(${Array.from({ length: 4 }, (pe2, J) => `${ce}(b_value_lower[${J}]), ${ce}(b_value_upper[${J}])`).join(", ")});
               let b_dequantized_values = (b_quantized_values - mat2x4<${ce}>(${Array(8).fill("zero_point").join(",")})) * scale;
-              inter_results[local_id.y][local_id.x] += ${Array.from({ length: 2 }, (pe, J) => `${`dot(a_data${J}, b_dequantized_values[${J}])`}`).join(" + ")};
+              inter_results[local_id.y][local_id.x] += ${Array.from({ length: 2 }, (pe2, J) => `${`dot(a_data${J}, b_dequantized_values[${J}])`}`).join(" + ")};
               word_offset += ${8 / g};
             }
             workgroupBarrier();
           }
 
-          if (local_idx < ${x}) {
+          if (local_idx < ${x2}) {
             var output_value: ${Z.type.value} = ${Z.type.value}(0);
             for (var b = 0u; b < ${v}; b++) {
               output_value += inter_results[local_idx][b];
@@ -8614,7 +8647,7 @@ var sd = L(() => {
           }
         }`;
     };
-    return { name: "BlockwiseMatMulNBits32", shaderCache: { hint: `${t.blockSize};${g};${_};${v};${x}`, inputDependencies: Array(e.length).fill("rank") }, getRunData: () => ({ outputs: [{ dims: b, dataType: f }], dispatchGroup: { x: A }, programUniforms: I }), getShaderSource: H };
+    return { name: "BlockwiseMatMulNBits32", shaderCache: { hint: `${t.blockSize};${g};${_};${v};${x2}`, inputDependencies: Array(e.length).fill("rank") }, getRunData: () => ({ outputs: [{ dims: b, dataType: f }], dispatchGroup: { x: A }, programUniforms: I }), getShaderSource: H };
   }, id = (e, t) => {
     vh(e.inputs, t), t.blockSize === 32 && e.adapterInfo.isVendor("intel") && e.adapterInfo.isArchitecture("gen-12lp") ? e.compute(xh(e.inputs, t)) : e.compute($h(e.inputs, t));
   }, ad = (e) => te(e);
@@ -8809,8 +8842,8 @@ var Cd = L(() => {
       a.push({ type: 12, data: u }, { type: 12, data: d }, { type: 12, data: c }, { type: 12, data: m }), s.push({ name: "kw", type: "u32" }, { name: "sw", type: "u32" }, { name: "pwStart", type: "u32" }, { name: "pwEnd", type: "u32" });
       let g = false;
       if (t.kernelShape.length === 2) {
-        let _ = t.kernelShape[t.kernelShape.length - 2], b = t.strides[t.strides.length - 2], w = t.pads[t.pads.length / 2 - 2], x = t.pads[t.pads.length - 2];
-        g = !!(w + x), a.push({ type: 12, data: _ }, { type: 12, data: b }, { type: 12, data: w }, { type: 12, data: x }), s.push({ name: "kh", type: "u32" }, { name: "sh", type: "u32" }, { name: "phStart", type: "u32" }, { name: "phEnd", type: "u32" });
+        let _ = t.kernelShape[t.kernelShape.length - 2], b = t.strides[t.strides.length - 2], w = t.pads[t.pads.length / 2 - 2], x2 = t.pads[t.pads.length - 2];
+        g = !!(w + x2), a.push({ type: 12, data: _ }, { type: 12, data: b }, { type: 12, data: w }, { type: 12, data: x2 }), s.push({ name: "kh", type: "u32" }, { name: "sh", type: "u32" }, { name: "phStart", type: "u32" }, { name: "phEnd", type: "u32" });
       }
       return [a, s, true, f, g];
     } else {
@@ -8823,7 +8856,7 @@ var Cd = L(() => {
   }, pd = (e, t, n, r, o, a, s, u, d, c, m, f) => {
     let g = o.format === "NHWC", _ = t.type.value, b = N("output", t.type.tensor, r);
     if (o.kernelShape.length <= 2) {
-      let w = "", x = "", v = "", $ = n - (g ? 2 : 1);
+      let w = "", x2 = "", v = "", $ = n - (g ? 2 : 1);
       if (m ? w = `
                 for (var i: u32 = 0u; i < uniforms.kw; i++) {
                   xIndices[${$}] = indices[${$}] * uniforms.sw - uniforms.pwStart + i;
@@ -8841,14 +8874,14 @@ var Cd = L(() => {
                   ${a}
                 }`, o.kernelShape.length === 2) {
         let C = n - (g ? 3 : 2);
-        f ? x = `
+        f ? x2 = `
                 for (var j: u32 = 0u; j < uniforms.kh; j++) {
                   xIndices[${C}] = indices[${C}] * uniforms.sh - uniforms.phStart + j;
                   if (xIndices[${C}] < 0 || xIndices[${C}] >= uniforms.x_shape[${C}]) {
                     pad += i32(uniforms.kw);
                     continue;
                   }
-              ` : x = `
+              ` : x2 = `
                 for (var j: u32 = 0u; j < uniforms.kh; j++) {
                   xIndices[${C}] = indices[${C}] * uniforms.sh - uniforms.phStart + j;
                 `, v = `
@@ -8866,7 +8899,7 @@ var Cd = L(() => {
 
               var value = ${_}(${u});
               var pad = 0;
-              ${x}
+              ${x2}
               ${w}
               ${v}
               ${s}
@@ -8875,7 +8908,7 @@ var Cd = L(() => {
             }`;
     } else {
       if (g) throw new Error("Pooling with kernelShape.length > 2 is not supported for NHWC format.");
-      let w = o.kernelShape.length, x = o.pads.length, v = "";
+      let w = o.kernelShape.length, x2 = o.pads.length, v = "";
       return c ? v = `
                 if (xIndices[j] >= uniforms.x_shape[j]) {
                   pad++;
@@ -8915,7 +8948,7 @@ var Cd = L(() => {
                 isPad = false;
                 for (var j = ${n - w}u; j < ${n}u; j++) {
                   xIndices[j] = indices[j] * ${K("uniforms.strides", `j - ${n - w}u`, w)}
-                    + offsets[j - ${n - w}u] - ${K("uniforms.pads", "j - 2u", x)};
+                    + offsets[j - ${n - w}u] - ${K("uniforms.pads", "j - 2u", x2)};
                   ${v}
               }
               ${s}
@@ -8929,7 +8962,7 @@ var Cd = L(() => {
     let [m, f, g, _, b] = cd(a, o);
     m.push(...W(t.dims, a));
     let w = ["rank"];
-    return { name: e, shaderCache: { hint: `${r.cacheKey};${g};${_};${b}`, inputDependencies: w }, getRunData: () => ({ outputs: [{ dims: a, dataType: t.dataType }], dispatchGroup: { x: Math.ceil(E.size(a) / 64) }, programUniforms: m }), getShaderSource: (x) => pd(x, s, t.dims.length, a.length, o, d, c, 0, f, g, _, b) };
+    return { name: e, shaderCache: { hint: `${r.cacheKey};${g};${_};${b}`, inputDependencies: w }, getRunData: () => ({ outputs: [{ dims: a, dataType: t.dataType }], dispatchGroup: { x: Math.ceil(E.size(a) / 64) }, programUniforms: m }), getShaderSource: (x2) => pd(x2, s, t.dims.length, a.length, o, d, c, 0, f, g, _, b) };
   }, gd = (e) => {
     let t = e.count_include_pad !== 0, n = fd(e);
     if (n.ceilMode !== 0) throw new Error("using ceil() in shape computation is not yet supported for AveragePool");
@@ -8991,14 +9024,14 @@ var Ed = L(() => {
       if (t.blockSize < Math.ceil(n / r) || t.blockSize > Math.ceil(n / (r - 1) - 1)) throw new Error("blockSize must be with in the range [ceil(dI / Si), ceil(dI / (Si - 1) - 1)].");
     }
   }, Mh = (e, t) => {
-    let n = E.normalizeAxis(t.axis, e[0].dims.length), r = e[0].dataType, o = r === 3, a = e[0].dims, s = e[1].dataType, u = E.size(a), d = r === 3 || r === 2, c = d ? [Math.ceil(E.size(e[0].dims) / 4)] : e[0].dims, m = e[1].dims, f = e.length > 2 ? e[2] : void 0, g = f ? d ? [Math.ceil(E.size(f.dims) / 4)] : f.dims : void 0, _ = m.length === 0 || m.length === 1 && m[0] === 1, b = _ === false && m.length === 1, w = he(u), x = _ && (!d || w === 4), v = x ? w : 1, $ = x && !d ? w : 1, T = P("input", d ? 12 : r, c.length, $), C = P("scale", s, m.length), A = f ? P("zero_point", d ? 12 : r, g.length) : void 0, I = N("output", s, a.length, v), z = [T, C];
-    A && z.push(A);
+    let n = E.normalizeAxis(t.axis, e[0].dims.length), r = e[0].dataType, o = r === 3, a = e[0].dims, s = e[1].dataType, u = E.size(a), d = r === 3 || r === 2, c = d ? [Math.ceil(E.size(e[0].dims) / 4)] : e[0].dims, m = e[1].dims, f = e.length > 2 ? e[2] : void 0, g = f ? d ? [Math.ceil(E.size(f.dims) / 4)] : f.dims : void 0, _ = m.length === 0 || m.length === 1 && m[0] === 1, b = _ === false && m.length === 1, w = he(u), x2 = _ && (!d || w === 4), v = x2 ? w : 1, $ = x2 && !d ? w : 1, T = P("input", d ? 12 : r, c.length, $), C = P("scale", s, m.length), A = f ? P("zero_point", d ? 12 : r, g.length) : void 0, I = N("output", s, a.length, v), z2 = [T, C];
+    A && z2.push(A);
     let D = [c, m];
     f && D.push(g);
     let R = [{ type: 12, data: u / v }, { type: 12, data: n }, { type: 12, data: t.blockSize }, ...W(...D, a)], H = (q) => {
       let Y = [{ name: "output_size", type: "u32" }, { name: "axis", type: "u32" }, { name: "block_size", type: "u32" }];
       return `
-      ${q.registerUniforms(Y).declareVariables(...z, I)}
+      ${q.registerUniforms(Y).declareVariables(...z2, I)}
       ${q.mainStart()}
           ${q.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
           let output_indices = ${I.offsetToIndices("global_idx")};
@@ -9410,29 +9443,29 @@ var Nd = L(() => {
       return (x11 * dx2 * dy2 + x12 * dx2 * dy1 + x21 * dx1 * dy2 + x22 * dx1 * dy1);
     }`;
   }, Jh = (e, t, n, r, o, a, s, u, d, c) => {
-    let m = n.length === 2, f = true, [g, _] = m ? [0, 1] : f ? [2, 3] : [1, 2], b = e.type.value, w = (x) => {
-      let v = x === g ? "row" : "col";
+    let m = n.length === 2, f = true, [g, _] = m ? [0, 1] : f ? [2, 3] : [1, 2], b = e.type.value, w = (x2) => {
+      let v = x2 === g ? "row" : "col";
       return `
       fn ${v}CubicInterpolation(input_indices: ${e.type.indices}, output_indices: ${t.type.indices}) -> ${b} {
-        var output_index = ${t.indicesGet("output_indices", x)};
-        var originalIdx: ${b} = getOriginalCoordinateFromResizedCoordinate(output_index, ${o[x]},
-        ${r[x]}, ${n[x]}, ${a[x]}, ${a[x]} + ${n.length});
+        var output_index = ${t.indicesGet("output_indices", x2)};
+        var originalIdx: ${b} = getOriginalCoordinateFromResizedCoordinate(output_index, ${o[x2]},
+        ${r[x2]}, ${n[x2]}, ${a[x2]}, ${a[x2]} + ${n.length});
         var fractOriginalIdx: ${b} = originalIdx - floor(originalIdx);
         var coefs = getCubicInterpolationCoefs(fractOriginalIdx);
 
-        if (${u} && (originalIdx < 0 || originalIdx > (${n[x]} - 1))) {
+        if (${u} && (originalIdx < 0 || originalIdx > (${n[x2]} - 1))) {
           return ${d};
         }
         var data: array<${b}, 4> = array<${b}, 4>(0.0, 0.0, 0.0, 0.0);
         for (var i: i32 = -1; i < 3; i++) {
           var ${v}: ${b} = originalIdx + ${b}(i);
-          if (${v} < 0 || ${v} >= ${n[x]}) {
+          if (${v} < 0 || ${v} >= ${n[x2]}) {
             ${c ? `coefs[i + 1] = 0.0;
-                        continue;` : u ? `return ${d};` : `${v} = max(0, min(${v}, ${n[x]} - 1));`};
+                        continue;` : u ? `return ${d};` : `${v} = max(0, min(${v}, ${n[x2]} - 1));`};
           }
         var input_indices_copy: ${e.type.indices} = input_indices;
-          ${e.indicesSet("input_indices_copy", x, `u32(${v})`)};
-          data[i + 1] = ${x === g ? e.getByIndices("input_indices_copy") : "rowCubicInterpolation(input_indices_copy, output_indices)"};
+          ${e.indicesSet("input_indices_copy", x2, `u32(${v})`)};
+          data[i + 1] = ${x2 === g ? e.getByIndices("input_indices_copy") : "rowCubicInterpolation(input_indices_copy, output_indices)"};
         }
         return cubicInterpolation1D(data, coefs);
       }`;
@@ -9528,15 +9561,15 @@ var Nd = L(() => {
   }, tg = (e, t, n, r, o, a) => {
     let s = e.dims, u = qh(a, t.axes, s.length), d = jh(s, r, o, t.axes), c = r.slice();
     r.length === 0 && (c = s.map(($, T) => $ === 0 ? 1 : d[T] / $), t.keepAspectRatioPolicy !== "stretch" && (d = Kh(s, c, t)));
-    let m = N("output", e.dataType, d.length), f = P("input", e.dataType, s.length), g = E.size(d), _ = s.length === d.length && s.every(($, T) => $ === d[T]), b = t.coordinateTransformMode === "tf_crop_and_resize", w = t.extrapolationValue, x = f.type.value, v = ($) => `
+    let m = N("output", e.dataType, d.length), f = P("input", e.dataType, s.length), g = E.size(d), _ = s.length === d.length && s.every(($, T) => $ === d[T]), b = t.coordinateTransformMode === "tf_crop_and_resize", w = t.extrapolationValue, x2 = f.type.value, v = ($) => `
       ${_ ? "" : `
-      ${Hh(t.coordinateTransformMode, x)};
+      ${Hh(t.coordinateTransformMode, x2)};
       ${(() => {
       switch (t.mode) {
         case "nearest":
           return `
               ${Yh(f, s)};
-              ${Fh(t.nearestMode, n, x)};
+              ${Fh(t.nearestMode, n, x2)};
               ${Qh(f, m, s, d, c.length, u.length, b)};
               `;
         case "linear":
@@ -9628,25 +9661,25 @@ var Ld = L(() => {
       if (s.dims[s.dims.length - 1] !== o) throw new Error("Bias must have the same hidden size as input");
     }
   }, og = (e, t, n, r) => {
-    let o = t.simplified, a = e[0].dims, s = E.size(a), u = a, d = s, c = a.slice(-1)[0], m = r ? a.slice(0, -1).concat(1) : [], f = !o && e.length > 3, g = e.length > 4, _ = r && n > 1, b = r && n > 2, w = n > 3, x = 64, v = he(c), $ = [{ type: 12, data: d }, { type: 12, data: v }, { type: 12, data: c }, { type: 1, data: t.epsilon }], T = (A) => {
-      let I = [{ name: "output_size", type: "u32" }, { name: "components", type: "u32" }, { name: "hidden_size", type: "u32" }, { name: "epsilon", type: "f32" }], z = [P("x", e[0].dataType, e[0].dims, v), P("skip", e[1].dataType, e[1].dims, v), P("gamma", e[2].dataType, e[2].dims, v)];
-      f && z.push(P("beta", e[3].dataType, e[3].dims, v)), g && z.push(P("bias", e[4].dataType, e[4].dims, v)), z.push(N("output", e[0].dataType, u, v)), _ && z.push(N("mean_output", 1, m)), b && z.push(N("inv_std_output", 1, m)), w && z.push(N("input_skip_bias_sum", e[0].dataType, u, v));
+    let o = t.simplified, a = e[0].dims, s = E.size(a), u = a, d = s, c = a.slice(-1)[0], m = r ? a.slice(0, -1).concat(1) : [], f = !o && e.length > 3, g = e.length > 4, _ = r && n > 1, b = r && n > 2, w = n > 3, x2 = 64, v = he(c), $ = [{ type: 12, data: d }, { type: 12, data: v }, { type: 12, data: c }, { type: 1, data: t.epsilon }], T = (A) => {
+      let I = [{ name: "output_size", type: "u32" }, { name: "components", type: "u32" }, { name: "hidden_size", type: "u32" }, { name: "epsilon", type: "f32" }], z2 = [P("x", e[0].dataType, e[0].dims, v), P("skip", e[1].dataType, e[1].dims, v), P("gamma", e[2].dataType, e[2].dims, v)];
+      f && z2.push(P("beta", e[3].dataType, e[3].dims, v)), g && z2.push(P("bias", e[4].dataType, e[4].dims, v)), z2.push(N("output", e[0].dataType, u, v)), _ && z2.push(N("mean_output", 1, m)), b && z2.push(N("inv_std_output", 1, m)), w && z2.push(N("input_skip_bias_sum", e[0].dataType, u, v));
       let D = ve(e[0].dataType), R = ve(1, v);
       return `
 
-      ${A.registerUniforms(I).declareVariables(...z)}
-      var<workgroup> sum_shared : array<${R}, ${x}>;
-      var<workgroup> sum_squared_shared : array<${R}, ${x}>;
+      ${A.registerUniforms(I).declareVariables(...z2)}
+      var<workgroup> sum_shared : array<${R}, ${x2}>;
+      var<workgroup> sum_squared_shared : array<${R}, ${x2}>;
 
-      ${A.mainStart([x, 1, 1])}
+      ${A.mainStart([x2, 1, 1])}
         let ix = local_id.x;
-        let iy = global_id.x / ${x};
+        let iy = global_id.x / ${x2};
 
         let hidden_size_vectorized: u32 = uniforms.hidden_size / uniforms.components;
-        var stride = hidden_size_vectorized / ${x};
+        var stride = hidden_size_vectorized / ${x2};
         let offset = ix * stride + iy * hidden_size_vectorized;
         let offset1d = stride * ix;
-        if (ix == ${x - 1}) {
+        if (ix == ${x2 - 1}) {
           stride = hidden_size_vectorized - stride * ix;
         }
         for (var i: u32 = 0; i < stride; i++) {
@@ -9662,7 +9695,7 @@ var Ld = L(() => {
         }
         workgroupBarrier();
 
-        var reduce_size : u32 = ${x};
+        var reduce_size : u32 = ${x2};
         for (var curr_size = reduce_size >> 1;  curr_size > 0; curr_size = reduce_size >> 1) {
           reduce_size = curr_size + (reduce_size & 1);
           if (ix < curr_size) {
@@ -9766,7 +9799,7 @@ var Fd = L(() => {
     o.forEach((v, $) => {
       c[v] = Math.ceil((u[v] - s[v]) / a[v]);
     });
-    let m = { dims: c, dataType: e[0].dataType }, f = N("output", e[0].dataType, c.length), g = P("input", e[0].dataType, e[0].dims.length), _ = E.size(c), b = [{ name: "outputSize", type: "u32" }, { name: "starts", type: "u32", length: s.length }, { name: "signs", type: "i32", length: d.length }, { name: "steps", type: "u32", length: a.length }], w = [{ type: 12, data: _ }, { type: 12, data: s }, { type: 6, data: d }, { type: 12, data: a }, ...W(e[0].dims, c)], x = (v) => `
+    let m = { dims: c, dataType: e[0].dataType }, f = N("output", e[0].dataType, c.length), g = P("input", e[0].dataType, e[0].dims.length), _ = E.size(c), b = [{ name: "outputSize", type: "u32" }, { name: "starts", type: "u32", length: s.length }, { name: "signs", type: "i32", length: d.length }, { name: "steps", type: "u32", length: a.length }], w = [{ type: 12, data: _ }, { type: 12, data: s }, { type: 6, data: d }, { type: 12, data: a }, ...W(e[0].dims, c)], x2 = (v) => `
       ${v.registerUniforms(b).declareVariables(g, f)}
         ${sg(g, f, n)}
         ${v.mainStart()}
@@ -9775,7 +9808,7 @@ var Fd = L(() => {
           let input_indices = calculateInputIndices(output_indices);
           ${f.setByOffset("global_idx", g.getByIndices("input_indices"))}
       }`;
-    return { name: "Slice", shaderCache: { hint: `${d.length}_${s.length}_${a.length}`, inputDependencies: ["rank"] }, getShaderSource: x, getRunData: () => ({ outputs: [m], dispatchGroup: { x: Math.ceil(r / 64) }, programUniforms: w }) };
+    return { name: "Slice", shaderCache: { hint: `${d.length}_${s.length}_${a.length}`, inputDependencies: ["rank"] }, getShaderSource: x2, getRunData: () => ({ outputs: [m], dispatchGroup: { x: Math.ceil(r / 64) }, programUniforms: w }) };
   }, Gd = (e, t) => {
     ig(e.inputs, t);
     let n = ag(e.inputs, t);
@@ -9800,10 +9833,10 @@ var Kd = L(() => {
     if (!e || e.length !== 1) throw new Error("Softmax op requires 1 input.");
   }, dg = (e, t) => {
     let n = e.inputs[0], r = n.dims, o = E.size(r), a = r.length, s = E.normalizeAxis(t.axis, a), u = s < r.length - 1, d, c = [];
-    u ? (c = Array.from({ length: a }, (z, D) => D), c[s] = a - 1, c[a - 1] = s, d = e.compute(Pe(n, c), { inputs: [n], outputs: [-1] })[0]) : d = n;
+    u ? (c = Array.from({ length: a }, (z2, D) => D), c[s] = a - 1, c[a - 1] = s, d = e.compute(Pe(n, c), { inputs: [n], outputs: [-1] })[0]) : d = n;
     let m = d.dims, f = m[a - 1], g = o / f, _ = he(f), b = f / _, w = 64;
     g === 1 && (w = 256);
-    let x = (z, D) => D === 4 ? `max(max(${z}.x, ${z}.y), max(${z}.z, ${z}.w))` : D === 2 ? `max(${z}.x, ${z}.y)` : D === 3 ? `max(max(${z}.x, ${z}.y), ${z}.z)` : z, v = P("x", d.dataType, d.dims, _), $ = N("result", d.dataType, d.dims, _), T = v.type.value, C = ve(d.dataType) === "f32" ? `var threadMax = ${T}(-3.402823e+38f);` : `var threadMax = ${T}(-65504.0h);`, A = (z) => `
+    let x2 = (z2, D) => D === 4 ? `max(max(${z2}.x, ${z2}.y), max(${z2}.z, ${z2}.w))` : D === 2 ? `max(${z2}.x, ${z2}.y)` : D === 3 ? `max(max(${z2}.x, ${z2}.y), ${z2}.z)` : z2, v = P("x", d.dataType, d.dims, _), $ = N("result", d.dataType, d.dims, _), T = v.type.value, C = ve(d.dataType) === "f32" ? `var threadMax = ${T}(-3.402823e+38f);` : `var threadMax = ${T}(-65504.0h);`, A = (z2) => `
       var<workgroup> rowMaxShared : ${T};
       var<workgroup> rowSumShared : ${T};
       var<workgroup> threadShared : array<${T}, ${w}>;
@@ -9817,8 +9850,8 @@ var Kd = L(() => {
         let index = row * row_stride + col;
         result[index] = value;
       }
-      ${z.registerUniform("packedCols", "i32").declareVariables(v, $)}
-      ${z.mainStart(w)}
+      ${z2.registerUniform("packedCols", "i32").declareVariables(v, $)}
+      ${z2.mainStart(w)}
         let gindex = i32(global_idx);
         let lindex = i32(local_idx);
         const wg = ${w};
@@ -9846,7 +9879,7 @@ var Kd = L(() => {
           workgroupBarrier();
         }
         if (lindex == 0) {
-          rowMaxShared = ${T}(${x("threadShared[0]", _)});
+          rowMaxShared = ${T}(${x2("threadShared[0]", _)});
         }
         workgroupBarrier();
 
@@ -9937,7 +9970,7 @@ var Jd = L(() => {
     if (!r) c = a.setByOffset("global_idx", m(s.getByOffset("global_idx"), u.getByOffset("global_idx"), d.getByOffset("global_idx")));
     else {
       let f = (g, _, b = "") => {
-        let w = `a_data[index_a${_}][component_a${_}]`, x = `b_data[index_b${_}][component_b${_}]`, v = `bool(c_data[index_c${_}] & (0xffu << (component_c${_} * 8)))`;
+        let w = `a_data[index_a${_}][component_a${_}]`, x2 = `b_data[index_b${_}][component_b${_}]`, v = `bool(c_data[index_c${_}] & (0xffu << (component_c${_} * 8)))`;
         return `
             let output_indices${_} = ${a.offsetToIndices(`global_idx * 4u + ${_}u`)};
             let offset_a${_} = ${s.broadcastedIndicesToOffset(`output_indices${_}`, a)};
@@ -9949,7 +9982,7 @@ var Jd = L(() => {
             let component_a${_} = offset_a${_} % 4u;
             let component_b${_} = offset_b${_} % 4u;
             let component_c${_} = offset_c${_} % 4u;
-            ${g}[${_}] = ${b}(${m(w, x, v)});
+            ${g}[${_}] = ${b}(${m(w, x2, v)});
           `;
       };
       o === 9 ? c = `
@@ -10199,9 +10232,9 @@ var oc = L(() => {
         for (let o = 0; o < n.length / 2; o++) {
           let a = r[o], s = a.kernelId, u = this.kernels.get(s), d = u.kernelType, c = u.kernelName, m = a.programName, f = a.inputTensorViews, g = a.outputTensorViews, _ = n[o * 2], b = n[o * 2 + 1];
           typeof this.queryTimeBase > "u" && (this.queryTimeBase = _);
-          let w = Number(_ - this.queryTimeBase), x = Number(b - this.queryTimeBase);
-          if (!Number.isSafeInteger(w) || !Number.isSafeInteger(x)) throw new RangeError("incorrect timestamp range");
-          if (this.env.webgpu.profiling?.ondata) this.env.webgpu.profiling.ondata({ version: 1, inputsMetadata: f.map((v) => ({ dims: v.dims, dataType: Je(v.dataType) })), outputsMetadata: g.map((v) => ({ dims: v.dims, dataType: Je(v.dataType) })), kernelId: s, kernelType: d, kernelName: c, programName: m, startTime: w, endTime: x });
+          let w = Number(_ - this.queryTimeBase), x2 = Number(b - this.queryTimeBase);
+          if (!Number.isSafeInteger(w) || !Number.isSafeInteger(x2)) throw new RangeError("incorrect timestamp range");
+          if (this.env.webgpu.profiling?.ondata) this.env.webgpu.profiling.ondata({ version: 1, inputsMetadata: f.map((v) => ({ dims: v.dims, dataType: Je(v.dataType) })), outputsMetadata: g.map((v) => ({ dims: v.dims, dataType: Je(v.dataType) })), kernelId: s, kernelType: d, kernelName: c, programName: m, startTime: w, endTime: x2 });
           else {
             let v = "";
             f.forEach((T, C) => {
@@ -10210,7 +10243,7 @@ var oc = L(() => {
             let $ = "";
             g.forEach((T, C) => {
               $ += `output[${C}]: [${T.dims}] | ${Je(T.dataType)}, `;
-            }), console.log(`[profiling] kernel "${s}|${d}|${c}|${m}" ${v}${$}start time: ${w} ns, execution time: ${x - w} ns`);
+            }), console.log(`[profiling] kernel "${s}|${d}|${c}|${m}" ${v}${$}start time: ${w} ns, execution time: ${x2 - w} ns`);
           }
           $r("GPU", `${m}::${_}::${b}`);
         }
@@ -10235,13 +10268,13 @@ var oc = L(() => {
         if (f[T] === -3) continue;
         let C = f[T] === -1, A = f[T] === -2, I = C || A ? a(d[T].dataType, d[T].dims) : o(f[T], d[T].dataType, d[T].dims);
         if (g.push(I), I.data === 0) continue;
-        let z = this.gpuDataManager.get(I.data);
-        if (!z) throw new Error(`no GPU data for output: ${I.data}`);
-        if (C && this.temporaryData.push(z), A) {
+        let z2 = this.gpuDataManager.get(I.data);
+        if (!z2) throw new Error(`no GPU data for output: ${I.data}`);
+        if (C && this.temporaryData.push(z2), A) {
           let D = this.kernelPersistentData.get(this.currentKernelId);
-          D || (D = [], this.kernelPersistentData.set(this.currentKernelId, D)), D.push(z);
+          D || (D = [], this.kernelPersistentData.set(this.currentKernelId, D)), D.push(z2);
         }
-        _.push(z);
+        _.push(z2);
       }
       if (u.length !== n.length || _.length !== g.length) {
         if (_.length === 0) return Me(t.name), g;
@@ -10269,15 +10302,15 @@ var oc = L(() => {
           else if (D.type === 1) new Float32Array(I, H, q.length).set(q);
           else throw new Error(`Unsupported uniform type: ${Je(D.type)}`);
         });
-        let z = this.gpuDataManager.create(T, GPUBufferUsage.COPY_DST | GPUBufferUsage.UNIFORM);
-        this.device.queue.writeBuffer(z.buffer, 0, I, 0, T), this.gpuDataManager.release(z.id), b = { offset: 0, size: T, buffer: z.buffer };
+        let z2 = this.gpuDataManager.create(T, GPUBufferUsage.COPY_DST | GPUBufferUsage.UNIFORM);
+        this.device.queue.writeBuffer(z2.buffer, 0, I, 0, T), this.gpuDataManager.release(z2.id), b = { offset: 0, size: T, buffer: z2.buffer };
       }
-      let w = this.programManager.normalizeDispatchGroupSize(c), x = w[1] === 1 && w[2] === 1, v = yg(t, n, x), $ = this.programManager.getArtifact(v);
+      let w = this.programManager.normalizeDispatchGroupSize(c), x2 = w[1] === 1 && w[2] === 1, v = yg(t, n, x2), $ = this.programManager.getArtifact(v);
       if ($ || ($ = this.programManager.build(t, w), this.programManager.setArtifact(v, $), le("info", () => `[artifact] key: ${v}, programName: ${t.name}`)), m && $.uniformVariablesInfo) {
         if (m.length !== $.uniformVariablesInfo.length) throw new Error(`Uniform variables count mismatch: expect ${$.uniformVariablesInfo.length}, got ${m.length} in program "${$.programInfo.name}".`);
         for (let T = 0; T < m.length; T++) {
-          let C = m[T], A = C.type, I = typeof C.data == "number" ? 1 : C.data.length, [z, D] = $.uniformVariablesInfo[T];
-          if (A !== z || I !== D) throw new Error(`Uniform variable ${T} mismatch: expect type ${z} with size ${D}, got type ${A} with size ${I} in program "${$.programInfo.name}".`);
+          let C = m[T], A = C.type, I = typeof C.data == "number" ? 1 : C.data.length, [z2, D] = $.uniformVariablesInfo[T];
+          if (A !== z2 || I !== D) throw new Error(`Uniform variable ${T} mismatch: expect type ${z2} with size ${D}, got type ${A} with size ${I} in program "${$.programInfo.name}".`);
         }
       }
       if (le("info", () => `[ProgramManager] run "${t.name}" (key=${v}) with ${w[0]}x${w[1]}x${w[2]}`), this.queryType !== "none" || this.sessionStatus === "capturing") {
@@ -10590,32 +10623,32 @@ var Zn = L(() => {
         let C = [];
         for (let A of t.externalData) {
           let I = typeof A == "string" ? A : A.path;
-          C.push(nr(typeof A == "string" ? A : A.data).then((z) => {
-            o.mountExternalData(I, z);
+          C.push(nr(typeof A == "string" ? A : A.data).then((z2) => {
+            o.mountExternalData(I, z2);
           }));
         }
         await Promise.all(C);
       }
       for (let C of t?.executionProviders ?? []) if ((typeof C == "string" ? C : C.name) === "webnn") {
         if (o.shouldTransferToMLTensor = false, typeof C != "string") {
-          let I = C, z = I?.context, D = I?.gpuDevice, R = I?.deviceType, H = I?.powerPreference;
-          z ? o.currentContext = z : D ? o.currentContext = await o.webnnCreateMLContext(D) : o.currentContext = await o.webnnCreateMLContext({ deviceType: R, powerPreference: H });
+          let I = C, z2 = I?.context, D = I?.gpuDevice, R = I?.deviceType, H = I?.powerPreference;
+          z2 ? o.currentContext = z2 : D ? o.currentContext = await o.webnnCreateMLContext(D) : o.currentContext = await o.webnnCreateMLContext({ deviceType: R, powerPreference: H });
         } else o.currentContext = await o.webnnCreateMLContext();
         break;
       }
       a = await o._OrtCreateSession(n, r, s), o.webgpuOnCreateSession?.(a), a === 0 && ye("Can't create a session."), o.jsepOnCreateSession?.(), o.currentContext && (o.webnnRegisterMLContext(a, o.currentContext), o.currentContext = void 0, o.shouldTransferToMLTensor = true);
-      let [f, g] = wg(a), _ = !!t?.enableGraphCapture, b = [], w = [], x = [], v = [], $ = [];
+      let [f, g] = wg(a), _ = !!t?.enableGraphCapture, b = [], w = [], x2 = [], v = [], $ = [];
       for (let C = 0; C < f; C++) {
-        let [A, I, z] = sc(a, C);
+        let [A, I, z2] = sc(a, C);
         A === 0 && ye("Can't get an input name."), c.push(A);
         let D = o.UTF8ToString(A);
-        b.push(D), x.push(I === 0 ? { name: D, isTensor: false } : { name: D, isTensor: true, type: Je(I), shape: z });
+        b.push(D), x2.push(I === 0 ? { name: D, isTensor: false } : { name: D, isTensor: true, type: Je(I), shape: z2 });
       }
       for (let C = 0; C < g; C++) {
-        let [A, I, z] = sc(a, C + f);
+        let [A, I, z2] = sc(a, C + f);
         A === 0 && ye("Can't get an output name."), m.push(A);
         let D = o.UTF8ToString(A);
-        w.push(D), v.push(I === 0 ? { name: D, isTensor: false } : { name: D, isTensor: true, type: Je(I), shape: z });
+        w.push(D), v.push(I === 0 ? { name: D, isTensor: false } : { name: D, isTensor: true, type: Je(I), shape: z2 });
         {
           if (_ && t?.preferredOutputLocation === void 0) {
             $.push("gpu-buffer");
@@ -10632,7 +10665,7 @@ var Zn = L(() => {
         }
       }
       let T = null;
-      return $.some((C) => C === "gpu-buffer" || C === "ml-tensor" || C === "ml-tensor-cpu-output") && (u = o._OrtCreateBinding(a), u === 0 && ye("Can't create IO binding."), T = { handle: u, outputPreferredLocations: $, outputPreferredLocationsEncoded: $.map((C) => C === "ml-tensor-cpu-output" ? "ml-tensor" : C).map((C) => eo(C)) }), Rt.set(a, [a, c, m, T, _, false]), [a, b, w, x, v];
+      return $.some((C) => C === "gpu-buffer" || C === "ml-tensor" || C === "ml-tensor-cpu-output") && (u = o._OrtCreateBinding(a), u === 0 && ye("Can't create IO binding."), T = { handle: u, outputPreferredLocations: $, outputPreferredLocationsEncoded: $.map((C) => C === "ml-tensor-cpu-output" ? "ml-tensor" : C).map((C) => eo(C)) }), Rt.set(a, [a, c, m, T, _, false]), [a, b, w, x2, v];
     } catch (f) {
       throw c.forEach((g) => o._OrtFree(g)), m.forEach((g) => o._OrtFree(g)), u !== 0 && o._OrtReleaseBinding(u) !== 0 && ye("Can't release IO binding."), a !== 0 && o._OrtReleaseSession(a) !== 0 && ye("Can't release session."), f;
     } finally {
@@ -10680,18 +10713,18 @@ var Zn = L(() => {
           if ($(r, C) || T(r, C)) {
             let A = xt(c);
             b = St(A, m), g = "ml-tensor";
-            let I = u.webnnCreateTemporaryTensor, z = u.webnnUploadTensor;
-            if (!I || !z) throw new Error('Tensor location "ml-tensor" is not supported without using WebNN.');
+            let I = u.webnnCreateTemporaryTensor, z2 = u.webnnUploadTensor;
+            if (!I || !z2) throw new Error('Tensor location "ml-tensor" is not supported without using WebNN.');
             let D = await I(r, A, m);
-            z(D, new Uint8Array(v.buffer, v.byteOffset, v.byteLength)), _ = D;
+            z2(D, new Uint8Array(v.buffer, v.byteOffset, v.byteLength)), _ = D;
           } else b = v.byteLength, _ = u._malloc(b), n.push(_), u.HEAPU8.set(new Uint8Array(v.buffer, v.byteOffset, b), _);
         } else b = v.byteLength, _ = u._malloc(b), n.push(_), u.HEAPU8.set(new Uint8Array(v.buffer, v.byteOffset, b), _);
       }
     }
-    let w = u.stackSave(), x = u.stackAlloc(4 * m.length);
+    let w = u.stackSave(), x2 = u.stackAlloc(4 * m.length);
     try {
-      m.forEach(($, T) => u.setValue(x + T * d, $, d === 4 ? "i32" : "i64"));
-      let v = u._OrtCreateTensor(xt(c), _, b, x, m.length, eo(g));
+      m.forEach(($, T) => u.setValue(x2 + T * d, $, d === 4 ? "i32" : "i64"));
+      let v = u._OrtCreateTensor(xt(c), _, b, x2, m.length, eo(g));
       v === 0 && ye(`Can't create tensor for input/output. session=${r}, index=${a}.`), t.push(v);
     } finally {
       u.stackRestore(w);
@@ -10699,91 +10732,91 @@ var Zn = L(() => {
   }, Pr = async (e, t, n, r, o, a) => {
     let s = _e(), u = s.PTR_SIZE, d = Rt.get(e);
     if (!d) throw new Error(`cannot run inference. invalid session id: ${e}`);
-    let c = d[0], m = d[1], f = d[2], g = d[3], _ = d[4], b = d[5], w = t.length, x = r.length, v = 0, $ = [], T = [], C = [], A = [], I = s.stackSave(), z = s.stackAlloc(w * u), D = s.stackAlloc(w * u), R = s.stackAlloc(x * u), H = s.stackAlloc(x * u);
+    let c = d[0], m = d[1], f = d[2], g = d[3], _ = d[4], b = d[5], w = t.length, x2 = r.length, v = 0, $ = [], T = [], C = [], A = [], I = s.stackSave(), z2 = s.stackAlloc(w * u), D = s.stackAlloc(w * u), R = s.stackAlloc(x2 * u), H = s.stackAlloc(x2 * u);
     try {
       [v, $] = Va(a), wt("wasm prepareInputOutputTensor");
-      for (let F = 0; F < w; F++) await uc(n[F], T, A, e, m[t[F]], t[F], _);
-      for (let F = 0; F < x; F++) await uc(o[F], C, A, e, f[r[F]], w + r[F], _);
+      for (let F2 = 0; F2 < w; F2++) await uc(n[F2], T, A, e, m[t[F2]], t[F2], _);
+      for (let F2 = 0; F2 < x2; F2++) await uc(o[F2], C, A, e, f[r[F2]], w + r[F2], _);
       vt("wasm prepareInputOutputTensor");
-      for (let F = 0; F < w; F++) s.setValue(z + F * u, T[F], "*"), s.setValue(D + F * u, m[t[F]], "*");
-      for (let F = 0; F < x; F++) s.setValue(R + F * u, C[F], "*"), s.setValue(H + F * u, f[r[F]], "*");
+      for (let F2 = 0; F2 < w; F2++) s.setValue(z2 + F2 * u, T[F2], "*"), s.setValue(D + F2 * u, m[t[F2]], "*");
+      for (let F2 = 0; F2 < x2; F2++) s.setValue(R + F2 * u, C[F2], "*"), s.setValue(H + F2 * u, f[r[F2]], "*");
       if (g && !b) {
-        let { handle: F, outputPreferredLocations: me, outputPreferredLocationsEncoded: oe } = g;
+        let { handle: F2, outputPreferredLocations: me, outputPreferredLocationsEncoded: oe2 } = g;
         if (m.length !== w) throw new Error(`input count from feeds (${w}) is expected to be always equal to model's input count (${m.length}).`);
         wt("wasm bindInputsOutputs");
-        for (let j = 0; j < w; j++) {
-          let ie = t[j];
-          await s._OrtBindInput(F, m[ie], T[j]) !== 0 && ye(`Can't bind input[${j}] for session=${e}.`);
+        for (let j2 = 0; j2 < w; j2++) {
+          let ie = t[j2];
+          await s._OrtBindInput(F2, m[ie], T[j2]) !== 0 && ye(`Can't bind input[${j2}] for session=${e}.`);
         }
-        for (let j = 0; j < x; j++) {
-          let ie = r[j];
-          o[j]?.[3] ? s._OrtBindOutput(F, f[ie], C[j], 0) !== 0 && ye(`Can't bind pre-allocated output[${j}] for session=${e}.`) : s._OrtBindOutput(F, f[ie], 0, oe[ie]) !== 0 && ye(`Can't bind output[${j}] to ${me[j]} for session=${e}.`);
+        for (let j2 = 0; j2 < x2; j2++) {
+          let ie = r[j2];
+          o[j2]?.[3] ? s._OrtBindOutput(F2, f[ie], C[j2], 0) !== 0 && ye(`Can't bind pre-allocated output[${j2}] for session=${e}.`) : s._OrtBindOutput(F2, f[ie], 0, oe2[ie]) !== 0 && ye(`Can't bind output[${j2}] to ${me[j2]} for session=${e}.`);
         }
         vt("wasm bindInputsOutputs"), Rt.set(e, [c, m, f, g, _, true]);
       }
       s.jsepOnRunStart?.(c), s.webnnOnRunStart?.(c);
       let q;
-      g ? q = await s._OrtRunWithBinding(c, g.handle, x, R, v) : q = await s._OrtRun(c, D, z, w, H, x, R, v), q !== 0 && ye("failed to call OrtRun().");
+      g ? q = await s._OrtRunWithBinding(c, g.handle, x2, R, v) : q = await s._OrtRun(c, D, z2, w, H, x2, R, v), q !== 0 && ye("failed to call OrtRun().");
       let Y = [], ne = [];
       wt("wasm ProcessOutputTensor");
-      for (let F = 0; F < x; F++) {
-        let me = Number(s.getValue(R + F * u, "*"));
-        if (me === C[F]) {
-          Y.push(o[F]);
+      for (let F2 = 0; F2 < x2; F2++) {
+        let me = Number(s.getValue(R + F2 * u, "*"));
+        if (me === C[F2]) {
+          Y.push(o[F2]);
           continue;
         }
-        let oe = s.stackSave(), j = s.stackAlloc(4 * u), ie = false, Z, ce = 0;
+        let oe2 = s.stackSave(), j2 = s.stackAlloc(4 * u), ie = false, Z, ce = 0;
         try {
-          s._OrtGetTensorData(me, j, j + u, j + 2 * u, j + 3 * u) !== 0 && ye(`Can't access output tensor data on index ${F}.`);
-          let pe = u === 4 ? "i32" : "i64", J = Number(s.getValue(j, pe));
-          ce = s.getValue(j + u, "*");
-          let V = s.getValue(j + u * 2, "*"), O = Number(s.getValue(j + u * 3, pe)), X = [];
-          for (let xe = 0; xe < O; xe++) X.push(Number(s.getValue(V + xe * u, pe)));
+          s._OrtGetTensorData(me, j2, j2 + u, j2 + 2 * u, j2 + 3 * u) !== 0 && ye(`Can't access output tensor data on index ${F2}.`);
+          let pe2 = u === 4 ? "i32" : "i64", J = Number(s.getValue(j2, pe2));
+          ce = s.getValue(j2 + u, "*");
+          let V = s.getValue(j2 + u * 2, "*"), O = Number(s.getValue(j2 + u * 3, pe2)), X = [];
+          for (let xe2 = 0; xe2 < O; xe2++) X.push(Number(s.getValue(V + xe2 * u, pe2)));
           s._OrtFree(V) !== 0 && ye("Can't free memory for tensor dims.");
-          let ze = X.reduce((xe, fe) => xe * fe, 1);
+          let ze2 = X.reduce((xe2, fe) => xe2 * fe, 1);
           Z = Je(J);
-          let Oe = g?.outputPreferredLocations[r[F]];
+          let Oe = g?.outputPreferredLocations[r[F2]];
           if (Z === "string") {
             if (Oe === "gpu-buffer" || Oe === "ml-tensor") throw new Error("String tensor is not supported on GPU.");
-            let xe = [];
-            for (let fe = 0; fe < ze; fe++) {
-              let Fe = s.getValue(ce + fe * u, "*"), mt = s.getValue(ce + (fe + 1) * u, "*"), ft = fe === ze - 1 ? void 0 : mt - Fe;
-              xe.push(s.UTF8ToString(Fe, ft));
+            let xe2 = [];
+            for (let fe = 0; fe < ze2; fe++) {
+              let Fe = s.getValue(ce + fe * u, "*"), mt2 = s.getValue(ce + (fe + 1) * u, "*"), ft2 = fe === ze2 - 1 ? void 0 : mt2 - Fe;
+              xe2.push(s.UTF8ToString(Fe, ft2));
             }
-            Y.push([Z, X, xe, "cpu"]);
-          } else if (Oe === "gpu-buffer" && ze > 0) {
-            let xe = s.jsepGetBuffer;
-            if (!xe) throw new Error('preferredLocation "gpu-buffer" is not supported without using WebGPU.');
-            let fe = xe(ce), Fe = St(J, ze);
+            Y.push([Z, X, xe2, "cpu"]);
+          } else if (Oe === "gpu-buffer" && ze2 > 0) {
+            let xe2 = s.jsepGetBuffer;
+            if (!xe2) throw new Error('preferredLocation "gpu-buffer" is not supported without using WebGPU.');
+            let fe = xe2(ce), Fe = St(J, ze2);
             if (Fe === void 0 || !Rr(Z)) throw new Error(`Unsupported data type: ${Z}`);
             ie = true, Y.push([Z, X, { gpuBuffer: fe, download: s.jsepCreateDownloader(fe, Fe, Z), dispose: () => {
               s._OrtReleaseTensor(me) !== 0 && ye("Can't release tensor.");
             } }, "gpu-buffer"]);
-          } else if (Oe === "ml-tensor" && ze > 0) {
-            let xe = s.webnnEnsureTensor, fe = s.webnnIsGraphInputOutputTypeSupported;
-            if (!xe || !fe) throw new Error('preferredLocation "ml-tensor" is not supported without using WebNN.');
-            if (St(J, ze) === void 0 || !Ur(Z)) throw new Error(`Unsupported data type: ${Z}`);
+          } else if (Oe === "ml-tensor" && ze2 > 0) {
+            let xe2 = s.webnnEnsureTensor, fe = s.webnnIsGraphInputOutputTypeSupported;
+            if (!xe2 || !fe) throw new Error('preferredLocation "ml-tensor" is not supported without using WebNN.');
+            if (St(J, ze2) === void 0 || !Ur(Z)) throw new Error(`Unsupported data type: ${Z}`);
             if (!fe(e, Z, false)) throw new Error(`preferredLocation "ml-tensor" for ${Z} output is not supported by current WebNN Context.`);
-            let mt = await xe(e, ce, J, X, false);
-            ie = true, Y.push([Z, X, { mlTensor: mt, download: s.webnnCreateMLTensorDownloader(ce, Z), dispose: () => {
+            let mt2 = await xe2(e, ce, J, X, false);
+            ie = true, Y.push([Z, X, { mlTensor: mt2, download: s.webnnCreateMLTensorDownloader(ce, Z), dispose: () => {
               s.webnnReleaseTensorId(ce), s._OrtReleaseTensor(me);
             } }, "ml-tensor"]);
-          } else if (Oe === "ml-tensor-cpu-output" && ze > 0) {
-            let xe = s.webnnCreateMLTensorDownloader(ce, Z)(), fe = Y.length;
+          } else if (Oe === "ml-tensor-cpu-output" && ze2 > 0) {
+            let xe2 = s.webnnCreateMLTensorDownloader(ce, Z)(), fe = Y.length;
             ie = true, ne.push((async () => {
-              let Fe = [fe, await xe];
+              let Fe = [fe, await xe2];
               return s.webnnReleaseTensorId(ce), s._OrtReleaseTensor(me), Fe;
             })()), Y.push([Z, X, [], "cpu"]);
           } else {
-            let xe = Gt(Z), fe = new xe(ze);
+            let xe2 = Gt(Z), fe = new xe2(ze2);
             new Uint8Array(fe.buffer, fe.byteOffset, fe.byteLength).set(s.HEAPU8.subarray(ce, ce + fe.byteLength)), Y.push([Z, X, fe, "cpu"]);
           }
         } finally {
-          s.stackRestore(oe), Z === "string" && ce && s._free(ce), ie || s._OrtReleaseTensor(me);
+          s.stackRestore(oe2), Z === "string" && ce && s._free(ce), ie || s._OrtReleaseTensor(me);
         }
       }
       g && !_ && (s._OrtClearBoundOutputs(g.handle) !== 0 && ye("Can't clear bound outputs."), Rt.set(e, [c, m, f, g, _, false]));
-      for (let [F, me] of await Promise.all(ne)) Y[F][2] = me;
+      for (let [F2, me] of await Promise.all(ne)) Y[F2][2] = me;
       return vt("wasm ProcessOutputTensor"), Y;
     } finally {
       s.webnnOnRunEnd?.(c), s.stackRestore(I), T.forEach((q) => s._OrtReleaseTensor(q)), C.forEach((q) => s._OrtReleaseTensor(q)), A.forEach((q) => s._free(q)), v !== 0 && s._OrtReleaseRunOptions(v), $.forEach((q) => s._free(q));
@@ -11044,7 +11077,7 @@ function abortable(task, signal, dispose) {
     }, reject2).finally(() => signal.removeEventListener("abort", abort));
   });
 }
-function createLandmarkModelLoader(directory, classes) {
+function createLandmarkModelLoader(directory, classes, startRuntime5) {
   let pending2 = null;
   let ready = null;
   return function loadModel6(signal) {
@@ -11056,12 +11089,14 @@ function createLandmarkModelLoader(directory, classes) {
       const attempt2 = { controller, promise: null };
       pending2 = attempt2;
       attempt2.promise = (async () => {
+        const runtime = startRuntime5?.();
         const labelBytes = await downloadModelBytes(`${directory}/labels.json`, { signal: controller.signal, maxBytes: 1024 * 1024 });
         const labels = JSON.parse(new TextDecoder().decode(labelBytes));
         if (!Array.isArray(labels) || labels.length !== classes || labels.some((label) => typeof label !== "string" || !label.trim()) || new Set(labels).size !== classes) {
           throw new Error(`Expected ${classes} distinct, nonempty model labels`);
         }
-        const bytes = await downloadModelBytes(`${directory}/model.onnx`, { signal: controller.signal });
+        const bytes = await downloadModelBytes(`${directory}/model.onnx`, { signal: controller.signal, retries: 2 });
+        await runtime;
         controller.signal.throwIfAborted();
         const compilation = new AbortController();
         const abort2 = () => compilation.abort(controller.signal.reason);
@@ -11118,7 +11153,7 @@ function waitForRun(lane, signal) {
     else signal?.addEventListener("abort", abort, { once: true });
   });
 }
-async function withLandmarkInference(session, options, run) {
+async function withLandmarkInference(session, options, run2) {
   options.signal?.throwIfAborted();
   options.onPhase?.("inference");
   let previous;
@@ -11130,7 +11165,7 @@ async function withLandmarkInference(session, options, run) {
   const lane = { waiters: /* @__PURE__ */ new Set() };
   running.set(session, lane);
   try {
-    const result = await run();
+    const result = await run2();
     options.signal?.throwIfAborted();
     return result;
   } finally {
@@ -11139,13 +11174,25 @@ async function withLandmarkInference(session, options, run) {
   }
 }
 
+// lib/onnx-binary.ts
+function onnxBinary(file) {
+  let pending2;
+  return (env) => pending2 ?? (pending2 = downloadModelBytes(`/workers/${file}`, { maxBytes: 32 * 1024 * 1024, retries: 2 }).then((bytes) => {
+    env.wasm.wasmBinary = bytes;
+  }).catch(() => {
+    pending2 = void 0;
+  }));
+}
+
 // lib/isl263-runtime.ts
 var FRAME_COUNT = 200;
 var FEATURES_PER_FRAME = 134;
 var MIN_VISIBLE_FRAMES = 16;
 var MIN_CONFIDENCE = 0.78;
 var MIN_MARGIN = 0.18;
-var loadModel2 = createLandmarkModelLoader("/models/isl263-include", 263);
+var startRuntime = onnxBinary("ort-wasm-simd-threaded.jsep.wasm");
+var loadModel2 = createLandmarkModelLoader("/models/isl263-include", 263, () => startRuntime(we));
+var prepareIsl263 = () => loadModel2().then(() => void 0);
 async function recognizeIsl263(sequence, options = {}) {
   const prepared = prepareIncludeInput(sequence);
   if (prepared.visibleFrames < MIN_VISIBLE_FRAMES) return null;
@@ -11226,7 +11273,9 @@ var FRAMES = 16;
 var LANDMARKS = 60;
 var MIN_CONFIDENCE2 = 0.82;
 var MIN_MARGIN2 = 0.14;
-var loadModel3 = createLandmarkModelLoader("/models/bsl1064-pose2sign", 1064);
+var startRuntime2 = onnxBinary("ort-wasm-simd-threaded.jsep.wasm");
+var loadModel3 = createLandmarkModelLoader("/models/bsl1064-pose2sign", 1064, () => startRuntime2(we));
+var prepareBsl1064 = () => loadModel3().then(() => void 0);
 async function recognizeBsl1064(sequence, options = {}) {
   if (sequence.length < FRAMES) return null;
   options.onPhase?.("loading");
@@ -11300,7 +11349,9 @@ var FEATURES = LANDMARKS2 * 3;
 var MIN_CONFIDENCE3 = 0.76;
 var MIN_MARGIN3 = 0.16;
 var POSE_INDICES = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
-var loadModel4 = createLandmarkModelLoader("/models/lse300-swl", 300);
+var startRuntime3 = onnxBinary("ort-wasm-simd-threaded.jsep.wasm");
+var loadModel4 = createLandmarkModelLoader("/models/lse300-swl", 300, () => startRuntime3(we));
+var prepareLse300 = () => loadModel4().then(() => void 0);
 async function recognizeLse300(sequence, options = {}) {
   if (sequence.length < 18) return null;
   options.onPhase?.("loading");
@@ -11485,9 +11536,9 @@ var TemplateMatchingClient = class {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
   }
-  armTimeout(ms2) {
+  armTimeout(ms3) {
     this.clearTimer();
-    this.timer = setTimeout(() => this.fail("Template matching timed out. Retrying shortly\u2026"), ms2);
+    this.timer = setTimeout(() => this.fail("Template matching timed out. Retrying shortly\u2026"), ms3);
   }
   dispose() {
     this.clearTimer();
@@ -15240,27 +15291,27 @@ function prepareClip(frames2, tmax = TMAX) {
     const n = seg.length;
     seg = Array.from({ length: tmax }, (_, k) => seg[Math.floor(k * (n - 1) / Math.max(tmax - 1, 1) + 0.5)]);
   }
-  const x = new Float32Array(tmax * N_POINTS * 3), valid = new Float32Array(tmax * N_POINTS), fmask = new Float32Array(tmax);
+  const x2 = new Float32Array(tmax * N_POINTS * 3), valid = new Float32Array(tmax * N_POINTS), fmask = new Float32Array(tmax);
   seg.forEach((f, t) => {
     fmask[t] = 1;
     for (let i = 0; i < N_POINTS; i++) {
       if (!finite3(f, i)) continue;
       valid[t * N_POINTS + i] = 1;
       const o = (t * N_POINTS + i) * 3;
-      x[o] = f[i * 3];
-      x[o + 1] = f[i * 3 + 1];
-      x[o + 2] = f[i * 3 + 2];
+      x2[o] = f[i * 3];
+      x2[o + 1] = f[i * 3 + 1];
+      x2[o + 2] = f[i * 3 + 2];
     }
   });
-  return { x, valid, fmask, span: [a, b], frames: seg.length };
+  return { x: x2, valid, fmask, span: [a, b], frames: seg.length };
 }
 function resampleTo15Hz(samples, t0 = samples[0]?.t, t1 = samples.at(-1)?.t) {
   if (!samples.length) return [];
   const out = [], step = 1e3 / FPS;
-  let j = 0;
+  let j2 = 0;
   for (let t = t0; t <= t1 + 1e-6; t += step) {
-    while (j + 1 < samples.length && samples[j + 1].t <= t) j++;
-    const A = samples[j], B = samples[Math.min(j + 1, samples.length - 1)];
+    while (j2 + 1 < samples.length && samples[j2 + 1].t <= t) j2++;
+    const A = samples[j2], B = samples[Math.min(j2 + 1, samples.length - 1)];
     const f = new Float32Array(N_POINTS * 3).fill(NaN);
     const w = B.t > A.t ? Math.min(1, Math.max(0, (t - A.t) / (B.t - A.t))) : 0;
     for (let i = 0; i < N_POINTS; i++) {
@@ -15277,12 +15328,12 @@ function resampleTo15Hz(samples, t0 = samples[0]?.t, t1 = samples.at(-1)?.t) {
   return out;
 }
 function signingEvidence(f) {
-  const ls2 = 42 + 7, rs2 = 42 + 8;
-  const haveSh = Number.isFinite(f[ls2 * 3 + 1]) && Number.isFinite(f[rs2 * 3 + 1]);
+  const ls2 = 42 + 7, rs3 = 42 + 8;
+  const haveSh = Number.isFinite(f[ls2 * 3 + 1]) && Number.isFinite(f[rs3 * 3 + 1]);
   let limit = Infinity;
   if (haveSh) {
-    const sw = Math.hypot(f[ls2 * 3] - f[rs2 * 3], f[ls2 * 3 + 1] - f[rs2 * 3 + 1]);
-    limit = (f[ls2 * 3 + 1] + f[rs2 * 3 + 1]) / 2 + 1.3 * sw;
+    const sw = Math.hypot(f[ls2 * 3] - f[rs3 * 3], f[ls2 * 3 + 1] - f[rs3 * 3 + 1]);
+    limit = (f[ls2 * 3 + 1] + f[rs3 * 3 + 1]) / 2 + 1.3 * sw;
   }
   for (const w of [0, 21]) if (Number.isFinite(f[w * 3 + 1]) && f[w * 3 + 1] < limit) return true;
   return false;
@@ -15301,6 +15352,7 @@ var AslV31Segmenter = class {
     this.waitingForRestSince = null;
     /** Session counters for developer diagnostics; reset() keeps them, resetStats() clears them. */
     this.stats = { opened: 0, completed: 0, capped: 0, tooFewHands: 0 };
+    this.options = options;
     this.restAware = options.restAware ?? true;
   }
   resetStats() {
@@ -15342,8 +15394,13 @@ var AslV31Segmenter = class {
     if (!this.active) return { reason: anyHand ? "idle" : "hands" };
     if (signing) this.active.lastHand = timestamp;
     const { start, lastHand } = this.active;
-    const ended = !signing && timestamp - lastHand > HAND_GAP_MS;
-    const reachedLimit = timestamp - start > MAX_SEGMENT_MS;
+    let gap = this.options.closeMs ?? HAND_GAP_MS;
+    if (this.options.adaptive && !signing && timestamp - lastHand > 350) {
+      const rest = this.samples.filter((s) => s.t > lastHand);
+      if (rest.length >= 3 && stableRest(rest.slice(-3))) gap = 350;
+    }
+    const ended = !signing && timestamp - lastHand > gap;
+    const reachedLimit = timestamp - start > (this.options.capMs ?? MAX_SEGMENT_MS);
     if (!ended && !reachedLimit) return { reason: "moving" };
     this.active = null;
     if (!ended) {
@@ -15353,25 +15410,2330 @@ var AslV31Segmenter = class {
     const end = Math.min(timestamp, lastHand + MARGIN_MS);
     const segment = this.samples.filter((sample) => sample.t >= start - MARGIN_MS && sample.t <= end);
     this.samples = this.samples.filter((sample) => sample.t > lastHand);
-    if (segment.filter((sample) => hasHand(sample.f)).length < MIN_OBSERVED_HAND_FRAMES) {
+    const observedHands = segment.filter((sample) => hasHand(sample.f)).length;
+    if (observedHands < MIN_OBSERVED_HAND_FRAMES) {
       this.stats.tooFewHands++;
       return { reason: "hands" };
     }
     this.stats.completed++;
-    return { reason: "ready", clip: resampleTo15Hz(segment) };
+    return {
+      reason: "ready",
+      clip: resampleTo15Hz(segment),
+      observedHands,
+      observed: this.options.includeObservations ? segment.map((s) => s.f) : void 0
+    };
   }
 };
+function stableRest(samples) {
+  if (samples.every((s) => !hasHand(s.f))) return true;
+  for (const point3 of [0, 4, 8, 12, 16, 20, 21, 25, 29, 33, 37, 41]) {
+    const i = point3 * 3;
+    if (samples.every((s) => !Number.isFinite(s.f[i]))) continue;
+    const speed = (a, b) => Math.hypot(b.f[i] - a.f[i], b.f[i + 1] - a.f[i + 1]) * 1e3 / (b.t - a.t);
+    const v1 = speed(samples[0], samples[1]), v2 = speed(samples[1], samples[2]);
+    if (!(Math.max(v1, v2) < 0.18 && Math.abs(v2 - v1) < 0.08)) return false;
+  }
+  return true;
+}
+
+// node_modules/onnxruntime-web/dist/ort.wasm.bundle.min.mjs
+var Ft2 = Object.defineProperty;
+var zo2 = Object.getOwnPropertyDescriptor;
+var Ho = Object.getOwnPropertyNames;
+var Vo = Object.prototype.hasOwnProperty;
+var Nt = ((t) => typeof __require < "u" ? __require : typeof Proxy < "u" ? new Proxy(t, { get: (r, s) => (typeof __require < "u" ? __require : r)[s] }) : t)(function(t) {
+  if (typeof __require < "u") return __require.apply(this, arguments);
+  throw Error('Dynamic require of "' + t + '" is not supported');
+});
+var L2 = (t, r) => () => (t && (r = t(t = 0)), r);
+var Xe = (t, r) => {
+  for (var s in r) Ft2(t, s, { get: r[s], enumerable: true });
+};
+var jo = (t, r, s, n) => {
+  if (r && typeof r == "object" || typeof r == "function") for (let a of Ho(r)) !Vo.call(t, a) && a !== s && Ft2(t, a, { get: () => r[a], enumerable: !(n = zo2(r, a)) || n.enumerable });
+  return t;
+};
+var kt2 = (t) => jo(Ft2({}, "__esModule", { value: true }), t);
+var Qe2;
+var we2;
+var Ge;
+var Yo;
+var Qr2;
+var Wt2 = L2(() => {
+  "use strict";
+  Qe2 = /* @__PURE__ */ new Map(), we2 = [], Ge = (t, r, s) => {
+    if (r && typeof r.init == "function" && typeof r.createInferenceSessionHandler == "function") {
+      let n = Qe2.get(t);
+      if (n === void 0) Qe2.set(t, { backend: r, priority: s });
+      else {
+        if (n.priority > s) return;
+        if (n.priority === s && n.backend !== r) throw new Error(`cannot register backend "${t}" using priority ${s}`);
+      }
+      if (s >= 0) {
+        let a = we2.indexOf(t);
+        a !== -1 && we2.splice(a, 1);
+        for (let c = 0; c < we2.length; c++) if (Qe2.get(we2[c]).priority <= s) {
+          we2.splice(c, 0, t);
+          return;
+        }
+        we2.push(t);
+      }
+      return;
+    }
+    throw new TypeError("not a valid backend");
+  }, Yo = async (t) => {
+    let r = Qe2.get(t);
+    if (!r) return "backend not found.";
+    if (r.initialized) return r.backend;
+    if (r.aborted) return r.error;
+    {
+      let s = !!r.initPromise;
+      try {
+        return s || (r.initPromise = r.backend.init(t)), await r.initPromise, r.initialized = true, r.backend;
+      } catch (n) {
+        return s || (r.error = `${n}`, r.aborted = true), r.error;
+      } finally {
+        delete r.initPromise;
+      }
+    }
+  }, Qr2 = async (t) => {
+    let r = t.executionProviders || [], s = r.map((d) => typeof d == "string" ? d : d.name), n = s.length === 0 ? we2 : s, a, c = [], f = /* @__PURE__ */ new Set();
+    for (let d of n) {
+      let m = await Yo(d);
+      typeof m == "string" ? c.push({ name: d, err: m }) : (a || (a = m), a === m && f.add(d));
+    }
+    if (!a) throw new Error(`no available backend found. ERR: ${c.map((d) => `[${d.name}] ${d.err}`).join(", ")}`);
+    for (let { name: d, err: m } of c) s.includes(d) && console.warn(`removing requested execution provider "${d}" from session options because it is not available: ${m}`);
+    let i = r.filter((d) => f.has(typeof d == "string" ? d : d.name));
+    return [a, new Proxy(t, { get: (d, m) => m === "executionProviders" ? i : Reflect.get(d, m) })];
+  };
+});
+var Zr2 = L2(() => {
+  "use strict";
+  Wt2();
+});
+var Kr2;
+var en2 = L2(() => {
+  "use strict";
+  Kr2 = "1.23.2";
+});
+var tn2;
+var z;
+var Gt2 = L2(() => {
+  "use strict";
+  en2();
+  tn2 = "warning", z = { wasm: {}, webgl: {}, webgpu: {}, versions: { common: Kr2 }, set logLevel(t) {
+    if (t !== void 0) {
+      if (typeof t != "string" || ["verbose", "info", "warning", "error", "fatal"].indexOf(t) === -1) throw new Error(`Unsupported logging level: ${t}`);
+      tn2 = t;
+    }
+  }, get logLevel() {
+    return tn2;
+  } };
+  Object.defineProperty(z, "logLevel", { enumerable: true });
+});
+var F;
+var rn2 = L2(() => {
+  "use strict";
+  Gt2();
+  F = z;
+});
+var nn2;
+var on2;
+var sn2 = L2(() => {
+  "use strict";
+  nn2 = (t, r) => {
+    let s = typeof document < "u" ? document.createElement("canvas") : new OffscreenCanvas(1, 1);
+    s.width = t.dims[3], s.height = t.dims[2];
+    let n = s.getContext("2d");
+    if (n != null) {
+      let a, c;
+      r?.tensorLayout !== void 0 && r.tensorLayout === "NHWC" ? (a = t.dims[2], c = t.dims[3]) : (a = t.dims[3], c = t.dims[2]);
+      let f = r?.format !== void 0 ? r.format : "RGB", i = r?.norm, d, m;
+      i === void 0 || i.mean === void 0 ? d = [255, 255, 255, 255] : typeof i.mean == "number" ? d = [i.mean, i.mean, i.mean, i.mean] : (d = [i.mean[0], i.mean[1], i.mean[2], 0], i.mean[3] !== void 0 && (d[3] = i.mean[3])), i === void 0 || i.bias === void 0 ? m = [0, 0, 0, 0] : typeof i.bias == "number" ? m = [i.bias, i.bias, i.bias, i.bias] : (m = [i.bias[0], i.bias[1], i.bias[2], 0], i.bias[3] !== void 0 && (m[3] = i.bias[3]));
+      let h = c * a, b = 0, w = h, y = h * 2, O = -1;
+      f === "RGBA" ? (b = 0, w = h, y = h * 2, O = h * 3) : f === "RGB" ? (b = 0, w = h, y = h * 2) : f === "RBG" && (b = 0, y = h, w = h * 2);
+      for (let v = 0; v < c; v++) for (let U = 0; U < a; U++) {
+        let S = (t.data[b++] - m[0]) * d[0], T = (t.data[w++] - m[1]) * d[1], M = (t.data[y++] - m[2]) * d[2], B = O === -1 ? 255 : (t.data[O++] - m[3]) * d[3];
+        n.fillStyle = "rgba(" + S + "," + T + "," + M + "," + B + ")", n.fillRect(U, v, 1, 1);
+      }
+      if ("toDataURL" in s) return s.toDataURL();
+      throw new Error("toDataURL is not supported");
+    } else throw new Error("Can not access image data");
+  }, on2 = (t, r) => {
+    let s = typeof document < "u" ? document.createElement("canvas").getContext("2d") : new OffscreenCanvas(1, 1).getContext("2d"), n;
+    if (s != null) {
+      let a, c, f;
+      r?.tensorLayout !== void 0 && r.tensorLayout === "NHWC" ? (a = t.dims[2], c = t.dims[1], f = t.dims[3]) : (a = t.dims[3], c = t.dims[2], f = t.dims[1]);
+      let i = r !== void 0 && r.format !== void 0 ? r.format : "RGB", d = r?.norm, m, h;
+      d === void 0 || d.mean === void 0 ? m = [255, 255, 255, 255] : typeof d.mean == "number" ? m = [d.mean, d.mean, d.mean, d.mean] : (m = [d.mean[0], d.mean[1], d.mean[2], 255], d.mean[3] !== void 0 && (m[3] = d.mean[3])), d === void 0 || d.bias === void 0 ? h = [0, 0, 0, 0] : typeof d.bias == "number" ? h = [d.bias, d.bias, d.bias, d.bias] : (h = [d.bias[0], d.bias[1], d.bias[2], 0], d.bias[3] !== void 0 && (h[3] = d.bias[3]));
+      let b = c * a;
+      if (r !== void 0 && (r.format !== void 0 && f === 4 && r.format !== "RGBA" || f === 3 && r.format !== "RGB" && r.format !== "BGR")) throw new Error("Tensor format doesn't match input tensor dims");
+      let w = 4, y = 0, O = 1, v = 2, U = 3, S = 0, T = b, M = b * 2, B = -1;
+      i === "RGBA" ? (S = 0, T = b, M = b * 2, B = b * 3) : i === "RGB" ? (S = 0, T = b, M = b * 2) : i === "RBG" && (S = 0, M = b, T = b * 2), n = s.createImageData(a, c);
+      for (let D = 0; D < c * a; y += w, O += w, v += w, U += w, D++) n.data[y] = (t.data[S++] - h[0]) * m[0], n.data[O] = (t.data[T++] - h[1]) * m[1], n.data[v] = (t.data[M++] - h[2]) * m[2], n.data[U] = B === -1 ? 255 : (t.data[B++] - h[3]) * m[3];
+    } else throw new Error("Can not access image data");
+    return n;
+  };
+});
+var $t2;
+var an2;
+var un2;
+var fn2;
+var cn2;
+var ln2;
+var dn2 = L2(() => {
+  "use strict";
+  Ze2();
+  $t2 = (t, r) => {
+    if (t === void 0) throw new Error("Image buffer must be defined");
+    if (r.height === void 0 || r.width === void 0) throw new Error("Image height and width must be defined");
+    if (r.tensorLayout === "NHWC") throw new Error("NHWC Tensor layout is not supported yet");
+    let { height: s, width: n } = r, a = r.norm ?? { mean: 255, bias: 0 }, c, f;
+    typeof a.mean == "number" ? c = [a.mean, a.mean, a.mean, a.mean] : c = [a.mean[0], a.mean[1], a.mean[2], a.mean[3] ?? 255], typeof a.bias == "number" ? f = [a.bias, a.bias, a.bias, a.bias] : f = [a.bias[0], a.bias[1], a.bias[2], a.bias[3] ?? 0];
+    let i = r.format !== void 0 ? r.format : "RGBA", d = r.tensorFormat !== void 0 && r.tensorFormat !== void 0 ? r.tensorFormat : "RGB", m = s * n, h = d === "RGBA" ? new Float32Array(m * 4) : new Float32Array(m * 3), b = 4, w = 0, y = 1, O = 2, v = 3, U = 0, S = m, T = m * 2, M = -1;
+    i === "RGB" && (b = 3, w = 0, y = 1, O = 2, v = -1), d === "RGBA" ? M = m * 3 : d === "RBG" ? (U = 0, T = m, S = m * 2) : d === "BGR" && (T = 0, S = m, U = m * 2);
+    for (let D = 0; D < m; D++, w += b, O += b, y += b, v += b) h[U++] = (t[w] + f[0]) / c[0], h[S++] = (t[y] + f[1]) / c[1], h[T++] = (t[O] + f[2]) / c[2], M !== -1 && v !== -1 && (h[M++] = (t[v] + f[3]) / c[3]);
+    return d === "RGBA" ? new j("float32", h, [1, 4, s, n]) : new j("float32", h, [1, 3, s, n]);
+  }, an2 = async (t, r) => {
+    let s = typeof HTMLImageElement < "u" && t instanceof HTMLImageElement, n = typeof ImageData < "u" && t instanceof ImageData, a = typeof ImageBitmap < "u" && t instanceof ImageBitmap, c = typeof t == "string", f, i = r ?? {}, d = () => {
+      if (typeof document < "u") return document.createElement("canvas");
+      if (typeof OffscreenCanvas < "u") return new OffscreenCanvas(1, 1);
+      throw new Error("Canvas is not supported");
+    }, m = (h) => typeof HTMLCanvasElement < "u" && h instanceof HTMLCanvasElement || h instanceof OffscreenCanvas ? h.getContext("2d") : null;
+    if (s) {
+      let h = d();
+      h.width = t.width, h.height = t.height;
+      let b = m(h);
+      if (b != null) {
+        let w = t.height, y = t.width;
+        if (r !== void 0 && r.resizedHeight !== void 0 && r.resizedWidth !== void 0 && (w = r.resizedHeight, y = r.resizedWidth), r !== void 0) {
+          if (i = r, r.tensorFormat !== void 0) throw new Error("Image input config format must be RGBA for HTMLImageElement");
+          i.tensorFormat = "RGBA", i.height = w, i.width = y;
+        } else i.tensorFormat = "RGBA", i.height = w, i.width = y;
+        b.drawImage(t, 0, 0), f = b.getImageData(0, 0, y, w).data;
+      } else throw new Error("Can not access image data");
+    } else if (n) {
+      let h, b;
+      if (r !== void 0 && r.resizedWidth !== void 0 && r.resizedHeight !== void 0 ? (h = r.resizedHeight, b = r.resizedWidth) : (h = t.height, b = t.width), r !== void 0 && (i = r), i.format = "RGBA", i.height = h, i.width = b, r !== void 0) {
+        let w = d();
+        w.width = b, w.height = h;
+        let y = m(w);
+        if (y != null) y.putImageData(t, 0, 0), f = y.getImageData(0, 0, b, h).data;
+        else throw new Error("Can not access image data");
+      } else f = t.data;
+    } else if (a) {
+      if (r === void 0) throw new Error("Please provide image config with format for Imagebitmap");
+      let h = d();
+      h.width = t.width, h.height = t.height;
+      let b = m(h);
+      if (b != null) {
+        let w = t.height, y = t.width;
+        return b.drawImage(t, 0, 0, y, w), f = b.getImageData(0, 0, y, w).data, i.height = w, i.width = y, $t2(f, i);
+      } else throw new Error("Can not access image data");
+    } else {
+      if (c) return new Promise((h, b) => {
+        let w = d(), y = m(w);
+        if (!t || !y) return b();
+        let O = new Image();
+        O.crossOrigin = "Anonymous", O.src = t, O.onload = () => {
+          w.width = O.width, w.height = O.height, y.drawImage(O, 0, 0, w.width, w.height);
+          let v = y.getImageData(0, 0, w.width, w.height);
+          i.height = w.height, i.width = w.width, h($t2(v.data, i));
+        };
+      });
+      throw new Error("Input data provided is not supported - aborted tensor creation");
+    }
+    if (f !== void 0) return $t2(f, i);
+    throw new Error("Input data provided is not supported - aborted tensor creation");
+  }, un2 = (t, r) => {
+    let { width: s, height: n, download: a, dispose: c } = r, f = [1, n, s, 4];
+    return new j({ location: "texture", type: "float32", texture: t, dims: f, download: a, dispose: c });
+  }, fn2 = (t, r) => {
+    let { dataType: s, dims: n, download: a, dispose: c } = r;
+    return new j({ location: "gpu-buffer", type: s ?? "float32", gpuBuffer: t, dims: n, download: a, dispose: c });
+  }, cn2 = (t, r) => {
+    let { dataType: s, dims: n, download: a, dispose: c } = r;
+    return new j({ location: "ml-tensor", type: s ?? "float32", mlTensor: t, dims: n, download: a, dispose: c });
+  }, ln2 = (t, r, s) => new j({ location: "cpu-pinned", type: t, data: r, dims: s ?? [r.length] });
+});
+var be2;
+var $e;
+var pn2;
+var mn2;
+var hn2 = L2(() => {
+  "use strict";
+  be2 = /* @__PURE__ */ new Map([["float32", Float32Array], ["uint8", Uint8Array], ["int8", Int8Array], ["uint16", Uint16Array], ["int16", Int16Array], ["int32", Int32Array], ["bool", Uint8Array], ["float64", Float64Array], ["uint32", Uint32Array], ["int4", Uint8Array], ["uint4", Uint8Array]]), $e = /* @__PURE__ */ new Map([[Float32Array, "float32"], [Uint8Array, "uint8"], [Int8Array, "int8"], [Uint16Array, "uint16"], [Int16Array, "int16"], [Int32Array, "int32"], [Float64Array, "float64"], [Uint32Array, "uint32"]]), pn2 = false, mn2 = () => {
+    if (!pn2) {
+      pn2 = true;
+      let t = typeof BigInt64Array < "u" && BigInt64Array.from, r = typeof BigUint64Array < "u" && BigUint64Array.from, s = globalThis.Float16Array, n = typeof s < "u" && s.from;
+      t && (be2.set("int64", BigInt64Array), $e.set(BigInt64Array, "int64")), r && (be2.set("uint64", BigUint64Array), $e.set(BigUint64Array, "uint64")), n ? (be2.set("float16", s), $e.set(s, "float16")) : be2.set("float16", Uint16Array);
+    }
+  };
+});
+var wn;
+var bn;
+var gn2 = L2(() => {
+  "use strict";
+  Ze2();
+  wn = (t) => {
+    let r = 1;
+    for (let s = 0; s < t.length; s++) {
+      let n = t[s];
+      if (typeof n != "number" || !Number.isSafeInteger(n)) throw new TypeError(`dims[${s}] must be an integer, got: ${n}`);
+      if (n < 0) throw new RangeError(`dims[${s}] must be a non-negative integer, got: ${n}`);
+      r *= n;
+    }
+    return r;
+  }, bn = (t, r) => {
+    switch (t.location) {
+      case "cpu":
+        return new j(t.type, t.data, r);
+      case "cpu-pinned":
+        return new j({ location: "cpu-pinned", data: t.data, type: t.type, dims: r });
+      case "texture":
+        return new j({ location: "texture", texture: t.texture, type: t.type, dims: r });
+      case "gpu-buffer":
+        return new j({ location: "gpu-buffer", gpuBuffer: t.gpuBuffer, type: t.type, dims: r });
+      case "ml-tensor":
+        return new j({ location: "ml-tensor", mlTensor: t.mlTensor, type: t.type, dims: r });
+      default:
+        throw new Error(`tensorReshape: tensor location ${t.location} is not supported`);
+    }
+  };
+});
+var j;
+var Ze2 = L2(() => {
+  "use strict";
+  sn2();
+  dn2();
+  hn2();
+  gn2();
+  j = class {
+    constructor(r, s, n) {
+      mn2();
+      let a, c;
+      if (typeof r == "object" && "location" in r) switch (this.dataLocation = r.location, a = r.type, c = r.dims, r.location) {
+        case "cpu-pinned": {
+          let i = be2.get(a);
+          if (!i) throw new TypeError(`unsupported type "${a}" to create tensor from pinned buffer`);
+          if (!(r.data instanceof i)) throw new TypeError(`buffer should be of type ${i.name}`);
+          this.cpuData = r.data;
+          break;
+        }
+        case "texture": {
+          if (a !== "float32") throw new TypeError(`unsupported type "${a}" to create tensor from texture`);
+          this.gpuTextureData = r.texture, this.downloader = r.download, this.disposer = r.dispose;
+          break;
+        }
+        case "gpu-buffer": {
+          if (a !== "float32" && a !== "float16" && a !== "int32" && a !== "int64" && a !== "uint32" && a !== "uint8" && a !== "bool" && a !== "uint4" && a !== "int4") throw new TypeError(`unsupported type "${a}" to create tensor from gpu buffer`);
+          this.gpuBufferData = r.gpuBuffer, this.downloader = r.download, this.disposer = r.dispose;
+          break;
+        }
+        case "ml-tensor": {
+          if (a !== "float32" && a !== "float16" && a !== "int32" && a !== "int64" && a !== "uint32" && a !== "uint64" && a !== "int8" && a !== "uint8" && a !== "bool" && a !== "uint4" && a !== "int4") throw new TypeError(`unsupported type "${a}" to create tensor from MLTensor`);
+          this.mlTensorData = r.mlTensor, this.downloader = r.download, this.disposer = r.dispose;
+          break;
+        }
+        default:
+          throw new Error(`Tensor constructor: unsupported location '${this.dataLocation}'`);
+      }
+      else {
+        let i, d;
+        if (typeof r == "string") if (a = r, d = n, r === "string") {
+          if (!Array.isArray(s)) throw new TypeError("A string tensor's data must be a string array.");
+          i = s;
+        } else {
+          let m = be2.get(r);
+          if (m === void 0) throw new TypeError(`Unsupported tensor type: ${r}.`);
+          if (Array.isArray(s)) {
+            if (r === "float16" && m === Uint16Array || r === "uint4" || r === "int4") throw new TypeError(`Creating a ${r} tensor from number array is not supported. Please use ${m.name} as data.`);
+            r === "uint64" || r === "int64" ? i = m.from(s, BigInt) : i = m.from(s);
+          } else if (s instanceof m) i = s;
+          else if (s instanceof Uint8ClampedArray) if (r === "uint8") i = Uint8Array.from(s);
+          else throw new TypeError("A Uint8ClampedArray tensor's data must be type of uint8");
+          else if (r === "float16" && s instanceof Uint16Array && m !== Uint16Array) i = new globalThis.Float16Array(s.buffer, s.byteOffset, s.length);
+          else throw new TypeError(`A ${a} tensor's data must be type of ${m}`);
+        }
+        else if (d = s, Array.isArray(r)) {
+          if (r.length === 0) throw new TypeError("Tensor type cannot be inferred from an empty array.");
+          let m = typeof r[0];
+          if (m === "string") a = "string", i = r;
+          else if (m === "boolean") a = "bool", i = Uint8Array.from(r);
+          else throw new TypeError(`Invalid element type of data array: ${m}.`);
+        } else if (r instanceof Uint8ClampedArray) a = "uint8", i = Uint8Array.from(r);
+        else {
+          let m = $e.get(r.constructor);
+          if (m === void 0) throw new TypeError(`Unsupported type for tensor data: ${r.constructor}.`);
+          a = m, i = r;
+        }
+        if (d === void 0) d = [i.length];
+        else if (!Array.isArray(d)) throw new TypeError("A tensor's dims must be a number array");
+        c = d, this.cpuData = i, this.dataLocation = "cpu";
+      }
+      let f = wn(c);
+      if (this.cpuData && f !== this.cpuData.length && !((a === "uint4" || a === "int4") && Math.ceil(f / 2) === this.cpuData.length)) throw new Error(`Tensor's size(${f}) does not match data length(${this.cpuData.length}).`);
+      this.type = a, this.dims = c, this.size = f;
+    }
+    static async fromImage(r, s) {
+      return an2(r, s);
+    }
+    static fromTexture(r, s) {
+      return un2(r, s);
+    }
+    static fromGpuBuffer(r, s) {
+      return fn2(r, s);
+    }
+    static fromMLTensor(r, s) {
+      return cn2(r, s);
+    }
+    static fromPinnedBuffer(r, s, n) {
+      return ln2(r, s, n);
+    }
+    toDataURL(r) {
+      return nn2(this, r);
+    }
+    toImageData(r) {
+      return on2(this, r);
+    }
+    get data() {
+      if (this.ensureValid(), !this.cpuData) throw new Error("The data is not on CPU. Use `getData()` to download GPU data to CPU, or use `texture` or `gpuBuffer` property to access the GPU data directly.");
+      return this.cpuData;
+    }
+    get location() {
+      return this.dataLocation;
+    }
+    get texture() {
+      if (this.ensureValid(), !this.gpuTextureData) throw new Error("The data is not stored as a WebGL texture.");
+      return this.gpuTextureData;
+    }
+    get gpuBuffer() {
+      if (this.ensureValid(), !this.gpuBufferData) throw new Error("The data is not stored as a WebGPU buffer.");
+      return this.gpuBufferData;
+    }
+    get mlTensor() {
+      if (this.ensureValid(), !this.mlTensorData) throw new Error("The data is not stored as a WebNN MLTensor.");
+      return this.mlTensorData;
+    }
+    async getData(r) {
+      switch (this.ensureValid(), this.dataLocation) {
+        case "cpu":
+        case "cpu-pinned":
+          return this.data;
+        case "texture":
+        case "gpu-buffer":
+        case "ml-tensor": {
+          if (!this.downloader) throw new Error("The current tensor is not created with a specified data downloader.");
+          if (this.isDownloading) throw new Error("The current tensor is being downloaded.");
+          try {
+            this.isDownloading = true;
+            let s = await this.downloader();
+            return this.downloader = void 0, this.dataLocation = "cpu", this.cpuData = s, r && this.disposer && (this.disposer(), this.disposer = void 0), s;
+          } finally {
+            this.isDownloading = false;
+          }
+        }
+        default:
+          throw new Error(`cannot get data from location: ${this.dataLocation}`);
+      }
+    }
+    dispose() {
+      if (this.isDownloading) throw new Error("The current tensor is being downloaded.");
+      this.disposer && (this.disposer(), this.disposer = void 0), this.cpuData = void 0, this.gpuTextureData = void 0, this.gpuBufferData = void 0, this.mlTensorData = void 0, this.downloader = void 0, this.isDownloading = void 0, this.dataLocation = "none";
+    }
+    ensureValid() {
+      if (this.dataLocation === "none") throw new Error("The tensor is disposed.");
+    }
+    reshape(r) {
+      if (this.ensureValid(), this.downloader || this.disposer) throw new Error("Cannot reshape a tensor that owns GPU resource.");
+      return bn(this, r);
+    }
+  };
+});
+var ue2;
+var zt = L2(() => {
+  "use strict";
+  Ze2();
+  ue2 = j;
+});
+var yn;
+var En;
+var ge;
+var ye2;
+var Ee2;
+var Te;
+var Ht2 = L2(() => {
+  "use strict";
+  Gt2();
+  yn = (t, r) => {
+    (typeof z.trace > "u" ? !z.wasm.trace : !z.trace) || console.timeStamp(`${t}::ORT::${r}`);
+  }, En = (t, r) => {
+    let s = new Error().stack?.split(/\r\n|\r|\n/g) || [], n = false;
+    for (let a = 0; a < s.length; a++) {
+      if (n && !s[a].includes("TRACE_FUNC")) {
+        let c = `FUNC_${t}::${s[a].trim().split(" ")[1]}`;
+        r && (c += `::${r}`), yn("CPU", c);
+        return;
+      }
+      s[a].includes("TRACE_FUNC") && (n = true);
+    }
+  }, ge = (t) => {
+    (typeof z.trace > "u" ? !z.wasm.trace : !z.trace) || En("BEGIN", t);
+  }, ye2 = (t) => {
+    (typeof z.trace > "u" ? !z.wasm.trace : !z.trace) || En("END", t);
+  }, Ee2 = (t) => {
+    (typeof z.trace > "u" ? !z.wasm.trace : !z.trace) || console.time(`ORT::${t}`);
+  }, Te = (t) => {
+    (typeof z.trace > "u" ? !z.wasm.trace : !z.trace) || console.timeEnd(`ORT::${t}`);
+  };
+});
+var Ke2;
+var Tn = L2(() => {
+  "use strict";
+  Wt2();
+  zt();
+  Ht2();
+  Ke2 = class t {
+    constructor(r) {
+      this.handler = r;
+    }
+    async run(r, s, n) {
+      ge(), Ee2("InferenceSession.run");
+      let a = {}, c = {};
+      if (typeof r != "object" || r === null || r instanceof ue2 || Array.isArray(r)) throw new TypeError("'feeds' must be an object that use input names as keys and OnnxValue as corresponding values.");
+      let f = true;
+      if (typeof s == "object") {
+        if (s === null) throw new TypeError("Unexpected argument[1]: cannot be null.");
+        if (s instanceof ue2) throw new TypeError("'fetches' cannot be a Tensor");
+        if (Array.isArray(s)) {
+          if (s.length === 0) throw new TypeError("'fetches' cannot be an empty array.");
+          f = false;
+          for (let m of s) {
+            if (typeof m != "string") throw new TypeError("'fetches' must be a string array or an object.");
+            if (this.outputNames.indexOf(m) === -1) throw new RangeError(`'fetches' contains invalid output name: ${m}.`);
+            a[m] = null;
+          }
+          if (typeof n == "object" && n !== null) c = n;
+          else if (typeof n < "u") throw new TypeError("'options' must be an object.");
+        } else {
+          let m = false, h = Object.getOwnPropertyNames(s);
+          for (let b of this.outputNames) if (h.indexOf(b) !== -1) {
+            let w = s[b];
+            (w === null || w instanceof ue2) && (m = true, f = false, a[b] = w);
+          }
+          if (m) {
+            if (typeof n == "object" && n !== null) c = n;
+            else if (typeof n < "u") throw new TypeError("'options' must be an object.");
+          } else c = s;
+        }
+      } else if (typeof s < "u") throw new TypeError("Unexpected argument[1]: must be 'fetches' or 'options'.");
+      for (let m of this.inputNames) if (typeof r[m] > "u") throw new Error(`input '${m}' is missing in 'feeds'.`);
+      if (f) for (let m of this.outputNames) a[m] = null;
+      let i = await this.handler.run(r, a, c), d = {};
+      for (let m in i) if (Object.hasOwnProperty.call(i, m)) {
+        let h = i[m];
+        h instanceof ue2 ? d[m] = h : d[m] = new ue2(h.type, h.data, h.dims);
+      }
+      return Te("InferenceSession.run"), ye2(), d;
+    }
+    async release() {
+      return this.handler.dispose();
+    }
+    static async create(r, s, n, a) {
+      ge(), Ee2("InferenceSession.create");
+      let c, f = {};
+      if (typeof r == "string") {
+        if (c = r, typeof s == "object" && s !== null) f = s;
+        else if (typeof s < "u") throw new TypeError("'options' must be an object.");
+      } else if (r instanceof Uint8Array) {
+        if (c = r, typeof s == "object" && s !== null) f = s;
+        else if (typeof s < "u") throw new TypeError("'options' must be an object.");
+      } else if (r instanceof ArrayBuffer || typeof SharedArrayBuffer < "u" && r instanceof SharedArrayBuffer) {
+        let h = r, b = 0, w = r.byteLength;
+        if (typeof s == "object" && s !== null) f = s;
+        else if (typeof s == "number") {
+          if (b = s, !Number.isSafeInteger(b)) throw new RangeError("'byteOffset' must be an integer.");
+          if (b < 0 || b >= h.byteLength) throw new RangeError(`'byteOffset' is out of range [0, ${h.byteLength}).`);
+          if (w = r.byteLength - b, typeof n == "number") {
+            if (w = n, !Number.isSafeInteger(w)) throw new RangeError("'byteLength' must be an integer.");
+            if (w <= 0 || b + w > h.byteLength) throw new RangeError(`'byteLength' is out of range (0, ${h.byteLength - b}].`);
+            if (typeof a == "object" && a !== null) f = a;
+            else if (typeof a < "u") throw new TypeError("'options' must be an object.");
+          } else if (typeof n < "u") throw new TypeError("'byteLength' must be a number.");
+        } else if (typeof s < "u") throw new TypeError("'options' must be an object.");
+        c = new Uint8Array(h, b, w);
+      } else throw new TypeError("Unexpected argument[0]: must be 'path' or 'buffer'.");
+      let [i, d] = await Qr2(f), m = await i.createInferenceSessionHandler(c, d);
+      return Te("InferenceSession.create"), ye2(), new t(m);
+    }
+    startProfiling() {
+      this.handler.startProfiling();
+    }
+    endProfiling() {
+      this.handler.endProfiling();
+    }
+    get inputNames() {
+      return this.handler.inputNames;
+    }
+    get outputNames() {
+      return this.handler.outputNames;
+    }
+    get inputMetadata() {
+      return this.handler.inputMetadata;
+    }
+    get outputMetadata() {
+      return this.handler.outputMetadata;
+    }
+  };
+});
+var qo;
+var Sn = L2(() => {
+  "use strict";
+  Tn();
+  qo = Ke2;
+});
+var On = L2(() => {
+  "use strict";
+});
+var vn = L2(() => {
+  "use strict";
+});
+var An = L2(() => {
+  "use strict";
+});
+var In = L2(() => {
+  "use strict";
+});
+var Vt = {};
+Xe(Vt, { InferenceSession: () => qo, TRACE: () => yn, TRACE_EVENT_BEGIN: () => Ee2, TRACE_EVENT_END: () => Te, TRACE_FUNC_BEGIN: () => ge, TRACE_FUNC_END: () => ye2, Tensor: () => ue2, env: () => F, registerBackend: () => Ge });
+var pe = L2(() => {
+  "use strict";
+  Zr2();
+  rn2();
+  Sn();
+  zt();
+  On();
+  vn();
+  Ht2();
+  An();
+  In();
+});
+var et2 = L2(() => {
+  "use strict";
+});
+var Dn = {};
+Xe(Dn, { default: () => Jo });
+var Bn;
+var Ln2;
+var Jo;
+var Pn = L2(() => {
+  "use strict";
+  jt2();
+  Se2();
+  tt2();
+  Bn = "ort-wasm-proxy-worker", Ln2 = globalThis.self?.name === Bn;
+  Ln2 && (self.onmessage = (t) => {
+    let { type: r, in: s } = t.data;
+    try {
+      switch (r) {
+        case "init-wasm":
+          rt2(s.wasm).then(() => {
+            nt2(s).then(() => {
+              postMessage({ type: r });
+            }, (n) => {
+              postMessage({ type: r, err: n });
+            });
+          }, (n) => {
+            postMessage({ type: r, err: n });
+          });
+          break;
+        case "init-ep": {
+          let { epName: n, env: a } = s;
+          ot2(a, n).then(() => {
+            postMessage({ type: r });
+          }, (c) => {
+            postMessage({ type: r, err: c });
+          });
+          break;
+        }
+        case "copy-from": {
+          let { buffer: n } = s, a = ze(n);
+          postMessage({ type: r, out: a });
+          break;
+        }
+        case "create": {
+          let { model: n, options: a } = s;
+          st(n, a).then((c) => {
+            postMessage({ type: r, out: c });
+          }, (c) => {
+            postMessage({ type: r, err: c });
+          });
+          break;
+        }
+        case "release":
+          at2(s), postMessage({ type: r });
+          break;
+        case "run": {
+          let { sessionId: n, inputIndices: a, inputs: c, outputIndices: f, options: i } = s;
+          it2(n, a, c, f, new Array(f.length).fill(null), i).then((d) => {
+            d.some((m) => m[3] !== "cpu") ? postMessage({ type: r, err: "Proxy does not support non-cpu tensor location." }) : postMessage({ type: r, out: d }, ft([...c, ...d]));
+          }, (d) => {
+            postMessage({ type: r, err: d });
+          });
+          break;
+        }
+        case "end-profiling":
+          ut(s), postMessage({ type: r });
+          break;
+        default:
+      }
+    } catch (n) {
+      postMessage({ type: r, err: n });
+    }
+  });
+  Jo = Ln2 ? null : (t) => new Worker(t ?? te2, { type: "module", name: Bn });
+});
+var xn = {};
+Xe(xn, { default: () => Xo });
+var Un;
+var Xo;
+var Qo;
+var Cn = L2(() => {
+  "use strict";
+  Un = async function(t = {}) {
+    var r, s, n = t, a = new Promise((e, o) => {
+      r = e, s = o;
+    }), c = typeof window == "object", f = typeof WorkerGlobalScope < "u", i = f && self.name?.startsWith("em-pthread");
+    n.mountExternalData = (e, o) => {
+      e.startsWith("./") && (e = e.substring(2)), (n.Sa || (n.Sa = /* @__PURE__ */ new Map())).set(e, o);
+    }, n.unmountExternalData = () => {
+      delete n.Sa;
+    };
+    var d, m, h = globalThis.SharedArrayBuffer ?? new WebAssembly.Memory({ initial: 0, maximum: 0, kb: true }).buffer.constructor, b = (e, o) => {
+      throw o;
+    }, w = import.meta.url, y = "";
+    if (c || f) {
+      try {
+        y = new URL(".", w).href;
+      } catch {
+      }
+      f && (m = (e) => {
+        var o = new XMLHttpRequest();
+        return o.open("GET", e, false), o.responseType = "arraybuffer", o.send(null), new Uint8Array(o.response);
+      }), d = async (e) => {
+        if (Re2(e)) return new Promise((u, l) => {
+          var p = new XMLHttpRequest();
+          p.open("GET", e, true), p.responseType = "arraybuffer", p.onload = () => {
+            p.status == 200 || p.status == 0 && p.response ? u(p.response) : l(p.status);
+          }, p.onerror = l, p.send(null);
+        });
+        var o = await fetch(e, { credentials: "same-origin" });
+        if (o.ok) return o.arrayBuffer();
+        throw Error(o.status + " : " + o.url);
+      };
+    }
+    var O, v, U, S, T, M, B, D, $, V, C, ce, le2, X = console.log.bind(console), se = console.error.bind(console), Me2 = X, A = se, Q = false, Re2 = (e) => e.startsWith("file://");
+    function Z() {
+      return v.buffer != T.buffer && ee2(), T;
+    }
+    function K2() {
+      return v.buffer != T.buffer && ee2(), M;
+    }
+    function W2() {
+      return v.buffer != T.buffer && ee2(), B;
+    }
+    function E2() {
+      return v.buffer != T.buffer && ee2(), D;
+    }
+    function Y() {
+      return v.buffer != T.buffer && ee2(), $;
+    }
+    function Ae2() {
+      return v.buffer != T.buffer && ee2(), V;
+    }
+    function fe() {
+      return v.buffer != T.buffer && ee2(), ce;
+    }
+    if (i) {
+      let e = function(o) {
+        try {
+          var u = o.data, l = u.Ra;
+          if (l === "load") {
+            let p = [];
+            self.onmessage = (g) => p.push(g), self.startWorker = () => {
+              postMessage({ Ra: "loaded" });
+              for (let g of p) e(g);
+              self.onmessage = e;
+            };
+            for (let g of u.Za) n[g] && !n[g].proxy || (n[g] = (...I) => {
+              postMessage({ Ra: "callHandler", Ya: g, args: I });
+            }, g == "print" && (Me2 = n[g]), g == "printErr" && (A = n[g]));
+            v = u.fb, ee2(), le2(u.gb);
+          } else if (l === "run") {
+            co2(u.Qa), Ut2(u.Qa, 0, 0, 1, 0, 0), ar2(), It(u.Qa), Fe || (Fe = true);
+            try {
+              lo2(u.bb, u.Va);
+            } catch (p) {
+              if (p != "unwind") throw p;
+            }
+          } else u.target !== "setimmediate" && (l === "checkMailbox" ? Fe && Ye() : l && (A(`worker: received unknown command ${l}`), A(u)));
+        } catch (p) {
+          throw Vr2(), p;
+        }
+      };
+      var hs2 = e, Fe = false;
+      self.onunhandledrejection = (o) => {
+        throw o.reason || o;
+      }, self.onmessage = e;
+    }
+    function ee2() {
+      var e = v.buffer;
+      n.HEAP8 = T = new Int8Array(e), B = new Int16Array(e), n.HEAPU8 = M = new Uint8Array(e), new Uint16Array(e), n.HEAP32 = D = new Int32Array(e), n.HEAPU32 = $ = new Uint32Array(e), V = new Float32Array(e), ce = new Float64Array(e), C = new BigInt64Array(e), new BigUint64Array(e);
+    }
+    function ae2() {
+      i ? startWorker(n) : _.$();
+    }
+    var ne, ie = 0, N2 = null;
+    function k() {
+      if (--ie == 0 && N2) {
+        var e = N2;
+        N2 = null, e();
+      }
+    }
+    function J(e) {
+      throw A(e = "Aborted(" + e + ")"), Q = true, e = new WebAssembly.RuntimeError(e + ". Build with -sASSERTIONS for more info."), s(e), e;
+    }
+    function me() {
+      return { a: { j: $o2, b: mo2, E: dr, f: hr, U: wr2, A: br, C: gr, V: yr, S: Er2, L: Tr2, R: Sr2, n: Or2, B: vr2, y: Ar2, T: Ir2, z: _r, _: ho2, O: wo2, w: bo2, F: go2, t: yo2, i: Eo2, N: It, X: To2, I: So2, J: Oo2, K: vo2, G: Ur2, H: xr2, u: Cr2, q: Io2, Z: Lo, o: Do2, k: Po2, Y: _o2, d: Uo2, W: xo2, x: Co2, c: Ao2, e: Mo2, h: Ro2, v: Fo, s: No, r: ko2, P: Fr2, Q: kr2, D: vt2, g: Wr2, m: Gr2, M: $r2, l: zr2, a: v, p: Ot2 } };
+    }
+    class Ie {
+      constructor(o) {
+        __publicField(this, "name", "ExitStatus");
+        this.message = `Program terminated with exit(${o})`, this.status = o;
+      }
+    }
+    var Tt2 = (e) => {
+      e.terminate(), e.onmessage = () => {
+      };
+    }, St2 = [], rr2 = (e) => {
+      de.length == 0 && (ur2(), ir2(de[0]));
+      var o = de.pop();
+      if (!o) return 6;
+      Ne2.push(o), he2[e.Qa] = o, o.Qa = e.Qa;
+      var u = { Ra: "run", bb: e.ab, Va: e.Va, Qa: e.Qa };
+      return o.postMessage(u, e.Xa), 0;
+    }, _e2 = 0, R = (e, o, ...u) => {
+      for (var l = 2 * u.length, p = Mt2(), g = Ct2(8 * l), I = g >>> 3, G = 0; G < u.length; G++) {
+        var H = u[G];
+        typeof H == "bigint" ? (C[I + 2 * G] = 1n, C[I + 2 * G + 1] = H) : (C[I + 2 * G] = 0n, fe()[I + 2 * G + 1 >>> 0] = H);
+      }
+      return e = jr2(e, 0, l, g, o), Je2(p), e;
+    };
+    function Ot2(e) {
+      if (i) return R(0, 1, e);
+      if (S = e, !(0 < _e2)) {
+        for (var o of Ne2) Tt2(o);
+        for (o of de) Tt2(o);
+        de = [], Ne2 = [], he2 = {}, Q = true;
+      }
+      b(0, new Ie(e));
+    }
+    function nr2(e) {
+      if (i) return R(1, 0, e);
+      vt2(e);
+    }
+    var vt2 = (e) => {
+      if (S = e, i) throw nr2(e), "unwind";
+      Ot2(e);
+    }, de = [], Ne2 = [], or2 = [], he2 = {}, sr2 = (e) => {
+      var o = e.Qa;
+      delete he2[o], de.push(e), Ne2.splice(Ne2.indexOf(e), 1), e.Qa = 0, Yr2(o);
+    };
+    function ar2() {
+      or2.forEach((e) => e());
+    }
+    var ir2 = (e) => new Promise((o) => {
+      e.onmessage = (p) => {
+        var g = (p = p.data).Ra;
+        if (p.Ta && p.Ta != Pt2()) {
+          var I = he2[p.Ta];
+          I ? I.postMessage(p, p.Xa) : A(`Internal error! Worker sent a message "${g}" to target pthread ${p.Ta}, but that thread no longer exists!`);
+        } else g === "checkMailbox" ? Ye() : g === "spawnThread" ? rr2(p) : g === "cleanupThread" ? sr2(he2[p.cb]) : g === "loaded" ? (e.loaded = true, o(e)) : p.target === "setimmediate" ? e.postMessage(p) : g === "callHandler" ? n[p.Ya](...p.args) : g && A(`worker sent an unknown command ${g}`);
+      }, e.onerror = (p) => {
+        throw A(`worker sent an error! ${p.filename}:${p.lineno}: ${p.message}`), p;
+      };
+      var u, l = [];
+      for (u of []) n.propertyIsEnumerable(u) && l.push(u);
+      e.postMessage({ Ra: "load", Za: l, fb: v, gb: U });
+    });
+    function ur2() {
+      var e = new Worker((() => {
+        let o = URL;
+        return import.meta.url > "file:" && import.meta.url < "file;" ? new o("ort.wasm.bundle.min.mjs", import.meta.url) : new URL(import.meta.url);
+      })(), { type: "module", workerData: "em-pthread", name: "em-pthread" });
+      de.push(e);
+    }
+    var fr, co2 = (e) => {
+      ee2();
+      var o = Y()[e + 52 >>> 2 >>> 0];
+      e = Y()[e + 56 >>> 2 >>> 0], Xr2(o, o - e), Je2(o);
+    }, cr = [], lo2 = (e, o) => {
+      _e2 = 0;
+      var u = cr[e];
+      u || (cr[e] = u = fr.get(e)), e = u(o), 0 < _e2 ? S = e : xt2(e);
+    };
+    class po2 {
+      constructor(o) {
+        this.Ua = o - 24;
+      }
+    }
+    function mo2(e, o, u) {
+      var l = new po2(e >>>= 0);
+      throw o >>>= 0, u >>>= 0, Y()[l.Ua + 16 >>> 2 >>> 0] = 0, Y()[l.Ua + 4 >>> 2 >>> 0] = o, Y()[l.Ua + 8 >>> 2 >>> 0] = u, e;
+    }
+    function lr2(e, o, u, l) {
+      return i ? R(2, 1, e, o, u, l) : dr(e, o, u, l);
+    }
+    function dr(e, o, u, l) {
+      if (e >>>= 0, u >>>= 0, l >>>= 0, h === void 0) return 6;
+      var p = [];
+      return i && p.length === 0 ? lr2(e, o >>>= 0, u, l) : (e = { ab: u, Qa: e, Va: l, Xa: p }, i ? (e.Ra = "spawnThread", postMessage(e, p), 0) : rr2(e));
+    }
+    var pr = typeof TextDecoder < "u" ? new TextDecoder() : void 0, mr = (e, o = 0, u = NaN) => {
+      var l = (o >>>= 0) + u;
+      for (u = o; e[u] && !(u >= l); ) ++u;
+      if (16 < u - o && e.buffer && pr) return pr.decode(e.buffer instanceof ArrayBuffer ? e.subarray(o, u) : e.slice(o, u));
+      for (l = ""; o < u; ) {
+        var p = e[o++];
+        if (128 & p) {
+          var g = 63 & e[o++];
+          if ((224 & p) == 192) l += String.fromCharCode((31 & p) << 6 | g);
+          else {
+            var I = 63 & e[o++];
+            65536 > (p = (240 & p) == 224 ? (15 & p) << 12 | g << 6 | I : (7 & p) << 18 | g << 12 | I << 6 | 63 & e[o++]) ? l += String.fromCharCode(p) : (p -= 65536, l += String.fromCharCode(55296 | p >> 10, 56320 | 1023 & p));
+          }
+        } else l += String.fromCharCode(p);
+      }
+      return l;
+    }, At = (e, o) => (e >>>= 0) ? mr(K2(), e, o) : "";
+    function hr(e, o, u) {
+      return i ? R(3, 1, e, o, u) : 0;
+    }
+    function wr2(e, o) {
+      if (i) return R(4, 1, e, o);
+    }
+    function br(e, o) {
+      if (i) return R(5, 1, e, o);
+    }
+    function gr(e, o, u) {
+      if (i) return R(6, 1, e, o, u);
+    }
+    function yr(e, o, u) {
+      return i ? R(7, 1, e, o, u) : 0;
+    }
+    function Er2(e, o) {
+      if (i) return R(8, 1, e, o);
+    }
+    function Tr2(e, o, u) {
+      if (i) return R(9, 1, e, o, u);
+    }
+    function Sr2(e, o, u, l) {
+      if (i) return R(10, 1, e, o, u, l);
+    }
+    function Or2(e, o, u, l) {
+      if (i) return R(11, 1, e, o, u, l);
+    }
+    function vr2(e, o, u, l) {
+      if (i) return R(12, 1, e, o, u, l);
+    }
+    function Ar2(e) {
+      if (i) return R(13, 1, e);
+    }
+    function Ir2(e, o) {
+      if (i) return R(14, 1, e, o);
+    }
+    function _r(e, o, u) {
+      if (i) return R(15, 1, e, o, u);
+    }
+    var ho2 = () => J("");
+    function wo2(e) {
+      Ut2(e >>> 0, !f, 1, !c, 131072, false), ar2();
+    }
+    var Br2 = (e) => {
+      if (!Q) try {
+        if (e(), !(0 < _e2)) try {
+          i ? xt2(S) : vt2(S);
+        } catch (o) {
+          o instanceof Ie || o == "unwind" || b(0, o);
+        }
+      } catch (o) {
+        o instanceof Ie || o == "unwind" || b(0, o);
+      }
+    };
+    function It(e) {
+      e >>>= 0, typeof Atomics.eb == "function" && (Atomics.eb(E2(), e >>> 2, e).value.then(Ye), e += 128, Atomics.store(E2(), e >>> 2, 1));
+    }
+    var Ye = () => {
+      var e = Pt2();
+      e && (It(e), Br2(Jr2));
+    };
+    function bo2(e, o) {
+      (e >>>= 0) == o >>> 0 ? setTimeout(Ye) : i ? postMessage({ Ta: e, Ra: "checkMailbox" }) : (e = he2[e]) && e.postMessage({ Ra: "checkMailbox" });
+    }
+    var _t = [];
+    function go2(e, o, u, l, p) {
+      for (o >>>= 0, l /= 2, _t.length = l, u = p >>> 0 >>> 3, p = 0; p < l; p++) _t[p] = C[u + 2 * p] ? C[u + 2 * p + 1] : fe()[u + 2 * p + 1 >>> 0];
+      return (o ? Hr2[o] : Go[e])(..._t);
+    }
+    var yo2 = () => {
+      _e2 = 0;
+    };
+    function Eo2(e) {
+      e >>>= 0, i ? postMessage({ Ra: "cleanupThread", cb: e }) : sr2(he2[e]);
+    }
+    function To2(e) {
+    }
+    function So2(e, o) {
+      e = -9007199254740992 > e || 9007199254740992 < e ? NaN : Number(e), o >>>= 0, e = new Date(1e3 * e), E2()[o >>> 2 >>> 0] = e.getUTCSeconds(), E2()[o + 4 >>> 2 >>> 0] = e.getUTCMinutes(), E2()[o + 8 >>> 2 >>> 0] = e.getUTCHours(), E2()[o + 12 >>> 2 >>> 0] = e.getUTCDate(), E2()[o + 16 >>> 2 >>> 0] = e.getUTCMonth(), E2()[o + 20 >>> 2 >>> 0] = e.getUTCFullYear() - 1900, E2()[o + 24 >>> 2 >>> 0] = e.getUTCDay(), e = (e.getTime() - Date.UTC(e.getUTCFullYear(), 0, 1, 0, 0, 0, 0)) / 864e5 | 0, E2()[o + 28 >>> 2 >>> 0] = e;
+    }
+    var Lr2 = (e) => e % 4 == 0 && (e % 100 != 0 || e % 400 == 0), Dr2 = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335], Pr2 = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    function Oo2(e, o) {
+      e = -9007199254740992 > e || 9007199254740992 < e ? NaN : Number(e), o >>>= 0, e = new Date(1e3 * e), E2()[o >>> 2 >>> 0] = e.getSeconds(), E2()[o + 4 >>> 2 >>> 0] = e.getMinutes(), E2()[o + 8 >>> 2 >>> 0] = e.getHours(), E2()[o + 12 >>> 2 >>> 0] = e.getDate(), E2()[o + 16 >>> 2 >>> 0] = e.getMonth(), E2()[o + 20 >>> 2 >>> 0] = e.getFullYear() - 1900, E2()[o + 24 >>> 2 >>> 0] = e.getDay();
+      var u = (Lr2(e.getFullYear()) ? Dr2 : Pr2)[e.getMonth()] + e.getDate() - 1 | 0;
+      E2()[o + 28 >>> 2 >>> 0] = u, E2()[o + 36 >>> 2 >>> 0] = -60 * e.getTimezoneOffset(), u = new Date(e.getFullYear(), 6, 1).getTimezoneOffset();
+      var l = new Date(e.getFullYear(), 0, 1).getTimezoneOffset();
+      e = 0 | (u != l && e.getTimezoneOffset() == Math.min(l, u)), E2()[o + 32 >>> 2 >>> 0] = e;
+    }
+    function vo2(e) {
+      e >>>= 0;
+      var o = new Date(E2()[e + 20 >>> 2 >>> 0] + 1900, E2()[e + 16 >>> 2 >>> 0], E2()[e + 12 >>> 2 >>> 0], E2()[e + 8 >>> 2 >>> 0], E2()[e + 4 >>> 2 >>> 0], E2()[e >>> 2 >>> 0], 0), u = E2()[e + 32 >>> 2 >>> 0], l = o.getTimezoneOffset(), p = new Date(o.getFullYear(), 6, 1).getTimezoneOffset(), g = new Date(o.getFullYear(), 0, 1).getTimezoneOffset(), I = Math.min(g, p);
+      return 0 > u ? E2()[e + 32 >>> 2 >>> 0] = +(p != g && I == l) : 0 < u != (I == l) && (p = Math.max(g, p), o.setTime(o.getTime() + 6e4 * ((0 < u ? I : p) - l))), E2()[e + 24 >>> 2 >>> 0] = o.getDay(), u = (Lr2(o.getFullYear()) ? Dr2 : Pr2)[o.getMonth()] + o.getDate() - 1 | 0, E2()[e + 28 >>> 2 >>> 0] = u, E2()[e >>> 2 >>> 0] = o.getSeconds(), E2()[e + 4 >>> 2 >>> 0] = o.getMinutes(), E2()[e + 8 >>> 2 >>> 0] = o.getHours(), E2()[e + 12 >>> 2 >>> 0] = o.getDate(), E2()[e + 16 >>> 2 >>> 0] = o.getMonth(), E2()[e + 20 >>> 2 >>> 0] = o.getYear(), e = o.getTime(), BigInt(isNaN(e) ? -1 : e / 1e3);
+    }
+    function Ur2(e, o, u, l, p, g, I) {
+      return i ? R(16, 1, e, o, u, l, p, g, I) : -52;
+    }
+    function xr2(e, o, u, l, p, g) {
+      if (i) return R(17, 1, e, o, u, l, p, g);
+    }
+    var ke2 = {}, Ao2 = () => performance.timeOrigin + performance.now();
+    function Cr2(e, o) {
+      if (i) return R(18, 1, e, o);
+      if (ke2[e] && (clearTimeout(ke2[e].id), delete ke2[e]), !o) return 0;
+      var u = setTimeout(() => {
+        delete ke2[e], Br2(() => qr2(e, performance.timeOrigin + performance.now()));
+      }, o);
+      return ke2[e] = { id: u, lb: o }, 0;
+    }
+    var Be = (e, o, u) => {
+      var l = K2();
+      if (o >>>= 0, 0 < u) {
+        var p = o;
+        u = o + u - 1;
+        for (var g = 0; g < e.length; ++g) {
+          var I = e.charCodeAt(g);
+          if (55296 <= I && 57343 >= I && (I = 65536 + ((1023 & I) << 10) | 1023 & e.charCodeAt(++g)), 127 >= I) {
+            if (o >= u) break;
+            l[o++ >>> 0] = I;
+          } else {
+            if (2047 >= I) {
+              if (o + 1 >= u) break;
+              l[o++ >>> 0] = 192 | I >> 6;
+            } else {
+              if (65535 >= I) {
+                if (o + 2 >= u) break;
+                l[o++ >>> 0] = 224 | I >> 12;
+              } else {
+                if (o + 3 >= u) break;
+                l[o++ >>> 0] = 240 | I >> 18, l[o++ >>> 0] = 128 | I >> 12 & 63;
+              }
+              l[o++ >>> 0] = 128 | I >> 6 & 63;
+            }
+            l[o++ >>> 0] = 128 | 63 & I;
+          }
+        }
+        l[o >>> 0] = 0, e = o - p;
+      } else e = 0;
+      return e;
+    };
+    function Io2(e, o, u, l) {
+      e >>>= 0, o >>>= 0, u >>>= 0, l >>>= 0;
+      var p = (/* @__PURE__ */ new Date()).getFullYear(), g = new Date(p, 0, 1).getTimezoneOffset();
+      p = new Date(p, 6, 1).getTimezoneOffset();
+      var I = Math.max(g, p);
+      Y()[e >>> 2 >>> 0] = 60 * I, E2()[o >>> 2 >>> 0] = +(g != p), e = (o = (G) => {
+        var H = Math.abs(G);
+        return `UTC${0 <= G ? "-" : "+"}${String(Math.floor(H / 60)).padStart(2, "0")}${String(H % 60).padStart(2, "0")}`;
+      })(g), o = o(p), p < g ? (Be(e, u, 17), Be(o, l, 17)) : (Be(e, l, 17), Be(o, u, 17));
+    }
+    var _o2 = () => Date.now(), Bo2 = 1;
+    function Lo(e, o, u) {
+      if (!(0 <= e && 3 >= e)) return 28;
+      if (e === 0) e = Date.now();
+      else {
+        if (!Bo2) return 52;
+        e = performance.timeOrigin + performance.now();
+      }
+      return C[u >>> 0 >>> 3] = BigInt(Math.round(1e6 * e)), 0;
+    }
+    var Bt2 = [];
+    function Do2(e, o, u) {
+      e >>>= 0, o >>>= 0, u >>>= 0, Bt2.length = 0;
+      for (var l; l = K2()[o++ >>> 0]; ) {
+        var p = l != 105;
+        u += (p &= l != 112) && u % 8 ? 4 : 0, Bt2.push(l == 112 ? Y()[u >>> 2 >>> 0] : l == 106 ? C[u >>> 3] : l == 105 ? E2()[u >>> 2 >>> 0] : fe()[u >>> 3 >>> 0]), u += p ? 8 : 4;
+      }
+      return Hr2[e](...Bt2);
+    }
+    var Po2 = () => {
+    };
+    function Uo2(e, o) {
+      return A(At(e >>> 0, o >>> 0));
+    }
+    var xo2 = () => {
+      throw _e2 += 1, "unwind";
+    };
+    function Co2() {
+      return 4294901760;
+    }
+    var Mo2 = () => navigator.hardwareConcurrency;
+    function Ro2() {
+      return J("Cannot use emscripten_pc_get_function without -sUSE_OFFSET_CONVERTER"), 0;
+    }
+    function Fo(e) {
+      e >>>= 0;
+      var o = K2().length;
+      if (e <= o || 4294901760 < e) return false;
+      for (var u = 1; 4 >= u; u *= 2) {
+        var l = o * (1 + 0.2 / u);
+        l = Math.min(l, e + 100663296);
+        e: {
+          l = (Math.min(4294901760, 65536 * Math.ceil(Math.max(e, l) / 65536)) - v.buffer.byteLength + 65535) / 65536 | 0;
+          try {
+            v.grow(l), ee2();
+            var p = 1;
+            break e;
+          } catch {
+          }
+          p = void 0;
+        }
+        if (p) return true;
+      }
+      return false;
+    }
+    var qe2 = () => (J("Cannot use convertFrameToPC (needed by __builtin_return_address) without -sUSE_OFFSET_CONVERTER"), 0), Le2 = {}, Mr2 = (e) => {
+      e.forEach((o) => {
+        var u = qe2();
+        u && (Le2[u] = o);
+      });
+    };
+    function No() {
+      var e = Error().stack.toString().split(`
+`);
+      return e[0] == "Error" && e.shift(), Mr2(e), Le2.Wa = qe2(), Le2.$a = e, Le2.Wa;
+    }
+    function ko2(e, o, u) {
+      if (e >>>= 0, o >>>= 0, Le2.Wa == e) var l = Le2.$a;
+      else (l = Error().stack.toString().split(`
+`))[0] == "Error" && l.shift(), Mr2(l);
+      for (var p = 3; l[p] && qe2() != e; ) ++p;
+      for (e = 0; e < u && l[e + p]; ++e) E2()[o + 4 * e >>> 2 >>> 0] = qe2();
+      return e;
+    }
+    var Lt, Dt2 = {}, Rr2 = () => {
+      if (!Lt) {
+        var e, o = { USER: "web_user", LOGNAME: "web_user", PATH: "/", PWD: "/", HOME: "/home/web_user", LANG: (typeof navigator == "object" && navigator.languages && navigator.languages[0] || "C").replace("-", "_") + ".UTF-8", _: "./this.program" };
+        for (e in Dt2) Dt2[e] === void 0 ? delete o[e] : o[e] = Dt2[e];
+        var u = [];
+        for (e in o) u.push(`${e}=${o[e]}`);
+        Lt = u;
+      }
+      return Lt;
+    };
+    function Fr2(e, o) {
+      if (i) return R(19, 1, e, o);
+      e >>>= 0, o >>>= 0;
+      var u, l = 0, p = 0;
+      for (u of Rr2()) {
+        var g = o + l;
+        Y()[e + p >>> 2 >>> 0] = g, l += Be(u, g, 1 / 0) + 1, p += 4;
+      }
+      return 0;
+    }
+    var Nr2 = (e) => {
+      for (var o = 0, u = 0; u < e.length; ++u) {
+        var l = e.charCodeAt(u);
+        127 >= l ? o++ : 2047 >= l ? o += 2 : 55296 <= l && 57343 >= l ? (o += 4, ++u) : o += 3;
+      }
+      return o;
+    };
+    function kr2(e, o) {
+      if (i) return R(20, 1, e, o);
+      e >>>= 0, o >>>= 0;
+      var u = Rr2();
+      for (var l of (Y()[e >>> 2 >>> 0] = u.length, e = 0, u)) e += Nr2(l) + 1;
+      return Y()[o >>> 2 >>> 0] = e, 0;
+    }
+    function Wr2(e) {
+      return i ? R(21, 1, e) : 52;
+    }
+    function Gr2(e, o, u, l) {
+      return i ? R(22, 1, e, o, u, l) : 52;
+    }
+    function $r2(e, o, u, l) {
+      return i ? R(23, 1, e, o, u, l) : 70;
+    }
+    var Wo = [null, [], []];
+    function zr2(e, o, u, l) {
+      if (i) return R(24, 1, e, o, u, l);
+      o >>>= 0, u >>>= 0, l >>>= 0;
+      for (var p = 0, g = 0; g < u; g++) {
+        var I = Y()[o >>> 2 >>> 0], G = Y()[o + 4 >>> 2 >>> 0];
+        o += 8;
+        for (var H = 0; H < G; H++) {
+          var q = e, We2 = K2()[I + H >>> 0], Rt2 = Wo[q];
+          We2 === 0 || We2 === 10 ? ((q === 1 ? Me2 : A)(mr(Rt2)), Rt2.length = 0) : Rt2.push(We2);
+        }
+        p += G;
+      }
+      return Y()[l >>> 2 >>> 0] = p, 0;
+    }
+    i || (function() {
+      for (var e = n.numThreads - 1; e--; ) ur2();
+      St2.push(() => {
+        ie++, (function(o) {
+          i ? o() : Promise.all(de.map(ir2)).then(o);
+        })(() => k());
+      });
+    })(), i || (v = new WebAssembly.Memory({ initial: 256, maximum: 65536, shared: true }), ee2()), n.wasmBinary && (O = n.wasmBinary), n.stackSave = () => Mt2(), n.stackRestore = (e) => Je2(e), n.stackAlloc = (e) => Ct2(e), n.setValue = function(e, o, u = "i8") {
+      switch (u.endsWith("*") && (u = "*"), u) {
+        case "i1":
+        case "i8":
+          Z()[e >>> 0] = o;
+          break;
+        case "i16":
+          W2()[e >>> 1 >>> 0] = o;
+          break;
+        case "i32":
+          E2()[e >>> 2 >>> 0] = o;
+          break;
+        case "i64":
+          C[e >>> 3] = BigInt(o);
+          break;
+        case "float":
+          Ae2()[e >>> 2 >>> 0] = o;
+          break;
+        case "double":
+          fe()[e >>> 3 >>> 0] = o;
+          break;
+        case "*":
+          Y()[e >>> 2 >>> 0] = o;
+          break;
+        default:
+          J(`invalid type for setValue: ${u}`);
+      }
+    }, n.getValue = function(e, o = "i8") {
+      switch (o.endsWith("*") && (o = "*"), o) {
+        case "i1":
+        case "i8":
+          return Z()[e >>> 0];
+        case "i16":
+          return W2()[e >>> 1 >>> 0];
+        case "i32":
+          return E2()[e >>> 2 >>> 0];
+        case "i64":
+          return C[e >>> 3];
+        case "float":
+          return Ae2()[e >>> 2 >>> 0];
+        case "double":
+          return fe()[e >>> 3 >>> 0];
+        case "*":
+          return Y()[e >>> 2 >>> 0];
+        default:
+          J(`invalid type for getValue: ${o}`);
+      }
+    }, n.UTF8ToString = At, n.stringToUTF8 = Be, n.lengthBytesUTF8 = Nr2;
+    var Go = [Ot2, nr2, lr2, hr, wr2, br, gr, yr, Er2, Tr2, Sr2, Or2, vr2, Ar2, Ir2, _r, Ur2, xr2, Cr2, Fr2, kr2, Wr2, Gr2, $r2, zr2], Hr2 = { 853836: (e, o, u, l, p) => {
+      if (n === void 0 || !n.Sa) return 1;
+      if ((e = At(Number(e >>> 0))).startsWith("./") && (e = e.substring(2)), !(e = n.Sa.get(e))) return 2;
+      if (o = Number(o >>> 0), u = Number(u >>> 0), l = Number(l >>> 0), o + u > e.byteLength) return 3;
+      try {
+        let g = e.subarray(o, o + u);
+        switch (p) {
+          case 0:
+            K2().set(g, l >>> 0);
+            break;
+          case 1:
+            n.hb ? n.hb(l, g) : n.jb(l, g);
+            break;
+          default:
+            return 4;
+        }
+        return 0;
+      } catch {
+        return 4;
+      }
+    }, 854660: () => typeof wasmOffsetConverter < "u" };
+    function $o2() {
+      return typeof wasmOffsetConverter < "u";
+    }
+    var _ = await (async function() {
+      function e(l, p) {
+        return _ = l.exports, _ = (function() {
+          var g = _, I = (H) => () => H() >>> 0, G = (H) => (q) => H(q) >>> 0;
+          return (g = Object.assign({}, g)).Aa = I(g.Aa), g.Ca = G(g.Ca), g.Oa = G(g.Oa), g.Pa = I(g.Pa), g.__cxa_get_exception_ptr = G(g.__cxa_get_exception_ptr), g;
+        })(), or2.push(_.Da), fr = _.Ea, U = p, k(), _;
+      }
+      ie++;
+      var o = me();
+      if (n.instantiateWasm) return new Promise((l) => {
+        n.instantiateWasm(o, (p, g) => {
+          l(e(p, g));
+        });
+      });
+      if (i) return new Promise((l) => {
+        le2 = (p) => {
+          var g = new WebAssembly.Instance(p, me());
+          l(e(g, p));
+        };
+      });
+      ne ?? (ne = n.locateFile ? n.locateFile ? n.locateFile("ort-wasm-simd-threaded.wasm", y) : y + "ort-wasm-simd-threaded.wasm" : new URL("ort-wasm-simd-threaded.wasm", import.meta.url).href);
+      try {
+        var u = await (async function(l) {
+          var p = ne;
+          if (!O && typeof WebAssembly.instantiateStreaming == "function" && !Re2(p)) try {
+            var g = fetch(p, { credentials: "same-origin" });
+            return await WebAssembly.instantiateStreaming(g, l);
+          } catch (I) {
+            A(`wasm streaming compile failed: ${I}`), A("falling back to ArrayBuffer instantiation");
+          }
+          return (async function(I, G) {
+            try {
+              var H = await (async function(q) {
+                if (!O) try {
+                  var We2 = await d(q);
+                  return new Uint8Array(We2);
+                } catch {
+                }
+                if (q == ne && O) q = new Uint8Array(O);
+                else {
+                  if (!m) throw "both async and sync fetching of the wasm failed";
+                  q = m(q);
+                }
+                return q;
+              })(I);
+              return await WebAssembly.instantiate(H, G);
+            } catch (q) {
+              A(`failed to asynchronously prepare wasm: ${q}`), J(q);
+            }
+          })(p, l);
+        })(o);
+        return e(u.instance, u.module);
+      } catch (l) {
+        return s(l), Promise.reject(l);
+      }
+    })();
+    n._OrtInit = (e, o) => (n._OrtInit = _.aa)(e, o), n._OrtGetLastError = (e, o) => (n._OrtGetLastError = _.ba)(e, o), n._OrtCreateSessionOptions = (e, o, u, l, p, g, I, G, H, q) => (n._OrtCreateSessionOptions = _.ca)(e, o, u, l, p, g, I, G, H, q), n._OrtAppendExecutionProvider = (e, o, u, l, p) => (n._OrtAppendExecutionProvider = _.da)(e, o, u, l, p), n._OrtAddFreeDimensionOverride = (e, o, u) => (n._OrtAddFreeDimensionOverride = _.ea)(e, o, u), n._OrtAddSessionConfigEntry = (e, o, u) => (n._OrtAddSessionConfigEntry = _.fa)(e, o, u), n._OrtReleaseSessionOptions = (e) => (n._OrtReleaseSessionOptions = _.ga)(e), n._OrtCreateSession = (e, o, u) => (n._OrtCreateSession = _.ha)(e, o, u), n._OrtReleaseSession = (e) => (n._OrtReleaseSession = _.ia)(e), n._OrtGetInputOutputCount = (e, o, u) => (n._OrtGetInputOutputCount = _.ja)(e, o, u), n._OrtGetInputOutputMetadata = (e, o, u, l) => (n._OrtGetInputOutputMetadata = _.ka)(e, o, u, l), n._OrtFree = (e) => (n._OrtFree = _.la)(e), n._OrtCreateTensor = (e, o, u, l, p, g) => (n._OrtCreateTensor = _.ma)(e, o, u, l, p, g), n._OrtGetTensorData = (e, o, u, l, p) => (n._OrtGetTensorData = _.na)(e, o, u, l, p), n._OrtReleaseTensor = (e) => (n._OrtReleaseTensor = _.oa)(e), n._OrtCreateRunOptions = (e, o, u, l) => (n._OrtCreateRunOptions = _.pa)(e, o, u, l), n._OrtAddRunConfigEntry = (e, o, u) => (n._OrtAddRunConfigEntry = _.qa)(e, o, u), n._OrtReleaseRunOptions = (e) => (n._OrtReleaseRunOptions = _.ra)(e), n._OrtCreateBinding = (e) => (n._OrtCreateBinding = _.sa)(e), n._OrtBindInput = (e, o, u) => (n._OrtBindInput = _.ta)(e, o, u), n._OrtBindOutput = (e, o, u, l) => (n._OrtBindOutput = _.ua)(e, o, u, l), n._OrtClearBoundOutputs = (e) => (n._OrtClearBoundOutputs = _.va)(e), n._OrtReleaseBinding = (e) => (n._OrtReleaseBinding = _.wa)(e), n._OrtRunWithBinding = (e, o, u, l, p) => (n._OrtRunWithBinding = _.xa)(e, o, u, l, p), n._OrtRun = (e, o, u, l, p, g, I, G) => (n._OrtRun = _.ya)(e, o, u, l, p, g, I, G), n._OrtEndProfiling = (e) => (n._OrtEndProfiling = _.za)(e);
+    var Pt2 = () => (Pt2 = _.Aa)();
+    n._free = (e) => (n._free = _.Ba)(e), n._malloc = (e) => (n._malloc = _.Ca)(e);
+    var Ut2 = (e, o, u, l, p, g) => (Ut2 = _.Fa)(e, o, u, l, p, g), Vr2 = () => (Vr2 = _.Ga)(), jr2 = (e, o, u, l, p) => (jr2 = _.Ha)(e, o, u, l, p), Yr2 = (e) => (Yr2 = _.Ia)(e), xt2 = (e) => (xt2 = _.Ja)(e), qr2 = (e, o) => (qr2 = _.Ka)(e, o), Jr2 = () => (Jr2 = _.La)(), Xr2 = (e, o) => (Xr2 = _.Ma)(e, o), Je2 = (e) => (Je2 = _.Na)(e), Ct2 = (e) => (Ct2 = _.Oa)(e), Mt2 = () => (Mt2 = _.Pa)();
+    return (function e() {
+      if (0 < ie) N2 = e;
+      else if (i) r(n), ae2();
+      else {
+        for (; 0 < St2.length; ) St2.shift()(n);
+        0 < ie ? N2 = e : (n.calledRun = true, Q || (ae2(), r(n)));
+      }
+    })(), n.PTR_SIZE = 4, a;
+  }, Xo = Un, Qo = globalThis.self?.name?.startsWith("em-pthread");
+  Qo && Un();
+});
+var Fn2;
+var qt2;
+var Zo;
+var te2;
+var Nn;
+var Yt;
+var Ko;
+var es2;
+var kn;
+var ts2;
+var Mn;
+var Wn2;
+var Rn;
+var Gn2;
+var tt2 = L2(() => {
+  "use strict";
+  et2();
+  Fn2 = typeof location > "u" ? void 0 : location.origin, qt2 = import.meta.url > "file:" && import.meta.url < "file;", Zo = () => {
+    if (true) {
+      if (qt2) {
+        let t = URL;
+        return new URL(new t("ort.wasm.bundle.min.mjs", import.meta.url).href, Fn2).href;
+      }
+      return import.meta.url;
+    }
+  }, te2 = Zo(), Nn = () => {
+    if (te2 && !te2.startsWith("blob:")) return te2.substring(0, te2.lastIndexOf("/") + 1);
+  }, Yt = (t, r) => {
+    try {
+      let s = r ?? te2;
+      return (s ? new URL(t, s) : new URL(t)).origin === Fn2;
+    } catch {
+      return false;
+    }
+  }, Ko = (t, r) => {
+    let s = r ?? te2;
+    try {
+      return (s ? new URL(t, s) : new URL(t)).href;
+    } catch {
+      return;
+    }
+  }, es2 = (t, r) => `${r ?? "./"}${t}`, kn = async (t) => {
+    let s = await (await fetch(t, { credentials: "same-origin" })).blob();
+    return URL.createObjectURL(s);
+  }, ts2 = async (t) => (await import(
+    /*webpackIgnore:true*/
+    t
+  )).default, Mn = (Pn(), kt2(Dn)).default, Wn2 = async () => {
+    if (!te2) throw new Error("Failed to load proxy worker: cannot determine the script source URL.");
+    if (Yt(te2)) return [void 0, Mn()];
+    let t = await kn(te2);
+    return [t, Mn(t)];
+  }, Rn = (Cn(), kt2(xn)).default, Gn2 = async (t, r, s, n) => {
+    let a = Rn && !(t || r);
+    if (a) if (te2) a = Yt(te2);
+    else if (n && !s) a = true;
+    else throw new Error("cannot determine the script source URL.");
+    if (a) return [void 0, Rn];
+    {
+      let c = "ort-wasm-simd-threaded.mjs", f = t ?? Ko(c, r), i = s && f && !Yt(f, r), d = i ? await kn(f) : f ?? es2(c, r);
+      return [i ? d : void 0, await ts2(d)];
+    }
+  };
+});
+var Jt2;
+var Xt2;
+var ct2;
+var $n;
+var rs2;
+var ns;
+var os2;
+var rt2;
+var x;
+var Se2 = L2(() => {
+  "use strict";
+  tt2();
+  Xt2 = false, ct2 = false, $n = false, rs2 = () => {
+    if (typeof SharedArrayBuffer > "u") return false;
+    try {
+      return typeof MessageChannel < "u" && new MessageChannel().port1.postMessage(new SharedArrayBuffer(1)), WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 5, 4, 1, 3, 1, 1, 10, 11, 1, 9, 0, 65, 0, 254, 16, 2, 0, 26, 11]));
+    } catch {
+      return false;
+    }
+  }, ns = () => {
+    try {
+      return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 30, 1, 28, 0, 65, 0, 253, 15, 253, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 253, 186, 1, 26, 11]));
+    } catch {
+      return false;
+    }
+  }, os2 = () => {
+    try {
+      return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 19, 1, 17, 0, 65, 1, 253, 15, 65, 2, 253, 15, 65, 3, 253, 15, 253, 147, 2, 11]));
+    } catch {
+      return false;
+    }
+  }, rt2 = async (t) => {
+    if (Xt2) return Promise.resolve();
+    if (ct2) throw new Error("multiple calls to 'initializeWebAssembly()' detected.");
+    if ($n) throw new Error("previous call to 'initializeWebAssembly()' failed.");
+    ct2 = true;
+    let r = t.initTimeout, s = t.numThreads;
+    if (t.simd !== false) {
+      if (t.simd === "relaxed") {
+        if (!os2()) throw new Error("Relaxed WebAssembly SIMD is not supported in the current environment.");
+      } else if (!ns()) throw new Error("WebAssembly SIMD is not supported in the current environment.");
+    }
+    let n = rs2();
+    s > 1 && !n && (typeof self < "u" && !self.crossOriginIsolated && console.warn("env.wasm.numThreads is set to " + s + ", but this will not work unless you enable crossOriginIsolated mode. See https://web.dev/cross-origin-isolation-guide/ for more info."), console.warn("WebAssembly multi-threading is not supported in the current environment. Falling back to single-threading."), t.numThreads = s = 1);
+    let a = t.wasmPaths, c = typeof a == "string" ? a : void 0, f = a?.mjs, i = f?.href ?? f, d = a?.wasm, m = d?.href ?? d, h = t.wasmBinary, [b, w] = await Gn2(i, c, s > 1, !!h || !!m), y = false, O = [];
+    if (r > 0 && O.push(new Promise((v) => {
+      setTimeout(() => {
+        y = true, v();
+      }, r);
+    })), O.push(new Promise((v, U) => {
+      let S = { numThreads: s };
+      if (h) S.wasmBinary = h;
+      else if (m || c) S.locateFile = (T) => m ?? c + T;
+      else if (i && i.indexOf("blob:") !== 0) S.locateFile = (T) => new URL(T, i).href;
+      else if (b) {
+        let T = Nn();
+        T && (S.locateFile = (M) => T + M);
+      }
+      w(S).then((T) => {
+        ct2 = false, Xt2 = true, Jt2 = T, v(), b && URL.revokeObjectURL(b);
+      }, (T) => {
+        ct2 = false, $n = true, U(T);
+      });
+    })), await Promise.race(O), y) throw new Error(`WebAssembly backend initializing failed due to timeout: ${r}ms`);
+  }, x = () => {
+    if (Xt2 && Jt2) return Jt2;
+    throw new Error("WebAssembly is not initialized yet.");
+  };
+});
+var re;
+var He2;
+var P2;
+var lt = L2(() => {
+  "use strict";
+  Se2();
+  re = (t, r) => {
+    let s = x(), n = s.lengthBytesUTF8(t) + 1, a = s._malloc(n);
+    return s.stringToUTF8(t, a, n), r.push(a), a;
+  }, He2 = (t, r, s, n) => {
+    if (typeof t == "object" && t !== null) {
+      if (s.has(t)) throw new Error("Circular reference in options");
+      s.add(t);
+    }
+    Object.entries(t).forEach(([a, c]) => {
+      let f = r ? r + a : a;
+      if (typeof c == "object") He2(c, f + ".", s, n);
+      else if (typeof c == "string" || typeof c == "number") n(f, c.toString());
+      else if (typeof c == "boolean") n(f, c ? "1" : "0");
+      else throw new Error(`Can't handle extra config type: ${typeof c}`);
+    });
+  }, P2 = (t) => {
+    let r = x(), s = r.stackSave();
+    try {
+      let n = r.PTR_SIZE, a = r.stackAlloc(2 * n);
+      r._OrtGetLastError(a, a + n);
+      let c = Number(r.getValue(a, n === 4 ? "i32" : "i64")), f = r.getValue(a + n, "*"), i = f ? r.UTF8ToString(f) : "";
+      throw new Error(`${t} ERROR_CODE: ${c}, ERROR_MESSAGE: ${i}`);
+    } finally {
+      r.stackRestore(s);
+    }
+  };
+});
+var zn;
+var Hn2 = L2(() => {
+  "use strict";
+  Se2();
+  lt();
+  zn = (t) => {
+    let r = x(), s = 0, n = [], a = t || {};
+    try {
+      if (t?.logSeverityLevel === void 0) a.logSeverityLevel = 2;
+      else if (typeof t.logSeverityLevel != "number" || !Number.isInteger(t.logSeverityLevel) || t.logSeverityLevel < 0 || t.logSeverityLevel > 4) throw new Error(`log severity level is not valid: ${t.logSeverityLevel}`);
+      if (t?.logVerbosityLevel === void 0) a.logVerbosityLevel = 0;
+      else if (typeof t.logVerbosityLevel != "number" || !Number.isInteger(t.logVerbosityLevel)) throw new Error(`log verbosity level is not valid: ${t.logVerbosityLevel}`);
+      t?.terminate === void 0 && (a.terminate = false);
+      let c = 0;
+      return t?.tag !== void 0 && (c = re(t.tag, n)), s = r._OrtCreateRunOptions(a.logSeverityLevel, a.logVerbosityLevel, !!a.terminate, c), s === 0 && P2("Can't create run options."), t?.extra !== void 0 && He2(t.extra, "", /* @__PURE__ */ new WeakSet(), (f, i) => {
+        let d = re(f, n), m = re(i, n);
+        r._OrtAddRunConfigEntry(s, d, m) !== 0 && P2(`Can't set a run config entry: ${f} - ${i}.`);
+      }), [s, n];
+    } catch (c) {
+      throw s !== 0 && r._OrtReleaseRunOptions(s), n.forEach((f) => r._free(f)), c;
+    }
+  };
+});
+var ss2;
+var as2;
+var is2;
+var dt;
+var us2;
+var Vn;
+var jn2 = L2(() => {
+  "use strict";
+  Se2();
+  lt();
+  ss2 = (t) => {
+    switch (t) {
+      case "disabled":
+        return 0;
+      case "basic":
+        return 1;
+      case "extended":
+        return 2;
+      case "layout":
+        return 3;
+      case "all":
+        return 99;
+      default:
+        throw new Error(`unsupported graph optimization level: ${t}`);
+    }
+  }, as2 = (t) => {
+    switch (t) {
+      case "sequential":
+        return 0;
+      case "parallel":
+        return 1;
+      default:
+        throw new Error(`unsupported execution mode: ${t}`);
+    }
+  }, is2 = (t) => {
+    t.extra || (t.extra = {}), t.extra.session || (t.extra.session = {});
+    let r = t.extra.session;
+    r.use_ort_model_bytes_directly || (r.use_ort_model_bytes_directly = "1"), t.executionProviders && t.executionProviders.some((s) => (typeof s == "string" ? s : s.name) === "webgpu") && (t.enableMemPattern = false);
+  }, dt = (t, r, s, n) => {
+    let a = re(r, n), c = re(s, n);
+    x()._OrtAddSessionConfigEntry(t, a, c) !== 0 && P2(`Can't set a session config entry: ${r} - ${s}.`);
+  }, us2 = async (t, r, s) => {
+    for (let n of r) {
+      let a = typeof n == "string" ? n : n.name, c = [];
+      switch (a) {
+        case "webnn":
+          if (a = "WEBNN", typeof n != "string") {
+            let b = n?.deviceType;
+            b && dt(t, "deviceType", b, s);
+          }
+          break;
+        case "webgpu":
+          if (a = "JS", typeof n != "string") {
+            let h = n;
+            if (h?.preferredLayout) {
+              if (h.preferredLayout !== "NCHW" && h.preferredLayout !== "NHWC") throw new Error(`preferredLayout must be either 'NCHW' or 'NHWC': ${h.preferredLayout}`);
+              dt(t, "preferredLayout", h.preferredLayout, s);
+            }
+          }
+          break;
+        case "wasm":
+        case "cpu":
+          continue;
+        default:
+          throw new Error(`not supported execution provider: ${a}`);
+      }
+      let f = re(a, s), i = c.length, d = 0, m = 0;
+      if (i > 0) {
+        d = x()._malloc(i * x().PTR_SIZE), s.push(d), m = x()._malloc(i * x().PTR_SIZE), s.push(m);
+        for (let h = 0; h < i; h++) x().setValue(d + h * x().PTR_SIZE, c[h][0], "*"), x().setValue(m + h * x().PTR_SIZE, c[h][1], "*");
+      }
+      await x()._OrtAppendExecutionProvider(t, f, d, m, i) !== 0 && P2(`Can't append execution provider: ${a}.`);
+    }
+  }, Vn = async (t) => {
+    let r = x(), s = 0, n = [], a = t || {};
+    is2(a);
+    try {
+      let c = ss2(a.graphOptimizationLevel ?? "all"), f = as2(a.executionMode ?? "sequential"), i = typeof a.logId == "string" ? re(a.logId, n) : 0, d = a.logSeverityLevel ?? 2;
+      if (!Number.isInteger(d) || d < 0 || d > 4) throw new Error(`log severity level is not valid: ${d}`);
+      let m = a.logVerbosityLevel ?? 0;
+      if (!Number.isInteger(m) || m < 0 || m > 4) throw new Error(`log verbosity level is not valid: ${m}`);
+      let h = typeof a.optimizedModelFilePath == "string" ? re(a.optimizedModelFilePath, n) : 0;
+      if (s = r._OrtCreateSessionOptions(c, !!a.enableCpuMemArena, !!a.enableMemPattern, f, !!a.enableProfiling, 0, i, d, m, h), s === 0 && P2("Can't create session options."), a.executionProviders && await us2(s, a.executionProviders, n), a.enableGraphCapture !== void 0) {
+        if (typeof a.enableGraphCapture != "boolean") throw new Error(`enableGraphCapture must be a boolean value: ${a.enableGraphCapture}`);
+        dt(s, "enableGraphCapture", a.enableGraphCapture.toString(), n);
+      }
+      if (a.freeDimensionOverrides) for (let [b, w] of Object.entries(a.freeDimensionOverrides)) {
+        if (typeof b != "string") throw new Error(`free dimension override name must be a string: ${b}`);
+        if (typeof w != "number" || !Number.isInteger(w) || w < 0) throw new Error(`free dimension override value must be a non-negative integer: ${w}`);
+        let y = re(b, n);
+        r._OrtAddFreeDimensionOverride(s, y, w) !== 0 && P2(`Can't set a free dimension override: ${b} - ${w}.`);
+      }
+      return a.extra !== void 0 && He2(a.extra, "", /* @__PURE__ */ new WeakSet(), (b, w) => {
+        dt(s, b, w, n);
+      }), [s, n];
+    } catch (c) {
+      throw s !== 0 && r._OrtReleaseSessionOptions(s) !== 0 && P2("Can't release session options."), n.forEach((f) => r._free(f)), c;
+    }
+  };
+});
+var De2;
+var pt2;
+var Pe2;
+var Yn2;
+var qn2;
+var mt;
+var ht;
+var Jn2;
+var Qt = L2(() => {
+  "use strict";
+  De2 = (t) => {
+    switch (t) {
+      case "int8":
+        return 3;
+      case "uint8":
+        return 2;
+      case "bool":
+        return 9;
+      case "int16":
+        return 5;
+      case "uint16":
+        return 4;
+      case "int32":
+        return 6;
+      case "uint32":
+        return 12;
+      case "float16":
+        return 10;
+      case "float32":
+        return 1;
+      case "float64":
+        return 11;
+      case "string":
+        return 8;
+      case "int64":
+        return 7;
+      case "uint64":
+        return 13;
+      case "int4":
+        return 22;
+      case "uint4":
+        return 21;
+      default:
+        throw new Error(`unsupported data type: ${t}`);
+    }
+  }, pt2 = (t) => {
+    switch (t) {
+      case 3:
+        return "int8";
+      case 2:
+        return "uint8";
+      case 9:
+        return "bool";
+      case 5:
+        return "int16";
+      case 4:
+        return "uint16";
+      case 6:
+        return "int32";
+      case 12:
+        return "uint32";
+      case 10:
+        return "float16";
+      case 1:
+        return "float32";
+      case 11:
+        return "float64";
+      case 8:
+        return "string";
+      case 7:
+        return "int64";
+      case 13:
+        return "uint64";
+      case 22:
+        return "int4";
+      case 21:
+        return "uint4";
+      default:
+        throw new Error(`unsupported data type: ${t}`);
+    }
+  }, Pe2 = (t, r) => {
+    let s = [-1, 4, 1, 1, 2, 2, 4, 8, -1, 1, 2, 8, 4, 8, -1, -1, -1, -1, -1, -1, -1, 0.5, 0.5][t], n = typeof r == "number" ? r : r.reduce((a, c) => a * c, 1);
+    return s > 0 ? Math.ceil(n * s) : void 0;
+  }, Yn2 = (t) => {
+    switch (t) {
+      case "float16":
+        return typeof Float16Array < "u" && Float16Array.from ? Float16Array : Uint16Array;
+      case "float32":
+        return Float32Array;
+      case "uint8":
+        return Uint8Array;
+      case "int8":
+        return Int8Array;
+      case "uint16":
+        return Uint16Array;
+      case "int16":
+        return Int16Array;
+      case "int32":
+        return Int32Array;
+      case "bool":
+        return Uint8Array;
+      case "float64":
+        return Float64Array;
+      case "uint32":
+        return Uint32Array;
+      case "int64":
+        return BigInt64Array;
+      case "uint64":
+        return BigUint64Array;
+      default:
+        throw new Error(`unsupported type: ${t}`);
+    }
+  }, qn2 = (t) => {
+    switch (t) {
+      case "verbose":
+        return 0;
+      case "info":
+        return 1;
+      case "warning":
+        return 2;
+      case "error":
+        return 3;
+      case "fatal":
+        return 4;
+      default:
+        throw new Error(`unsupported logging level: ${t}`);
+    }
+  }, mt = (t) => t === "float32" || t === "float16" || t === "int32" || t === "int64" || t === "uint32" || t === "uint8" || t === "bool" || t === "uint4" || t === "int4", ht = (t) => t === "float32" || t === "float16" || t === "int32" || t === "int64" || t === "uint32" || t === "uint64" || t === "int8" || t === "uint8" || t === "bool" || t === "uint4" || t === "int4", Jn2 = (t) => {
+    switch (t) {
+      case "none":
+        return 0;
+      case "cpu":
+        return 1;
+      case "cpu-pinned":
+        return 2;
+      case "texture":
+        return 3;
+      case "gpu-buffer":
+        return 4;
+      case "ml-tensor":
+        return 5;
+      default:
+        throw new Error(`unsupported data location: ${t}`);
+    }
+  };
+});
+var Ve2;
+var Zt = L2(() => {
+  "use strict";
+  et2();
+  Ve2 = async (t) => {
+    if (typeof t == "string") if (false) try {
+      let { readFile: r } = Nt("node:fs/promises");
+      return new Uint8Array(await r(t));
+    } catch (r) {
+      if (r.code === "ERR_FS_FILE_TOO_LARGE") {
+        let { createReadStream: s } = Nt("node:fs"), n = s(t), a = [];
+        for await (let c of n) a.push(c);
+        return new Uint8Array(Buffer.concat(a));
+      }
+      throw r;
+    }
+    else {
+      let r = await fetch(t);
+      if (!r.ok) throw new Error(`failed to load external data file: ${t}`);
+      let s = r.headers.get("Content-Length"), n = s ? parseInt(s, 10) : 0;
+      if (n < 1073741824) return new Uint8Array(await r.arrayBuffer());
+      {
+        if (!r.body) throw new Error(`failed to load external data file: ${t}, no response body.`);
+        let a = r.body.getReader(), c;
+        try {
+          c = new ArrayBuffer(n);
+        } catch (i) {
+          if (i instanceof RangeError) {
+            let d = Math.ceil(n / 65536);
+            c = new WebAssembly.Memory({ initial: d, maximum: d }).buffer;
+          } else throw i;
+        }
+        let f = 0;
+        for (; ; ) {
+          let { done: i, value: d } = await a.read();
+          if (i) break;
+          let m = d.byteLength;
+          new Uint8Array(c, f, m).set(d), f += m;
+        }
+        return new Uint8Array(c, 0, n);
+      }
+    }
+    else return t instanceof Blob ? new Uint8Array(await t.arrayBuffer()) : t instanceof Uint8Array ? t : new Uint8Array(t);
+  };
+});
+var fs2;
+var nt2;
+var ot2;
+var Ue;
+var cs2;
+var Xn2;
+var ze;
+var st;
+var at2;
+var Qn2;
+var it2;
+var ut;
+var ft;
+var jt2 = L2(() => {
+  "use strict";
+  pe();
+  Hn2();
+  jn2();
+  Qt();
+  Se2();
+  lt();
+  Zt();
+  fs2 = (t, r) => {
+    x()._OrtInit(t, r) !== 0 && P2("Can't initialize onnxruntime.");
+  }, nt2 = async (t) => {
+    fs2(t.wasm.numThreads, qn2(t.logLevel));
+  }, ot2 = async (t, r) => {
+    x().asyncInit?.();
+    let s = t.webgpu.adapter;
+    if (r === "webgpu") {
+      if (typeof navigator > "u" || !navigator.gpu) throw new Error("WebGPU is not supported in current environment");
+      if (s) {
+        if (typeof s.limits != "object" || typeof s.features != "object" || typeof s.requestDevice != "function") throw new Error("Invalid GPU adapter set in `env.webgpu.adapter`. It must be a GPUAdapter object.");
+      } else {
+        let n = t.webgpu.powerPreference;
+        if (n !== void 0 && n !== "low-power" && n !== "high-performance") throw new Error(`Invalid powerPreference setting: "${n}"`);
+        let a = t.webgpu.forceFallbackAdapter;
+        if (a !== void 0 && typeof a != "boolean") throw new Error(`Invalid forceFallbackAdapter setting: "${a}"`);
+        if (s = await navigator.gpu.requestAdapter({ powerPreference: n, forceFallbackAdapter: a }), !s) throw new Error('Failed to get GPU adapter. You may need to enable flag "--enable-unsafe-webgpu" if you are using Chrome.');
+      }
+    }
+    if (r === "webnn" && (typeof navigator > "u" || !navigator.ml)) throw new Error("WebNN is not supported in current environment");
+  }, Ue = /* @__PURE__ */ new Map(), cs2 = (t) => {
+    let r = x(), s = r.stackSave();
+    try {
+      let n = r.PTR_SIZE, a = r.stackAlloc(2 * n);
+      r._OrtGetInputOutputCount(t, a, a + n) !== 0 && P2("Can't get session input/output count.");
+      let f = n === 4 ? "i32" : "i64";
+      return [Number(r.getValue(a, f)), Number(r.getValue(a + n, f))];
+    } finally {
+      r.stackRestore(s);
+    }
+  }, Xn2 = (t, r) => {
+    let s = x(), n = s.stackSave(), a = 0;
+    try {
+      let c = s.PTR_SIZE, f = s.stackAlloc(2 * c);
+      s._OrtGetInputOutputMetadata(t, r, f, f + c) !== 0 && P2("Can't get session input/output metadata.");
+      let d = Number(s.getValue(f, "*"));
+      a = Number(s.getValue(f + c, "*"));
+      let m = s.HEAP32[a / 4];
+      if (m === 0) return [d, 0];
+      let h = s.HEAPU32[a / 4 + 1], b = [];
+      for (let w = 0; w < h; w++) {
+        let y = Number(s.getValue(a + 8 + w * c, "*"));
+        b.push(y !== 0 ? s.UTF8ToString(y) : Number(s.getValue(a + 8 + (w + h) * c, "*")));
+      }
+      return [d, m, b];
+    } finally {
+      s.stackRestore(n), a !== 0 && s._OrtFree(a);
+    }
+  }, ze = (t) => {
+    let r = x(), s = r._malloc(t.byteLength);
+    if (s === 0) throw new Error(`Can't create a session. failed to allocate a buffer of size ${t.byteLength}.`);
+    return r.HEAPU8.set(t, s), [s, t.byteLength];
+  }, st = async (t, r) => {
+    let s, n, a = x();
+    Array.isArray(t) ? [s, n] = t : t.buffer === a.HEAPU8.buffer ? [s, n] = [t.byteOffset, t.byteLength] : [s, n] = ze(t);
+    let c = 0, f = 0, i = 0, d = [], m = [], h = [];
+    try {
+      if ([f, d] = await Vn(r), r?.externalData && a.mountExternalData) {
+        let B = [];
+        for (let D of r.externalData) {
+          let $ = typeof D == "string" ? D : D.path;
+          B.push(Ve2(typeof D == "string" ? D : D.data).then((V) => {
+            a.mountExternalData($, V);
+          }));
+        }
+        await Promise.all(B);
+      }
+      for (let B of r?.executionProviders ?? []) if ((typeof B == "string" ? B : B.name) === "webnn") {
+        if (a.shouldTransferToMLTensor = false, typeof B != "string") {
+          let $ = B, V = $?.context, C = $?.gpuDevice, ce = $?.deviceType, le2 = $?.powerPreference;
+          V ? a.currentContext = V : C ? a.currentContext = await a.webnnCreateMLContext(C) : a.currentContext = await a.webnnCreateMLContext({ deviceType: ce, powerPreference: le2 });
+        } else a.currentContext = await a.webnnCreateMLContext();
+        break;
+      }
+      c = await a._OrtCreateSession(s, n, f), a.webgpuOnCreateSession?.(c), c === 0 && P2("Can't create a session."), a.jsepOnCreateSession?.(), a.currentContext && (a.webnnRegisterMLContext(c, a.currentContext), a.currentContext = void 0, a.shouldTransferToMLTensor = true);
+      let [b, w] = cs2(c), y = !!r?.enableGraphCapture, O = [], v = [], U = [], S = [], T = [];
+      for (let B = 0; B < b; B++) {
+        let [D, $, V] = Xn2(c, B);
+        D === 0 && P2("Can't get an input name."), m.push(D);
+        let C = a.UTF8ToString(D);
+        O.push(C), U.push($ === 0 ? { name: C, isTensor: false } : { name: C, isTensor: true, type: pt2($), shape: V });
+      }
+      for (let B = 0; B < w; B++) {
+        let [D, $, V] = Xn2(c, B + b);
+        D === 0 && P2("Can't get an output name."), h.push(D);
+        let C = a.UTF8ToString(D);
+        v.push(C), S.push($ === 0 ? { name: C, isTensor: false } : { name: C, isTensor: true, type: pt2($), shape: V });
+      }
+      return Ue.set(c, [c, m, h, null, y, false]), [c, O, v, U, S];
+    } catch (b) {
+      throw m.forEach((w) => a._OrtFree(w)), h.forEach((w) => a._OrtFree(w)), i !== 0 && a._OrtReleaseBinding(i) !== 0 && P2("Can't release IO binding."), c !== 0 && a._OrtReleaseSession(c) !== 0 && P2("Can't release session."), b;
+    } finally {
+      a._free(s), f !== 0 && a._OrtReleaseSessionOptions(f) !== 0 && P2("Can't release session options."), d.forEach((b) => a._free(b)), a.unmountExternalData?.();
+    }
+  }, at2 = (t) => {
+    let r = x(), s = Ue.get(t);
+    if (!s) throw new Error(`cannot release session. invalid session id: ${t}`);
+    let [n, a, c, f, i] = s;
+    f && (i && r._OrtClearBoundOutputs(f.handle) !== 0 && P2("Can't clear bound outputs."), r._OrtReleaseBinding(f.handle) !== 0 && P2("Can't release IO binding.")), r.jsepOnReleaseSession?.(t), r.webnnOnReleaseSession?.(t), r.webgpuOnReleaseSession?.(t), a.forEach((d) => r._OrtFree(d)), c.forEach((d) => r._OrtFree(d)), r._OrtReleaseSession(n) !== 0 && P2("Can't release session."), Ue.delete(t);
+  }, Qn2 = async (t, r, s, n, a, c, f = false) => {
+    if (!t) {
+      r.push(0);
+      return;
+    }
+    let i = x(), d = i.PTR_SIZE, m = t[0], h = t[1], b = t[3], w = b, y, O;
+    if (m === "string" && (b === "gpu-buffer" || b === "ml-tensor")) throw new Error("String tensor is not supported on GPU.");
+    if (f && b !== "gpu-buffer") throw new Error(`External buffer must be provided for input/output index ${c} when enableGraphCapture is true.`);
+    if (b === "gpu-buffer") {
+      let S = t[2].gpuBuffer;
+      O = Pe2(De2(m), h);
+      {
+        let T = i.jsepRegisterBuffer;
+        if (!T) throw new Error('Tensor location "gpu-buffer" is not supported without using WebGPU.');
+        y = T(n, c, S, O);
+      }
+    } else if (b === "ml-tensor") {
+      let S = t[2].mlTensor;
+      O = Pe2(De2(m), h);
+      let T = i.webnnRegisterMLTensor;
+      if (!T) throw new Error('Tensor location "ml-tensor" is not supported without using WebNN.');
+      y = T(n, S, De2(m), h);
+    } else {
+      let S = t[2];
+      if (Array.isArray(S)) {
+        O = d * S.length, y = i._malloc(O), s.push(y);
+        for (let T = 0; T < S.length; T++) {
+          if (typeof S[T] != "string") throw new TypeError(`tensor data at index ${T} is not a string`);
+          i.setValue(y + T * d, re(S[T], s), "*");
+        }
+      } else {
+        let T = i.webnnIsGraphInput, M = i.webnnIsGraphOutput;
+        if (m !== "string" && T && M) {
+          let B = i.UTF8ToString(a);
+          if (T(n, B) || M(n, B)) {
+            let D = De2(m);
+            O = Pe2(D, h), w = "ml-tensor";
+            let $ = i.webnnCreateTemporaryTensor, V = i.webnnUploadTensor;
+            if (!$ || !V) throw new Error('Tensor location "ml-tensor" is not supported without using WebNN.');
+            let C = await $(n, D, h);
+            V(C, new Uint8Array(S.buffer, S.byteOffset, S.byteLength)), y = C;
+          } else O = S.byteLength, y = i._malloc(O), s.push(y), i.HEAPU8.set(new Uint8Array(S.buffer, S.byteOffset, O), y);
+        } else O = S.byteLength, y = i._malloc(O), s.push(y), i.HEAPU8.set(new Uint8Array(S.buffer, S.byteOffset, O), y);
+      }
+    }
+    let v = i.stackSave(), U = i.stackAlloc(4 * h.length);
+    try {
+      h.forEach((T, M) => i.setValue(U + M * d, T, d === 4 ? "i32" : "i64"));
+      let S = i._OrtCreateTensor(De2(m), y, O, U, h.length, Jn2(w));
+      S === 0 && P2(`Can't create tensor for input/output. session=${n}, index=${c}.`), r.push(S);
+    } finally {
+      i.stackRestore(v);
+    }
+  }, it2 = async (t, r, s, n, a, c) => {
+    let f = x(), i = f.PTR_SIZE, d = Ue.get(t);
+    if (!d) throw new Error(`cannot run inference. invalid session id: ${t}`);
+    let m = d[0], h = d[1], b = d[2], w = d[3], y = d[4], O = d[5], v = r.length, U = n.length, S = 0, T = [], M = [], B = [], D = [], $ = f.stackSave(), V = f.stackAlloc(v * i), C = f.stackAlloc(v * i), ce = f.stackAlloc(U * i), le2 = f.stackAlloc(U * i);
+    try {
+      [S, T] = zn(c), Ee2("wasm prepareInputOutputTensor");
+      for (let A = 0; A < v; A++) await Qn2(s[A], M, D, t, h[r[A]], r[A], y);
+      for (let A = 0; A < U; A++) await Qn2(a[A], B, D, t, b[n[A]], v + n[A], y);
+      Te("wasm prepareInputOutputTensor");
+      for (let A = 0; A < v; A++) f.setValue(V + A * i, M[A], "*"), f.setValue(C + A * i, h[r[A]], "*");
+      for (let A = 0; A < U; A++) f.setValue(ce + A * i, B[A], "*"), f.setValue(le2 + A * i, b[n[A]], "*");
+      f.jsepOnRunStart?.(m), f.webnnOnRunStart?.(m);
+      let X;
+      X = await f._OrtRun(m, C, V, v, le2, U, ce, S), X !== 0 && P2("failed to call OrtRun().");
+      let se = [], Me2 = [];
+      Ee2("wasm ProcessOutputTensor");
+      for (let A = 0; A < U; A++) {
+        let Q = Number(f.getValue(ce + A * i, "*"));
+        if (Q === B[A]) {
+          se.push(a[A]);
+          continue;
+        }
+        let Re2 = f.stackSave(), Z = f.stackAlloc(4 * i), K2 = false, W2, E2 = 0;
+        try {
+          f._OrtGetTensorData(Q, Z, Z + i, Z + 2 * i, Z + 3 * i) !== 0 && P2(`Can't access output tensor data on index ${A}.`);
+          let Ae2 = i === 4 ? "i32" : "i64", fe = Number(f.getValue(Z, Ae2));
+          E2 = f.getValue(Z + i, "*");
+          let Fe = f.getValue(Z + i * 2, "*"), ee2 = Number(f.getValue(Z + i * 3, Ae2)), ae2 = [];
+          for (let N2 = 0; N2 < ee2; N2++) ae2.push(Number(f.getValue(Fe + N2 * i, Ae2)));
+          f._OrtFree(Fe) !== 0 && P2("Can't free memory for tensor dims.");
+          let ne = ae2.reduce((N2, k) => N2 * k, 1);
+          W2 = pt2(fe);
+          let ie = w?.outputPreferredLocations[n[A]];
+          if (W2 === "string") {
+            if (ie === "gpu-buffer" || ie === "ml-tensor") throw new Error("String tensor is not supported on GPU.");
+            let N2 = [];
+            for (let k = 0; k < ne; k++) {
+              let J = f.getValue(E2 + k * i, "*"), me = f.getValue(E2 + (k + 1) * i, "*"), Ie = k === ne - 1 ? void 0 : me - J;
+              N2.push(f.UTF8ToString(J, Ie));
+            }
+            se.push([W2, ae2, N2, "cpu"]);
+          } else if (ie === "gpu-buffer" && ne > 0) {
+            let N2 = f.jsepGetBuffer;
+            if (!N2) throw new Error('preferredLocation "gpu-buffer" is not supported without using WebGPU.');
+            let k = N2(E2), J = Pe2(fe, ne);
+            if (J === void 0 || !mt(W2)) throw new Error(`Unsupported data type: ${W2}`);
+            K2 = true, se.push([W2, ae2, { gpuBuffer: k, download: f.jsepCreateDownloader(k, J, W2), dispose: () => {
+              f._OrtReleaseTensor(Q) !== 0 && P2("Can't release tensor.");
+            } }, "gpu-buffer"]);
+          } else if (ie === "ml-tensor" && ne > 0) {
+            let N2 = f.webnnEnsureTensor, k = f.webnnIsGraphInputOutputTypeSupported;
+            if (!N2 || !k) throw new Error('preferredLocation "ml-tensor" is not supported without using WebNN.');
+            if (Pe2(fe, ne) === void 0 || !ht(W2)) throw new Error(`Unsupported data type: ${W2}`);
+            if (!k(t, W2, false)) throw new Error(`preferredLocation "ml-tensor" for ${W2} output is not supported by current WebNN Context.`);
+            let me = await N2(t, E2, fe, ae2, false);
+            K2 = true, se.push([W2, ae2, { mlTensor: me, download: f.webnnCreateMLTensorDownloader(E2, W2), dispose: () => {
+              f.webnnReleaseTensorId(E2), f._OrtReleaseTensor(Q);
+            } }, "ml-tensor"]);
+          } else if (ie === "ml-tensor-cpu-output" && ne > 0) {
+            let N2 = f.webnnCreateMLTensorDownloader(E2, W2)(), k = se.length;
+            K2 = true, Me2.push((async () => {
+              let J = [k, await N2];
+              return f.webnnReleaseTensorId(E2), f._OrtReleaseTensor(Q), J;
+            })()), se.push([W2, ae2, [], "cpu"]);
+          } else {
+            let N2 = Yn2(W2), k = new N2(ne);
+            new Uint8Array(k.buffer, k.byteOffset, k.byteLength).set(f.HEAPU8.subarray(E2, E2 + k.byteLength)), se.push([W2, ae2, k, "cpu"]);
+          }
+        } finally {
+          f.stackRestore(Re2), W2 === "string" && E2 && f._free(E2), K2 || f._OrtReleaseTensor(Q);
+        }
+      }
+      w && !y && (f._OrtClearBoundOutputs(w.handle) !== 0 && P2("Can't clear bound outputs."), Ue.set(t, [m, h, b, w, y, false]));
+      for (let [A, Q] of await Promise.all(Me2)) se[A][2] = Q;
+      return Te("wasm ProcessOutputTensor"), se;
+    } finally {
+      f.webnnOnRunEnd?.(m), f.stackRestore($), M.forEach((X) => f._OrtReleaseTensor(X)), B.forEach((X) => f._OrtReleaseTensor(X)), D.forEach((X) => f._free(X)), S !== 0 && f._OrtReleaseRunOptions(S), T.forEach((X) => f._free(X));
+    }
+  }, ut = (t) => {
+    let r = x(), s = Ue.get(t);
+    if (!s) throw new Error("invalid session id");
+    let n = s[0], a = r._OrtEndProfiling(n);
+    a === 0 && P2("Can't get an profile file name."), r._OrtFree(a);
+  }, ft = (t) => {
+    let r = [];
+    for (let s of t) {
+      let n = s[2];
+      !Array.isArray(n) && "buffer" in n && r.push(n.buffer);
+    }
+    return r;
+  };
+});
+var ve2;
+var oe;
+var je2;
+var bt;
+var gt;
+var wt2;
+var Kt2;
+var er2;
+var xe;
+var Ce;
+var ds2;
+var Zn2;
+var Kn2;
+var eo2;
+var to2;
+var ro2;
+var no2;
+var oo2;
+var tr2 = L2(() => {
+  "use strict";
+  pe();
+  jt2();
+  Se2();
+  tt2();
+  ve2 = () => !!F.wasm.proxy && typeof document < "u", je2 = false, bt = false, gt = false, er2 = /* @__PURE__ */ new Map(), xe = (t, r) => {
+    let s = er2.get(t);
+    s ? s.push(r) : er2.set(t, [r]);
+  }, Ce = () => {
+    if (je2 || !bt || gt || !oe) throw new Error("worker not ready");
+  }, ds2 = (t) => {
+    switch (t.data.type) {
+      case "init-wasm":
+        je2 = false, t.data.err ? (gt = true, Kt2[1](t.data.err)) : (bt = true, Kt2[0]()), wt2 && (URL.revokeObjectURL(wt2), wt2 = void 0);
+        break;
+      case "init-ep":
+      case "copy-from":
+      case "create":
+      case "release":
+      case "run":
+      case "end-profiling": {
+        let r = er2.get(t.data.type);
+        t.data.err ? r.shift()[1](t.data.err) : r.shift()[0](t.data.out);
+        break;
+      }
+      default:
+    }
+  }, Zn2 = async () => {
+    if (!bt) {
+      if (je2) throw new Error("multiple calls to 'initWasm()' detected.");
+      if (gt) throw new Error("previous call to 'initWasm()' failed.");
+      if (je2 = true, ve2()) return new Promise((t, r) => {
+        oe?.terminate(), Wn2().then(([s, n]) => {
+          try {
+            oe = n, oe.onerror = (c) => r(c), oe.onmessage = ds2, Kt2 = [t, r];
+            let a = { type: "init-wasm", in: F };
+            !a.in.wasm.wasmPaths && (s || qt2) && (a.in.wasm.wasmPaths = { wasm: new URL("ort-wasm-simd-threaded.wasm", import.meta.url).href }), oe.postMessage(a), wt2 = s;
+          } catch (a) {
+            r(a);
+          }
+        }, r);
+      });
+      try {
+        await rt2(F.wasm), await nt2(F), bt = true;
+      } catch (t) {
+        throw gt = true, t;
+      } finally {
+        je2 = false;
+      }
+    }
+  }, Kn2 = async (t) => {
+    if (ve2()) return Ce(), new Promise((r, s) => {
+      xe("init-ep", [r, s]);
+      let n = { type: "init-ep", in: { epName: t, env: F } };
+      oe.postMessage(n);
+    });
+    await ot2(F, t);
+  }, eo2 = async (t) => ve2() ? (Ce(), new Promise((r, s) => {
+    xe("copy-from", [r, s]);
+    let n = { type: "copy-from", in: { buffer: t } };
+    oe.postMessage(n, [t.buffer]);
+  })) : ze(t), to2 = async (t, r) => {
+    if (ve2()) {
+      if (r?.preferredOutputLocation) throw new Error('session option "preferredOutputLocation" is not supported for proxy.');
+      return Ce(), new Promise((s, n) => {
+        xe("create", [s, n]);
+        let a = { type: "create", in: { model: t, options: { ...r } } }, c = [];
+        t instanceof Uint8Array && c.push(t.buffer), oe.postMessage(a, c);
+      });
+    } else return st(t, r);
+  }, ro2 = async (t) => {
+    if (ve2()) return Ce(), new Promise((r, s) => {
+      xe("release", [r, s]);
+      let n = { type: "release", in: t };
+      oe.postMessage(n);
+    });
+    at2(t);
+  }, no2 = async (t, r, s, n, a, c) => {
+    if (ve2()) {
+      if (s.some((f) => f[3] !== "cpu")) throw new Error("input tensor on GPU is not supported for proxy.");
+      if (a.some((f) => f)) throw new Error("pre-allocated output tensor is not supported for proxy.");
+      return Ce(), new Promise((f, i) => {
+        xe("run", [f, i]);
+        let d = s, m = { type: "run", in: { sessionId: t, inputIndices: r, inputs: d, outputIndices: n, options: c } };
+        oe.postMessage(m, ft(d));
+      });
+    } else return it2(t, r, s, n, a, c);
+  }, oo2 = async (t) => {
+    if (ve2()) return Ce(), new Promise((r, s) => {
+      xe("end-profiling", [r, s]);
+      let n = { type: "end-profiling", in: t };
+      oe.postMessage(n);
+    });
+    ut(t);
+  };
+});
+var so2;
+var ps2;
+var yt;
+var ao2 = L2(() => {
+  "use strict";
+  pe();
+  tr2();
+  Qt();
+  et2();
+  Zt();
+  so2 = (t, r) => {
+    switch (t.location) {
+      case "cpu":
+        return [t.type, t.dims, t.data, "cpu"];
+      case "gpu-buffer":
+        return [t.type, t.dims, { gpuBuffer: t.gpuBuffer }, "gpu-buffer"];
+      case "ml-tensor":
+        return [t.type, t.dims, { mlTensor: t.mlTensor }, "ml-tensor"];
+      default:
+        throw new Error(`invalid data location: ${t.location} for ${r()}`);
+    }
+  }, ps2 = (t) => {
+    switch (t[3]) {
+      case "cpu":
+        return new ue2(t[0], t[2], t[1]);
+      case "gpu-buffer": {
+        let r = t[0];
+        if (!mt(r)) throw new Error(`not supported data type: ${r} for deserializing GPU tensor`);
+        let { gpuBuffer: s, download: n, dispose: a } = t[2];
+        return ue2.fromGpuBuffer(s, { dataType: r, dims: t[1], download: n, dispose: a });
+      }
+      case "ml-tensor": {
+        let r = t[0];
+        if (!ht(r)) throw new Error(`not supported data type: ${r} for deserializing MLTensor tensor`);
+        let { mlTensor: s, download: n, dispose: a } = t[2];
+        return ue2.fromMLTensor(s, { dataType: r, dims: t[1], download: n, dispose: a });
+      }
+      default:
+        throw new Error(`invalid data location: ${t[3]}`);
+    }
+  }, yt = class {
+    async fetchModelAndCopyToWasmMemory(r) {
+      return eo2(await Ve2(r));
+    }
+    async loadModel(r, s) {
+      ge();
+      let n;
+      typeof r == "string" ? n = await this.fetchModelAndCopyToWasmMemory(r) : n = r, [this.sessionId, this.inputNames, this.outputNames, this.inputMetadata, this.outputMetadata] = await to2(n, s), ye2();
+    }
+    async dispose() {
+      return ro2(this.sessionId);
+    }
+    async run(r, s, n) {
+      ge();
+      let a = [], c = [];
+      Object.entries(r).forEach((w) => {
+        let y = w[0], O = w[1], v = this.inputNames.indexOf(y);
+        if (v === -1) throw new Error(`invalid input '${y}'`);
+        a.push(O), c.push(v);
+      });
+      let f = [], i = [];
+      Object.entries(s).forEach((w) => {
+        let y = w[0], O = w[1], v = this.outputNames.indexOf(y);
+        if (v === -1) throw new Error(`invalid output '${y}'`);
+        f.push(O), i.push(v);
+      });
+      let d = a.map((w, y) => so2(w, () => `input "${this.inputNames[c[y]]}"`)), m = f.map((w, y) => w ? so2(w, () => `output "${this.outputNames[i[y]]}"`) : null), h = await no2(this.sessionId, c, d, i, m, n), b = {};
+      for (let w = 0; w < h.length; w++) b[this.outputNames[i[w]]] = f[w] ?? ps2(h[w]);
+      return ye2(), b;
+    }
+    startProfiling() {
+    }
+    endProfiling() {
+      oo2(this.sessionId);
+    }
+  };
+});
+var uo2 = {};
+Xe(uo2, { OnnxruntimeWebAssemblyBackend: () => Et, initializeFlags: () => io2, wasmBackend: () => ms2 });
+var io2;
+var Et;
+var ms2;
+var fo2 = L2(() => {
+  "use strict";
+  pe();
+  tr2();
+  ao2();
+  io2 = () => {
+    (typeof F.wasm.initTimeout != "number" || F.wasm.initTimeout < 0) && (F.wasm.initTimeout = 0);
+    let t = F.wasm.simd;
+    if (typeof t != "boolean" && t !== void 0 && t !== "fixed" && t !== "relaxed" && (console.warn(`Property "env.wasm.simd" is set to unknown value "${t}". Reset it to \`false\` and ignore SIMD feature checking.`), F.wasm.simd = false), typeof F.wasm.proxy != "boolean" && (F.wasm.proxy = false), typeof F.wasm.trace != "boolean" && (F.wasm.trace = false), typeof F.wasm.numThreads != "number" || !Number.isInteger(F.wasm.numThreads) || F.wasm.numThreads <= 0) if (typeof self < "u" && !self.crossOriginIsolated) F.wasm.numThreads = 1;
+    else {
+      let r = typeof navigator > "u" ? Nt("node:os").cpus().length : navigator.hardwareConcurrency;
+      F.wasm.numThreads = Math.min(4, Math.ceil((r || 1) / 2));
+    }
+  }, Et = class {
+    async init(r) {
+      io2(), await Zn2(), await Kn2(r);
+    }
+    async createInferenceSessionHandler(r, s) {
+      let n = new yt();
+      return await n.loadModel(r, s), n;
+    }
+  }, ms2 = new Et();
+});
+pe();
+pe();
+pe();
+var _n = "1.23.2";
+{
+  let t = (fo2(), kt2(uo2)).wasmBackend;
+  Ge("cpu", t, 10), Ge("wasm", t, 10);
+}
+Object.defineProperty(F.versions, "web", { value: _n, enumerable: true });
 
 // engine-v3/web/decision.mjs
-function softmax5(z, T = 1) {
-  const m = Math.max(...z);
-  const e = z.map((v) => Math.exp((v - m) / T));
+function softmax5(z2, T = 1) {
+  const m = Math.max(...z2);
+  const e = z2.map((v) => Math.exp((v - m) / T));
   const s = e.reduce((a, b) => a + b, 0);
   return e.map((v) => v / s);
 }
 function decide(logits, emb, meta) {
-  const P2 = meta.policy, C = meta.classes.length;
-  const prob = softmax5(Array.from(logits), P2.temperature);
+  const P3 = meta.policy, C = meta.classes.length;
+  const prob = softmax5(Array.from(logits), P3.temperature);
   const known = prob.slice(0, C);
   const order = known.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]);
   const [p1, i1] = order[0], p2 = order[1][0];
@@ -15386,17 +17748,97 @@ function decide(logits, emb, meta) {
   const scores = { p_top1: p1, margin: p1 - p2, p_unknown: pUnknown, proto_cos: proto };
   const top5 = order.slice(0, 5).map(([p, i]) => ({ label: meta.classes[i], p }));
   let status = "accepted";
-  if (pUnknown >= P2.max_unknown) status = "unknown";
-  else if (p1 < P2.min_top1 || P2.min_margin != null && p1 - p2 < P2.min_margin) status = "uncertain";
-  else if (P2.min_proto != null && proto != null && proto < P2.min_proto) status = "unknown";
+  if (pUnknown >= P3.max_unknown) status = "unknown";
+  else if (p1 < P3.min_top1 || P3.min_margin != null && p1 - p2 < P3.min_margin) status = "uncertain";
+  else if (P3.min_proto != null && proto != null && proto < P3.min_proto) status = "unknown";
   return { status, label: status === "accepted" ? meta.classes[i1] : null, best: meta.classes[i1], index: i1, top5, scores };
+}
+
+// engine-v3/web/hands.mjs
+var PALM = [0, 5, 9, 13, 17];
+var TIPS = [0, 4, 8, 12, 16, 20];
+var WRIST = [53, 54];
+var MAX_GAP = 8;
+var seen = (f, s) => Number.isFinite(f[s * 63]);
+function palm(f, s) {
+  let x2 = 0, y = 0;
+  for (const j2 of PALM) {
+    x2 += f[(s * 21 + j2) * 3] / 5;
+    y += f[(s * 21 + j2) * 3 + 1] / 5;
+  }
+  return [x2, y];
+}
+function track(frames2) {
+  const last = [null, null], at3 = [-1e6, -1e6];
+  const cost = (k, c) => Math.hypot(c[0] - last[k][0], c[1] - last[k][1]);
+  return frames2.map((f, t) => {
+    const who = [-1, -1], obs = [0, 1].filter((s) => seen(f, s)).map((s) => [s, palm(f, s)]);
+    if (!obs.length) return who;
+    const live = [0, 1].filter((k) => last[k] && t - at3[k] <= MAX_GAP);
+    let pairs;
+    if (obs.length === 2) {
+      let swap = false;
+      if (live.length === 2) swap = cost(0, obs[1][1]) + cost(1, obs[0][1]) < cost(0, obs[0][1]) + cost(1, obs[1][1]);
+      else if (live.length === 1) swap = cost(live[0], obs[1 - live[0]][1]) < cost(live[0], obs[live[0]][1]);
+      pairs = swap ? [[1, obs[0]], [0, obs[1]]] : [[0, obs[0]], [1, obs[1]]];
+    } else {
+      const k = live.length === 2 ? cost(0, obs[0][1]) <= cost(1, obs[0][1]) ? 0 : 1 : live.length === 1 ? live[0] : obs[0][0];
+      pairs = [[k, obs[0]]];
+    }
+    for (const [k, [s, c]] of pairs) {
+      who[s] = k;
+      last[k] = c;
+      at3[k] = t;
+    }
+    return who;
+  });
+}
+function travel(frames2, who, k) {
+  let previous = null, total = 0, n = 0;
+  frames2.forEach((f, t) => {
+    for (const s of [0, 1]) {
+      if (who[t][s] !== k) continue;
+      if (previous) for (const j2 of TIPS) {
+        const a = (s * 21 + j2) * 3, b = (previous[1] * 21 + j2) * 3;
+        total += Math.hypot(f[a] - previous[0][b], f[a + 1] - previous[0][b + 1]) / TIPS.length;
+      }
+      previous = [f, s];
+      n++;
+    }
+  });
+  return n ? total + 1e-3 * n : -1;
+}
+function signingHand(frames2, share = 0.1) {
+  const any = frames2.filter((f) => seen(f, 0) || seen(f, 1)).length, two = frames2.filter((f) => seen(f, 0) && seen(f, 1)).length;
+  if (two < 2 || two < share * any) return frames2;
+  const who = track(frames2), drop = travel(frames2, who, 1) >= travel(frames2, who, 0) ? 0 : 1;
+  return frames2.map((f, t) => {
+    if (!who[t].includes(drop)) return f;
+    const q = f.slice();
+    for (const s of [0, 1]) {
+      if (who[t][s] !== drop) continue;
+      q.fill(NaN, s * 63, s * 63 + 63);
+      if (who[t][1 - s] === 1 - drop) q.fill(NaN, WRIST[s] * 3, WRIST[s] * 3 + 3);
+    }
+    return q;
+  });
 }
 
 // lib/asl-v31-assets.mjs
 var ASL_V31_ASSET_PATH = "/models/asl-v31";
 var ASL_V31_POLICY = "strict";
+var ASL_V31_MODEL_VERSION = "v3.1";
+var ASL_V31_TUNINGS = {
+  baseline: { modelFile: "model.onnx", signingHandOnly: false, bridgesStalls: false, middleSquare: false },
+  improved: { modelFile: "model-int8.onnx", signingHandOnly: true, bridgesStalls: true, middleSquare: true }
+};
+var ASL_V31_TUNING_DEFAULT = "baseline";
+var ASL_V31_QUICK_START_FILE = "model-int8.onnx";
+var ASL_V31_MODEL_FILE = ASL_V31_TUNINGS[ASL_V31_TUNING_DEFAULT].modelFile;
+var ASL_CONTINUOUS_DEFAULT = false;
 var ASL_V31_ASSET_PINS = {
   "model.onnx": { bytes: 13740990, sha256: "b3e05424f4674d8235ac8bc51970cef6822e12ac629c4a02bca596bc7f5d3090" },
+  "model-int8.onnx": { bytes: 3897287, sha256: "30bba4c01d33100c085d4ced73b0690705d12a79321b12e94d0afc6af7cd5ca2" },
   "meta.json": { bytes: 1077990, sha256: "50d59fdada18cc5c43ac61585f3af9c81d828402e2c2ba27c5ebeae86489ad22" },
   "policy-strict.json": { bytes: 535, sha256: "751fd950bde3ab3166653bb1dd4884a155fd831bb92bc4a7a16a6691c5fb48e0" },
   "policy-balanced.json": { bytes: 536, sha256: "feca858e67e0fa5bd89ee3be7ce80bd599a7c9ab0ac8d7f952c52648519e460a" }
@@ -15432,12 +17874,23 @@ function emptyAslV31Diagnostics() {
     segmentsCapped: 0,
     segmentsTooFewHands: 0,
     segmentsSkipped: 0,
+    queueDepth: 0,
+    queuePeak: 0,
+    queueExpired: 0,
+    queueOverflow: 0,
+    trackingResets: 0,
+    lastObservedHands: null,
     model: "not-started",
     modelError: "",
     inferences: 0,
     inferenceFailures: 0,
     lastInferenceMs: null,
     decisions: { accepted: 0, uncertain: 0, unknown: 0, "too-few-hands": 0 },
+    continuous: false,
+    phrases: 0,
+    phraseBatches: 0,
+    phraseBatchesDropped: 0,
+    phraseSigns: 0,
     suggestionsPosted: 0,
     suggestionsStale: 0,
     lastDecision: null
@@ -15448,21 +17901,24 @@ function emptyAslV31Diagnostics() {
 var CLASSES = 523;
 var EMBEDDING_SIZE = 384;
 var POLICY_FILE = `policy-${ASL_V31_POLICY}.json`;
-var modelPromise2;
+var loaded;
+var fetchBinary = onnxBinary("ort-wasm-simd-threaded.wasm");
+var startRuntime4 = () => fetchBinary(F);
 async function fetchPinned(file, signal) {
   const pin = ASL_V31_ASSET_PINS[file];
-  const bytes = await downloadModelBytes(`${ASL_V31_ASSET_PATH}/${file}`, { maxBytes: pin.bytes, signal });
+  const bytes = await downloadModelBytes(`${ASL_V31_ASSET_PATH}/${file}`, { maxBytes: pin.bytes, signal, retries: 2 });
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const sha = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
   if (bytes.byteLength !== pin.bytes || sha !== pin.sha256) throw new Error(`ASL V3.1 ${file} failed integrity verification`);
   return bytes;
 }
-async function loadModel5() {
+async function loadModel5(file) {
   const downloads = new AbortController();
   const [modelBytes, metaBytes, policyBytes] = await Promise.all([
-    fetchPinned("model.onnx", downloads.signal),
+    fetchPinned(file, downloads.signal),
     fetchPinned("meta.json", downloads.signal),
-    fetchPinned(POLICY_FILE, downloads.signal)
+    fetchPinned(POLICY_FILE, downloads.signal),
+    startRuntime4()
   ]).catch((error) => {
     downloads.abort(error);
     throw error;
@@ -15478,7 +17934,7 @@ async function loadModel5() {
   const timeout = setTimeout(() => compile.abort(new Error("ASL V3.1 initialization timed out")), 9e4);
   try {
     const session = await abortable(
-      Kp.create(modelBytes, { executionProviders: ["wasm"], graphOptimizationLevel: "all" }),
+      qo.create(modelBytes, { executionProviders: ["wasm"], graphOptimizationLevel: "all" }),
       compile.signal,
       (value) => {
         void value.release().catch(() => {
@@ -15490,21 +17946,127 @@ async function loadModel5() {
     clearTimeout(timeout);
   }
 }
-function model() {
-  modelPromise2 ?? (modelPromise2 = loadModel5().catch((error) => {
-    modelPromise2 = void 0;
-    throw error;
-  }));
-  return modelPromise2;
+var release = (entry) => void entry?.promise.then(({ session }) => withLandmarkInference(session, {}, () => session.release())).catch(() => {
+});
+var quick = (file) => file === "model.onnx" && ASL_V31_QUICK_START_FILE !== null;
+async function onDevice(file) {
+  try {
+    return typeof caches === "object" && Boolean(await caches.match(`${ASL_V31_ASSET_PATH}/${file}`));
+  } catch {
+    return false;
+  }
 }
-async function warmAslV31Model() {
-  await model();
+function model(tuning2) {
+  const own = ASL_V31_TUNINGS[tuning2].modelFile;
+  if (loaded && (loaded.file === own || quick(own) && loaded.file === ASL_V31_QUICK_START_FILE)) return loaded.promise;
+  return adopt(own);
+}
+function adopt(file) {
+  release(loaded);
+  const entry = { file, promise: loadModel5(file) };
+  loaded = entry;
+  entry.promise.catch(() => {
+    if (loaded === entry) loaded = void 0;
+  });
+  return entry.promise;
+}
+async function run(session, clips, read) {
+  const n = clips.length, frame = N_POINTS * TMAX;
+  const x2 = new Float32Array(n * frame * 3), valid = new Float32Array(n * frame), fmask = new Float32Array(n * TMAX);
+  clips.forEach((clip, i) => {
+    x2.set(clip.x, i * frame * 3);
+    valid.set(clip.valid, i * frame);
+    fmask.set(clip.fmask, i * TMAX);
+  });
+  const inputs = {
+    x: new ue2("float32", x2, [n, TMAX, N_POINTS, 3]),
+    valid: new ue2("float32", valid, [n, TMAX, N_POINTS]),
+    fmask: new ue2("float32", fmask, [n, TMAX])
+  };
+  let results;
+  try {
+    results = await session.run(inputs);
+    const logits = results.logits?.data, embedding = results.embedding?.data;
+    if (!(logits instanceof Float32Array) || logits.length !== n * (CLASSES + 1) || !logits.every(Number.isFinite) || !(embedding instanceof Float32Array) || embedding.length !== n * EMBEDDING_SIZE || !embedding.every(Number.isFinite)) {
+      throw new Error("ASL V3.1 returned invalid inference outputs");
+    }
+    return read(logits, embedding);
+  } finally {
+    Object.values(inputs).forEach((tensor) => tensor.dispose());
+    Object.values(results ?? {}).forEach((tensor) => tensor.dispose());
+  }
+}
+var spoken = (label) => label.replace(/-/g, " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+async function warmAslV31Model(tuning2 = ASL_V31_TUNING_DEFAULT) {
+  const own = ASL_V31_TUNINGS[tuning2].modelFile;
+  if (!loaded && quick(own)) {
+    void startRuntime4();
+    if (!await onDevice(own) && !loaded) adopt(ASL_V31_QUICK_START_FILE);
+  }
+  return warm((await model(tuning2)).session);
+}
+var aslV31Weights = () => loaded?.file ?? null;
+var upgrading;
+function upgradeAslV31Model(tuning2) {
+  const file = ASL_V31_TUNINGS[tuning2].modelFile, before = loaded;
+  if (!before || before.file === file || !quick(file) || before.file !== ASL_V31_QUICK_START_FILE) return Promise.resolve(false);
+  return upgrading ?? (upgrading = (async () => {
+    const promise = loadModel5(file), next = await promise;
+    await warm(next.session);
+    if (loaded !== before) {
+      void next.session.release().catch(() => {
+      });
+      return false;
+    }
+    loaded = { file, promise };
+    release(before);
+    return true;
+  })().finally(() => {
+    upgrading = void 0;
+  }));
+}
+function warm(session) {
+  return withLandmarkInference(session, {}, async () => {
+    const blank = {
+      x: new Float32Array(TMAX * N_POINTS * 3),
+      valid: new Float32Array(TMAX * N_POINTS).fill(1),
+      fmask: new Float32Array(TMAX).fill(1),
+      span: [0, TMAX - 1],
+      frames: TMAX
+    };
+    let ms3 = Infinity;
+    for (let i = 0; i < 3; i++) {
+      const started = performance.now();
+      await run(session, [blank, blank], () => void 0);
+      ms3 = Math.min(ms3, (performance.now() - started) / 2);
+    }
+    return ms3;
+  });
+}
+async function scoreAslV31Windows(clips, options) {
+  const prepared = clips.map((clip) => prepareClip(signingHand(clip)));
+  const present = prepared.filter((clip) => clip !== null);
+  if (!present.length) return prepared.map(() => null);
+  const { session, meta } = await model("improved");
+  return withLandmarkInference(session, options, () => run(session, present, (logits, embeddings) => {
+    let i = 0;
+    return prepared.map((clip) => {
+      if (!clip) return null;
+      const { best, scores } = decide(
+        logits.subarray(i * (CLASSES + 1), (i + 1) * (CLASSES + 1)),
+        embeddings.subarray(i * EMBEDDING_SIZE, ++i * EMBEDDING_SIZE),
+        meta
+      );
+      return { label: best, p: scores.p_top1, unknown: scores.p_unknown, proto: scores.proto_cos ?? 0 };
+    });
+  }));
 }
 async function recognizeAslV31(frames2, options) {
-  const prepared = prepareClip(frames2);
+  const tuning2 = options.tuning ?? ASL_V31_TUNING_DEFAULT;
+  const prepared = prepareClip(ASL_V31_TUNINGS[tuning2].signingHandOnly ? signingHand(frames2) : frames2);
   if (!prepared) return null;
   options.signal?.throwIfAborted();
-  const { session, meta } = await model();
+  const { session, meta } = await model(tuning2);
   const handFrames = frames2.filter(hasHand).length;
   if (handFrames < meta.policy.min_hand_frames) {
     options.onDecision?.({
@@ -15519,30 +18081,302 @@ async function recognizeAslV31(frames2, options) {
     });
     return null;
   }
-  return withLandmarkInference(session, options, async () => {
-    const inputs = {
-      x: new qe("float32", prepared.x, [1, TMAX, N_POINTS, 3]),
-      valid: new qe("float32", prepared.valid, [1, TMAX, N_POINTS]),
-      fmask: new qe("float32", prepared.fmask, [1, TMAX])
+  return withLandmarkInference(session, options, () => run(session, [prepared], (logits, embedding) => {
+    const decision = decide(logits, embedding, meta);
+    options.onDecision?.(describeDecision(decision, meta.policy, handFrames));
+    if (decision.status !== "accepted" || !decision.label) return null;
+    return {
+      label: decision.label,
+      text: spoken(decision.label),
+      confidence: decision.scores.p_top1,
+      candidates: decision.top5.map(({ label, p }) => ({ label, confidence: p })),
+      ...options.embedding ? { embedding: embedding.slice() } : {}
     };
-    let results;
-    try {
-      results = await session.run(inputs);
-      const logits = results.logits?.data, embedding = results.embedding?.data;
-      if (!(logits instanceof Float32Array) || logits.length !== CLASSES + 1 || !logits.every(Number.isFinite) || !(embedding instanceof Float32Array) || embedding.length !== EMBEDDING_SIZE || !embedding.every(Number.isFinite)) {
-        throw new Error("ASL V3.1 returned invalid inference outputs");
-      }
-      const decision = decide(logits, embedding, meta);
-      options.onDecision?.(describeDecision(decision, meta.policy, handFrames));
-      if (decision.status !== "accepted" || !decision.label) return null;
-      const text = decision.label.replace(/-/g, " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
-      return { label: decision.label, text, confidence: decision.scores.p_top1 };
-    } finally {
-      Object.values(inputs).forEach((tensor) => tensor.dispose());
-      Object.values(results ?? {}).forEach((tensor) => tensor.dispose());
-    }
-  });
+  }));
 }
+var aslV31Text = spoken;
+
+// lib/asl-phrase-decoder.ts
+var PHRASE_DEFAULTS = {
+  phraseMs: 2400,
+  proof: 2,
+  step: 4,
+  durations: [10, 19, 32],
+  look: 6,
+  overlap: 0,
+  agree: 1,
+  minTop1: 0.97,
+  minProto: 0.8,
+  maxUnknown: 0.02,
+  base: 0.5,
+  power: 1
+};
+var FRAME_MS = 1e3 / 15;
+var HAND_GAP_MS2 = 500;
+var MARGIN_MS2 = 600;
+var EDGE_MS = 7 * FRAME_MS;
+var MIN_HANDS = 3;
+var KEEP_MS = 5200;
+var AslPhraseSegmenter = class {
+  constructor(options = PHRASE_DEFAULTS) {
+    this.samples = [];
+    this.active = null;
+    this.waiting = false;
+    this.ids = 0;
+    this.stats = { opened: 0, completed: 0, capped: 0, tooFewHands: 0, phrases: 0, windows: 0 };
+    this.restSince = null;
+    this.options = options;
+  }
+  resetStats() {
+    for (const key of Object.keys(this.stats)) this.stats[key] = 0;
+  }
+  reset() {
+    this.samples = [];
+    this.active = null;
+    this.waiting = false;
+  }
+  /** A personal sign was confirmed: ignore the rest of the current movement. */
+  suppressCurrentSegment() {
+    const visible = this.samples.at(-1)?.hand ?? false;
+    this.reset();
+    this.waiting = visible;
+    this.restSince = null;
+  }
+  /** Tells the segmenter which signs of the current movement are committed but not shown yet. */
+  noteSigns(phrase, held) {
+    var _a2;
+    if (this.active?.id === phrase) (_a2 = this.active).proven || (_a2.proven = held.length >= this.options.proof);
+  }
+  observe(t, f) {
+    if (!Number.isFinite(t) || f?.length !== N_POINTS * 3) {
+      this.reset();
+      return { reason: "hands" };
+    }
+    if (this.samples.length && t <= this.samples[this.samples.length - 1].t) this.reset();
+    const hand4 = hasHand(f), signing = signingEvidence(f), idle = hand4 ? "idle" : "hands";
+    if (this.waiting) {
+      this.restSince = signing ? null : this.restSince ?? t;
+      if (this.restSince === null || t - this.restSince <= HAND_GAP_MS2) return { reason: idle };
+      this.waiting = false;
+    }
+    this.samples.push({ t, f, hand: hand4, signing });
+    while (this.samples[0].t < t - KEEP_MS) this.samples.shift();
+    if (!this.active && signing) {
+      this.active = { id: ++this.ids, start: t, lastHand: t, nextEnd: t + this.options.step * FRAME_MS, released: false };
+      this.stats.opened++;
+    }
+    const active = this.active;
+    if (!active) return { reason: idle };
+    if (signing) active.lastHand = t;
+    if (!signing && t - active.lastHand > HAND_GAP_MS2) {
+      this.active = null;
+      if (active.released) {
+        this.drop(active.lastHand);
+        return { reason: "ready", phrase: active.id, ended: true };
+      }
+      const segment = this.samples.filter((s) => s.t >= active.start - MARGIN_MS2 && s.t <= Math.min(t, active.lastHand + MARGIN_MS2));
+      this.drop(active.lastHand);
+      const observedHands = segment.filter((s) => s.hand).length;
+      if (observedHands < MIN_HANDS) {
+        this.stats.tooFewHands++;
+        return { reason: "hands" };
+      }
+      this.stats.completed++;
+      return { reason: "ready", clip: resampleTo15Hz(segment), observedHands, phrase: active.id };
+    }
+    if (!active.released && signing && (active.proven || t - active.start > this.options.phraseMs)) {
+      active.released = true;
+      this.stats.phrases++;
+    }
+    const windows = [];
+    while (active.nextEnd <= t) {
+      if (active.nextEnd > t - KEEP_MS / 2) windows.push(...this.windowsEnding(active.nextEnd, active));
+      active.nextEnd += this.options.step * FRAME_MS;
+    }
+    this.stats.windows += windows.length;
+    return { reason: "moving", phrase: active.id, release: active.released, ...windows.length ? { windows } : {} };
+  }
+  drop(until) {
+    this.samples = this.samples.filter((s) => s.t > until);
+  }
+  windowsEnding(end, active) {
+    const out = [];
+    if (end - active.lastHand > EDGE_MS) return out;
+    for (const frames2 of this.options.durations) {
+      const start = end - frames2 * FRAME_MS;
+      if (start < active.start - EDGE_MS) break;
+      const inside = this.samples.filter((s) => s.t >= start && s.t <= end);
+      if (inside.filter((s) => s.hand).length < MIN_HANDS || !inside.some((s) => s.signing && s.t < start + EDGE_MS)) continue;
+      const first = this.samples.indexOf(inside[0]);
+      const span2 = this.samples.slice(Math.max(0, first - 1), first + inside.length + 1);
+      out.push({ start, end, frames: frames2, clip: resampleTo15Hz(span2, start, end - FRAME_MS) });
+    }
+    return out;
+  }
+};
+var AslPhraseDecoder = class {
+  constructor(options = PHRASE_DEFAULTS) {
+    this.phrase = -1;
+    this.best = null;
+    this.last = -Infinity;
+    this.seen = [];
+    this.held = [];
+    this.options = options;
+  }
+  reset() {
+    this.phrase = -1;
+    this.best = null;
+    this.last = -Infinity;
+    this.seen = [];
+    this.held = [];
+  }
+  /** Score windows of one step. Signs are returned only when `release` is set; until then they are held. */
+  offer(phrase, windows, scores, release2) {
+    if (phrase !== this.phrase) {
+      this.reset();
+      this.phrase = phrase;
+    }
+    const { look, overlap, minTop1, minProto, maxUnknown, base, power } = this.options;
+    for (let i = 0; i < windows.length; i++) {
+      const w = windows[i];
+      if (this.best && w.end - this.best.end >= (look - 0.5) * FRAME_MS) this.commit();
+      const s = scores[i];
+      if (!s || !(s.p >= minTop1) || !(s.unknown < maxUnknown) || !(s.proto >= minProto)) continue;
+      const weight = (s.p * (1 - s.unknown) - base) * w.frames ** power;
+      if (weight <= 0) continue;
+      const candidate = { weight, start: w.start, end: w.end, label: s.label, p: s.p };
+      this.seen.push(candidate);
+      if (w.start < this.last - (overlap + 0.5) * FRAME_MS) continue;
+      if (!this.best || weight > this.best.weight) this.best = candidate;
+    }
+    return release2 ? this.held.splice(0) : [];
+  }
+  get current() {
+    return this.phrase;
+  }
+  /** Committed signs that have not been released yet. */
+  get pending() {
+    return this.held;
+  }
+  /** The phrase ended: commit the pending best window. */
+  finish(phrase) {
+    if (phrase !== this.phrase) return [];
+    if (this.best) this.commit();
+    const out = this.held;
+    this.reset();
+    return out;
+  }
+  commit() {
+    const best = this.best;
+    this.best = null;
+    const support = this.seen.filter((c) => c.label === best.label && Math.min(c.end, best.end) - Math.max(c.start, best.start) >= 0.5 * Math.min(c.end - c.start, best.end - best.start)).length;
+    this.last = best.end;
+    if (support >= this.options.agree) this.held.push({ label: best.label, confidence: best.p, start: best.start, end: best.end, support });
+    this.seen = this.seen.filter((c) => c.end > best.end);
+  }
+};
+
+// lib/asl-phrase-recognizer.ts
+var BUDGET = 0.5;
+var MAX_WAITING_STEPS = 2;
+function affordableDurations(msPerWindow, { durations, step } = PHRASE_DEFAULTS) {
+  const affordable = Math.floor(BUDGET * step * (1e3 / 15) / msPerWindow);
+  return affordable >= durations.length ? durations : affordable >= 1 ? [durations[durations.length >> 1]] : [];
+}
+var AslPhraseRecognizer = class {
+  constructor(msPerWindow, options = PHRASE_DEFAULTS) {
+    this.waiting = [];
+    this.running = null;
+    this.released = -1;
+    this.ended = /* @__PURE__ */ new Set();
+    this.epoch = 0;
+    this.stats = { batches: 0, windows: 0, droppedBatches: 0, signs: 0 };
+    this.options = options;
+    this.msPerWindow = msPerWindow;
+    this.segmenter = new AslPhraseSegmenter(options);
+    this.decoder = new AslPhraseDecoder(options);
+  }
+  get segmentStats() {
+    return this.segmenter.stats;
+  }
+  /** False once measured inference time no longer leaves room for tracking. */
+  get capable() {
+    return affordableDurations(this.msPerWindow, this.options).length > 0;
+  }
+  reset() {
+    this.segmenter.reset();
+    this.clear();
+  }
+  resetStats() {
+    this.segmenter.resetStats();
+    Object.assign(this.stats, { batches: 0, windows: 0, droppedBatches: 0, signs: 0 });
+  }
+  suppressCurrentSegment() {
+    this.segmenter.suppressCurrentSegment();
+    this.clear();
+  }
+  observe(now, features) {
+    const seen2 = this.segmenter.observe(now, features);
+    const signs = [];
+    if (seen2.clip) {
+      this.clear();
+      return { reason: seen2.reason, clip: seen2.clip, observedHands: seen2.observedHands, signs };
+    }
+    if (seen2.phrase === void 0) return { reason: seen2.reason, signs };
+    if (seen2.windows) {
+      const kept = affordableDurations(this.msPerWindow, this.options);
+      const windows = seen2.windows.filter((w) => kept.includes(w.frames));
+      if (windows.length) this.waiting.push({ epoch: this.epoch, phrase: seen2.phrase, windows });
+      if (this.waiting.length > MAX_WAITING_STEPS) {
+        this.waiting.shift();
+        this.stats.droppedBatches++;
+      }
+    }
+    if (seen2.release && this.released !== seen2.phrase) {
+      this.released = seen2.phrase;
+      if (this.decoder.current === seen2.phrase) signs.push(...this.decoder.offer(seen2.phrase, [], [], true));
+    }
+    if (seen2.ended) {
+      this.ended.add(seen2.phrase);
+      signs.push(...this.finishIfDone(seen2.phrase));
+    }
+    this.stats.signs += signs.length;
+    return { reason: seen2.reason, signs };
+  }
+  /** The next batch to score, if any. Call `complete` with its result before asking for another. */
+  next() {
+    if (this.running) return void 0;
+    const step = this.waiting.shift();
+    this.running = step ?? null;
+    return step;
+  }
+  /** Scores for a batch, in window order; `null` when it failed. Returns the signs that became final. */
+  complete(step, scores, elapsedMs) {
+    if (this.running === step) this.running = null;
+    if (scores && elapsedMs !== void 0) {
+      this.msPerWindow += 0.2 * (elapsedMs / step.windows.length - this.msPerWindow);
+      this.stats.batches++;
+      this.stats.windows += step.windows.length;
+    }
+    if (step.epoch !== this.epoch) return [];
+    const signs = scores ? this.decoder.offer(step.phrase, step.windows, scores, this.released === step.phrase) : [];
+    this.segmenter.noteSigns(step.phrase, this.decoder.pending);
+    signs.push(...this.finishIfDone(step.phrase));
+    this.stats.signs += signs.length;
+    return signs;
+  }
+  finishIfDone(phrase) {
+    if (!this.ended.has(phrase) || this.running?.phrase === phrase || this.waiting.some((step) => step.phrase === phrase)) return [];
+    this.ended.delete(phrase);
+    return this.decoder.finish(phrase);
+  }
+  clear() {
+    this.epoch++;
+    this.waiting = [];
+    this.ended.clear();
+    this.decoder.reset();
+  }
+};
 
 // workers/recognition.worker.ts
 var CONFIDENCE_THRESHOLD = 0.62;
@@ -15558,11 +18392,20 @@ var activeLanguage = "asl";
 var useAslV31 = false;
 var v3Segmenter = new AslV31Segmenter();
 var v3ModelReady = false;
-var queuedV3;
+var tuning = ASL_V31_TUNING_DEFAULT;
+var continuousWanted = ASL_CONTINUOUS_DEFAULT;
+var phrases = null;
+var phrasesActive = false;
+var V3_QUEUE_LIMIT = 5;
+var queuedV3 = [];
+var currentSession;
+var evidenceWanted = false;
 var diagnosticsEnabled = false;
 var diagnostics = emptyAslV31Diagnostics();
 var lastDecisionAt = 0;
 var classifiers = { asl: recognizeAsl1000, bsl: recognizeBsl1064, isl: recognizeIsl263, lse: recognizeLse300 };
+var loadedLanguages = /* @__PURE__ */ new Set();
+var preparers = { bsl: prepareBsl1064, isl: prepareIsl263, lse: prepareLse300 };
 var pending = /* @__PURE__ */ new Map();
 var MODEL_LOAD_TIMEOUT_MS = 4e5;
 var NORMAL_INFERENCE_TIMEOUT_MS = 2e4;
@@ -15624,7 +18467,8 @@ function invalidatePrediction() {
 }
 function resetEvidence() {
   v3Segmenter.reset();
-  queuedV3 = void 0;
+  phrases?.reset();
+  clearV3Queue();
   invalidatePersonal();
   frames.length = 0;
   receivedFrames = 0;
@@ -15642,8 +18486,10 @@ function resetEvidence() {
   candidateSource = void 0;
 }
 function resetSession() {
+  queuedV3.length = 0;
   diagnostics = { ...emptyAslV31Diagnostics(), model: v3ModelReady ? "ready" : "not-started" };
   v3Segmenter.resetStats();
+  phrases?.resetStats();
   for (const request of pending.values()) request.controller.abort();
   pending.clear();
   resetEvidence();
@@ -15652,29 +18498,120 @@ function resetSession() {
   retryAfter = 0;
   personalProblem = false;
 }
+function clearV3Queue() {
+  diagnostics.segmentsSkipped += queuedV3.length;
+  queuedV3.length = 0;
+}
+function expireV3(now) {
+  const wall = performance.now();
+  while (queuedV3.length && (now - queuedV3[0].closedAt > MAX_PREDICTION_AGE_MS || wall - queuedV3[0].receivedAt > MAX_PREDICTION_AGE_MS)) {
+    queuedV3.shift();
+    diagnostics.segmentsSkipped++;
+    diagnostics.queueExpired++;
+  }
+}
+var quality = ({ clip }) => ({ frames: clip.length, handFrames: clip.filter(hasHand).length });
+function postPhraseSigns(signs, session) {
+  const now = frames.at(-1)?.timestamp ?? 0;
+  for (const sign of signs) {
+    if (now - sign.end > MAX_PREDICTION_AGE_MS) {
+      diagnostics.suggestionsStale++;
+      continue;
+    }
+    diagnostics.suggestionsPosted++;
+    diagnostics.phraseSigns++;
+    self.postMessage({
+      type: "suggestion",
+      session,
+      gloss: sign.label,
+      text: aslV31Text(sign.label),
+      confidence: sign.confidence,
+      timestamp: Date.now(),
+      source: "model",
+      modelVersion: ASL_V31_MODEL_VERSION,
+      continuous: true,
+      startedAt: sign.start,
+      endedAt: sign.end
+    });
+  }
+}
+function submitPhrase(now) {
+  const step = phrasesActive ? phrases.next() : void 0;
+  if (!step) return;
+  const recognizer = phrases;
+  const request = { started: now, phase: "inference", controller: new AbortController() };
+  pending.set("asl", request);
+  const session = currentSession, startedAt = performance.now();
+  scoreAslV31Windows(step.windows.map((window2) => window2.clip), { signal: request.controller.signal }).then((scores) => {
+    const elapsed = performance.now() - startedAt;
+    const signs = recognizer.complete(step, scores, elapsed);
+    if (request.controller.signal.aborted || session !== currentSession) return;
+    diagnostics.phraseBatches++;
+    diagnostics.lastInferenceMs = elapsed;
+    modelProblem = false;
+    postPhraseSigns(signs, session);
+  }).catch(() => {
+    recognizer.complete(step, null);
+    if (request.controller.signal.aborted || session !== currentSession) return;
+    diagnostics.inferenceFailures++;
+    modelProblem = true;
+    retryAfter = (frames.at(-1)?.timestamp ?? now) + 5e3;
+  }).finally(() => {
+    if (pending.get("asl") !== request) return;
+    pending.delete("asl");
+    const latest = frames.at(-1);
+    if (useAslV31 && latest) submitV3(latest.timestamp);
+  });
+}
+var UPGRADE_DELAY_MS = 3e3;
+var UPGRADE_RETRY_MS = 6e4;
+var upgradeAt = Infinity;
+function upgradeWeights() {
+  if (!v3ModelReady || performance.now() < upgradeAt) return;
+  upgradeAt = Infinity;
+  upgradeAslV31Model(tuning).catch(() => {
+    upgradeAt = performance.now() + UPGRADE_RETRY_MS;
+  });
+}
 function submitV3(now) {
   if (pending.has("asl") || now < retryAfter) return;
-  if (queuedV3 && (now - queuedV3.closedAt > MAX_PREDICTION_AGE_MS || performance.now() - queuedV3.receivedAt > MAX_PREDICTION_AGE_MS)) {
-    queuedV3 = void 0;
-    diagnostics.segmentsSkipped++;
+  expireV3(now);
+  const segment = v3ModelReady ? queuedV3.shift() : void 0;
+  if (v3ModelReady && !segment) {
+    submitPhrase(now);
+    return;
   }
-  const segment = v3ModelReady ? queuedV3 : void 0;
-  if (v3ModelReady && !segment) return;
-  if (segment) queuedV3 = void 0;
   const request = { started: now, phase: segment ? "inference" : "loading", controller: new AbortController() };
   pending.set("asl", request);
   const generation = modelGeneration;
   const startedAt = performance.now();
   if (!segment) diagnostics.model = "loading";
-  const task = segment ? recognizeAslV31(segment.clip, { signal: request.controller.signal, onDecision: (decision) => {
+  const task = segment ? recognizeAslV31(segment.clip, { signal: request.controller.signal, tuning, embedding: evidenceWanted, onDecision: (decision) => {
+    if (generation !== modelGeneration || request.controller.signal.aborted) return;
     diagnostics.inferences++;
+    diagnostics.lastObservedHands = segment.observedHands ?? null;
     diagnostics.lastInferenceMs = performance.now() - startedAt;
     diagnostics.decisions[decision.status]++;
     diagnostics.lastDecision = { ...decision, ageMs: 0 };
     lastDecisionAt = performance.now();
-  } }) : warmAslV31Model().then(() => {
+    if (evidenceWanted && decision.status !== "accepted") self.postMessage({
+      type: "rejection",
+      session: segment.session,
+      timestamp: Date.now(),
+      modelVersion: ASL_V31_MODEL_VERSION,
+      status: decision.status,
+      reason: decision.reason,
+      endedAt: segment.closedAt,
+      candidates: decision.top3.map(({ label, p }) => ({ label, confidence: p })),
+      landmarkQuality: quality(segment)
+    });
+  } }) : warmAslV31Model(tuning).then((msPerWindow) => {
+    if (pending.get("asl") !== request) return;
     v3ModelReady = true;
+    phrases = msPerWindow > 0 && affordableDurations(msPerWindow).length ? new AslPhraseRecognizer(msPerWindow) : null;
     diagnostics.model = "ready";
+    diagnostics.modelError = "";
+    upgradeAt = performance.now() + UPGRADE_DELAY_MS;
   });
   task.then((prediction2) => {
     if (generation !== modelGeneration || request.controller.signal.aborted) return;
@@ -15692,7 +18629,12 @@ function submitV3(now) {
       text: prediction2.text,
       confidence: prediction2.confidence,
       timestamp: Date.now(),
-      source: "model"
+      source: "model",
+      modelVersion: ASL_V31_MODEL_VERSION,
+      endedAt: segment.closedAt,
+      landmarkQuality: quality(segment),
+      ...prediction2.embedding ? { embedding: prediction2.embedding } : {},
+      ...prediction2.candidates ? { candidates: prediction2.candidates } : {}
     });
   }).catch((error) => {
     if (generation !== modelGeneration || request.controller.signal.aborted) return;
@@ -15704,29 +18646,78 @@ function submitV3(now) {
     modelProblem = true;
     retryAfter = (frames.at(-1)?.timestamp ?? now) + 5e3;
   }).finally(() => {
-    if (pending.get("asl") === request) pending.delete("asl");
+    if (pending.get("asl") !== request) return;
+    pending.delete("asl");
+    const latest = frames.at(-1);
+    if (useAslV31 && latest && (queuedV3.length || phrasesActive)) submitV3(latest.timestamp);
   });
+}
+function observeV3(now, features, session) {
+  if (phrasesActive && phrases) {
+    const seen3 = phrases.observe(now, features);
+    postPhraseSigns(seen3.signs, session);
+    if (!phrases.capable && seen3.reason !== "moving") {
+      phrases.reset();
+      phrasesActive = false;
+    }
+    return seen3;
+  }
+  const seen2 = v3Segmenter.observe(now, features);
+  if (continuousWanted && phrases?.capable && seen2.reason !== "moving" && !seen2.clip) {
+    v3Segmenter.reset();
+    phrases.reset();
+    phrasesActive = true;
+  }
+  return seen2;
 }
 function diagnosticsSnapshot() {
   const { opened, completed, capped, tooFewHands } = v3Segmenter.stats;
+  const p = phrases?.segmentStats;
   return {
     ...diagnostics,
-    segmentsOpened: opened,
-    segmentsCompleted: completed,
+    weights: aslV31Weights(),
+    continuous: phrasesActive,
+    phrases: p?.phrases ?? 0,
+    phraseBatchesDropped: phrases?.stats.droppedBatches ?? 0,
+    segmentsOpened: opened + (p?.opened ?? 0),
+    segmentsCompleted: completed + (p?.completed ?? 0),
     segmentsCapped: capped,
-    segmentsTooFewHands: tooFewHands,
+    segmentsTooFewHands: tooFewHands + (p?.tooFewHands ?? 0),
+    queueDepth: queuedV3.length,
     decisions: { ...diagnostics.decisions },
     lastDecision: diagnostics.lastDecision && { ...diagnostics.lastDecision, ageMs: performance.now() - lastDecisionAt }
   };
 }
 self.onmessage = async (event) => {
+  currentSession = event.data.session;
   if (event.data.type === "templates") {
     activeLanguage = event.data.language;
     useAslV31 = activeLanguage === "asl" && event.data.aslEngine === "v3.1";
     diagnosticsEnabled = event.data.diagnostics === true;
+    evidenceWanted = event.data.evidence === true;
+    const nextTuning = event.data.aslTuning ?? ASL_V31_TUNING_DEFAULT;
+    if (nextTuning !== tuning) {
+      tuning = nextTuning;
+      v3ModelReady = false;
+      phrases = null;
+    }
+    continuousWanted = tuning === "improved" && (event.data.aslContinuous ?? ASL_CONTINUOUS_DEFAULT);
+    phrasesActive = false;
     personalTemplates = templatesForLanguage(event.data.templates, activeLanguage);
     resetSession();
     personalMatcher.configure(personalTemplates);
+    return;
+  }
+  if (event.data.type === "prepare") {
+    self.postMessage({ type: "preparing", session: event.data.session });
+    if (useAslV31) submitV3(event.data.timestamp);
+    else {
+      const language = activeLanguage;
+      preparers[language]?.().then(() => {
+        loadedLanguages.add(language);
+      }).catch(() => {
+      });
+    }
     return;
   }
   if (event.data.type === "reset") {
@@ -15738,7 +18729,10 @@ self.onmessage = async (event) => {
   if (previousFrame) {
     const gap = now - previousFrame.timestamp;
     if (gap < 0) resetSession();
-    else if (gap === 0 || gap > trackingGapLimit([...frames.slice(-12), event.data.frame])) resetEvidence();
+    else if (gap === 0 || gap > (useAslV31 && ASL_V31_TUNINGS[tuning].bridgesStalls ? MAX_TRACKING_GAP_MS : trackingGapLimit([...frames.slice(-12), event.data.frame]))) {
+      if (useAslV31) diagnostics.trackingResets++;
+      resetEvidence();
+    }
   }
   for (const [language, request] of pending) {
     const deadline = request.phase === "loading" ? MODEL_LOAD_TIMEOUT_MS : NORMAL_INFERENCE_TIMEOUT_MS;
@@ -15784,17 +18778,30 @@ self.onmessage = async (event) => {
     if (hasHand2) diagnostics.handFrames++;
     if (Number.isFinite(v3Features[(42 + 7) * 3]) && Number.isFinite(v3Features[(42 + 8) * 3])) diagnostics.shoulderFrames++;
   }
-  const v3Motion = useAslV31 ? v3Segmenter.observe(now, v3Features) : null;
+  const v3Motion = useAslV31 ? observeV3(now, v3Features, event.data.session) : null;
   const observed = activeLanguage === "asl" && !useAslV31 ? analyzeSignMotion(frames) : null;
   const startsInConfirmedTail = observed?.completion === "departure" && !handReturnedAfterConfirmation && observed.sequence[0].timestamp - lastConfirmation.time < NEW_MOVEMENT_AFTER_WORD_MS;
   const motion = startsInConfirmedTail ? { ready: false, sequence: [], reason: "hands" } : v3Motion ? { ready: Boolean(v3Motion.clip), sequence: [], reason: v3Motion.reason } : observed ?? { ...analyzeGenericSignMotion(frames), sequence: frames };
   const departureEnd = observed?.completion === "departure" && !startsInConfirmedTail ? observed.sequence.at(-1)?.timestamp : void 0;
   if (v3Motion) {
     if (v3Motion.clip) {
-      if (queuedV3) diagnostics.segmentsSkipped++;
-      queuedV3 = { clip: v3Motion.clip, closedAt: now, receivedAt: performance.now(), session: event.data.session };
+      expireV3(now);
+      if (queuedV3.length >= V3_QUEUE_LIMIT) {
+        queuedV3.shift();
+        diagnostics.segmentsSkipped++;
+        diagnostics.queueOverflow++;
+      }
+      queuedV3.push({
+        clip: v3Motion.clip,
+        observedHands: v3Motion.observedHands,
+        closedAt: now,
+        receivedAt: performance.now(),
+        session: event.data.session
+      });
+      diagnostics.queuePeak = Math.max(diagnostics.queuePeak, queuedV3.length);
     }
     submitV3(now);
+    upgradeWeights();
   } else if (!motion.ready || starterAnalysis?.ambiguousOpenPalm) invalidatePrediction();
   else {
     if (latestPrediction && (now - predictionTimestamp > MAX_PREDICTION_AGE_MS || performance.now() - predictionReceivedAt > MAX_PREDICTION_AGE_MS)) invalidatePrediction();
@@ -15813,6 +18820,7 @@ self.onmessage = async (event) => {
       classifier([...motion.sequence], { signal: request.controller.signal, onPhase: (phase) => {
         if (pending.get(language) !== request) return;
         request.phase = phase;
+        if (phase === "inference") loadedLanguages.add(language);
         request.started = frames.at(-1)?.timestamp ?? now;
       } }).then((prediction2) => {
         if (generation !== modelGeneration || request.controller.signal.aborted) return;
@@ -15851,6 +18859,7 @@ self.onmessage = async (event) => {
     feedback,
     source,
     motionReason: motion.reason,
+    ...(useAslV31 ? !v3ModelReady : activeLanguage in preparers && !loadedLanguages.has(activeLanguage) && !modelProblem) ? { preparing: true } : {},
     ...diagnosticsEnabled && useAslV31 ? { diagnostics: diagnosticsSnapshot() } : {}
   });
   if (!result || result.confidence < CONFIDENCE_THRESHOLD) {
@@ -15899,8 +18908,9 @@ self.onmessage = async (event) => {
     lastConfirmation = { label: result.label, time: now };
     handReturnedAfterConfirmation = false;
     if (useAslV31) {
-      v3Segmenter.suppressCurrentSegment();
-      queuedV3 = void 0;
+      if (phrasesActive) phrases?.suppressCurrentSegment();
+      else v3Segmenter.suppressCurrentSegment();
+      clearV3Queue();
     }
     if (activeLanguage === "asl" && !candidateIsModel) {
       blockedStarter = result.label;
@@ -15916,6 +18926,7 @@ self.onmessage = async (event) => {
 /*! Bundled license information:
 
 onnxruntime-web/dist/ort.bundle.min.mjs:
+onnxruntime-web/dist/ort.wasm.bundle.min.mjs:
   (*!
    * ONNX Runtime Web v1.23.2
    * Copyright (c) Microsoft Corporation. All rights reserved.

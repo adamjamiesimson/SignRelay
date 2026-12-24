@@ -20,6 +20,7 @@ function buildSteps(profile) {
     ["node", "scripts/exclude-private-routes.mjs"],
     ...(full ? [] : [["node", "scripts/prune-profile.mjs", profile]]),
     ["node", "scripts/secure-export.mjs"],
+    ["node", "scripts/service-worker.mjs"],
     ["node", "scripts/verify-runtime.mjs", "--out", "out", "--profile", profile, "--record-revision"],
   ];
 }
@@ -39,7 +40,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const env = profileEnvironment(profile);
   for (const [command, ...args] of STEPS[profile]) {
     console.log(`\n▶ ${command} ${args.join(" ")}`);
-    const result = spawnSync(command, args, { stdio: "inherit", env });
+    // npm.cmd cannot be spawned directly on Windows. Keep argv out of a shell.
+    const npm = command === "npm" && process.platform === "win32" && env.npm_execpath;
+    const result = spawnSync(npm ? process.execPath : command, npm ? [npm, ...args] : args, { stdio: "inherit", env });
     if (result.status !== 0) { console.error(`Profile ${profile} build failed at: ${command} ${args.join(" ")}`); process.exit(result.status ?? 1); }
   }
   console.log(`\nProfile ${profile} export ready in out/ (runtime-manifest.json records exactly what it contains).`);

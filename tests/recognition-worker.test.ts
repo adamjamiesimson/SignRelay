@@ -13,9 +13,9 @@ vi.mock("../lib/asl-starter-recognition", async importOriginal => {
     : mocks.starter() ?? { prediction: null, ambiguousOpenPalm: false, labels: [] } };
 });
 vi.mock("../lib/asl1000-runtime", () => ({ recognizeAsl1000: mocks.asl }));
-vi.mock("../lib/bsl1064-runtime", () => ({ recognizeBsl1064: mocks.bsl }));
-vi.mock("../lib/isl263-runtime", () => ({ recognizeIsl263: mocks.isl }));
-vi.mock("../lib/lse300-runtime", () => ({ recognizeLse300: mocks.lse }));
+vi.mock("../lib/bsl1064-runtime", () => ({ recognizeBsl1064: mocks.bsl, prepareBsl1064: async () => {} }));
+vi.mock("../lib/isl263-runtime", () => ({ recognizeIsl263: mocks.isl, prepareIsl263: async () => {} }));
+vi.mock("../lib/lse300-runtime", () => ({ recognizeLse300: mocks.lse, prepareLse300: async () => {} }));
 vi.mock("../lib/psl776-runtime", () => ({ recognizePsl776: mocks.psl }));
 vi.mock("../lib/asl100-runtime", () => ({
   analyzeGenericSignMotion: () => ({ ready: mocks.motion(), reason: mocks.motion() ? "ready" : "idle" }),

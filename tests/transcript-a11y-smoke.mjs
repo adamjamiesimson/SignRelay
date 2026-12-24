@@ -29,6 +29,8 @@ try {
   await h.play(sequence(["HELLO", "THANK YOU", "PLEASE", "SORRY", "YES", "NO"], 250));
   await until(async () => !(await h.playing()), "Rapid sequence did not finish", 600);
   await pause(1500);
+  assert.equal((await h.waiting()).length, 6, "Six words wait for review");
+  await h.confirm();
   const words = await h.words();
   assert.deepEqual(words, ["Hello", "Thank you", "Please", "Sorry", "Yes", "No"], "Rapid words in order, no duplicates");
   const announced = await h.evaluate("window.__qa.announcements.filter(a => a.startsWith('Confirmed:'))");
@@ -55,15 +57,29 @@ try {
     reached.add(info.label);
     if (!info.visible) unfocusedStyle.push(info.label);
   }
-  for (const label of ["Start camera", "Speak", "Stop", "Copy", "Edit Hello", "Remove Hello", "Change language"])
+  for (const label of ["Start camera", "Speak", "Stop", "Undo", "Copy", "Save & clear", "Hello", "No", "Change sign language", "Replay the introduction", "Settings"])
     assert.ok([...reached].some(item => item.startsWith(label)), `Keyboard cannot reach ${label}`);
   assert.deepEqual([...new Set(unfocusedStyle)], [], "Focused controls without a visible focus indicator");
   checks.push({ check: "keyboard reaches every workspace control with visible focus", controls_reached: reached.size });
 
+  const key = async (name, code, keyCode) => {
+    await h.browser.send("Input.dispatchKeyEvent", { type: "keyDown", key: name, code, windowsVirtualKeyCode: keyCode, ...(name === "Enter" ? { text: "\r" } : {}) });
+    await h.browser.send("Input.dispatchKeyEvent", { type: "keyUp", key: name, code, windowsVirtualKeyCode: keyCode });
+  };
+  const focusedLabel = () => h.evaluate("(e => e?.getAttribute('aria-label') || e?.textContent)(document.activeElement)");
+  // Enter on a word opens its actions and moves focus to the first one.
+  const openWord = async word => {
+    await h.evaluate(`[...document.querySelectorAll('.word')].find(b => b.textContent === ${JSON.stringify(word)}).focus()`);
+    await key("Enter", "Enter", 13);
+    await until(async () => await focusedLabel() === `Edit ${word}`, `Opening ${word} did not focus its actions`);
+  };
+
   // Keyboard editing of a transcript entry.
-  await h.evaluate("[...document.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Edit Hello').focus()");
-  await h.browser.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
-  await h.browser.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+  await openWord("Hello");
+  await key("Escape", "Escape", 27);
+  await until(async () => await focusedLabel() === "Hello", "Escape did not return to the word");
+  await openWord("Hello");
+  await key("Enter", "Enter", 13);
   await until(() => h.evaluate("document.activeElement?.classList.contains('entry-editor')"), "Edit did not focus the editor");
   await h.browser.send("Input.insertText", { text: " there" });
   await h.browser.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
@@ -83,11 +99,7 @@ try {
   await h.browser.send("Emulation.clearDeviceMetricsOverride");
 
   // An edit that leaves no text removes the entry instead of keeping a blank.
-  const key = async (name, code, keyCode) => {
-    await h.browser.send("Input.dispatchKeyEvent", { type: "keyDown", key: name, code, windowsVirtualKeyCode: keyCode, ...(name === "Enter" ? { text: "\r" } : {}) });
-    await h.browser.send("Input.dispatchKeyEvent", { type: "keyUp", key: name, code, windowsVirtualKeyCode: keyCode });
-  };
-  await h.evaluate("[...document.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Edit Thank you').focus()");
+  await openWord("Thank you");
   await key("Enter", "Enter", 13);
   await until(() => h.evaluate("document.activeElement?.classList.contains('entry-editor')"), "Edit did not focus the editor");
   await h.evaluate("document.activeElement.select()");
@@ -95,15 +107,26 @@ try {
   await key("Enter", "Enter", 13);
   await until(async () => !(await h.words()).includes("Thank you") && !(await h.words()).includes(""), "Emptied entry was kept");
   assert.deepEqual(await h.words(), ["Hello there", "Please", "Sorry", "Yes", "No"], "Only the emptied entry is removed");
+  // Focus moves a tick later. Going on before that would let it take focus from the next button.
+  await until(() => h.evaluate("document.activeElement?.id === 'transcript-title'"), "Focus is lost after emptying an entry");
   checks.push({ check: "emptying an entry removes it" });
 
   // Removing an entry keeps keyboard focus in the transcript and says what happened.
+  await openWord("Please");
   await h.evaluate("[...document.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Remove Please').focus()");
   await key("Enter", "Enter", 13);
   await until(async () => !(await h.words()).includes("Please"), "Remove did not remove the entry");
   assert.equal(await h.evaluate("document.activeElement?.id"), "transcript-title", "Focus is lost after removing an entry");
   assert.ok(await h.evaluate(`[...document.querySelectorAll('[role=status]')].some(n => n.textContent === 'Removed "Please".')`), "Removal is not announced");
   checks.push({ check: "remove keeps focus in the transcript and is announced" });
+
+  // Undo restores the removed word in its place.
+  await h.click("Undo");
+  await until(async () => (await h.words())[1] === "Please", "Undo did not restore the removed word");
+  await openWord("Please");
+  await h.evaluate("[...document.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Remove Please').click()");
+  await until(async () => !(await h.words()).includes("Please"), "Remove after undo failed");
+  checks.push({ check: "undo restores a removed word" });
 
   // Save & clear stops any speech of the cleared transcript.
   const cancelsBeforeClear = await h.evaluate("window.__qa.cancels");

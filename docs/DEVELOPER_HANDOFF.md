@@ -23,7 +23,7 @@ Leave the variables in [.env.example](../.env.example) unset for local developme
 
 ## Models and verification
 
-The V3.1 ONNX checkpoint, metadata, strict and balanced rejection presets, and attribution are checked into `public/models/asl-v31/`. The checkout supplies the exact frozen files directly. The expected ONNX SHA-256 is `b3e05424f4674d8235ac8bc51970cef6822e12ac629c4a02bca596bc7f5d3090`. Build verification cross-checks the checkpoint and its companion files against the pins in `lib/asl-v31-assets.mjs`. [Attribution](../public/models/asl-v31/ATTRIBUTION.md) · [Model report](../engine-v3/REPORT-V3.1.md)
+The V3.1 ONNX checkpoint, metadata, strict and balanced rejection presets, and attribution are checked into `public/models/asl-v31/`. The checkout supplies the exact frozen files directly. The app loads the float `model.onnx` (SHA-256 `b3e05424f4674d8235ac8bc51970cef6822e12ac629c4a02bca596bc7f5d3090`) by default. `model-int8.onnx` (`30bba4c01d33100c085d4ced73b0690705d12a79321b12e94d0afc6af7cd5ca2`), the same weights in INT8, loads only for the experimental "Improved recognition". [Which recognition runs where](RECOGNITION_DEFAULTS.md) · [Integration report](sprint-04-integration/REPORT.md) · [Sprint 02 report](sprint-02-recognition/REPORT.md) Build verification cross-checks the checkpoint and its companion files against the pins in `lib/asl-v31-assets.mjs`. [Attribution](../public/models/asl-v31/ATTRIBUTION.md) · [Model report](../engine-v3/REPORT-V3.1.md)
 
 ```bash
 npm run typecheck
@@ -49,6 +49,7 @@ Use `npm run build:rehearsal` for the labeled Engine 1 software rehearsal with s
 ## Code and release workflow
 
 - `components/translator-experience.tsx` owns the translation workspace, camera session, user confirmation, transcript, and speech controls.
+- `lib/adapt/`, `components/adapt/` and `workers/adapt.worker.ts` are SignRelay Adapt, on-device personal sign learning. It is off unless `NEXT_PUBLIC_SIGNRELAY_ADAPT=1`. Start with [docs/adapt/README.md](adapt/README.md).
 - `workers/asl-v3-tracker.worker.ts` tracks hands and pose for V3.1. On machines with four or more logical cores, `lib/asl-v3-tracker.ts` starts a second instance in its `pose` role, which tracks pose in parallel on every second frame. The client merges that pose into each hand frame, and any failure falls back to in-worker pose. Face cues run at most every 400 ms and are used only for the overlay, framing and personal templates. `lib/asl-v31-segmenter.ts` ends a sign when hands are absent or rest below signing space for 500 ms. `workers/recognition.worker.ts` coordinates classification and language-specific prediction. The pinned MediaPipe runtime lives in `lib/vision-runtime.mjs`.
 - `engine-v3/` retains the originating research implementation, model training, and evaluation reports. `scripts/build-profile.mjs` produces the full, ASL demo, or rehearsal export. `scripts/verify-runtime.mjs` checks what the export ships.
 - Start feature branches from the current `main`, open a PR, and link test evidence for the exact commit. Use local static exports for previews. After required checks and review, build the merged `main` for the Firebase `signrelay` Hosting site in `signrelay-76f34`. An authorized operator deploys through `scripts/deploy-firebase.sh`, verifies the served manifest, and retains the prior Hosting release for rollback.

@@ -1,4 +1,5 @@
 import type { FaceLandmarker, GestureRecognizer, PoseLandmarker } from "@mediapipe/tasks-vision";
+import { cpuTaskCanvas, webGlAvailable } from "./cpu-image-canvas";
 import { MAX_TRACKING_GAP_MS } from "./frame-timing";
 import type { Point, VisionFrame } from "./vision-types";
 import { VISION_ASSET_SOURCES } from "./vision-runtime.mjs";
@@ -20,8 +21,14 @@ type EngineParts = {
   pose: PoseLandmarker;
 };
 
+/** MediaPipe leaves canvases and listeners behind for every task that is closed. So the tasks stay for a moment, and
+ * going back and forth between languages or pausing the camera uses the same ones. */
+const PARKED_MS = 60_000;
+let parked: { engine: VisionEngine; timer: ReturnType<typeof setTimeout> } | null = null;
+
 export class VisionEngine {
   private parts: EngineParts;
+  private failed = false;
   /** Which copy of the pinned runtime loaded: "self-hosted" or "cdn". */
   readonly assetSource: AssetSource["id"];
   private lastAuxTimestamp = -Infinity;
@@ -37,6 +44,11 @@ export class VisionEngine {
   /** Self-hosted assets first, so a venue without CDN access still works;
    * the CDN holds the same pinned bytes and is only a fallback. */
   static async create(onProgress?: (message: string) => void) {
+    if (parked) {
+      const { engine, timer } = parked;
+      clearTimeout(timer); parked = null;
+      return engine;
+    }
     onProgress?.("Loading vision runtime");
     const vision = await import("@mediapipe/tasks-vision");
     let lastError: unknown = new Error("Vision models could not start");
@@ -53,10 +65,12 @@ export class VisionEngine {
   private static async load(vision: typeof import("@mediapipe/tasks-vision"), source: AssetSource, onProgress?: (message: string) => void) {
     const files = await vision.FilesetResolver.forVisionTasks(source.wasm);
 
+    const webGl = webGlAvailable();
     onProgress?.("Loading hand, face and pose models");
     const results = await Promise.allSettled([
       vision.GestureRecognizer.createFromOptions(files, {
         baseOptions: { modelAssetPath: source.models.gesture, delegate: "CPU" },
+        canvas: cpuTaskCanvas(webGl),
         runningMode: "VIDEO",
         numHands: 2,
         minHandDetectionConfidence: 0.55,
@@ -66,6 +80,7 @@ export class VisionEngine {
       }),
       vision.FaceLandmarker.createFromOptions(files, {
         baseOptions: { modelAssetPath: source.models.face, delegate: "CPU" },
+        canvas: cpuTaskCanvas(webGl),
         runningMode: "VIDEO",
         numFaces: 1,
         minFaceDetectionConfidence: 0.55,
@@ -75,6 +90,7 @@ export class VisionEngine {
       }),
       vision.PoseLandmarker.createFromOptions(files, {
         baseOptions: { modelAssetPath: source.models.pose, delegate: "CPU" },
+        canvas: cpuTaskCanvas(webGl),
         runningMode: "VIDEO",
         numPoses: 1,
         minPoseDetectionConfidence: 0.55,
@@ -96,6 +112,10 @@ export class VisionEngine {
   }
 
   process(video: HTMLVideoElement | HTMLCanvasElement, timestamp: number): VisionFrame {
+    try { return this.track(video, timestamp); } catch (error) { this.failed = true; throw error; }
+  }
+
+  private track(video: HTMLVideoElement | HTMLCanvasElement, timestamp: number): VisionFrame {
     const handResult = this.parts.gesture.recognizeForVideo(video, timestamp);
     this.handFramesSinceAux++;
     // Leave alternate frames for hands even when CPU inference is already slow.
@@ -128,6 +148,15 @@ export class VisionEngine {
   }
 
   close() {
+    this.lastFace = [];
+    this.lastPose = [];
+    this.lastAuxTimestamp = -Infinity;
+    this.handFramesSinceAux = 2;
+    if (this.failed || parked) { this.release(); return; }
+    parked = { engine: this, timer: setTimeout(() => { parked = null; this.release(); }, PARKED_MS) };
+  }
+
+  private release() {
     this.parts.gesture.close();
     this.parts.face.close();
     this.parts.pose.close();

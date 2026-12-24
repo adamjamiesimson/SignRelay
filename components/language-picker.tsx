@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, Search } from "lucide-react";
+import { workspaceModel } from "@/lib/capability-status";
 import { ASL_ONLY, OUT_OF_PROFILE_LABEL, isLanguageAvailable } from "@/lib/build-profile";
 import { LANGUAGE_LIST, MODEL_ADAPTERS, type LanguageId, type ModelAdapter } from "@/lib/model-adapters";
 
@@ -14,7 +15,7 @@ export function vocabularyLabel(language: ModelAdapter) {
   if (language.id === "rsl") return "1,000 classes";
   if (language.id === "bdsl") return "401 classes";
   if (language.id === "psl") return "775 reference signs";
-  return `${language.automaticVocabularyCount.toLocaleString("en")} signs`;
+  return `${workspaceModel(language.id).automaticVocabularyCount.toLocaleString("en")} signs`;
 }
 export function modeLabel(language: ModelAdapter) {
   if (language.id === "rsl" || language.id === "bdsl") return "One sign at a time";
@@ -34,13 +35,16 @@ export function LanguageStatus({ language }: { language: ModelAdapter }) {
   </span>;
 }
 
-type Props = { selected: LanguageId; onSelect: (language: LanguageId) => unknown };
+const Mark = () => <span className="language-check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>;
+
+type Props = { selected: LanguageId; onSelect: (language: LanguageId) => unknown; /** Without a connection: the languages this device can still open. */ reachable?: LanguageId[] | null };
 
 /** Two radio groups sharing one selection: languages with experimental
  * automatic recognition, and those that use only signs a person teaches. */
-export function LanguagePicker({ selected, onSelect }: Props) {
+export function LanguagePicker({ selected, onSelect, reachable = null, idPrefix = "" }: Props & { idPrefix?: string }) {
   const [query, setQuery] = useState("");
   const [showTaught, setShowTaught] = useState(false);
+  const away = (id: LanguageId) => reachable !== null && isLanguageAvailable(id) && !reachable.includes(id);
   const search = normalise(query.trim());
   const automatic = useMemo(() => AUTOMATIC_IDS.map(id => MODEL_ADAPTERS[id]).filter(language => matches(language, search)), [search]);
   const taught = useMemo(() => TAUGHT.filter(language => matches(language, search)), [search]);
@@ -57,32 +61,32 @@ export function LanguagePicker({ selected, onSelect }: Props) {
       </label>
       {ASL_ONLY && <p className="notice compact" role="note"><strong>ASL demo build.</strong> Only the ASL workspace is included; other languages are listed for reference.</p>}
 
-      <section className="language-group" aria-labelledby="automatic-heading">
+      <section className="language-group" aria-labelledby={`${idPrefix}automatic-heading`}>
         <div className="language-group-heading">
-          <h3 id="automatic-heading">Automatic recognition</h3>
-          <p>Experimental models for isolated signs. Check every result.</p>
+          <h3 id={`${idPrefix}automatic-heading`}>Automatic recognition</h3>
+          <p>Suggests a word for one sign at a time. Experimental, so check every result.</p>
         </div>
         {automatic.length > 0 && (
           <RadioGroup className="language-row" label="Sign languages with automatic recognition" items={automatic} selected={selected} onSelect={onSelect}
             render={language => <>
-              <span className="language-card-head"><strong>{language.shortName}</strong><span className="language-card-actions"><LanguageStatus language={language} />{selected === language.id && <Check aria-hidden="true" size={16} />}</span></span>
-              <span className="language-card-name">{language.language}</span>
-              {!isLanguageAvailable(language.id) && <span className="language-card-meta">{OUT_OF_PROFILE_LABEL}</span>}
+              <strong>{language.shortName}</strong>
+              <span className="language-name">{language.language}</span>
+              <span className="language-meta">{away(language.id) ? "Needs a connection" : isLanguageAvailable(language.id) ? vocabularyLabel(language) : OUT_OF_PROFILE_LABEL}<Mark /></span>
             </>} />
         )}
       </section>
 
-      <section className="language-group" aria-labelledby="taught-heading">
+      <section className="language-group" aria-labelledby={`${idPrefix}taught-heading`}>
         <div className="language-group-heading">
-          <h3 id="taught-heading">Teach your own signs</h3>
-          <p>Record your own signs. Examples stay on your device.</p>
+          <h3 id={`${idPrefix}taught-heading`}>Teach your own signs</h3>
+          <p>Recognises only the signs you record. They stay on your device.</p>
         </div>
         {taughtVisible ? (
           taught.length > 0 && <RadioGroup className="language-list" label="Sign languages that use signs you teach" items={taught} selected={selected} onSelect={onSelect}
             render={language => <>
               <strong>{language.shortName}</strong>
-              <span className="language-list-name">{language.language}{isLanguageAvailable(language.id) ? "" : ` · ${OUT_OF_PROFILE_LABEL}`}</span>
-              <LanguageStatus language={language} />
+              <span className="language-name">{language.language}</span>
+              <span className="language-meta">{away(language.id) ? "Needs a connection" : !isLanguageAvailable(language.id) && OUT_OF_PROFILE_LABEL}<Mark /></span>
             </>} />
         ) : (
           <button type="button" className="button ghost small" onClick={() => setShowTaught(true)}>

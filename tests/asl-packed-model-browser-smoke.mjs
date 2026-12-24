@@ -8,15 +8,15 @@ import { basename, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { build } from "esbuild";
 import { startChrome } from "../scripts/diagnostics/chrome-session.mjs";
-import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_POLICY } from "../lib/asl-v31-assets.mjs";
+import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_MODEL_FILE, ASL_V31_POLICY, ASL_V31_QUICK_START_FILE } from "../lib/asl-v31-assets.mjs";
 
 const executable = process.argv[2];
 assert(executable, "Supply a Chromium executable after building the export");
 const manifest = JSON.parse(await readFile("out/runtime-manifest.json", "utf8"));
 assert.equal(manifest.asl_engine?.version, "engine-v3.1");
 assert.equal(manifest.asl_engine?.policy, ASL_V31_POLICY);
-assert.equal(manifest.asl_engine?.model_sha256, ASL_V31_ASSET_PINS["model.onnx"].sha256);
-const expected = ["model.onnx", "meta.json", `policy-${ASL_V31_POLICY}.json`].map(name => ASL_V31_ASSET_PATH + "/" + name).sort();
+assert.equal(manifest.asl_engine?.model_sha256, ASL_V31_ASSET_PINS[ASL_V31_MODEL_FILE].sha256);
+const expected = [ASL_V31_MODEL_FILE, ASL_V31_QUICK_START_FILE, "meta.json", `policy-${ASL_V31_POLICY}.json`].map(name => ASL_V31_ASSET_PATH + "/" + name).sort();
 const probe = await mkdtemp("out/__qa-asl-model-");
 const deny = createServer((_request, response) => response.writeHead(403).end());
 deny.on("connect", (_request, socket) => {
@@ -29,8 +29,8 @@ try {
     stdin: {
       resolveDir: process.cwd(),
       contents: `
-        import * as ort from "onnxruntime-web";
-        import { recognizeAslV31, warmAslV31Model } from "./lib/asl-v31-runtime";
+        import * as ort from "onnxruntime-web/wasm";
+        import { aslV31Weights, recognizeAslV31, upgradeAslV31Model, warmAslV31Model } from "./lib/asl-v31-runtime";
         import { N_POINTS } from "./engine-v3/web/preprocess.mjs";
         ort.env.wasm.wasmPaths = "/workers/";
         ort.env.wasm.numThreads = 1;
@@ -52,7 +52,9 @@ try {
             const started = performance.now();
             await warmAslV31Model();
             const loadMs = performance.now() - started;
-            self.postMessage({ loadMs, cold: await measure(sequence), warm: await measure(sequence) });
+            const first = aslV31Weights(), cold = await measure(sequence), warm = await measure(sequence);
+            const upgraded = await upgradeAslV31Model("baseline");
+            self.postMessage({ loadMs, first, cold, warm, upgraded, second: aslV31Weights(), full: await measure(sequence) });
           } catch (error) {
             self.postMessage({ error: String(error) });
           }
@@ -96,7 +98,7 @@ try {
       const { url, status } = message.params.response;
       const path = new URL(url).pathname;
       if (path.startsWith(ASL_V31_ASSET_PATH + "/")) responses.set(path, status);
-      if (path === "/workers/ort-wasm-simd-threaded.jsep.wasm") wasmResponses.push(status);
+      if (path === "/workers/ort-wasm-simd-threaded.wasm") wasmResponses.push(status);
     }
   });
   await browser.send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
@@ -115,7 +117,10 @@ try {
     worker.postMessage(null);
   })`);
   assert.equal(result.error, undefined);
-  for (const run of [result.cold, result.warm]) {
+  assert.equal(result.first, ASL_V31_QUICK_START_FILE, "A first visit must start with the small weights");
+  assert.equal(result.upgraded, true, "The full weights must take over");
+  assert.equal(result.second, ASL_V31_MODEL_FILE);
+  for (const run of [result.cold, result.warm, result.full]) {
     assert.equal(run.completed, true);
     assert.equal(run.phases.filter(phase => phase === "inference").length, 1, "The ONNX execution phase must run");
     assert(Number.isFinite(run.elapsedMs));

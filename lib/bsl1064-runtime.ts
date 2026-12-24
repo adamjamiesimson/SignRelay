@@ -1,6 +1,7 @@
 import * as ort from "onnxruntime-web";
 import { createLandmarkModelLoader, type InferenceOptions } from "./landmark-model-loader";
 import { withLandmarkInference } from "./landmark-inference";
+import { onnxBinary } from "./onnx-binary";
 import type { Point, VisionFrame } from "./vision-types";
 
 export type Bsl1064Prediction = { label: string; text: string; confidence: number; margin: number };
@@ -10,7 +11,10 @@ const LANDMARKS = 60;
 const MIN_CONFIDENCE = 0.82;
 const MIN_MARGIN = 0.14;
 
-const loadModel = createLandmarkModelLoader("/models/bsl1064-pose2sign", 1064);
+const startRuntime = onnxBinary("ort-wasm-simd-threaded.jsep.wasm");
+const loadModel = createLandmarkModelLoader("/models/bsl1064-pose2sign", 1064, () => startRuntime(ort.env));
+/** Download and start the model before the first sign needs it. */
+export const prepareBsl1064 = () => loadModel().then(() => undefined);
 
 /** Run the official BSL-1K body-and-hands Pose2Sign model in the worker. */
 export async function recognizeBsl1064(sequence: VisionFrame[], options: InferenceOptions = {}): Promise<Bsl1064Prediction | null> {

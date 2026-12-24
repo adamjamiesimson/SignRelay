@@ -1,0 +1,57 @@
+name: Independent QA
+
+# The app's main journeys in Chrome, through its real buttons and keys. A check
+# marked with an open defect must fail; when it passes, remove its marker.
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'workers/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'tests/qa/**'
+      - 'package-lock.json'
+      - '.github/workflows/independent-qa.yml'
+  workflow_dispatch:
+    inputs:
+      extended:
+        description: 'Also run the timing and long-session checks'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: independent-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  journeys:
+    name: Journeys in Chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Run the checks
+        env:
+          EXTENDED: ${{ inputs.extended && '--extended' || '' }}
+        run: |
+          CHROME="$(command -v google-chrome || command -v chromium)"
+          npm run qa -- "$CHROME" --jobs 2 $EXTENDED
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-qa
+          path: outputs/qa
+          retention-days: 14

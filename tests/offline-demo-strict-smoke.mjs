@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { startChrome } from "../scripts/diagnostics/chrome-session.mjs";
-import { ASL_V31_ASSET_PINS, ASL_V31_TRACKER_FILE } from "../lib/asl-v31-assets.mjs";
+import { ASL_V31_ASSET_PINS, ASL_V31_MODEL_FILE, ASL_V31_TRACKER_FILE } from "../lib/asl-v31-assets.mjs";
 
 const executable = process.argv[2];
 // --self-test plants an outbound fetch in the page and in a worker and passes only if both are caught.
@@ -54,23 +54,31 @@ try {
   const manifest = await (await fetch(`${origin}/runtime-manifest.json`)).json();
   assert.equal(manifest.profile, "asl-demo", "Serve the ASL demo export (npm run demo:prepare)");
   assert.equal(manifest.asl_engine?.version, "engine-v3.1", "Serve the V3.1 demo export");
-  assert.equal(manifest.asl_engine?.model_sha256, ASL_V31_ASSET_PINS["model.onnx"].sha256);
+  assert.equal(manifest.asl_engine?.model_sha256, ASL_V31_ASSET_PINS[ASL_V31_MODEL_FILE].sha256);
   // Chrome's own background services (sync, autofill, component updates, time
   // queries) are switched off so the proxy log measures only what SignRelay does.
   browser = await startChrome(executable, { dismissOnboarding: true,  proxy: `http://127.0.0.1:${deny.address().port}`, extraArgs: QUIET_CHROME });
-  const pageRequests = [], workers = [], instrumentationErrors = [];
+  const pageRequests = [], workers = [], instrumentationErrors = [], detached = new Set();
   browser.onEvent(message => {
+    if (message.method === "Target.detachedFromTarget") detached.add(message.params.sessionId);
     if (message.method === "Network.requestWillBeSent") pageRequests.push(message.params.request.url);
     if (message.method === "Target.attachedToTarget") {
       const { sessionId, targetInfo } = message.params;
       workers.push(targetInfo.url);
+      // A service worker answers only once it runs. What it requests before it is observed still meets the deny-all proxy.
+      if (targetInfo.type === "service_worker") void browser.send("Runtime.runIfWaitingForDebugger", {}, sessionId).catch(() => {});
       void (async () => {
         try {
           await browser.send("Network.enable", {}, sessionId);
           await browser.send("Network.setCacheDisabled", { cacheDisabled: true }, sessionId);
           // CDP auto-attach covers direct children. Repeat for nested workers.
           await browser.send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }, sessionId);
-        } catch (error) { instrumentationErrors.push(`${targetInfo.url}: ${error}`); }
+        } catch (error) {
+          // The worker is still held before its first line here. If the page closed it in that state
+          // (pausing the camera right after the pose helper started), it ran nothing and requested nothing.
+          for (let i = 0; i < 20 && !detached.has(sessionId); i++) await pause(50);
+          if (!detached.has(sessionId)) instrumentationErrors.push(`${targetInfo.url}: ${error}`);
+        }
         finally { await browser.send("Runtime.runIfWaitingForDebugger", {}, sessionId).catch(() => {}); }
       })();
     }
@@ -92,6 +100,7 @@ try {
   await until(hydrated, "Welcome screen did not hydrate");
   assert.equal(await evaluate("window.isSecureContext"), true, "Loopback must be a secure context for camera access");
   const visited = ["/"];
+  let offlineReady = false;
   await click("Start signing");
   await until(active, "ASL vision did not start offline");
   // Long enough for one full 5 s throughput window after the first readout tick.
@@ -102,6 +111,8 @@ try {
   const statusKey = await evaluate("document.querySelector('.recognition-state')?.dataset.status");
   await click("Pause camera");
   await until(tracksEnded, "Camera tracks were not released");
+  await until(() => evaluate("navigator.serviceWorker.ready.then(({ active }) => !!active)"), "The service worker never took over");
+  offlineReady = true;
   if (!selfTest) {
     const requestsBefore = pageRequests.length;
     await browser.send("Page.reload", { ignoreCache: true });
@@ -138,13 +149,14 @@ try {
   assert.deepEqual(unexplained, [], `Outbound connections were attempted: ${unexplained.join(", ")}`);
   assert.ok(workers.some(url => url.includes("recognition.worker.js")), "The recognition worker was not observed, so its requests were not checked");
   assert.ok(workers.some(url => url.includes(ASL_V31_TRACKER_FILE)), "The V3.1 tracker was not observed, so its requests were not checked");
+  assert.ok(workers.some(url => url.endsWith("/sw.js")), "The service worker was not observed");
   assert.match(perf ?? "", /assets self-hosted/, "The ?perf readout must confirm self-hosted assets");
   assert.match(perf ?? "", /recognition running, 0 recoveries · hand tracked in 0% of frames/, "Recognition restarted, or the readout lost its worker and tracking fields");
   assert.equal(status, "Ready");
   assert.equal(statusKey, "waiting-for-hands");
   console.log(JSON.stringify({ passed: true, profile: manifest.profile, asl_engine: manifest.asl_engine, recognition_worker_sha256: manifest.recognition_worker_sha256,
     pages: visited, page_and_worker_requests: pageRequests.length, workers_observed: [...new Set(workers.map(url => new URL(url).pathname))],
-    non_loopback_requests: 0, uncached_restart: "passed", refused_browser_internal: [...new Set(outbound)], perf_readout: perf,
+    non_loopback_requests: 0, service_worker: offlineReady, uncached_restart: "passed", refused_browser_internal: [...new Set(outbound)], perf_readout: perf,
     // Headless frame rates say nothing about the demo laptop; recorded, not asserted.
     throughput_warning: throughputWarning,
     environment: "headless Chromium behind a deny-all proxy, synthetic fake camera (no hands); proves offline operation only" }));

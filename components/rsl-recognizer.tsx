@@ -1,5 +1,6 @@
 "use client";
 
+import { loadCameraChoice, openCamera } from "@/lib/camera";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RSL_FRAMES, RSL_LABELS, RSL_SIZE, rslLetterbox, type RslInput, type RslOutput, type RslPrediction } from "@/lib/rsl-video";
 
@@ -56,7 +57,7 @@ export function RslRecognizer({ onBack }: { onBack: () => void }) {
     const token = ++generation.current;
     setState("loading"); setResult(null); setMessage("Opening camera and loading 141 MB of pretrained weights. This may take a minute.");
     try {
-      const camera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      const { stream: camera } = await openCamera({ width: { ideal: 640 }, height: { ideal: 480 } }, loadCameraChoice());
       if (token !== generation.current) { camera.getTracks().forEach(track => track.stop()); return; }
       stream.current = camera;
       camera.getVideoTracks().forEach(track => track.addEventListener("ended", () => {
@@ -138,27 +139,27 @@ export function RslRecognizer({ onBack }: { onBack: () => void }) {
   }
 
   const matches = RSL_LABELS.filter(label => label.toLocaleLowerCase("ru").includes(search.toLocaleLowerCase("ru")));
-  return <section className="rsl-workspace" aria-labelledby="rsl-title">
-    <button className="button secondary small" onClick={() => { release(); onBack(); }}>Back to languages</button>
-    <p className="eyebrow">Pretrained · Russian Sign Language · experimental</p>
-    <h1 id="rsl-title">Recognize one RSL sign.</h1>
-    <p>967 word/phrase classes and 33 fingerspelling letters. No teaching or personal examples required.</p>
-    <p>This is a slow, isolated-sign research model—not real-time or sentence translation. First load: 141 MB. Camera frames stay in memory on this device and are never uploaded or saved.</p>
-    <video ref={video} autoPlay playsInline muted aria-label="Unmirrored camera preview; frame your face, torso and hands" style={{ width: "100%", maxWidth: 640, aspectRatio: "4 / 3", background: "#111", borderRadius: 16 }} />
-    <p role="status" aria-live="polite">{message}</p>
-    <div className="rsl-actions">
-      {(state === "idle" || state === "error") && <button className="button primary" onClick={start}>Start camera &amp; load model</button>}
-      {state === "ready" && <button className="button primary" onClick={recognize}>Recognize one sign</button>}
-      {state !== "idle" && state !== "error" && <button className="button secondary" onClick={stop}>Stop / cancel</button>}
+  return <section className="clip-layout" aria-labelledby="rsl-title">
+    <div className="clip-stage"><video ref={video} autoPlay playsInline muted aria-label="Unmirrored camera preview; frame your face, torso and hands" /></div>
+    <div className="clip-copy">
+      <h1 id="rsl-title">One Russian sign at a time</h1>
+      <p>Start the camera, wait for the countdown, then sign one complete word over about two seconds. The first start downloads 141 MB.</p>
+      <p className="clip-status" role="status" aria-live="polite">{message}</p>
+      <div className="rsl-actions">
+        {(state === "idle" || state === "error") && <button className="button primary" onClick={start}>Start camera &amp; load model</button>}
+        {state === "ready" && <button className="button primary" onClick={recognize}>Recognize one sign</button>}
+        {state !== "idle" && state !== "error" && <button className="button secondary" onClick={stop}>Stop / cancel</button>}
+        <button className="button quiet" onClick={() => { release(); onBack(); }}>Back to languages</button>
+      </div>
+      {result && <div className="rsl-result"><h2 lang="ru">{result.label}</h2><p>Model score: {Math.round(result.confidence * 100)}%. This is not a measured accuracy or reliability guarantee.</p></div>}
+      <p><strong>Research preview.</strong> It knows 967 words and phrases and 33 fingerspelling letters, and does not translate sentences. Camera frames stay in memory on this device and are never uploaded or saved. Do not rely on it for medical, legal or emergency communication.</p>
+      <details><summary>Browse the 1,000 trained signs</summary>
+        <label htmlFor="rsl-vocabulary">Search Russian labels</label>
+        <input id="rsl-vocabulary" value={search} onChange={event => setSearch(event.target.value)} type="search" />
+        <p>{matches.length} matches. Showing the first 50.</p>
+        <ul lang="ru">{matches.slice(0, 50).map((label, index) => <li key={`${label}-${index}`}>{label}</li>)}</ul>
+      </details>
+      <p className="sheet-links"><a href="/models">Model limitations</a><a href="/models/rsl1000-slovo/ATTRIBUTION.md">Slovo attribution and licence</a></p>
     </div>
-    {result && <div className="rsl-result"><h2 lang="ru">{result.label}</h2><p>Model score: {Math.round(result.confidence * 100)}%. This is not a measured accuracy or reliability guarantee.</p></div>}
-    <p>After the 3-second countdown, sign one complete word over about 2 seconds. Keep the full signing space visible. Don’t rely on suggestions for medical, legal or emergency communication.</p>
-    <details><summary>Browse the 1,000 trained sign classes</summary>
-      <label htmlFor="rsl-vocabulary">Search Russian labels</label>
-      <input id="rsl-vocabulary" value={search} onChange={event => setSearch(event.target.value)} type="search" />
-      <p>{matches.length} matches. Showing the first 50.</p>
-      <ul lang="ru">{matches.slice(0, 50).map((label, index) => <li key={`${label}-${index}`}>{label}</li>)}</ul>
-    </details>
-    <p><a href="/models">Model limitations</a> · <a href="/models/rsl1000-slovo/ATTRIBUTION.md">Slovo attribution and licence</a></p>
   </section>;
 }

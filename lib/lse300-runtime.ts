@@ -1,6 +1,7 @@
 import * as ort from "onnxruntime-web";
 import { createLandmarkModelLoader, type InferenceOptions } from "./landmark-model-loader";
 import { withLandmarkInference } from "./landmark-inference";
+import { onnxBinary } from "./onnx-binary";
 import type { Point, VisionFrame } from "./vision-types";
 
 export type Lse300Prediction = { label: string; text: string; confidence: number; margin: number };
@@ -12,7 +13,10 @@ const MIN_CONFIDENCE = 0.76;
 const MIN_MARGIN = 0.16;
 const POSE_INDICES = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
 
-const loadModel = createLandmarkModelLoader("/models/lse300-swl", 300);
+const startRuntime = onnxBinary("ort-wasm-simd-threaded.jsep.wasm");
+const loadModel = createLandmarkModelLoader("/models/lse300-swl", 300, () => startRuntime(ort.env));
+/** Download and start the model before the first sign needs it. */
+export const prepareLse300 = () => loadModel().then(() => undefined);
 
 /** Run SignRelay's SWL-LSE model trained on the released real-signer landmarks. */
 export async function recognizeLse300(sequence: VisionFrame[], options: InferenceOptions = {}): Promise<Lse300Prediction | null> {

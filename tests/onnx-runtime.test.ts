@@ -11,7 +11,7 @@ describe("installed ONNX assets (execution checks, not sign accuracy)", () => {
     execFileSync(process.execPath, ["scripts/copy-onnx-runtime.mjs"]);
     const distribution = dirname(createRequire(import.meta.url).resolve("onnxruntime-web"));
     const hash = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
-    for (const name of ["ort-wasm-simd-threaded.jsep.wasm", "ort-wasm-simd-threaded.jsep.mjs"]) {
+    for (const name of ["ort-wasm-simd-threaded.wasm", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.jsep.wasm", "ort-wasm-simd-threaded.jsep.mjs"]) {
       expect(hash(`public/workers/${name}`)).toBe(hash(join(distribution, name)));
     }
     const header = readFileSync("public/workers/ort-wasm-simd-threaded.jsep.wasm").subarray(0, 4);
