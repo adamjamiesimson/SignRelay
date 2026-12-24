@@ -10,16 +10,12 @@ from score_streams import accepted, score  # noqa: E402
 from segments import load  # noqa: E402
 
 
-def z_of(prefix, spec): return {s["signer"]: None for s in spec["streams"]}
-
-
 def logits(prefix, model, aspect=1.):
-    """aspect: width / longer side of the stream's camera, used only when the model wants z in the longer side's unit."""
+    """aspect: width / longer side of the camera, one value or one per cut; used by clip4-3 models only."""
     spec, seg, X, V, M = load(prefix); ok = M.sum(1) > 0; idx = np.nonzero(ok)[0]
     if os.path.exists(f"{model}/model.onnx"):
-        import onnxruntime as ort; o = ort.SessionOptions(); o.intra_op_num_threads = 4; s = ort.InferenceSession(f"{model}/model.onnx", o, providers=["CPUExecutionProvider"]); meta = json.load(open(f"{model}/meta.json")); X = X.copy()
-        if meta["input"]["contract"] == "clip4-3": X[..., 2] *= aspect if np.ndim(aspect) == 0 else np.asarray(aspect)[:, None, None]
-        r = [s.run(["logits", "embedding"], {"x": X[idx[i:i + 32]], "valid": V[idx[i:i + 32]], "fmask": M[idx[i:i + 32]]}) for i in range(0, len(idx), 32)]; P = np.frombuffer(base64.b64decode(meta["prototypes_b64"]), np.float32).reshape(len(meta["classes"]), -1); l, e = (np.concatenate([q[k] for q in r]) for k in (0, 1))
+        import onnxruntime as ort; o = ort.SessionOptions(); o.intra_op_num_threads = 4; s = ort.InferenceSession(f"{model}/model.onnx", o, providers=["CPUExecutionProvider"]); meta = json.load(open(f"{model}/meta.json")); asp = np.broadcast_to(np.float32(aspect), len(X)); more = (lambda j: {"aspect": asp[j]}) if meta["input"]["contract"] == "clip4-3" else (lambda j: {})
+        r = [s.run(["logits", "embedding"], {"x": X[idx[i:i + 32]], "valid": V[idx[i:i + 32]], "fmask": M[idx[i:i + 32]], **more(idx[i:i + 32])}) for i in range(0, len(idx), 32)]; P = np.frombuffer(base64.b64decode(meta["prototypes_b64"]), np.float32).reshape(len(meta["classes"]), -1); l, e = (np.concatenate([q[k] for q in r]) for k in (0, 1))
         L = np.full((len(ok), l.shape[1]), -30., np.float32); L[idx] = l; E = np.zeros((len(ok), e.shape[1]), np.float32); E[idx] = e; return spec, seg, L, E, P
     raise SystemExit("export the run first")
 

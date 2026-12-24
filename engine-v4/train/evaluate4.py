@@ -35,10 +35,10 @@ def system(spec, cache, split):
     E = eval_batch(cache, split)
     if kind == "onnx":
         import onnxruntime as ort; so = ort.SessionOptions(); so.intra_op_num_threads = 4; d = rest; s = ort.InferenceSession(f"{d}/model.onnx", so, providers=["CPUExecutionProvider"]); X, V, M, ok = E; mt = json.load(open(f"{d}/meta.json"))
-        if mt["input"]["contract"] == "clip4-3": f = [m["width"] / max(m["width"], m["height"]) for m in json.load(open(f"{cache}/{split}.json"))][:len(X)]; X = X.copy(); X[..., 2] *= np.array(f, np.float32)[:, None, None]
+        asp = np.array([m["width"] / max(m["width"], m["height"]) for m in json.load(open(f"{cache}/{split}.json"))][:len(X)], np.float32); more = (lambda j: {"aspect": asp[j]}) if mt["input"]["contract"] == "clip4-3" else (lambda j: {})
         L = np.full((len(ok), C + 1), -30., np.float32); idx = np.nonzero(ok)[0]; Z = None
         for i in range(0, len(idx), 32):
-            j = idx[i:i + 32]; l, e = s.run(None, {"x": X[j], "valid": V[j], "fmask": M[j]}); L[j] = l; Z = np.zeros((len(ok), e.shape[1]), np.float32) if Z is None else Z; Z[j] = e
+            j = idx[i:i + 32]; l, e = s.run(None, {"x": X[j], "valid": V[j], "fmask": M[j], **more(j)}); L[j] = l; Z = np.zeros((len(ok), e.shape[1]), np.float32) if Z is None else Z; Z[j] = e
         return L, Z, ok, np.frombuffer(base64.b64decode(mt["prototypes_b64"]), np.float32).reshape(C, -1), json.load(open(f"{d}/policy.json"))
     import torch; from train4 import build, predict; Ls, Zs = [], []
     for r in rest.split("+"):

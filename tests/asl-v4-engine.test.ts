@@ -40,14 +40,11 @@ describe("V4 two-handed input", () => {
 
 describe("V4.1 depth unit (clip4-3)", () => {
   const deep = () => { const f = frame(0.7); f[2] = 0.2; return f; };
-  it("converts z from image widths to the longer side and leaves the frames alone", () => {
+  it("adds the camera's shape and leaves the frames and points alone", () => {
     const clip = [deep(), deep(), deep()], a = prepareInput(clip, "clip4-2", undefined)!, b = prepareInput(clip, "clip4-3", aspectOf(1080, 1920))!;
-    expect(a.x[2]).toBeCloseTo(0.2, 6); expect(b.x[2]).toBeCloseTo(0.2 * 0.5625, 6);
-    expect(b.x[0]).toBe(a.x[0]); expect(b.x[1]).toBe(a.x[1]); expect(clip[0][2]).toBeCloseTo(0.2, 6);
-  });
-  it("changes nothing for landscape cameras", () => {
-    expect(aspectOf(1280, 720)).toBe(1);
-    expect(prepareInput([deep(), deep()], "clip4-3", 1)!.x).toEqual(prepareInput([deep(), deep()], "clip4-2", undefined)!.x);
+    expect(Object.keys(a)).toEqual(["x", "valid", "fmask"]);
+    expect(b.aspect).toEqual([Float32Array.of(0.5625), [1]]); expect(b.x).toEqual(a.x); expect(clip[0][2]).toBeCloseTo(0.2, 6);
+    expect([aspectOf(1280, 720), aspectOf(480, 640)]).toEqual([1, 0.75]);
   });
   it("refuses to guess the camera's shape", () => {
     for (const aspect of [undefined, 0, 1.78, NaN]) expect(() => prepareInput([deep()], "clip4-3", aspect)).toThrow("aspect");

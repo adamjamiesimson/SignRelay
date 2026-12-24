@@ -16,7 +16,6 @@ import { build } from "esbuild";
 import { signingHand } from "../web/hands.mjs";
 import { decide } from "../web/decision.mjs";
 import { N_POINTS, prepareClip, TMAX } from "../web/preprocess.mjs";
-import { N_POINTS4, TMAX4 } from "../../engine-v4/web/clip4.mjs";
 import { prepareInput } from "../../engine-v4/web/runtime.mjs";
 
 const args = process.argv.slice(2);
@@ -52,11 +51,11 @@ async function classify(clip) {
 /** The camera's shape for a clip4-3 model. A person's recordings can come from two cameras, so it is read from the sign being shown. */
 function aspectNow() { const T = spec.streams[current].truth, t = clock - began; return (T.findLast(s => s.clip[0] <= t) ?? T[0]).aspect; }
 async function infer(clip) {
-  const p = V4 ? prepareInput(clip, meta.input.contract, aspectNow()) : prepareClip(BOTH ? clip : signingHand(clip));
-  if (!p) return null;
-  const [T, N] = V4 ? [TMAX4, N_POINTS4] : [TMAX, N_POINTS];
-  const r = await session.run({ x: new ort.Tensor("float32", p.x, [1, T, N, 3]),
-    valid: new ort.Tensor("float32", p.valid, [1, T, N]), fmask: new ort.Tensor("float32", p.fmask, [1, T]) });
+  let input;
+  if (V4) input = prepareInput(clip, meta.input.contract, aspectNow());
+  else { const p = prepareClip(BOTH ? clip : signingHand(clip)); input = p && { x: [p.x, [1, TMAX, N_POINTS, 3]], valid: [p.valid, [1, TMAX, N_POINTS]], fmask: [p.fmask, [1, TMAX]] }; }
+  if (!input) return null;
+  const r = await session.run(Object.fromEntries(Object.entries(input).map(([k, [data, dims]]) => [k, new ort.Tensor("float32", data, dims)])));
   return decide(r.logits.data, r.embedding.data, meta);
 }
 let runs = 0;

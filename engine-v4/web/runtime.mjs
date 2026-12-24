@@ -3,20 +3,21 @@
 import { decide } from "../../engine-v3/web/decision.mjs";
 import { N_POINTS4, prepareClip4, TMAX4 } from "./clip4.mjs";
 
-/** clip4-2: z as MediaPipe gives it, in image widths. clip4-3 (V4.1): the same frames, but the model wants z in the unit of x and y, the longer
- * side, so it must also know the camera's shape. Frames are stored the same way for both; only this file converts. */
+/** clip4-2: frames only. clip4-3 (V4.1): the same frames plus the camera's shape, because MediaPipe gives z in image widths while x and y are in
+ * longer sides. The model graph converts z itself, so the frames, and every stored clip, stay the same for both. */
 export const CONTRACTS = ["clip4-2", "clip4-3"];
 /** width / longer side of the camera image: 1 for landscape and square, 0.75 for a 3:4 portrait phone. */
 export const aspectOf = (width, height) => width / Math.max(width, height);
 
 const hex = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), b => b.toString(16).padStart(2, "0")).join("");
 
-/** The model input for a contract. A clip4-3 model without the camera's shape is an error, never a guess. */
+/** The model's input arrays with their shapes, or null without a hand. A clip4-3 model without the camera's shape is an error, never a guess. */
 export function prepareInput(frames, contract, aspect) {
   if (contract === "clip4-3" && !(aspect > 0 && aspect <= 1)) throw new Error("This model needs the camera's aspect (width / longer side)");
-  const p = prepareClip4(frames);
-  if (p && contract === "clip4-3") for (let k = 2; k < p.x.length; k += 3) p.x[k] *= aspect;
-  return p;
+  const p = prepareClip4(frames); if (!p) return null;
+  const input = { x: [p.x, [1, TMAX4, N_POINTS4, 3]], valid: [p.valid, [1, TMAX4, N_POINTS4]], fmask: [p.fmask, [1, TMAX4]] };
+  if (contract === "clip4-3") input.aspect = [Float32Array.of(aspect), [1]];
+  return input;
 }
 
 /** ort: onnxruntime-web or -node. files: { model: Uint8Array, meta: string, policy: string }. sha256: the pinned hash of the model. */
@@ -33,7 +34,7 @@ export async function createV4(ort, files, sha256, sessionOptions = {}) {
     async recognize(frames, { aspect } = {}) {
       const p = prepareInput(frames, meta.input.contract, aspect); if (!p) return null;
       const hands = frames.filter(f => Number.isFinite(f[0]) || Number.isFinite(f[63])).length;
-      const input = { x: new ort.Tensor("float32", p.x, [1, TMAX4, N_POINTS4, 3]), valid: new ort.Tensor("float32", p.valid, [1, TMAX4, N_POINTS4]), fmask: new ort.Tensor("float32", p.fmask, [1, TMAX4]) };
+      const input = Object.fromEntries(Object.entries(p).map(([k, [data, dims]]) => [k, new ort.Tensor("float32", data, dims)]));
       const out = await session.run(input), logits = Float32Array.from(out.logits.data), embedding = Float32Array.from(out.embedding.data);
       for (const t of [...Object.values(input), ...Object.values(out)]) t.dispose?.();
       if (logits.length !== C + 1 || embedding.length !== D || !logits.every(Number.isFinite) || !embedding.every(Number.isFinite)) throw new Error("V4 returned invalid outputs");
