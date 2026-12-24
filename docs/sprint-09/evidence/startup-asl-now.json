@@ -1,0 +1,181 @@
+{
+  "mbps": 10,
+  "latency": 40,
+  "language": "asl",
+  "cores": null,
+  "results": {
+    "first": {
+      "interactive_ms": 417,
+      "largest_paint_ms": 148,
+      "start_pressed_ms": 728,
+      "camera_ready_after_start_ms": 15296,
+      "recognition_ready_after_start_ms": 15563,
+      "first_suggestion_after_start_ms": 17057,
+      "wire_mb_until_ready": 18.82,
+      "raw_mb_until_ready": 44.15,
+      "wire_mb_page": 0.51,
+      "wire_mb_in_total": 34.82,
+      "raw_mb_in_total": 63.15,
+      "requests": 85,
+      "downloaded_twice": [
+        "/",
+        "/how-it-works",
+        "/",
+        "/languages",
+        "/privacy",
+        "/workers/recognition.worker.js"
+      ],
+      "files": [
+        {
+          "path": "/_next/static/chunks/092r-mewpaf3q.js",
+          "status": 200,
+          "start_ms": -615,
+          "end_ms": -418,
+          "wire_mb": 0.06,
+          "raw_mb": 0.23,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/signrelay-mark.webp",
+          "status": 200,
+          "start_ms": -472,
+          "end_ms": -336,
+          "wire_mb": 0.07,
+          "raw_mb": 0.07,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/workers/recognition.worker.js",
+          "status": 200,
+          "start_ms": 30,
+          "end_ms": 350,
+          "wire_mb": 0.16,
+          "raw_mb": 0.83,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/vision/wasm/vision_wasm_internal.wasm",
+          "status": 200,
+          "start_ms": 156,
+          "end_ms": 9777,
+          "wire_mb": 2.3,
+          "raw_mb": 11.15,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/vision/models/hand_landmarker.task",
+          "status": 200,
+          "start_ms": 156,
+          "end_ms": 14893,
+          "wire_mb": 5.37,
+          "raw_mb": 7.82,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/vision/models/pose_landmarker_lite.task",
+          "status": 200,
+          "start_ms": 156,
+          "end_ms": 14276,
+          "wire_mb": 4.59,
+          "raw_mb": 5.78,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/workers/ort-wasm-simd-threaded.wasm",
+          "status": 200,
+          "start_ms": 379,
+          "end_ms": 9010,
+          "wire_mb": 1.97,
+          "raw_mb": 11.91,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/models/asl-v31/model-int8.onnx",
+          "status": 200,
+          "start_ms": 381,
+          "end_ms": 12093,
+          "wire_mb": 3.17,
+          "raw_mb": 3.9,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/models/asl-v31/meta.json",
+          "status": 200,
+          "start_ms": 381,
+          "end_ms": 4284,
+          "wire_mb": 0.79,
+          "raw_mb": 1.08,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/vision/wasm/vision_wasm_internal.js",
+          "status": 200,
+          "start_ms": 14916,
+          "end_ms": 15009,
+          "wire_mb": 0.06,
+          "raw_mb": 0.32,
+          "needed_for_ready": true
+        },
+        {
+          "path": "/models/asl-v31/model.onnx",
+          "status": 200,
+          "start_ms": 15562,
+          "end_ms": 28501,
+          "wire_mb": 12.53,
+          "raw_mb": 13.74,
+          "needed_for_ready": false
+        },
+        {
+          "path": "/vision/models/face_landmarker.task",
+          "status": 200,
+          "start_ms": 17507,
+          "end_ms": 22892,
+          "wire_mb": 3.15,
+          "raw_mb": 3.76,
+          "needed_for_ready": false
+        },
+        {
+          "path": "/workers/recognition.worker.js",
+          "status": 200,
+          "start_ms": 19078,
+          "end_ms": 19501,
+          "wire_mb": 0.16,
+          "raw_mb": 0.83,
+          "needed_for_ready": false
+        }
+      ]
+    },
+    "return": {
+      "interactive_ms": 128,
+      "largest_paint_ms": 84,
+      "start_pressed_ms": 432,
+      "camera_ready_after_start_ms": 653,
+      "recognition_ready_after_start_ms": 968,
+      "first_suggestion_after_start_ms": 1882,
+      "wire_mb_until_ready": 0,
+      "raw_mb_until_ready": 0,
+      "wire_mb_page": 0,
+      "wire_mb_in_total": 0,
+      "raw_mb_in_total": 0,
+      "requests": 34,
+      "downloaded_twice": [],
+      "files": []
+    },
+    "offline": {
+      "interactive_ms": 92,
+      "largest_paint_ms": 56,
+      "start_pressed_ms": 394,
+      "camera_ready_after_start_ms": 467,
+      "recognition_ready_after_start_ms": 846,
+      "first_suggestion_after_start_ms": 1841,
+      "wire_mb_until_ready": 0,
+      "raw_mb_until_ready": 0,
+      "wire_mb_page": 0,
+      "wire_mb_in_total": 0,
+      "raw_mb_in_total": 0,
+      "requests": 0,
+      "downloaded_twice": [],
+      "files": []
+    }
+  }
+}

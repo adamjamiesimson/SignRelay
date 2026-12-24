@@ -1,5 +1,7 @@
 // Hours in miniature: one long session, and the same actions many times.
 // QA_SOAK_MINUTES sets the length of the long session (default 3; the audit used 60).
+// Start and stop no other Chrome meanwhile: they share program files, and when one closes, about 110 MB of
+// them are counted for the others. That looks like growth, or hides it.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { area } from "./suite.mjs";
