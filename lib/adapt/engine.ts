@@ -122,7 +122,7 @@ export class AdaptEngine {
   private async embedMissing(count: number): Promise<Computed> {
     const target = this.loaded[0], out: Computed = [];
     for (const example of this.missing().slice(0, count)) {
-      const { model, size } = target.provider, key = `${model} ${example.id}`, values = (await target.provider.embed(unpackClip(example.clip!)))?.embedding;
+      const { model, size } = target.provider, key = `${model} ${example.id}`, read = target.provider.embedOnly ?? target.provider.embed, values = (await read.call(target.provider, unpackClip(example.clip!)))?.embedding;
       if (!values || values.length !== size || !values.every(Number.isFinite)) { this.refused.add(key); continue; }
       const embedding = { model, values };
       this.computed.set(key, embedding);
@@ -156,6 +156,12 @@ export class AdaptEngine {
     }).filter(entry => entry.examples > 0);
   }
 
+  /** What the matching model makes of a clip. The general half is left out where it costs extra and says nothing. */
+  private async read(clip: LandmarkClip, only = false): Promise<{ embedding: Float32Array; general?: GeneralOutput } | null> {
+    const provider = this.active?.provider;
+    return provider ? provider.embedOnly && (only || !this.native) ? provider.embedOnly(clip) : provider.embed(clip) : null;
+  }
+
   /** The general words mean something only in the model's own language. */
   private get native() { return !!this.active && this.config.language === this.active.provider.vocabulary; }
   private get wordList() { return { size: this.active!.provider.size, values: this.active!.words }; }
@@ -167,7 +173,7 @@ export class AdaptEngine {
   }
 
   async recognise(clip: LandmarkClip, external: GeneralSignal | null = null): Promise<{ recognition: Recognition; embedding: StoredEmbedding | null }> {
-    const { active } = this, output = await active?.provider.embed(clip) ?? null, view = this.native ? output?.general ?? null : null, tuning = active?.provider.tuning ?? null;
+    const { active } = this, output = await this.read(clip), view = this.native ? output?.general ?? null : null, tuning = active?.provider.tuning ?? null;
     const embedding = output && active ? { model: active.provider.model, values: output.embedding } : null;
     if (!this.config.enabled) { const general = view ? generalSignal(view, null, tuning!) : external; return { recognition: { decision: generalOnly(general), general, personal: [] }, embedding }; }
     const { personal, generalConfidence } = this.match(clip, output ? toSpace(tuning!.space, output.embedding) : null, view);
@@ -180,7 +186,7 @@ export class AdaptEngine {
     const descriptor = describe(clip);
     const report = assessRecording(clip, descriptor, target.movement, rawEnds);
     if (!report.ok || !descriptor) return { report, embedding: null };
-    const { active } = this, output = await active?.provider.embed(clip) ?? null, advice = active?.provider.tuning!.advice;
+    const { active } = this, output = await this.read(clip, true), advice = active?.provider.tuning!.advice;
     const issues: QualityIssue[] = [...report.issues];
     const own = this.entries.find(entry => entry.sign.id === target.signId);
     const takes = target.takes.map(take => describe(unpackClip(take.clip))).filter(item => item !== null);
@@ -223,7 +229,7 @@ export class AdaptEngine {
       });
       // One movement under two names, and this recording does not separate them either: then asking is the only honest answer.
       const [first, second] = order.map(index => embedded[index]);
-      if (second && scores[order[0]] - scores[order[1]] < tuning.advice.weakLead && dot(first.prototype!, second.prototype!) >= tuning.advice.sameMovement) personal[0].sameAs = second.sign.id;
+      if (second && tuning.twins !== false && scores[order[0]] - scores[order[1]] < tuning.advice.weakLead && dot(first.prototype!, second.prototype!) >= tuning.advice.sameMovement) personal[0].sameAs = second.sign.id;
     }
     // Signs without an embedding: older templates, or the network is not available.
     const rest = this.entries.filter(entry => !embedded.includes(entry) && entry.descriptors.length);

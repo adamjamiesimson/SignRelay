@@ -10,6 +10,9 @@ import { pathToFileURL } from "node:url";
 export const PRIVATE_ROUTES = ["field-test", "adapt-lab", "adapt-trial"];
 // Personal recognition is experimental: its worker and that worker's runtime ship only when the feature flag is on.
 export const ADAPT_FILES = ["workers/adapt.worker.js", "workers/ort-wasm-simd-threaded.wasm", "workers/ort-wasm-simd-threaded.mjs"];
+// The V4 L candidate (8 MB) is an experiment within that experiment: only an engine that uses it brings it along.
+export const V4L_FILES = ["models/asl-v4l"];
+export const unusedAdaptFiles = (env = process.env) => env.NEXT_PUBLIC_SIGNRELAY_ADAPT !== "1" ? [...ADAPT_FILES, ...V4L_FILES] : env.NEXT_PUBLIC_SIGNRELAY_ADAPT_ENGINE?.includes("v4l") ? [] : V4L_FILES;
 export const PRIVATE_EXPORT_MARKER = ".signrelay-private-capture-included";
 
 async function files(directory) {
@@ -62,7 +65,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } else {
     await rm(join("out", PRIVATE_EXPORT_MARKER), { force: true });
     const result = await excludePrivateRoutes();
-    if (process.env.NEXT_PUBLIC_SIGNRELAY_ADAPT !== "1") for (const file of ADAPT_FILES) await rm(join("out", file), { force: true });
+    for (const file of unusedAdaptFiles()) await rm(join("out", file), { recursive: true, force: true });
     console.log(`Public export: removed private /${result.removedRoutes.join(", /")} (${result.removedDocuments} documents, ${result.removedAssets.length} route-only assets).`);
   }
 }

@@ -4,6 +4,7 @@ import type { VisionFrame } from "../vision-types";
 import type { GeneralSignal, Recognition } from "./arbitration";
 import { frameFeatures, packClip, type LandmarkClip, type PackedClip } from "./clip";
 import type { Assessment, AssessmentTarget, EngineConfig, Insights, ProviderState } from "./engine";
+import { ADAPT_ENGINE } from "./flag";
 import type { ExampleNote, Guidance } from "./guidance";
 import type { Confusion } from "./learning";
 import type { AdaptStore } from "./store";
@@ -16,7 +17,8 @@ export type Observation = { clip: LandmarkClip; packed: PackedClip; embedding: E
 export type EngineStatus = { state: "off" | "starting" | "ready" | "failed"; network: boolean; /** Name of the model signs are matched with. */ model?: string; /** Saved examples still to be read by the newest model. Matching works meanwhile. */ updating?: number; problem?: string };
 
 export type AdaptRequest =
-  | { type: "start"; id: number; loadNetwork: boolean }
+  | { type: "start"; id: number; loadNetwork: boolean; /** lib/adapt/configurations.ts. The default when missing or unknown. */ configuration?: string }
+  | { type: "upgrade"; id: number }
   | { type: "configure"; id: number; config: EngineConfig }
   | { type: "recognise"; id: number; clip: LandmarkClip; external?: GeneralSignal | null }
   | { type: "assess"; id: number; clip: LandmarkClip; target: AssessmentTarget; rawEnds: boolean }
@@ -27,7 +29,9 @@ export type AdaptRequest =
 type Embedded = { embeddings: { exampleId: string; embedding: Embedding }[]; state: ProviderState };
 export type AdaptReplies = {
   start: { network: boolean; model?: string; problem?: string };
-  configure: Embedded;
+  upgrade: { state: ProviderState; problem?: string };
+  /** `upgrade`: a better model could be loaded now that there are signs to compare with. */
+  configure: Embedded & { upgrade?: boolean };
   backfill: Embedded;
   insights: Insights;
   recognise: { recognition: Recognition; embedding: Embedding | null };
@@ -71,7 +75,7 @@ export class AdaptSession {
   private statusListeners = new Set<() => void>();
 
   constructor(private store: AdaptStore, language: LanguageId,
-    private createWorker: () => Port = () => new Worker("/workers/adapt.worker.js", { type: "module" })) {
+    private createWorker: () => Port = () => new Worker("/workers/adapt.worker.js", { type: "module" }), private configuration: string | undefined = ADAPT_ENGINE) {
     this.language = language;
     this.unsubscribe = store.subscribe(() => this.sync());
     this.sync();
@@ -161,7 +165,7 @@ export class AdaptSession {
       };
       worker.onerror = event => { (event as Event).preventDefault?.(); if (worker === this.worker) this.fail("Personal recognition stopped unexpectedly."); };
       this.setStatus({ state: "starting", network: false });
-      this.call("start", { loadNetwork: true }).then(({ network, model, problem }) => {
+      this.call("start", { loadNetwork: true, configuration: this.configuration }).then(({ network, model, problem }) => {
         this.setStatus({ state: "ready", network, model, problem });
         this.configure();
       }).catch(error => { if (worker === this.worker) this.fail(error.message); });
@@ -175,7 +179,18 @@ export class AdaptSession {
     const signs = this.store.signs({ language: this.language });
     const config: EngineConfig = { language: this.language, enabled: this.store.settings.enabled, signs,
       examples: signs.flatMap(sign => this.store.examples(sign.id)) };
-    this.configured = this.call("configure", { config }).then(result => { void this.keep(result.embeddings).then(() => this.fill(result.state)); }).catch(() => { /* matching falls back to the general result */ });
+    this.configured = this.call("configure", { config }).then(result => { void this.keep(result.embeddings).then(() => result.upgrade ? this.upgrade() : this.fill(result.state)); }).catch(() => { /* matching falls back to the general result */ });
+  }
+
+  /** Load the better model without holding anything up. If that fails, matching stays as it is and `status.problem` says why. */
+  private async upgrade() {
+    const worker = this.worker;
+    try {
+      const { state, problem } = await this.call("upgrade", {});
+      if (worker !== this.worker) return;
+      this.setStatus({ ...this.status, model: state.name ?? this.status.model, ...(problem ? { problem } : {}) });
+      await this.fill(state);
+    } catch { /* the worker stopped */ }
   }
 
   /** Let a new model read the saved recordings, a few at a time. Safe to interrupt: what was read is saved, the rest is done next time. */

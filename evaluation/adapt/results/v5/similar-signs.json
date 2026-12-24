@@ -1,0 +1,1535 @@
+{
+ "tests": [
+  919,
+  532,
+  381,
+  639
+ ],
+ "bands": [
+  [
+   0.5,
+   0.6
+  ],
+  [
+   0.6,
+   0.7
+  ],
+  [
+   0.7,
+   0.8
+  ],
+  [
+   0.8,
+   1.1
+  ]
+ ],
+ "right": {
+  "V3.1": {
+   "bands": [
+    97.38846572361263,
+    94.92481203007519,
+    89.76377952755905,
+    67.91862284820031
+   ],
+   "all": 88.06151355726428,
+   "against_v4l": [
+    -0.4856333468231485,
+    -1.4663035509371414,
+    0.49756075339175354
+   ]
+  },
+  "V4 L": {
+   "bands": [
+    97.27965179542981,
+    95.86466165413535,
+    89.501312335958,
+    69.32707355242567
+   ],
+   "all": 88.54714690408741,
+   "against_v4l": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "frame features of V3.1": {
+   "bands": [
+    95.5386289445049,
+    93.42105263157895,
+    86.61417322834646,
+    65.41471048513301
+   ],
+   "all": 85.91663294212869,
+   "against_v4l": [
+    -2.6305139619587212,
+    -3.716140877072694,
+    -1.6036530053483262
+   ]
+  },
+  "finger bend": {
+   "bands": [
+    70.620239390642,
+    64.84962406015038,
+    61.679790026246714,
+    50.54773082942097
+   ],
+   "all": 62.80857952246054,
+   "against_v4l": [
+    -25.738567381626872,
+    -31.65106682989747,
+    -21.150627876961597
+   ]
+  },
+  "finger spacing and touch": {
+   "bands": [
+    71.81719260065287,
+    73.1203007518797,
+    63.25459317585301,
+    54.147104851330205
+   ],
+   "all": 66.20801295022258,
+   "against_v4l": [
+    -22.33913395386483,
+    -28.40105315694879,
+    -17.70860516537445
+   ]
+  },
+  "whole hand shape": {
+   "bands": [
+    73.88465723612623,
+    74.43609022556392,
+    68.24146981627297,
+    53.051643192488264
+   ],
+   "all": 67.74585188182922,
+   "against_v4l": [
+    -20.801295022258195,
+    -26.572257140397152,
+    -16.30886453488669
+   ]
+  },
+  "palm and pointing direction": {
+   "bands": [
+    74.10228509249184,
+    73.68421052631578,
+    65.61679790026247,
+    54.147104851330205
+   ],
+   "all": 67.54350465398625,
+   "against_v4l": [
+    -21.003642250101173,
+    -27.0580531843074,
+    -16.380343891218036
+   ]
+  },
+  "hand place on the body": {
+   "bands": [
+    75.73449401523395,
+    72.36842105263158,
+    65.09186351706036,
+    56.02503912363067
+   ],
+   "all": 68.27195467422096,
+   "against_v4l": [
+    -20.27519222986645,
+    -27.23659962681161,
+    -15.041521042561978
+   ]
+  },
+  "movement direction": {
+   "bands": [
+    73.55821545157781,
+    67.4812030075188,
+    64.04199475065617,
+    51.330203442879494
+   ],
+   "all": 65.0343990287333,
+   "against_v4l": [
+    -23.51274787535411,
+    -31.38650159594148,
+    -16.81628056628057
+   ]
+  },
+  "two hands together": {
+   "bands": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "all": 0.0,
+   "against_v4l": [
+    -88.54714690408741,
+    -90.81933734011405,
+    -86.38448072389393
+   ]
+  },
+  "which hands are used": {
+   "bands": [
+    56.80087051142546,
+    52.06766917293233,
+    49.343832020997375,
+    49.60876369327074
+   ],
+   "all": 52.772157021448805,
+   "against_v4l": [
+    -35.77498988263861,
+    -39.30879602100197,
+    -32.43929892548881
+   ]
+  },
+  "contact points": {
+   "bands": [
+    74.9727965179543,
+    70.67669172932331,
+    64.56692913385827,
+    57.43348982785602
+   ],
+   "all": 67.9077296641036,
+   "against_v4l": [
+    -20.63941723998381,
+    -27.072648465524114,
+    -15.73319248826291
+   ]
+  },
+  "trajectory shape": {
+   "bands": [
+    58.8683351468988,
+    55.45112781954887,
+    54.330708661417326,
+    50.23474178403756
+   ],
+   "all": 55.200323755564554,
+   "against_v4l": [
+    -33.346823148522866,
+    -37.94497994043652,
+    -28.941913841807914
+   ]
+  },
+  "order in time": {
+   "bands": [
+    67.79107725788901,
+    66.54135338345864,
+    58.53018372703412,
+    54.30359937402191
+   ],
+   "all": 62.606232294617556,
+   "against_v4l": [
+    -25.94091460946985,
+    -29.218334505580728,
+    -22.415284155393515
+   ]
+  },
+  "duration": {
+   "bands": [
+    60.60935799782372,
+    56.015037593984964,
+    55.90551181102362,
+    53.834115805946794
+   ],
+   "all": 57.14285714285714,
+   "against_v4l": [
+    -31.40428976123027,
+    -35.04523111492163,
+    -28.6472371967655
+   ]
+  },
+  "V3.1 + V4 L": {
+   "bands": [
+    97.38846572361263,
+    95.67669172932331,
+    88.71391076115486,
+    69.17057902973396
+   ],
+   "all": 88.38526912181302,
+   "against_v4l": [
+    -0.16187778227438285,
+    -0.7593158670922447,
+    0.32293109439818385
+   ]
+  },
+  "V4 L + all landmark checks": {
+   "bands": [
+    97.38846572361263,
+    96.05263157894737,
+    87.66404199475065,
+    68.70109546165885
+   ],
+   "all": 88.18292189397006,
+   "against_v4l": [
+    -0.3642250101173614,
+    -1.348858610358111,
+    0.4793947480461026
+   ]
+  },
+  "V3.1 + V4 L + everything": {
+   "bands": [
+    97.27965179542981,
+    95.86466165413535,
+    88.4514435695538,
+    70.2660406885759
+   ],
+   "all": 88.6280857952246,
+   "against_v4l": [
+    0.08093889113719142,
+    -0.9713557099221403,
+    1.097431375209153
+   ]
+  },
+  "landmark checks alone": {
+   "bands": [
+    85.85418933623504,
+    80.6390977443609,
+    76.37795275590551,
+    59.780907668231606
+   ],
+   "all": 76.5277215702145,
+   "against_v4l": [
+    -12.019425333872926,
+    -15.140000037742471,
+    -9.1697110866797
+   ]
+  }
+ },
+ "pairs": [
+  {
+   "pair": "BIG/TALL",
+   "tests": 28,
+   "signers": 8,
+   "v31": 39.285714285714285,
+   "v4l": 42.857142857142854,
+   "best": [
+    [
+     "palm and pointing direction",
+     60.7
+    ],
+    [
+     "whole hand shape",
+     57.1
+    ],
+    [
+     "contact points",
+     57.1
+    ]
+   ]
+  },
+  {
+   "pair": "DEER/MOOSE",
+   "tests": 24,
+   "signers": 8,
+   "v31": 45.83333333333333,
+   "v4l": 45.83333333333333,
+   "best": [
+    [
+     "movement direction",
+     58.3
+    ],
+    [
+     "finger spacing and touch",
+     50.0
+    ],
+    [
+     "finger bend",
+     50.0
+    ]
+   ]
+  },
+  {
+   "pair": "ALOT/MUCH",
+   "tests": 22,
+   "signers": 7,
+   "v31": 50.0,
+   "v4l": 45.45454545454545,
+   "best": [
+    [
+     "which hands are used",
+     63.6
+    ],
+    [
+     "order in time",
+     50.0
+    ],
+    [
+     "frame features of V3.1",
+     50.0
+    ]
+   ]
+  },
+  {
+   "pair": "WAS/WERE",
+   "tests": 18,
+   "signers": 4,
+   "v31": 55.55555555555556,
+   "v4l": 44.44444444444444,
+   "best": [
+    [
+     "movement direction",
+     55.6
+    ],
+    [
+     "finger spacing and touch",
+     50.0
+    ],
+    [
+     "hand place on the body",
+     44.4
+    ]
+   ]
+  },
+  {
+   "pair": "AWAKE/WAKE",
+   "tests": 24,
+   "signers": 8,
+   "v31": 58.333333333333336,
+   "v4l": 62.5,
+   "best": [
+    [
+     "duration",
+     62.5
+    ],
+    [
+     "order in time",
+     54.2
+    ],
+    [
+     "frame features of V3.1",
+     54.2
+    ]
+   ]
+  },
+  {
+   "pair": "BATHROOM/TOILET",
+   "tests": 16,
+   "signers": 7,
+   "v31": 56.25,
+   "v4l": 50.0,
+   "best": [
+    [
+     "which hands are used",
+     62.5
+    ],
+    [
+     "order in time",
+     62.5
+    ],
+    [
+     "hand place on the body",
+     62.5
+    ]
+   ]
+  },
+  {
+   "pair": "GENTLE/SOFT",
+   "tests": 18,
+   "signers": 7,
+   "v31": 50.0,
+   "v4l": 55.55555555555556,
+   "best": [
+    [
+     "frame features of V3.1",
+     61.1
+    ],
+    [
+     "which hands are used",
+     55.6
+    ],
+    [
+     "order in time",
+     55.6
+    ]
+   ]
+  },
+  {
+   "pair": "WIND/WINDY",
+   "tests": 20,
+   "signers": 8,
+   "v31": 55.00000000000001,
+   "v4l": 60.0,
+   "best": [
+    [
+     "which hands are used",
+     60.0
+    ],
+    [
+     "finger bend",
+     60.0
+    ],
+    [
+     "contact points",
+     60.0
+    ]
+   ]
+  },
+  {
+   "pair": "BREAK/BROKEN",
+   "tests": 22,
+   "signers": 7,
+   "v31": 59.09090909090909,
+   "v4l": 68.18181818181817,
+   "best": [
+    [
+     "order in time",
+     59.1
+    ],
+    [
+     "frame features of V3.1",
+     59.1
+    ],
+    [
+     "trajectory shape",
+     54.5
+    ]
+   ]
+  },
+  {
+   "pair": "BEAR/TEDDYBEAR",
+   "tests": 20,
+   "signers": 9,
+   "v31": 70.0,
+   "v4l": 70.0,
+   "best": [
+    [
+     "contact points",
+     80.0
+    ],
+    [
+     "hand place on the body",
+     75.0
+    ],
+    [
+     "whole hand shape",
+     70.0
+    ]
+   ]
+  },
+  {
+   "pair": "BENCH/COUCH",
+   "tests": 12,
+   "signers": 6,
+   "v31": 58.333333333333336,
+   "v4l": 50.0,
+   "best": [
+    [
+     "whole hand shape",
+     66.7
+    ],
+    [
+     "trajectory shape",
+     66.7
+    ],
+    [
+     "palm and pointing direction",
+     66.7
+    ]
+   ]
+  },
+  {
+   "pair": "HUG/LOVE",
+   "tests": 10,
+   "signers": 4,
+   "v31": 40.0,
+   "v4l": 40.0,
+   "best": [
+    [
+     "contact points",
+     70.0
+    ],
+    [
+     "finger spacing and touch",
+     60.0
+    ],
+    [
+     "whole hand shape",
+     50.0
+    ]
+   ]
+  },
+  {
+   "pair": "CARTCARRIAGE/HAMMER",
+   "tests": 18,
+   "signers": 8,
+   "v31": 72.22222222222221,
+   "v4l": 72.22222222222221,
+   "best": [
+    [
+     "order in time",
+     66.7
+    ],
+    [
+     "frame features of V3.1",
+     66.7
+    ],
+    [
+     "hand place on the body",
+     61.1
+    ]
+   ]
+  },
+  {
+   "pair": "AROUND/TURNAROUND",
+   "tests": 18,
+   "signers": 7,
+   "v31": 72.22222222222221,
+   "v4l": 77.77777777777779,
+   "best": [
+    [
+     "movement direction",
+     83.3
+    ],
+    [
+     "hand place on the body",
+     77.8
+    ],
+    [
+     "frame features of V3.1",
+     77.8
+    ]
+   ]
+  },
+  {
+   "pair": "DRESS/SKIRT",
+   "tests": 10,
+   "signers": 5,
+   "v31": 50.0,
+   "v4l": 60.0,
+   "best": [
+    [
+     "whole hand shape",
+     70.0
+    ],
+    [
+     "trajectory shape",
+     60.0
+    ],
+    [
+     "palm and pointing direction",
+     60.0
+    ]
+   ]
+  },
+  {
+   "pair": "DUMP/POUR",
+   "tests": 14,
+   "signers": 6,
+   "v31": 71.42857142857143,
+   "v4l": 71.42857142857143,
+   "best": [
+    [
+     "hand place on the body",
+     78.6
+    ],
+    [
+     "trajectory shape",
+     64.3
+    ],
+    [
+     "frame features of V3.1",
+     57.1
+    ]
+   ]
+  },
+  {
+   "pair": "GOINGTO/GOTTO",
+   "tests": 12,
+   "signers": 6,
+   "v31": 66.66666666666666,
+   "v4l": 66.66666666666666,
+   "best": [
+    [
+     "palm and pointing direction",
+     75.0
+    ],
+    [
+     "frame features of V3.1",
+     75.0
+    ],
+    [
+     "hand place on the body",
+     66.7
+    ]
+   ]
+  },
+  {
+   "pair": "ENTER/SLIPPER",
+   "tests": 17,
+   "signers": 7,
+   "v31": 76.47058823529412,
+   "v4l": 76.47058823529412,
+   "best": [
+    [
+     "frame features of V3.1",
+     76.5
+    ],
+    [
+     "whole hand shape",
+     47.1
+    ],
+    [
+     "which hands are used",
+     47.1
+    ]
+   ]
+  },
+  {
+   "pair": "LIPS/MOUTH",
+   "tests": 26,
+   "signers": 6,
+   "v31": 76.92307692307693,
+   "v4l": 84.61538461538461,
+   "best": [
+    [
+     "frame features of V3.1",
+     73.1
+    ],
+    [
+     "finger spacing and touch",
+     73.1
+    ],
+    [
+     "hand place on the body",
+     69.2
+    ]
+   ]
+  },
+  {
+   "pair": "BRING/CARRY",
+   "tests": 12,
+   "signers": 6,
+   "v31": 75.0,
+   "v4l": 75.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     83.3
+    ],
+    [
+     "movement direction",
+     75.0
+    ],
+    [
+     "hand place on the body",
+     66.7
+    ]
+   ]
+  },
+  {
+   "pair": "NIGHTNIGHT/TONIGHT",
+   "tests": 13,
+   "signers": 7,
+   "v31": 69.23076923076923,
+   "v4l": 76.92307692307693,
+   "best": [
+    [
+     "hand place on the body",
+     69.2
+    ],
+    [
+     "frame features of V3.1",
+     69.2
+    ],
+    [
+     "finger spacing and touch",
+     69.2
+    ]
+   ]
+  },
+  {
+   "pair": "OF/OFF",
+   "tests": 14,
+   "signers": 6,
+   "v31": 85.71428571428571,
+   "v4l": 78.57142857142857,
+   "best": [
+    [
+     "frame features of V3.1",
+     78.6
+    ],
+    [
+     "movement direction",
+     71.4
+    ],
+    [
+     "hand place on the body",
+     64.3
+    ]
+   ]
+  },
+  {
+   "pair": "PARTY/PLAY",
+   "tests": 11,
+   "signers": 5,
+   "v31": 72.72727272727273,
+   "v4l": 72.72727272727273,
+   "best": [
+    [
+     "order in time",
+     72.7
+    ],
+    [
+     "frame features of V3.1",
+     72.7
+    ],
+    [
+     "which hands are used",
+     45.5
+    ]
+   ]
+  },
+  {
+   "pair": "RIP/TEAR",
+   "tests": 14,
+   "signers": 7,
+   "v31": 71.42857142857143,
+   "v4l": 78.57142857142857,
+   "best": [
+    [
+     "frame features of V3.1",
+     78.6
+    ],
+    [
+     "finger bend",
+     71.4
+    ],
+    [
+     "whole hand shape",
+     64.3
+    ]
+   ]
+  },
+  {
+   "pair": "ANIMAL/HAVE",
+   "tests": 21,
+   "signers": 5,
+   "v31": 90.47619047619048,
+   "v4l": 85.71428571428571,
+   "best": [
+    [
+     "frame features of V3.1",
+     95.2
+    ],
+    [
+     "movement direction",
+     76.2
+    ],
+    [
+     "hand place on the body",
+     76.2
+    ]
+   ]
+  },
+  {
+   "pair": "ABOUT/WHEN",
+   "tests": 11,
+   "signers": 6,
+   "v31": 72.72727272727273,
+   "v4l": 72.72727272727273,
+   "best": [
+    [
+     "palm and pointing direction",
+     72.7
+    ],
+    [
+     "contact points",
+     72.7
+    ],
+    [
+     "trajectory shape",
+     63.6
+    ]
+   ]
+  },
+  {
+   "pair": "CLIMB/LADDER",
+   "tests": 12,
+   "signers": 6,
+   "v31": 83.33333333333334,
+   "v4l": 83.33333333333334,
+   "best": [
+    [
+     "contact points",
+     91.7
+    ],
+    [
+     "whole hand shape",
+     83.3
+    ],
+    [
+     "frame features of V3.1",
+     83.3
+    ]
+   ]
+  },
+  {
+   "pair": "DOCTOR/TONIGHT",
+   "tests": 10,
+   "signers": 7,
+   "v31": 90.0,
+   "v4l": 80.0,
+   "best": [
+    [
+     "palm and pointing direction",
+     80.0
+    ],
+    [
+     "frame features of V3.1",
+     80.0
+    ],
+    [
+     "whole hand shape",
+     70.0
+    ]
+   ]
+  },
+  {
+   "pair": "GIVEMEFIVE/PUSH",
+   "tests": 16,
+   "signers": 8,
+   "v31": 87.5,
+   "v4l": 87.5,
+   "best": [
+    [
+     "contact points",
+     87.5
+    ],
+    [
+     "frame features of V3.1",
+     81.2
+    ],
+    [
+     "hand place on the body",
+     75.0
+    ]
+   ]
+  },
+  {
+   "pair": "CUT/SCISSORS",
+   "tests": 24,
+   "signers": 6,
+   "v31": 83.33333333333334,
+   "v4l": 91.66666666666666,
+   "best": [
+    [
+     "frame features of V3.1",
+     91.7
+    ],
+    [
+     "order in time",
+     70.8
+    ],
+    [
+     "whole hand shape",
+     66.7
+    ]
+   ]
+  },
+  {
+   "pair": "COOK/SHARE",
+   "tests": 12,
+   "signers": 5,
+   "v31": 91.66666666666666,
+   "v4l": 83.33333333333334,
+   "best": [
+    [
+     "frame features of V3.1",
+     91.7
+    ],
+    [
+     "movement direction",
+     66.7
+    ],
+    [
+     "which hands are used",
+     58.3
+    ]
+   ]
+  },
+  {
+   "pair": "GAME/HELP",
+   "tests": 14,
+   "signers": 6,
+   "v31": 92.85714285714286,
+   "v4l": 85.71428571428571,
+   "best": [
+    [
+     "finger spacing and touch",
+     92.9
+    ],
+    [
+     "movement direction",
+     85.7
+    ],
+    [
+     "contact points",
+     85.7
+    ]
+   ]
+  },
+  {
+   "pair": "COOK/KITCHEN",
+   "tests": 11,
+   "signers": 7,
+   "v31": 72.72727272727273,
+   "v4l": 81.81818181818183,
+   "best": [
+    [
+     "finger spacing and touch",
+     72.7
+    ],
+    [
+     "palm and pointing direction",
+     63.6
+    ],
+    [
+     "movement direction",
+     63.6
+    ]
+   ]
+  },
+  {
+   "pair": "OVEN/SLED",
+   "tests": 10,
+   "signers": 5,
+   "v31": 80.0,
+   "v4l": 80.0,
+   "best": [
+    [
+     "whole hand shape",
+     70.0
+    ],
+    [
+     "movement direction",
+     70.0
+    ],
+    [
+     "hand place on the body",
+     70.0
+    ]
+   ]
+  },
+  {
+   "pair": "ANT/BUG",
+   "tests": 10,
+   "signers": 4,
+   "v31": 80.0,
+   "v4l": 80.0,
+   "best": [
+    [
+     "finger spacing and touch",
+     70.0
+    ],
+    [
+     "duration",
+     70.0
+    ],
+    [
+     "contact points",
+     70.0
+    ]
+   ]
+  },
+  {
+   "pair": "COATS/JACKET",
+   "tests": 10,
+   "signers": 4,
+   "v31": 90.0,
+   "v4l": 80.0,
+   "best": [
+    [
+     "which hands are used",
+     80.0
+    ],
+    [
+     "frame features of V3.1",
+     80.0
+    ],
+    [
+     "duration",
+     60.0
+    ]
+   ]
+  },
+  {
+   "pair": "BAT/HAMMER",
+   "tests": 10,
+   "signers": 8,
+   "v31": 90.0,
+   "v4l": 90.0,
+   "best": [
+    [
+     "palm and pointing direction",
+     80.0
+    ],
+    [
+     "order in time",
+     80.0
+    ],
+    [
+     "movement direction",
+     80.0
+    ]
+   ]
+  },
+  {
+   "pair": "BIB/NECKLACE",
+   "tests": 10,
+   "signers": 4,
+   "v31": 90.0,
+   "v4l": 90.0,
+   "best": [
+    [
+     "palm and pointing direction",
+     90.0
+    ],
+    [
+     "movement direction",
+     90.0
+    ],
+    [
+     "frame features of V3.1",
+     90.0
+    ]
+   ]
+  },
+  {
+   "pair": "SLIDE/SLIDENOUN",
+   "tests": 12,
+   "signers": 6,
+   "v31": 91.66666666666666,
+   "v4l": 91.66666666666666,
+   "best": [
+    [
+     "whole hand shape",
+     83.3
+    ],
+    [
+     "frame features of V3.1",
+     83.3
+    ],
+    [
+     "finger spacing and touch",
+     83.3
+    ]
+   ]
+  },
+  {
+   "pair": "SHARE/SING",
+   "tests": 13,
+   "signers": 7,
+   "v31": 100.0,
+   "v4l": 92.3076923076923,
+   "best": [
+    [
+     "frame features of V3.1",
+     100.0
+    ],
+    [
+     "palm and pointing direction",
+     76.9
+    ],
+    [
+     "contact points",
+     76.9
+    ]
+   ]
+  },
+  {
+   "pair": "WET/WOLF",
+   "tests": 11,
+   "signers": 3,
+   "v31": 90.9090909090909,
+   "v4l": 90.9090909090909,
+   "best": [
+    [
+     "palm and pointing direction",
+     81.8
+    ],
+    [
+     "hand place on the body",
+     81.8
+    ],
+    [
+     "frame features of V3.1",
+     81.8
+    ]
+   ]
+  },
+  {
+   "pair": "HUNGRY/WISH",
+   "tests": 11,
+   "signers": 3,
+   "v31": 90.9090909090909,
+   "v4l": 90.9090909090909,
+   "best": [
+    [
+     "which hands are used",
+     90.9
+    ],
+    [
+     "duration",
+     90.9
+    ],
+    [
+     "frame features of V3.1",
+     81.8
+    ]
+   ]
+  },
+  {
+   "pair": "STAY/THAT",
+   "tests": 10,
+   "signers": 4,
+   "v31": 100.0,
+   "v4l": 90.0,
+   "best": [
+    [
+     "whole hand shape",
+     80.0
+    ],
+    [
+     "frame features of V3.1",
+     80.0
+    ],
+    [
+     "finger bend",
+     80.0
+    ]
+   ]
+  },
+  {
+   "pair": "WANTTO/WHAT",
+   "tests": 10,
+   "signers": 4,
+   "v31": 90.0,
+   "v4l": 90.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     90.0
+    ],
+    [
+     "movement direction",
+     80.0
+    ],
+    [
+     "finger spacing and touch",
+     80.0
+    ]
+   ]
+  },
+  {
+   "pair": "STOP/WOULD",
+   "tests": 10,
+   "signers": 3,
+   "v31": 90.0,
+   "v4l": 90.0,
+   "best": [
+    [
+     "palm and pointing direction",
+     100.0
+    ],
+    [
+     "whole hand shape",
+     90.0
+    ],
+    [
+     "frame features of V3.1",
+     90.0
+    ]
+   ]
+  },
+  {
+   "pair": "CAMERA/GLASSES",
+   "tests": 10,
+   "signers": 5,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     90.0
+    ],
+    [
+     "movement direction",
+     70.0
+    ],
+    [
+     "finger spacing and touch",
+     70.0
+    ]
+   ]
+  },
+  {
+   "pair": "CHALK/PEAS",
+   "tests": 18,
+   "signers": 7,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     100.0
+    ],
+    [
+     "movement direction",
+     94.4
+    ],
+    [
+     "hand place on the body",
+     94.4
+    ]
+   ]
+  },
+  {
+   "pair": "GARDEN/SANDBOX",
+   "tests": 15,
+   "signers": 8,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     100.0
+    ],
+    [
+     "whole hand shape",
+     93.3
+    ],
+    [
+     "palm and pointing direction",
+     93.3
+    ]
+   ]
+  },
+  {
+   "pair": "GET/TIGHTS",
+   "tests": 13,
+   "signers": 7,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     84.6
+    ],
+    [
+     "order in time",
+     69.2
+    ],
+    [
+     "whole hand shape",
+     61.5
+    ]
+   ]
+  },
+  {
+   "pair": "GARDEN/PLAYGROUNDSCHOOL",
+   "tests": 10,
+   "signers": 6,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     100.0
+    ],
+    [
+     "whole hand shape",
+     90.0
+    ],
+    [
+     "palm and pointing direction",
+     90.0
+    ]
+   ]
+  },
+  {
+   "pair": "SPRINKLER/WATERHOSE",
+   "tests": 14,
+   "signers": 6,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     100.0
+    ],
+    [
+     "whole hand shape",
+     92.9
+    ],
+    [
+     "palm and pointing direction",
+     92.9
+    ]
+   ]
+  },
+  {
+   "pair": "DRY/DRYER",
+   "tests": 12,
+   "signers": 4,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     100.0
+    ],
+    [
+     "palm and pointing direction",
+     83.3
+    ],
+    [
+     "hand place on the body",
+     83.3
+    ]
+   ]
+  },
+  {
+   "pair": "LIKE/WHITE",
+   "tests": 10,
+   "signers": 4,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     90.0
+    ],
+    [
+     "order in time",
+     80.0
+    ],
+    [
+     "finger spacing and touch",
+     80.0
+    ]
+   ]
+  },
+  {
+   "pair": "MELON/PUMPKIN",
+   "tests": 14,
+   "signers": 3,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     100.0
+    ],
+    [
+     "hand place on the body",
+     78.6
+    ],
+    [
+     "whole hand shape",
+     71.4
+    ]
+   ]
+  },
+  {
+   "pair": "MOTORCYCLE/STROLLER",
+   "tests": 10,
+   "signers": 5,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     100.0
+    ],
+    [
+     "hand place on the body",
+     80.0
+    ],
+    [
+     "order in time",
+     70.0
+    ]
+   ]
+  },
+  {
+   "pair": "BETTER/HAPPY",
+   "tests": 17,
+   "signers": 3,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "whole hand shape",
+     88.2
+    ],
+    [
+     "hand place on the body",
+     88.2
+    ],
+    [
+     "frame features of V3.1",
+     88.2
+    ]
+   ]
+  },
+  {
+   "pair": "AM/AN",
+   "tests": 10,
+   "signers": 5,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     100.0
+    ],
+    [
+     "finger spacing and touch",
+     90.0
+    ],
+    [
+     "whole hand shape",
+     80.0
+    ]
+   ]
+  },
+  {
+   "pair": "MAILMAN/SNOWMAN",
+   "tests": 11,
+   "signers": 5,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     100.0
+    ],
+    [
+     "order in time",
+     81.8
+    ],
+    [
+     "whole hand shape",
+     72.7
+    ]
+   ]
+  },
+  {
+   "pair": "ANOTHER/BETTER",
+   "tests": 13,
+   "signers": 3,
+   "v31": 100.0,
+   "v4l": 100.0,
+   "best": [
+    [
+     "frame features of V3.1",
+     100.0
+    ],
+    [
+     "hand place on the body",
+     92.3
+    ],
+    [
+     "contact points",
+     92.3
+    ]
+   ]
+  }
+ ]
+}

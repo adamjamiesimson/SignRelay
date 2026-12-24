@@ -3,9 +3,9 @@ import * as ort from "onnxruntime-web/wasm";
 import { decide } from "../../engine-v3/web/decision.mjs";
 import { hasHand, N_POINTS, prepareClip, TMAX } from "../../engine-v3/web/preprocess.mjs";
 import { ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ASL_V31_POLICY } from "../asl-v31-assets.mjs";
-import { downloadModelBytes } from "../model-download";
 import type { LandmarkClip } from "./clip";
-import type { EmbeddingProvider, ProviderOutput, ProviderSource } from "./provider";
+import { fetchPinned } from "./pinned";
+import type { EmbeddingProvider, ProviderOutput } from "./provider";
 import { v31Tuning } from "./tuning-v31";
 
 /**
@@ -21,7 +21,7 @@ const CLASSES = 523;
 type Policy = { temperature: number; max_unknown: number; min_top1: number; min_margin: number | null; min_proto: number; min_hand_frames: number };
 type Assets = { model: Uint8Array | ArrayBuffer; meta: string; policy: string };
 
-export async function createAslV31Embedder(assets: Assets): Promise<EmbeddingProvider> {
+export async function createAslV31Embedder(assets: Assets, tuning = v31Tuning): Promise<EmbeddingProvider> {
   const meta = JSON.parse(assets.meta) as { classes: string[]; prototypes_b64: string };
   const policy = JSON.parse(assets.policy) as Policy;
   const prototypes = new Float32Array(Uint8Array.from(atob(meta.prototypes_b64), byte => byte.charCodeAt(0)).buffer);
@@ -52,25 +52,15 @@ export async function createAslV31Embedder(assets: Assets): Promise<EmbeddingPro
       for (const tensor of [...Object.values(inputs), ...Object.values(results)]) tensor.dispose();
     }
   }
-  return { model: EMBEDDING_MODEL, name: "ASL V3.1", size: EMBEDDING_SIZE, vocabulary: "asl", labels: meta.classes, prototypes, tuning: v31Tuning(EMBEDDING_MODEL),
+  return { model: EMBEDDING_MODEL, name: "ASL V3.1", size: EMBEDDING_SIZE, vocabulary: "asl", labels: meta.classes, prototypes, tuning: tuning(EMBEDDING_MODEL),
     close: () => { void session.release(); },
     // One session: serialise calls, and never let one failure poison the queue.
     embed: clip => { const next = queue.then(() => run(clip)); queue = next.catch(() => {}); return next; } };
 }
 
 /** Browser loader: same-origin files only, checked against the repository's pinned hashes. */
-export async function loadAslV31Embedder(signal = new AbortController().signal): Promise<EmbeddingProvider> {
-  const fetchPinned = async (file: keyof typeof ASL_V31_ASSET_PINS) => {
-    const pin = ASL_V31_ASSET_PINS[file];
-    const bytes = await downloadModelBytes(`${ASL_V31_ASSET_PATH}/${file}`, { maxBytes: pin.bytes, signal });
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-    if (Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("") !== pin.sha256) throw new Error(`ASL V3.1 ${file} failed integrity verification`);
-    return bytes;
-  };
-  const [model, meta, policy] = await Promise.all([fetchPinned("model.onnx"), fetchPinned("meta.json"),
-    fetchPinned(`policy-${ASL_V31_POLICY}.json` as "policy-strict.json")]);
-  const text = new TextDecoder();
-  return createAslV31Embedder({ model, meta: text.decode(meta), policy: text.decode(policy) });
+export async function loadAslV31Embedder(signal?: AbortSignal, tuning = v31Tuning): Promise<EmbeddingProvider> {
+  const policy = `policy-${ASL_V31_POLICY}.json` as "policy-strict.json";
+  const files = await fetchPinned("ASL V3.1", ASL_V31_ASSET_PATH, ASL_V31_ASSET_PINS, ["model.onnx", "meta.json", policy], signal), text = new TextDecoder();
+  return createAslV31Embedder({ model: files["model.onnx"], meta: text.decode(files["meta.json"]), policy: text.decode(files[policy]) }, tuning);
 }
-
-export const ASL_V31_SOURCE: ProviderSource = { model: EMBEDDING_MODEL, load: () => loadAslV31Embedder() };

@@ -32,6 +32,8 @@ export type Feature = EvidenceName | `${EvidenceName}*${EvidenceName}`;
 export type Tuning = {
   /** The EmbeddingProvider.model it was fitted for. */
   model: string;
+  /** The model whose general words it was fitted with, when that is another one (`splitProvider`). */
+  words?: string;
   /** Names this set of numbers in reports. */
   version: string;
   space: Space;
@@ -44,6 +46,8 @@ export type Tuning = {
   /** P(the model's top word is right) from [top, pUnknown, proto], before anything was taught. */
   general: Logistic;
   limits: Limits;
+  /** Offer both of two signs with one movement (Advice.sameMovement) instead of choosing. On unless false. */
+  twins?: boolean;
   advice: Advice;
 };
 export type Limits = {

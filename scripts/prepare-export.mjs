@@ -1,6 +1,7 @@
 import { readdir, readFile, rm } from "node:fs/promises";
+import { ADAPT_ENGINES } from "./adapt-engines.mjs";
 
-const publicKeys = new Set(["NEXT_PUBLIC_GA_MEASUREMENT_ID", "NEXT_PUBLIC_SIGNRELAY_PROFILE", "NEXT_PUBLIC_SIGNRELAY_ADAPT", "NEXT_PUBLIC_SIGNRELAY_ADAPT_TRIAL"]);
+const publicKeys = new Set(["NEXT_PUBLIC_GA_MEASUREMENT_ID", "NEXT_PUBLIC_SIGNRELAY_PROFILE", "NEXT_PUBLIC_SIGNRELAY_ADAPT", "NEXT_PUBLIC_SIGNRELAY_ADAPT_TRIAL", "NEXT_PUBLIC_SIGNRELAY_ADAPT_ENGINE"]);
 const PROFILES = new Set(["full", "asl-demo", "rehearsal"]);
 function validate(key, value) {
   if (!key.startsWith("NEXT_PUBLIC_")) return;
@@ -11,6 +12,10 @@ function validate(key, value) {
   }
   if (key === "NEXT_PUBLIC_SIGNRELAY_ADAPT") {
     if (value && value !== "0" && value !== "1") throw new Error("NEXT_PUBLIC_SIGNRELAY_ADAPT must be 1 (on) or 0 (off).");
+    return;
+  }
+  if (key === "NEXT_PUBLIC_SIGNRELAY_ADAPT_ENGINE") {
+    if (value && !ADAPT_ENGINES.includes(value)) throw new Error(`Unknown NEXT_PUBLIC_SIGNRELAY_ADAPT_ENGINE; use one of ${ADAPT_ENGINES.join(", ")}.`);
     return;
   }
   if (key === "NEXT_PUBLIC_SIGNRELAY_ADAPT_TRIAL") {

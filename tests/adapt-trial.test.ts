@@ -73,6 +73,6 @@ it("is separate: nothing outside the trial refers to it, and it has no way to se
   expect(files.filter(file => !inside(file) && /adapt\/trial|adapt-trial/.test(read(file)))).toEqual([]);
   expect(files.filter(inside).length).toBeGreaterThan(6); expect(files.filter(inside).filter(file => /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|https?:\/\//.test(read(file)))).toEqual([]);
   // The page's own bundle stays free of the network runtime, which belongs to the worker.
-  expect(files.filter(inside).filter(file => /adapt\/(providers|asl-v31-embedder|tuning-v31)"/.test(read(file)))).toEqual([]);
+  expect(files.filter(inside).filter(file => /adapt\/(configurations|asl-v31-embedder|asl-v4l-embedder|tuning-v31|tuning-v4l)"/.test(read(file)))).toEqual([]);
   expect(TRIAL_SIZE.signs).toBeLessThanOrEqual(25);
 });
